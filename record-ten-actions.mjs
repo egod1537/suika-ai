@@ -1,6 +1,9 @@
 import {mkdir, rm, writeFile} from "node:fs/promises";
 
-const root = "C:/Users/egod1/AppData/Local/Temp/suika-compare-ten-actions";
+const root = process.env.SUIKA_COMPARE_ROOT ??
+  (process.platform === "win32"
+    ? "C:/Users/egod1/AppData/Local/Temp/suika-compare-ten-actions"
+    : "/tmp/suika-compare-ten-actions");
 const dirs = {
   target: `${root}/target-frames`,
   local: `${root}/local-frames`,
