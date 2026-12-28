@@ -4,7 +4,7 @@
   "drop_height": 10.7,
   "danger_line": 8.0,
   "gravity": [0.0, -9.0],
-  "physics_hz": 60,
+  "physics_hz": 62,
   "physics_substeps": 1,
   "contact_hertz": 30.0,
   "contact_damping_ratio": 10.0,
