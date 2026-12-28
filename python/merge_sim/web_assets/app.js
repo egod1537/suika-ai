@@ -11,6 +11,12 @@ boardFloor.src = "/suikagame/board-floor.png";
 const boardFloorDesktop = new Image();
 boardFloorDesktop.addEventListener("load", update, { once: true });
 boardFloorDesktop.src = "/suikagame/board-floor-desktop.png";
+const hitnumberAtlas = new Image();
+hitnumberAtlas.addEventListener("load", () => {
+  if (view) drawScore(view.score);
+  update();
+}, { once: true });
+hitnumberAtlas.src = "/suikagame/hitnumber-atlas.png";
 const integer = new Intl.NumberFormat("ko-KR");
 const termination = {
   danger_line: "위험선 초과",
@@ -31,7 +37,9 @@ let renderState = null;
 let renderStateAt = 0;
 let playHasAim = false;
 let playAimPosition = null;
-let playPreviewHiddenUntil = 0;
+let desktopDropAnimation = null;
+let desktopDropTimer = 0;
+let desktopPreviewHiddenUntil = 0;
 const deferredDesktopDrops = [];
 const mergeEffects = [];
 let mergeEffectSerial = 0;
@@ -135,8 +143,48 @@ function preview(id, type) {
   if (canvas.dataset.preview === key) return;
   canvas.dataset.preview = key;
   const ctx = canvas.getContext("2d");
+  if (id === "play-next-token") {
+    const width = canvas.clientWidth || 26;
+    const height = canvas.clientHeight || 26;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    drawFruit(ctx, width / 2, height / 2, width * 36 / 84 * .98, type);
+    return;
+  }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   token(ctx, 42, 42, 36, type);
+}
+
+function drawScore(value) {
+  const canvas = $("play-score-glyphs");
+  if (!canvas || !hitnumberAtlas.naturalWidth) return;
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth || 84;
+  const height = canvas.clientHeight || 45;
+  const pixelScale = ($("play-hud")?.clientWidth || 430) / 720;
+  const fontScale = .8 * 60 / 52;
+  const digitWidth = 66 * fontScale * pixelScale;
+  const digitHeight = 60 * fontScale * pixelScale;
+  const digits = String(value ?? "0").replace(/[^0-9]/g, "0");
+  const ratio = Math.min(window.devicePixelRatio || 1, 2.5);
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  const startX = (width - digits.length * digitWidth) / 2 - .5;
+  for (const [index, digit] of [...digits].entries()) {
+    ctx.drawImage(hitnumberAtlas, Number(digit) * 66, 0, 66, 60,
+      startX + index * digitWidth, 3.5, digitWidth, digitHeight);
+  }
 }
 
 function geometry() {
@@ -246,6 +294,10 @@ function drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY) {
 
 function draw(now = performance.now()) {
   if (!view || !board.clientWidth) return;
+  if (desktopDropAnimation?.accepted &&
+      now >= desktopDropAnimation.started + desktopDropAnimation.hold + desktopDropAnimation.duration) {
+    desktopDropAnimation = null;
+  }
   const drawable = stateForRender(now);
   const { width, height, scale, left, bottom } = geometry();
   if (scale <= 0) return;
@@ -265,14 +317,22 @@ function draw(now = performance.now()) {
   const toY = (y) => bottom - y * scale;
   const right = left + fieldWidth;
   const action = drawable.replay ? drawable.replay.next_action : selected();
-  const worldDropPosition = isPlayView() && playHasAim && playAimPosition !== null
+  const desktopDrop = isPlayView() && width > 425 ? desktopDropAnimation : null;
+  const desktopDropProgress = desktopDrop
+    ? clamp((now - desktopDrop.started - desktopDrop.hold) / desktopDrop.duration, 0, 1)
+    : 0;
+  const desktopDropPosition = desktopDrop
+    ? desktopDrop.start + (desktopDrop.position - desktopDrop.start) * desktopDropProgress
+    : null;
+  const worldDropPosition = desktopDropPosition !== null
+    ? desktopDropPosition
+    : isPlayView() && playHasAim && playAimPosition !== null
     ? playAimPosition
     : isPlayView() && !playHasAim && !drawable.replay
       ? drawable.board_width / 2
       : drawable.min_x + action * (drawable.max_x - drawable.min_x) / (drawable.action_bins - 1);
-  const desktopPreviewSuppressed = isPlayView() && width > 425 && now < playPreviewHiddenUntil;
-  const previewAllowed = drawable.can_drop ||
-    (isPlayView() && width > 425 && drawable.active && !desktopPreviewSuppressed);
+  const previewAllowed = desktopDrop || drawable.can_drop ||
+    (isPlayView() && width > 425 && drawable.active && now >= desktopPreviewHiddenUntil);
   const dropX = previewAllowed && action !== null
     ? toX(worldDropPosition)
     : null;
@@ -308,13 +368,16 @@ function draw(now = performance.now()) {
       ctx.fill();
     }
     for (const obj of drawable.objects) {
+      if (desktopDrop?.accepted && desktopDrop.objectId === obj.id) continue;
       const radius = drawable.radii[obj.type] * scale;
       token(ctx, toX(obj.x), toY(obj.y), radius, obj.type, width > 425 ? 0 : obj.angle);
     }
     drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY);
     if (dropX !== null && (!pending || (width > 425 && drawable.active))) {
       const radius = drawable.radii[drawable.current_token] * scale;
-      const tokenTop = isPlayView() && width <= 425 ? 42.5 : 52.5;
+      const tokenTop = isPlayView() && width <= 425
+        ? 42.5
+        : desktopDrop ? 52.33 : 52.5;
       token(ctx, dropX, Math.max(tokenTop, radius + 3), radius, drawable.current_token);
     }
     return;
@@ -471,7 +534,8 @@ function update() {
   $("position").textContent = (replay?.next_action ?? selected()) + " / " + (view.action_bins - 1);
   const score = integer.format(BigInt(view.score));
   $("score").textContent = score;
-  $("play-score").textContent = score;
+  $("play-score").setAttribute("data-score", score);
+  drawScore(score);
   $("reward").textContent = "+" + integer.format(BigInt(view.reward));
   $("reward").hidden = view.reward === "0";
   $("turn").textContent = integer.format(view.turn);
@@ -491,6 +555,12 @@ function update() {
 }
 
 function accept(state) {
+  if (desktopDropAnimation?.commanded && view && state.turn > view.turn) {
+    const previousIds = new Set(view.objects.map((object) => object.id));
+    const object = state.objects.find((candidate) => !previousIds.has(candidate.id));
+    desktopDropAnimation.accepted = true;
+    desktopDropAnimation.objectId = object?.id ?? null;
+  }
   startMergeEffects(view, state);
   view = state;
   renderState = state;
@@ -549,10 +619,27 @@ function drop() {
   if (isPlayView() && playHasAim && playAimPosition !== null) {
     body.position = clamp(playAimPosition, view.min_x, view.max_x);
   }
-  if (desktopPlay) playPreviewHiddenUntil = performance.now() + 500;
-  const desktopInputDelay = 0;
-  if (desktopInputDelay) setTimeout(() => command("drop", body), desktopInputDelay);
-  else command("drop", body);
+  if (desktopPlay) {
+    const position = body.position ?? view.board_width / 2;
+    const animation = {
+      start: view.board_width / 2,
+      position,
+      started: performance.now(),
+      hold: 10,
+      duration: 100,
+    };
+    desktopDropAnimation = animation;
+    desktopPreviewHiddenUntil = animation.started + .50 * 1000;
+    if (desktopDropTimer) clearTimeout(desktopDropTimer);
+    desktopDropTimer = setTimeout(() => {
+      if (desktopDropAnimation !== animation) return;
+      animation.commanded = true;
+      desktopDropTimer = 0;
+      command("drop", {...body, position});
+    }, 80);
+  } else {
+    command("drop", body);
+  }
   if (isPlayView()) {
     // Cocos consumes the pointer in its 720-unit input node while the visible
     // game is 430 CSS pixels wide; after a drop the next fruit returns to the

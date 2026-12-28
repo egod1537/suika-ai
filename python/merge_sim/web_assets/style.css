@@ -338,7 +338,6 @@ body[data-view="play"] {
 .site-content p { margin: 0 15px 18px; font-family: Arial, sans-serif; font-size: 15px; line-height: 24px; text-align: center; }
 
 @media (min-width: 426px) {
-  [data-view="play"] .play-score { transform: scaleX(1.1) scaleY(.9); }
   [data-view="play"] .play-brand-stamp { top: 35px; right: 19px; transform: scaleY(1.25); transform-origin: top center; }
 }
 
@@ -358,15 +357,15 @@ body[data-view="play"] {
   top: 22px;
   left: 0;
   width: 84px;
-  color: #ffd91a;
-  font-family: Arial, sans-serif;
-  font-size: 39px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  line-height: 1;
+  height: 45px;
+  font-size: 0;
+  line-height: 0;
   text-align: center;
-  -webkit-text-stroke: 5px #20b7e6;
-  paint-order: stroke fill;
+}
+.play-score canvas {
+  display: block;
+  width: 84px;
+  height: 45px;
 }
 .play-next {
   position: absolute;

@@ -57,7 +57,9 @@
         <div class="panel-heading">
           <h2 id="board-heading">보드</h2>
           <div id="play-hud" class="play-hud play-only">
-            <strong id="play-score" class="play-score" aria-label="점수">0</strong>
+            <strong id="play-score" class="play-score" aria-label="점수">
+              <canvas id="play-score-glyphs" width="84" height="45" aria-hidden="true"></canvas>
+            </strong>
             <div class="play-next">
               <span>NEXT</span>
               <canvas id="play-next-token" width="84" height="84" aria-hidden="true"></canvas>
