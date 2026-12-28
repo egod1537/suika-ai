@@ -69,11 +69,24 @@ def supervise(command, directory, seconds, sample=host_sample, interval=10, grac
     )
     proc = psutil.Process(child.pid)
     reason = "completed"
+    interrupted = False
+
+    def request_stop(*_):
+        nonlocal interrupted
+        interrupted = True
+
+    handler = signal.signal(signal.SIGTERM, request_stop)
     try:
         while child.poll() is None:
-            if (directory / "stop").exists() or time.monotonic() - started >= seconds:
+            if (
+                interrupted
+                or (directory / "stop").exists()
+                or time.monotonic() - started >= seconds
+            ):
                 reason = (
-                    "stop_requested" if (directory / "stop").exists() else "wall_clock"
+                    "stop_requested"
+                    if interrupted or (directory / "stop").exists()
+                    else "wall_clock"
                 )
                 break
             s = sample(directory)
@@ -123,6 +136,7 @@ def supervise(command, directory, seconds, sample=host_sample, interval=10, grac
                 elapsed=time.monotonic() - started,
             ),
         )
+        signal.signal(signal.SIGTERM, handler)
     return child.returncode
 
 
@@ -138,7 +152,7 @@ def lock_available(path):
     return fd
 
 
-def job(action, run, stage="batch", config="configs/train_mps_safe.yaml"):
+def job(action, run, stage=None, config="configs/train_mps_safe.yaml"):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", run):
         raise ValueError("invalid run id")
     if sys.platform != "darwin":
@@ -148,6 +162,9 @@ def job(action, run, stage="batch", config="configs/train_mps_safe.yaml"):
     directory.mkdir(parents=True, exist_ok=True)
     state_path = directory / "job.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
+
+    if stage is None:
+        stage = state.get("stage", "batch") if action == "resume" else "batch"
 
     def alive():
         try:

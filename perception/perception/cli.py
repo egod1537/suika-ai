@@ -5,8 +5,6 @@ import platform
 import shutil
 from pathlib import Path
 
-import yaml
-
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="perception")
@@ -43,20 +41,23 @@ def main(argv=None):
     job = sub.add_parser("job")
     job.add_argument("operation", choices=["start", "stop", "status", "resume"])
     job.add_argument("run_id")
-    job.add_argument(
-        "--stage", choices=["batch", "100", "pilot", "train"], default="batch"
-    )
+    job.add_argument("--stage", choices=["batch", "100", "pilot", "train"])
     args = p.parse_args(argv)
     if args.action == "doctor":
-        import torch
+        try:
+            import torch
+        except ModuleNotFoundError as exc:
+            if exc.name != "torch":
+                raise
+            torch = None
 
         result = dict(
             os=platform.platform(),
             architecture=platform.machine(),
             python=platform.python_version(),
-            torch=str(torch.__version__),
-            mps_available=torch.backends.mps.is_available(),
-            mps_built=torch.backends.mps.is_built(),
+            torch=str(torch.__version__) if torch else None,
+            mps_available=torch.backends.mps.is_available() if torch else None,
+            mps_built=torch.backends.mps.is_built() if torch else None,
             free_disk=shutil.disk_usage(".").free,
         )
     elif args.action in ("make-mock", "generate"):
@@ -69,6 +70,8 @@ def main(argv=None):
             profile = Profile(viewport=(144, 200)) if args.compact else Profile()
             result = generate(SyntheticMockProvider(profile), args.out, args.windows)
         else:
+            import yaml
+
             c = yaml.safe_load(Path(args.config).read_text())
             if not c.get("provider"):
                 p.error(

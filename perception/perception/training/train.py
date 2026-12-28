@@ -223,6 +223,8 @@ def train(path, resume=None, stop_after=None, output_override=None, batch_probe=
 
         if not resume:
             save()
+        if resume and stop_after is not None and step >= stop_after:
+            return dict(status="stopped", step=step, epoch=epoch)
         if not preflight_done and not batch_probe:
             print(
                 json.dumps(preflight(ds, base, config, output, lambda: requested)),
