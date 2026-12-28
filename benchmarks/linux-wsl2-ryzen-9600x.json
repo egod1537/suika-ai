@@ -1,0 +1,542 @@
+{
+  "machine": "AMD Ryzen 5 9600X 6-Core Processor",
+  "platform": "Linux-5.15.90.1-microsoft-standard-WSL2+-x86_64-with-glibc2.35",
+  "logical_cpus": 2,
+  "python": "3.12.12",
+  "seed": 42,
+  "warmup_steps": 100,
+  "repeats": 3,
+  "commit": null,
+  "engine": "3.2.0",
+  "version": "0.1.0",
+  "build": "be518ce6a36bb277d1be54b5e25ea464fb7235ccf1b636b5b4ac07047de70752-Release",
+  "compiler": "GNU 11.4.0",
+  "results": {
+    "single": [
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 222389.5805236671,
+        "decision_steps_per_second": 625.5598481919012,
+        "episodes_per_second": 5.498084603249131,
+        "timeout_rate": 0.1904296875,
+        "step_latency_ms": {
+          "mean": 1.5953398085937764,
+          "p50": 1.4463640000030864,
+          "p95": 3.1032600000457933
+        },
+        "peak_rss_mb": 33.59765625,
+        "workers": 1,
+        "batch_size": 1,
+        "step_latency_scope": "single_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 219686.87150104778,
+        "decision_steps_per_second": 617.9573955863633,
+        "episodes_per_second": 5.4312661721457705,
+        "timeout_rate": 0.1904296875,
+        "step_latency_ms": {
+          "mean": 1.6147245947250033,
+          "p50": 1.456942999993771,
+          "p95": 3.1263569999850915
+        },
+        "peak_rss_mb": 33.71484375,
+        "workers": 1,
+        "batch_size": 1,
+        "step_latency_scope": "single_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 220531.46851120406,
+        "decision_steps_per_second": 620.3331632649234,
+        "episodes_per_second": 5.452146942758117,
+        "timeout_rate": 0.1904296875,
+        "step_latency_ms": {
+          "mean": 1.6087337880864583,
+          "p50": 1.461605999963922,
+          "p95": 3.1337809999740784
+        },
+        "peak_rss_mb": 33.8125,
+        "workers": 1,
+        "batch_size": 1,
+        "step_latency_scope": "single_call",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "batch-1": [
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 237495.4382440183,
+        "decision_steps_per_second": 620.1557782744312,
+        "episodes_per_second": 4.844967017768994,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 12.890889953120599,
+          "p50": 12.356782999972893,
+          "p95": 18.404276000012487
+        },
+        "peak_rss_mb": 34.890625,
+        "workers": 1,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 236967.7400785629,
+        "decision_steps_per_second": 618.7778357383066,
+        "episodes_per_second": 4.834201841705521,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 12.919681335939348,
+          "p50": 12.420926000004329,
+          "p95": 18.91658700003518
+        },
+        "peak_rss_mb": 35.01171875,
+        "workers": 1,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 233745.92114256203,
+        "decision_steps_per_second": 610.3649178124389,
+        "episodes_per_second": 4.768475920409679,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 13.097926992185371,
+          "p50": 12.473367999973561,
+          "p95": 18.664082000043436
+        },
+        "peak_rss_mb": 35.0078125,
+        "workers": 1,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "batch-2": [
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 264849.8895720064,
+        "decision_steps_per_second": 691.5846072995536,
+        "episodes_per_second": 5.403004744527762,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 11.557942398440435,
+          "p50": 11.442154000008031,
+          "p95": 17.178071999978783
+        },
+        "peak_rss_mb": 35.83984375,
+        "workers": 2,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 410832.07342505426,
+        "decision_steps_per_second": 1072.7780125748575,
+        "episodes_per_second": 8.381078223241074,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.450384968750612,
+          "p50": 7.163559999980862,
+          "p95": 10.604800000010073
+        },
+        "peak_rss_mb": 35.296875,
+        "workers": 2,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 440187.13300702616,
+        "decision_steps_per_second": 1149.4308946510405,
+        "episodes_per_second": 8.979928864461254,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 6.953978874999489,
+          "p50": 6.6477969999709785,
+          "p95": 9.834845000000314
+        },
+        "peak_rss_mb": 35.13671875,
+        "workers": 2,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "batch-4": [
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 445484.42612111784,
+        "decision_steps_per_second": 1163.2633579531014,
+        "episodes_per_second": 9.087994984008605,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 6.871519351561162,
+          "p50": 6.522665000034067,
+          "p95": 9.65038099997173
+        },
+        "peak_rss_mb": 35.58203125,
+        "workers": 4,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 436090.8460351037,
+        "decision_steps_per_second": 1138.7345374751276,
+        "episodes_per_second": 8.896363574024434,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.019682984378939,
+          "p50": 6.754024000031222,
+          "p95": 10.003816999983428
+        },
+        "peak_rss_mb": 35.4453125,
+        "workers": 4,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 414889.55664588383,
+        "decision_steps_per_second": 1083.3730441394794,
+        "episodes_per_second": 8.463851907339683,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.378127109373356,
+          "p50": 7.197598000004746,
+          "p95": 10.44259200000397
+        },
+        "peak_rss_mb": 35.23828125,
+        "workers": 4,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "batch-8": [
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 416769.26163155836,
+        "decision_steps_per_second": 1088.2813906615695,
+        "episodes_per_second": 8.502198364543512,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.344287445314013,
+          "p50": 7.056075000036799,
+          "p95": 10.16401700002234
+        },
+        "peak_rss_mb": 35.62890625,
+        "workers": 8,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 421914.16074243886,
+        "decision_steps_per_second": 1101.7159178080371,
+        "episodes_per_second": 8.60715560787529,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.2548285312517,
+          "p50": 6.912702999954945,
+          "p95": 10.222661999989668
+        },
+        "peak_rss_mb": 36.62109375,
+        "workers": 8,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 1024,
+        "physics_ticks_per_second": 420146.74031389406,
+        "decision_steps_per_second": 1097.1007723572175,
+        "episodes_per_second": 8.571099784040761,
+        "timeout_rate": 0.279296875,
+        "step_latency_ms": {
+          "mean": 7.285409390630715,
+          "p50": 7.087210000008781,
+          "p95": 10.381905999963692
+        },
+        "peak_rss_mb": 36.5,
+        "workers": 8,
+        "batch_size": 8,
+        "step_latency_scope": "batch_call",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "branch-exact": [
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 22330.604158401773,
+        "decision_steps_per_second": 55.22144727256867,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.3557011015610243,
+          "p50": 1.2461399999779132,
+          "p95": 2.231909999977688
+        },
+        "peak_rss_mb": 33.8515625,
+        "snapshot_latency_ms": {
+          "mean": 0.009359125005659052,
+          "p50": 0.008999999977277184,
+          "p95": 0.012371000025268586
+        },
+        "restore_latency_ms": {
+          "mean": 33.64612075000473,
+          "p50": 33.10915500003375,
+          "p95": 36.256162000029235
+        },
+        "clone_latency_ms": {
+          "mean": 33.34207831249003,
+          "p50": 32.848938999961774,
+          "p95": 35.21229799997627
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "exact",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 21151.966602572433,
+        "decision_steps_per_second": 52.30678938060068,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.4346713281252477,
+          "p50": 1.3099169999577498,
+          "p95": 2.418989000034344
+        },
+        "peak_rss_mb": 33.8515625,
+        "snapshot_latency_ms": {
+          "mean": 0.010428343749424585,
+          "p50": 0.009331000001111533,
+          "p95": 0.013093999996272032
+        },
+        "restore_latency_ms": {
+          "mean": 35.210602312490735,
+          "p50": 34.91682600002832,
+          "p95": 37.203091999970184
+        },
+        "clone_latency_ms": {
+          "mean": 35.49619793750303,
+          "p50": 34.92373899996437,
+          "p95": 37.38488200002621
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "exact",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 20760.21580826893,
+        "decision_steps_per_second": 51.33802715284526,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.4591813515640872,
+          "p50": 1.29565200001025,
+          "p95": 2.334254000004421
+        },
+        "peak_rss_mb": 33.9453125,
+        "snapshot_latency_ms": {
+          "mean": 0.013113187502966639,
+          "p50": 0.011396999980206601,
+          "p95": 0.02050599999847691
+        },
+        "restore_latency_ms": {
+          "mean": 35.97341965624956,
+          "p50": 35.88451799998893,
+          "p95": 37.66241599998921
+        },
+        "clone_latency_ms": {
+          "mean": 36.06765171875459,
+          "p50": 35.91901099997585,
+          "p95": 37.350123999999596
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "exact",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "branch-fast": [
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 283336.79715362284,
+        "decision_steps_per_second": 700.6647869180217,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.4036830937507183,
+          "p50": 1.2798370000268733,
+          "p95": 2.322096000000329
+        },
+        "peak_rss_mb": 33.84375,
+        "snapshot_latency_ms": {
+          "mean": 0.0131725312471076,
+          "p50": 0.012177000030533236,
+          "p95": 0.019578000035380683
+        },
+        "restore_latency_ms": {
+          "mean": 0.034449906252120854,
+          "p50": 0.03468600004907785,
+          "p95": 0.03757500002166125
+        },
+        "clone_latency_ms": {
+          "mean": 0.04104393750026247,
+          "p50": 0.0371320000454034,
+          "p95": 0.05089100000077451
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "fast",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 291866.08396224194,
+        "decision_steps_per_second": 721.7568970299448,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.362302007815508,
+          "p50": 1.1910879999845747,
+          "p95": 2.338454999971873
+        },
+        "peak_rss_mb": 33.87890625,
+        "snapshot_latency_ms": {
+          "mean": 0.013351625002044898,
+          "p50": 0.012749999996231054,
+          "p95": 0.0202200000103403
+        },
+        "restore_latency_ms": {
+          "mean": 0.03617131250166494,
+          "p50": 0.032660999977451866,
+          "p95": 0.060496000003240624
+        },
+        "clone_latency_ms": {
+          "mean": 0.03764640625369964,
+          "p50": 0.03481999999621621,
+          "p95": 0.048961000004510424
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "fast",
+        "config_hash": "7e04725b61f7d9ee"
+      },
+      {
+        "steps": 128,
+        "physics_ticks_per_second": 295522.9880213402,
+        "decision_steps_per_second": 730.8000708396582,
+        "episodes_per_second": 0.0,
+        "timeout_rate": 0.2890625,
+        "step_latency_ms": {
+          "mean": 1.346622882811399,
+          "p50": 1.2558689999764283,
+          "p95": 2.2770439999817427
+        },
+        "peak_rss_mb": 33.81640625,
+        "snapshot_latency_ms": {
+          "mean": 0.01336999999956845,
+          "p50": 0.01181999999744221,
+          "p95": 0.016301000016483158
+        },
+        "restore_latency_ms": {
+          "mean": 0.032556375002101845,
+          "p50": 0.031520999982603826,
+          "p95": 0.03807100000585706
+        },
+        "clone_latency_ms": {
+          "mean": 0.035904343750559065,
+          "p50": 0.034211000013328885,
+          "p95": 0.0447709999775725
+        },
+        "workers": 1,
+        "batch_size": 1,
+        "root_turn": 24,
+        "snapshot_mode": "fast",
+        "config_hash": "7e04725b61f7d9ee"
+      }
+    ],
+    "native": [
+      {
+        "batch_size": 1,
+        "build": "be518ce6a36bb277d1be54b5e25ea464fb7235ccf1b636b5b4ac07047de70752-Release",
+        "compiler": "GNU 11.4.0",
+        "config_hash": "7e04725b61f7d9ee",
+        "decision_steps_per_second": 637.5249496385175,
+        "engine": "3.2.0",
+        "episodes_per_second": 5.603246627682282,
+        "peak_rss_mb": 18.55078125,
+        "physics_ticks_per_second": 227399.6708060232,
+        "step_latency_ms": {
+          "mean": 1.5682662500000002,
+          "p50": 1.396843,
+          "p95": 2.99625
+        },
+        "steps": 1024,
+        "timeout_rate": 0.1943359375,
+        "workers": 1
+      },
+      {
+        "batch_size": 1,
+        "build": "be518ce6a36bb277d1be54b5e25ea464fb7235ccf1b636b5b4ac07047de70752-Release",
+        "compiler": "GNU 11.4.0",
+        "config_hash": "7e04725b61f7d9ee",
+        "decision_steps_per_second": 621.2769274813621,
+        "engine": "3.2.0",
+        "episodes_per_second": 5.460441745441659,
+        "peak_rss_mb": 18.55078125,
+        "physics_ticks_per_second": 221604.1409340063,
+        "step_latency_ms": {
+          "mean": 1.6092952548828117,
+          "p50": 1.45154,
+          "p95": 3.077483
+        },
+        "steps": 1024,
+        "timeout_rate": 0.1943359375,
+        "workers": 1
+      },
+      {
+        "batch_size": 1,
+        "build": "be518ce6a36bb277d1be54b5e25ea464fb7235ccf1b636b5b4ac07047de70752-Release",
+        "compiler": "GNU 11.4.0",
+        "config_hash": "7e04725b61f7d9ee",
+        "decision_steps_per_second": 608.6778617853353,
+        "engine": "3.2.0",
+        "episodes_per_second": 5.349707769597673,
+        "peak_rss_mb": 18.55078125,
+        "physics_ticks_per_second": 217110.16247345434,
+        "step_latency_ms": {
+          "mean": 1.6426024931640628,
+          "p50": 1.456601,
+          "p95": 3.237412
+        },
+        "steps": 1024,
+        "timeout_rate": 0.1943359375,
+        "workers": 1
+      }
+    ]
+  }
+}

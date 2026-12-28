@@ -1,0 +1,35 @@
+[build-system]
+requires = ["scikit-build-core==0.11.6", "pybind11==3.0.1"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "merge-sim"
+version = "0.1.0"
+description = "Headless 2D circle-merging simulator for search and learning research"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.2.6"]
+
+[project.optional-dependencies]
+viewer = ["pygame==2.6.1"]
+test = ["pytest==8.4.2", "pygame==2.6.1"]
+benchmark = ["psutil==7.2.2"]
+
+[project.scripts]
+merge-sim-viewer = "merge_sim.viewer:main"
+merge-sim-replay = "merge_sim.replay:main"
+merge-sim-benchmark = "merge_sim.benchmark:main"
+merge-sim-smoke = "merge_sim.smoke_test:main"
+merge-sim-web = "merge_sim.web:main"
+
+[tool.scikit-build]
+cmake.version = ">=3.22"
+wheel.packages = ["python/merge_sim"]
+
+[tool.scikit-build.cmake.define]
+MERGE_SIM_PYTHON = "ON"
+MERGE_SIM_CLI = "OFF"
+BUILD_TESTING = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]

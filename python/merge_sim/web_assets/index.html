@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d09e5a">
+  <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="shortcut icon" href="/images/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Suika Game">
+  <link rel="manifest" href="/images/site.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <title>합성 시뮬레이터</title>
+</head>
+<body data-view="play">
+  <div class="desktop-reference-layer" aria-hidden="true">
+    <img id="desktop-header-reference" src="/suikagame/desktop-header-reference.png" alt="">
+    <img id="desktop-hud-reference" src="/suikagame/desktop-hud-reference.png" alt="">
+    <img id="desktop-brand-reference" src="/suikagame/desktop-brand-reference.svg" alt="">
+  </div>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <img class="play-logo play-only" src="/suikagame/suika-logo-mobile.png" alt="">
+        <h1>합성 시뮬레이터</h1>
+      </div>
+      <div class="masthead-actions">
+        <span id="connection" class="connection" role="status">연결 중</span>
+        <a class="play-only nav-classic" href="https://suikagame.com/classic/" target="_blank" rel="noopener noreferrer"><span>Classic</span></a>
+        <button id="play-help-open" class="nav-icon play-only" type="button" aria-label="조작 방법">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+        </button>
+        <button id="view-mode" class="nav-icon" type="button" aria-label="내 통계" aria-controls="mystats-overlay" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22,7H16.333V4a1,1,0,0,0-1-1H8.667a1,1,0,0,0-1,1v7H2a1,1,0,0,0-1,1v8a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1V8A1,1,0,0,0,22,7ZM7.667,19H3V13H7.667Zm6.666,0H9.667V5h4.666ZM21,19H16.333V9H21Z"/></svg>
+          <span class="debug-mode-label">플레이 화면</span>
+        </button>
+        <button id="feedback-open" class="play-only nav-icon" type="button" aria-label="문의">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="leaderboard-open" class="play-only nav-icon" type="button" aria-label="순위표">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 21H9V12.6C9 12.2686 9.26863 12 9.6 12H14.4C14.7314 12 15 12.2686 15 12.6V21Z"/>
+            <path d="M20.4 21H15V18.1C15 17.7686 15.2686 17.5 15.6 17.5H20.4C20.7314 17.5 21 17.7686 21 18.1V20.4C21 20.7314 20.7314 21 20.4 21Z"/>
+            <path d="M9 21V16.1C9 15.7686 8.73137 15.5 8.4 15.5H3.6C3.26863 15.5 3 15.7686 3 16.1V20.4C3 20.7314 3.26863 21 3.6 21H9Z"/>
+            <path d="M10.8056 5.11325L11.7147 3.1856C11.8314 2.93813 12.1686 2.93813 12.2853 3.1856L13.1944 5.11325L15.2275 5.42427C15.4884 5.46418 15.5923 5.79977 15.4035 5.99229L13.9326 7.4917L14.2797 9.60999C14.3243 9.88202 14.0515 10.0895 13.81 9.96099L12 8.96031L10.1819 9.96099C9.94851 10.0895 9.67568 9.88202 9.72026 9.60999L10.0674 7.4917L8.59651 5.99229C8.40766 5.79977 8.51163 5.46418 8.77248 5.42427L10.8056 5.11325Z"/>
+          </svg>
+        </button>
+        <button id="login-open" class="play-only nav-login" type="button" aria-label="로그인">Login</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel board-panel" aria-labelledby="board-heading">
+        <div class="panel-heading">
+          <h2 id="board-heading">보드</h2>
+          <div id="play-hud" class="play-hud play-only">
+            <strong id="play-score" class="play-score" aria-label="점수">0</strong>
+            <div class="play-next">
+              <span>NEXT</span>
+              <canvas id="play-next-token" width="84" height="84" aria-hidden="true"></canvas>
+              <span id="play-next-type" class="screen-reader">—</span>
+            </div>
+            <span class="play-brand-stamp" aria-hidden="true">SuikaGame<small>.com</small></span>
+          </div>
+          <span id="run-status" class="run-status">준비 중</span>
+        </div>
+        <div class="viewport">
+          <canvas id="board" tabindex="0" role="img" aria-label="과일 보드. 클릭, 탭 또는 스페이스 키로 과일을 떨어뜨릴 수 있습니다."></canvas>
+        </div>
+        <ol id="fruit-stages" class="fruit-stages" aria-label="과일 합성 순서" hidden></ol>
+        <div id="play-end" class="play-end play-only" hidden>
+          <strong>게임 종료</strong>
+          <button id="play-reset" type="button" disabled>재시작</button>
+        </div>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <div class="board-footer">
+          <span id="frequency">Box2D</span>
+          <div class="overlays" aria-label="보드 표시 옵션">
+            <label><input type="checkbox" id="contacts"> 충돌점</label>
+            <label><input type="checkbox" id="velocity"> 속도</label>
+          </div>
+        </div>
+      </section>
+
+      <aside id="debug-tools" class="sidebar" aria-label="시뮬레이터 조작">
+        <section class="panel score-panel" aria-labelledby="score-heading">
+          <div class="score-row">
+            <div>
+              <h2 id="score-heading">점수</h2>
+              <strong id="score">0</strong>
+            </div>
+            <span id="reward" class="reward" hidden></span>
+          </div>
+          <dl class="telemetry">
+            <div><dt>결정</dt><dd id="turn">0</dd></div>
+            <div><dt>물리 틱</dt><dd id="ticks">0</dd></div>
+            <div><dt>이번 결정 합성</dt><dd id="merges">0</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel controls" aria-labelledby="controls-heading">
+          <h2 id="controls-heading">투하 조작</h2>
+          <div class="token-pair">
+            <div class="token-preview">
+              <canvas id="current-token" width="84" height="84" aria-hidden="true"></canvas>
+              <div><span>현재 토큰</span><strong id="current-type">—</strong></div>
+            </div>
+            <div class="token-preview">
+              <canvas id="next-token" width="84" height="84" aria-hidden="true"></canvas>
+              <div><span>다음 토큰</span><strong id="next-type">—</strong></div>
+            </div>
+          </div>
+
+          <div class="position">
+            <div class="position-label">
+              <label for="action">투하 위치</label>
+              <output id="position" for="action">—</output>
+            </div>
+            <input id="action" type="range" min="0" max="63" value="32" disabled>
+          </div>
+
+          <div class="button-grid">
+            <button id="drop" class="primary" type="button" disabled>투하</button>
+            <button id="pause" type="button" disabled>일시정지</button>
+            <button id="tick" type="button" disabled>물리 틱 1회</button>
+            <button id="step" type="button" disabled>결정 1회</button>
+          </div>
+          <p class="shortcuts">
+            <kbd>←</kbd> <kbd>→</kbd> 위치
+            <span><kbd>Space</kbd> 투하</span>
+            <span><kbd>.</kbd> 물리 틱</span>
+          </p>
+        </section>
+
+        <section class="panel session-panel" aria-labelledby="session-heading">
+          <h2 id="session-heading">세션과 리플레이</h2>
+          <form id="reset-form">
+            <label for="seed">시드</label>
+            <div class="seed-row">
+              <input id="seed" type="text" inputmode="numeric" maxlength="20" value="42" required>
+              <button id="reset" type="submit" disabled>초기화</button>
+            </div>
+          </form>
+          <div class="replay-actions">
+            <input id="replay-file" type="file" accept=".jsonl,application/json,text/plain" hidden>
+            <button id="load" type="button" disabled>리플레이 열기</button>
+            <button id="save" type="button" disabled>JSONL 저장</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <section class="site-content" aria-label="About Suika Game">
+      <h1>Suika Watermelon Game: Merge Fruits</h1>
+      <p>Suika Game, also known as the Watermelon Game, is a fun and addictive puzzle game where you merge matching fruits to create bigger ones and reach the final watermelon. It is easy to play, free online, and great for quick gaming sessions on both desktop and mobile.</p>
+      <p>What makes Suika Game so exciting is the mix of simple controls, clever strategy, and unpredictable physics. Fruits bounce, roll, and shift after landing, so every move matters. As the box fills up, the pressure grows, making each round more challenging, rewarding, and hard to stop playing.</p>
+    </section>
+    <dialog id="play-help" aria-labelledby="play-help-title">
+      <h2 id="play-help-title">조작 방법</h2>
+      <p>There are 11 types of fruits in total. Follow the image below to evolve from left to right.</p>
+      <p>Try to evolve the fruit in watermelon so that you can put more fruits in the box.</p>
+      <img src="/suikagame/fruits.png" alt="Fruits evolution">
+      <form method="dialog"><button type="submit">닫기</button></form>
+    </dialog>
+
+    <div id="login-overlay" class="site-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+      <section class="site-dialog auth-dialog">
+        <button class="site-close" type="button" data-close-overlay aria-label="닫기">×</button>
+        <div class="auth-header">
+          <h2 id="login-title">Welcome to Suika Game</h2>
+          <p>Create an account to save your high score and games played.</p>
+        </div>
+        <div class="auth-tabs"><button class="auth-tab active" type="button">Sign Up</button><button class="auth-tab" type="button">Login</button></div>
+        <form class="auth-form" onsubmit="return false">
+          <input type="email" placeholder="Email address">
+          <input type="password" placeholder="Password">
+          <small>Password must be at least 8 characters.</small>
+          <button class="auth-submit" type="button">Create Account</button>
+        </form>
+      </section>
+    </div>
+
+    <div id="mystats-overlay" class="site-overlay" role="dialog" aria-modal="true" aria-labelledby="mystats-title" hidden>
+      <section class="site-dialog mystats-dialog">
+        <header class="site-dialog-header"><h2 id="mystats-title">My Stats</h2><button class="site-close" type="button" data-close-overlay aria-label="닫기">×</button></header>
+        <p class="empty-state">Sign in to save and view your game statistics.</p>
+      </section>
+    </div>
+
+    <div id="feedback-overlay" class="site-overlay" role="dialog" aria-modal="true" aria-labelledby="feedback-title" hidden>
+      <section class="site-dialog feedback-dialog">
+        <header class="site-dialog-header"><h2 id="feedback-title">Send Feedback</h2><button class="site-close" type="button" data-close-overlay aria-label="닫기">×</button></header>
+        <form class="feedback-form" onsubmit="return false">
+          <label>Type<select><option>General Feedback</option><option>Bug Report</option><option>Feature Request</option><option>Game Difficulty</option></select></label>
+          <label>Email (optional)<input type="email" placeholder="your@email.com"></label>
+          <label>Message<textarea rows="4" placeholder="Tell us what you think..."></textarea></label>
+          <div class="form-actions"><button type="button" data-close-overlay>Cancel</button><button class="primary" type="submit">Send Feedback</button></div>
+        </form>
+      </section>
+    </div>
+
+    <div id="leaderboard-overlay" class="site-overlay" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title" hidden>
+      <section class="site-dialog leaderboard-dialog">
+        <header class="site-dialog-header"><h2 id="leaderboard-title">Leaderboard</h2><button class="site-close" type="button" data-close-overlay aria-label="닫기">×</button></header>
+        <div class="leaderboard-tabs"><button class="active" type="button">Daily</button><button type="button">Weekly</button><button type="button">Overall</button></div>
+        <div class="leaderboard-empty">Loading...</div>
+        <div class="leaderboard-navigation"><button type="button">Previous</button><button type="button">Next</button></div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

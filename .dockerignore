@@ -1,0 +1,12 @@
+.git
+.venv
+build
+dist
+.pytest_cache
+__pycache__
+*.egg-info
+test-results
+benchmarks
+assets
+cdp-*.mjs
+record-compare.mjs
