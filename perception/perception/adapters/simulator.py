@@ -1,4 +1,5 @@
 """Training-only binding for a read-only, paused physics tick."""
+
 from ..contracts import Label, Snapshot
 
 
@@ -8,7 +9,9 @@ class SimulatorAdapter:
     def __init__(self, env, profile):
         self.env, self.profile = env, profile
         if not callable(getattr(env, "capture_observation", None)):
-            raise RuntimeError("P1 requires atomic capture_observation with RGB and same-tick labels")
+            raise RuntimeError(
+                "P1 requires atomic capture_observation with RGB and same-tick labels"
+            )
 
     def capture(self):
         before = self.env.state_hash()

@@ -9,4 +9,4 @@ class Temporal(nn.Module):
 
     def forward(self, dt, mask):
         # Relative timestamps in nominal sample periods, including nonuniform intervals.
-        return self.clock(torch.cat((dt*30, mask.float()), dim=1))[:, :, None, None]
+        return self.clock(torch.cat((dt * 30, mask.float()), dim=1))[:, :, None, None]

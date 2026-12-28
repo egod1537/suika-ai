@@ -1,6 +1,8 @@
 """Capture labels live on the training side of this boundary."""
-from dataclasses import asdict, dataclass, field
+
 import math
+from dataclasses import asdict, dataclass, field
+
 import numpy as np
 
 SCHEMA = "1"
@@ -17,9 +19,13 @@ class Profile:
     spawnable: int = 4
     viewport: tuple = (576, 800)
     # Normalized left, top, right, bottom in the measured viewport.
-    board: tuple = (.0625, .10, .9375, .975)
-    ui: tuple = ((0, 0, .25, .09), (.25, 0, .5, .09),
-                 (.5, 0, .75, .09), (.75, 0, 1, .09))
+    board: tuple = (0.0625, 0.10, 0.9375, 0.975)
+    ui: tuple = (
+        (0, 0, 0.25, 0.09),
+        (0.25, 0, 0.5, 0.09),
+        (0.5, 0, 0.75, 0.09),
+        (0.75, 0, 1, 0.09),
+    )
     rotation_visible: bool = False
     hz: int = 120
     cooldown: int = 36
@@ -27,10 +33,18 @@ class Profile:
     type_ids: tuple = tuple(range(8))
 
     def __post_init__(self):
-        if not (0 < self.spawnable <= self.types == len(set(self.type_ids))
-                and tuple(self.type_ids) == tuple(range(self.types))):
+        for key in ("viewport", "board", "type_ids"):
+            object.__setattr__(self, key, tuple(getattr(self, key)))
+        object.__setattr__(self, "ui", tuple(tuple(roi) for roi in self.ui))
+        if not (
+            0 < self.spawnable <= self.types == len(set(self.type_ids))
+            and tuple(self.type_ids) == tuple(range(self.types))
+        ):
             raise ValueError("profile needs a dense explicit type vocabulary")
-        if min(self.width, self.height, *self.viewport, self.hz) <= 0 or len(self.ui) != 4:
+        if (
+            min(self.width, self.height, *self.viewport, self.hz) <= 0
+            or len(self.ui) != 4
+        ):
             raise ValueError("invalid profile dimensions")
         for x, y, right, bottom in (self.board, *self.ui):
             if not (0 <= x < right <= 1 and 0 <= y < bottom <= 1):
@@ -42,8 +56,8 @@ class Profile:
 
     def image_to_world(self):
         x, y, r, b = self.rect(self.board)
-        sx, sy = self.width / (r-x), self.height / (b-y)
-        return ((sx, 0., -x*sx), (0., -sy, b*sy))
+        sx, sy = self.width / (r - x), self.height / (b - y)
+        return ((sx, 0.0, -x * sx), (0.0, -sy, b * sy))
 
 
 @dataclass(frozen=True)
@@ -57,7 +71,7 @@ class Label:
     vy: float | None = None
     angle: float | None = None
     omega: float | None = None
-    visible_fraction: float = 1.
+    visible_fraction: float = 1.0
     has_contacted: bool | None = None
 
 
@@ -79,18 +93,34 @@ class Snapshot:
 
     def validate(self, profile):
         w, h = profile.viewport
-        if self.rgb.dtype != np.uint8 or self.rgb.shape != (h, w, 3) or not self.rgb.flags.c_contiguous:
+        if (
+            self.rgb.dtype != np.uint8
+            or self.rgb.shape != (h, w, 3)
+            or not self.rgb.flags.c_contiguous
+        ):
             raise ValueError("expected contiguous RGB uint8 at profile viewport")
-        if self.tick != self.label_tick or self.tick < 0 or not math.isfinite(self.timestamp):
+        if (
+            self.tick != self.label_tick
+            or self.tick < 0
+            or not math.isfinite(self.timestamp)
+        ):
             raise ValueError("capture clock mismatch")
-        if self.profile_id != profile.profile_id or not self.config_hash or not self.renderer_version:
+        if (
+            self.profile_id != profile.profile_id
+            or not self.config_hash
+            or not self.renderer_version
+        ):
             raise ValueError("missing or incompatible capture metadata")
         if not np.allclose(self.image_to_world, profile.image_to_world()):
             raise ValueError("ROI calibration disagrees with capture transform")
         ids = set()
         for o in self.objects:
-            if (o.type_id not in profile.type_ids or o.entity_id in ids or o.radius <= 0
-                    or not 0 <= o.visible_fraction <= 1):
+            if (
+                o.type_id not in profile.type_ids
+                or o.entity_id in ids
+                or o.radius <= 0
+                or not 0 <= o.visible_fraction <= 1
+            ):
                 raise ValueError("invalid object label")
             if not all(math.isfinite(v) for v in asdict(o).values() if v is not None):
                 raise ValueError("nonfinite object label")
@@ -103,5 +133,8 @@ class Snapshot:
                 raise ValueError("invalid UI token")
 
     def metadata(self):
-        return {k: ([asdict(o) for o in self.objects] if k == 'objects' else v)
-                for k, v in vars(self).items() if k != "rgb"}
+        return {
+            k: ([asdict(o) for o in self.objects] if k == "objects" else v)
+            for k, v in vars(self).items()
+            if k != "rgb"
+        }

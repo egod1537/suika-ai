@@ -1,8 +1,8 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 
 def digest(path):
@@ -12,6 +12,8 @@ def digest(path):
 
 def write_json(path, value):
     path = Path(path)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False, encoding="utf8") as f:
+    with tempfile.NamedTemporaryFile(
+        "w", dir=path.parent, delete=False, encoding="utf8"
+    ) as f:
         json.dump(value, f, sort_keys=True, allow_nan=False)
     os.replace(f.name, path)

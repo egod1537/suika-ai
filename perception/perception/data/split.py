@@ -23,7 +23,13 @@ def split_episodes(episodes, seed=42):
     groups = list(groups.values())
     random.Random(seed).shuffle(groups)
     n = len(groups)
-    holdout = max(1, round(n*.1)) if n >= 3 else 0
-    folds = (groups[:n-2*holdout], groups[n-2*holdout:n-holdout], groups[n-holdout:])
-    return {name: [e for group in fold for e in group]
-            for name, fold in zip(("train", "val", "test"), folds)}
+    holdout = max(1, round(n * 0.1)) if n >= 3 else 0
+    folds = (
+        groups[: n - 2 * holdout],
+        groups[n - 2 * holdout : n - holdout],
+        groups[n - holdout :],
+    )
+    return {
+        name: [e for group in fold for e in group]
+        for name, fold in zip(("train", "val", "test"), folds)
+    }
