@@ -106,7 +106,7 @@ class WebSession:
         else:
             if type(position) not in (int, float) or not math.isfinite(position):
                 raise ClientError("투하 위치가 올바르지 않습니다.")
-            self.env.begin_decision_at_position(action, float(position))
+            self.env.begin_desktop_decision_at_position(action, float(position))
         self.action = action
         if not self.env.decision_active():
             self.complete()

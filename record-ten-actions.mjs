@@ -11,8 +11,8 @@ const fruits = [
 ];
 const targetAssetTypes = {
   ad: 0,
-  d0: 1,
-  "0c": 2,
+  d0: 2,
+  "0c": 1,
   "13": 3,
   "74": 6,
 };
@@ -83,7 +83,24 @@ async function setup(browser, url) {
   await browser.command("Page.navigate", {url});
   await sleep(4500);
   await browser.command("Runtime.evaluate", {
-    expression: "document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden'; document.documentElement.scrollTop=0; document.body.scrollTop=0; window.scrollTo(0, 0)",
+    expression: `(() => {
+      document.documentElement.style.overflow='hidden';
+      document.body.style.overflow='hidden';
+      document.documentElement.scrollTop=0;
+      document.body.scrollTop=0;
+      window.scrollTo(0, 0);
+      document.querySelectorAll('audio,video').forEach((media) => {
+        media.muted = true;
+        media.volume = 0;
+        media.pause();
+      });
+      if (typeof cc !== 'undefined' && cc.audioEngine) {
+        cc.audioEngine.stopAll?.();
+        cc.audioEngine.setMusicVolume?.(0);
+        cc.audioEngine.setEffectsVolume?.(0);
+        cc.audioEngine.setVolume?.(0);
+      }
+    })()`,
   });
 }
 
@@ -136,6 +153,11 @@ async function record(browser, url, name) {
           active:document.body.dataset.simActive,
           current:document.body.dataset.simCurrent,
           next:document.body.dataset.simNext,
+          totalTicks:typeof view === "undefined" ? null : view.total_ticks,
+          pending:typeof pending === "undefined" ? null : pending,
+          deferred:typeof deferredDesktopDrops === "undefined" ? null : deferredDesktopDrops.length,
+          dropDisabled:document.querySelector("#drop")?.disabled ?? null,
+          notice:document.querySelector("#notice")?.textContent ?? "",
           nextSrc,
           nextType,
           line,
@@ -180,6 +202,7 @@ for (const [name, run] of Object.entries({target: targetRun, local: localRun})) 
 await writeFile(`${root}/input-trace.json`, JSON.stringify({
   viewport: {width: 576, height: 800, deviceScaleFactor: 1},
   actions: targetRun.trace,
+  localActions: localRun.trace,
   openingSequence,
   frames: {
     target: targetRun.frames.map(({timestamp}) => ({timestamp})),

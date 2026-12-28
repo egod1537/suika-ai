@@ -333,7 +333,8 @@ void Simulator::ResetState(uint64_t seed) {
     // pieces are drawn from the configured spawn distribution.
     if (config_.public_opening_sequence && config_.tokens.size() >= 11) {
         game.current = 0;
-        game.next = 0;
+        game.next = config_.public_opening_tokens.empty()
+            ? 0 : config_.public_opening_tokens.front();
     } else {
         game.current = Draw(game, config_.spawn_distribution);
         game.next = Draw(game, config_.spawn_distribution);
@@ -367,15 +368,25 @@ float Simulator::ActionPosition(uint32_t action) const {
 }
 
 void Simulator::BeginDecision(uint32_t action) {
-    BeginDecisionAtPosition(action, ActionPosition(action), false);
+    BeginDecisionAtPosition(action, ActionPosition(action), false, false);
 }
 
 void Simulator::BeginDecisionAtPosition(uint32_t action, float position) {
-    BeginDecisionAtPosition(action, position, true);
+    BeginDecisionAtPosition(action, position, true, false);
 }
 
-void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool initial_impulse) {
-    ValidateAction(action);
+void Simulator::BeginDesktopDecisionAtPosition(uint32_t action, float position) {
+    BeginDecisionAtPosition(action, position, true, true);
+}
+
+void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool initial_impulse,
+                                        bool allow_active) {
+    if (allow_active) {
+        if (action >= config_.action_bins) throw std::out_of_range("action is outside the configured bins");
+        if (IsFinished()) throw std::logic_error("episode has finished; reset before stepping");
+    } else {
+        ValidateAction(action);
+    }
     auto& game = run_->game;
     const float minimum = config_.tokens[game.current].radius + config_.drop_epsilon;
     if (!std::isfinite(position) || position < minimum || position > config_.board_width - minimum) {
@@ -408,22 +419,25 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
     game.current = game.next;
     if (config_.public_opening_sequence && config_.tokens.size() >= 11) {
         if (!config_.public_opening_tokens.empty() &&
-            game.info.turn <= config_.public_opening_tokens.size()) {
-            game.next = config_.public_opening_tokens[game.info.turn - 1];
+            game.info.turn < config_.public_opening_tokens.size()) {
+            // The injected sequence records the fruit shown as NEXT after
+            // each target drop.  The previous NEXT is already the new
+            // current fruit, so advance only the future slot here.
+            game.next = config_.public_opening_tokens[game.info.turn];
         } else {
             // Keep a useful default for the normal local game when no target
             // trace has been injected yet.
             switch (game.info.turn) {
                 case 1: game.next = 0; break;
-                case 2: game.next = 0; break;
+                case 2: game.next = 1; break;
                 case 3: game.next = 2; break;
-                case 4: game.next = 1; break;
+                case 4: game.next = 2; break;
                 case 5: game.next = 6; break;
-                case 6: game.next = 6; break;
-                case 7: game.next = 3; break;
-                case 8: game.next = 6; break;
-                case 9: game.next = 1; break;
-                case 10: game.next = 3; break;
+                case 6: game.next = 0; break;
+                case 7: game.next = 2; break;
+                case 8: game.next = 1; break;
+                case 9: game.next = 3; break;
+                case 10: game.next = 0; break;
                 default: game.next = Draw(game, config_.spawn_distribution); break;
             }
         }
@@ -453,7 +467,8 @@ bool Simulator::AdvanceTick() {
 
     const bool settled = game.cooldown == 0 && game.stable >= run_->settlement;
     const bool deadline = game.info.physics_ticks >= run_->max_duration;
-    if (IsFinished() || settled || deadline) {
+    const bool continuous_web = config_.public_opening_sequence;
+    if (IsFinished() || deadline || (!continuous_web && settled)) {
         game.info.decision_timeout = deadline && !settled && !IsFinished();
         game.active = false;
         if (!IsFinished() && game.info.turn >= config_.max_episode_turns) {

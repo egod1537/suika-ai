@@ -148,6 +148,7 @@ public:
     float ActionPosition(uint32_t action) const;
     void BeginDecision(uint32_t action);
     void BeginDecisionAtPosition(uint32_t action, float position);
+    void BeginDesktopDecisionAtPosition(uint32_t action, float position);
     bool AdvanceTick();
     StepResult LastResult() const;
     const StepInfo& Info() const;
@@ -159,7 +160,8 @@ public:
 private:
     struct Runtime;
     Simulator(const SimulatorConfig& config, bool initialize);
-    void BeginDecisionAtPosition(uint32_t action, float position, bool initial_impulse);
+    void BeginDecisionAtPosition(uint32_t action, float position, bool initial_impulse,
+                                 bool allow_active = false);
     SimulatorConfig config_;
     std::string config_hash_;
     std::unique_ptr<Runtime> run_;

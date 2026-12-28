@@ -18,8 +18,8 @@
   "sleeping": true,
   "tokens": [
     {"radius": 0.26},
-    {"radius": 0.54},
     {"radius": 0.39},
+    {"radius": 0.54},
     {"radius": 0.76},
     {"radius": 0.915},
     {"radius": 0.96},
@@ -36,7 +36,7 @@
   "settlement_time": 0.25,
   "linear_velocity_threshold": 0.05,
   "angular_velocity_threshold": 0.10,
-  "max_decision_duration": 1.5,
+  "max_decision_duration": 5.0,
   "danger_line_timeout": 1.0,
   "free_fall_timeout": 2.0,
   "out_of_bounds_margin": 8.0,

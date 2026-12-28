@@ -29,11 +29,12 @@ let tickCredit = 0;
 let lastFrame = 0;
 let playHasAim = false;
 let playAimPosition = null;
+const deferredDesktopDrops = [];
 
 const fruits = [
   ["cherry", "체리"],
-  ["grape", "포도"],
   ["strawberry", "딸기"],
+  ["grape", "포도"],
   ["orange", "오렌지"],
   ["apple", "사과"],
   ["lemon", "레몬"],
@@ -174,6 +175,11 @@ function draw() {
       // with the canvas instead of staying pinned to viewport y=749.
       const floorY = 749 - 56;
       ctx.drawImage(boardFloorDesktop, left, floorY);
+      const floorEnd = floorY + boardFloorDesktop.naturalHeight;
+      if (floorEnd < height) {
+        ctx.fillStyle = "#29a5bb";
+        ctx.fillRect(left, floorEnd, fieldWidth, height - floorEnd);
+      }
     } else if (boardFloor.naturalWidth) {
       const floorHeight = fieldWidth * boardFloor.naturalHeight / boardFloor.naturalWidth;
       ctx.drawImage(boardFloor, left, Math.round(bottom) - 1, fieldWidth, floorHeight);
@@ -342,7 +348,8 @@ function update() {
   status.classList.toggle("ended", Boolean(view.termination_reason || replay?.error));
 
   $("drop").textContent = replay ? "재생" : "투하";
-  $("drop").disabled = !isReady || view.active || Boolean(pending);
+  const desktopPlay = isPlayView() && window.innerWidth > 425;
+  $("drop").disabled = !isReady || (view.active && !desktopPlay) || Boolean(pending && !desktopPlay);
   $("play-end").hidden = !view.termination_reason;
   $("play-reset").disabled = Boolean(pending);
   $("pause").textContent = paused && view.active ? "계속" : "일시정지";
@@ -385,6 +392,11 @@ function accept(state) {
   update();
 }
 
+function flushDeferredDesktopDrop() {
+  if (!deferredDesktopDrops.length || pending || view?.active || !ready()) return;
+  command("drop", deferredDesktopDrops.shift());
+}
+
 async function post(path, body) {
   const headers = { "Content-Type": "application/json" };
   if (session) headers["X-Simulator-Session"] = session;
@@ -413,15 +425,18 @@ function command(operation, body = {}, success) {
 }
 
 function drop() {
-  if ($("drop").disabled) return;
+  const desktopPlay = isPlayView() && window.innerWidth > 425;
+  if (!ready() || ($("drop").disabled && !desktopPlay)) return;
   paused = false;
   autoReplay = Boolean(view.replay);
   if (isPlayView() && window.innerWidth > 425) {
     document.body.classList.add("desktop-scrolled");
   }
   const body = { action: selected() };
-  if (isPlayView() && playHasAim && playAimPosition !== null) body.position = playAimPosition;
-  const desktopInputDelay = isPlayView() && window.innerWidth > 425 ? 40 : 0;
+  if (isPlayView() && playHasAim && playAimPosition !== null) {
+    body.position = clamp(playAimPosition, view.min_x, view.max_x);
+  }
+  const desktopInputDelay = desktopPlay ? 40 : 0;
   if (desktopInputDelay) setTimeout(() => command("drop", body), desktopInputDelay);
   else command("drop", body);
   if (isPlayView()) {
@@ -452,6 +467,8 @@ function animate(now) {
   lastFrame = now;
   if (paused || !ready()) {
     tickCredit = 0;
+  } else if (isPlayView() && window.innerWidth > 425 && deferredDesktopDrops.length && !view.active && !pending) {
+    flushDeferredDesktopDrop();
   } else if (view.active) {
     tickCredit = Math.min(24, tickCredit + elapsed * view.physics_hz / 1000);
     // Cocos renders the active game at 60 fps. Keep the browser state cadence
@@ -471,15 +488,18 @@ function animate(now) {
 }
 
 function aim(event) {
-  if ($("action").disabled) return;
+  const desktopPlay = isPlayView() && window.innerWidth > 425;
+  if ($("action").disabled && !desktopPlay) return;
   playHasAim = true;
   const { left, scale } = geometry();
   if (scale <= 0) return;
   const local = event.clientX - board.getBoundingClientRect().left;
   const pointerPosition = (local - left) / scale;
   const position = pointerPosition;
-  const fraction = clamp((position - view.min_x) / (view.max_x - view.min_x), 0, 1);
-  playAimPosition = view.min_x + fraction * (view.max_x - view.min_x);
+  const safeMin = view.min_x + 1e-4;
+  const safeMax = view.max_x - 1e-4;
+  const fraction = clamp((position - safeMin) / (safeMax - safeMin), 0, 1);
+  playAimPosition = clamp(safeMin + fraction * (safeMax - safeMin), safeMin, safeMax);
   $("action").value = Math.round(fraction * (view.action_bins - 1));
   update();
 }
@@ -496,6 +516,7 @@ $("login-open").addEventListener("click", () => openOverlay("login-overlay"));
 $("play-reset").addEventListener("click", () => {
   paused = false;
   autoReplay = false;
+  deferredDesktopDrops.length = 0;
   playHasAim = false;
   playAimPosition = null;
   command("reset", { seed: view.seed });
@@ -534,6 +555,7 @@ $("reset-form").addEventListener("submit", (event) => {
   event.preventDefault();
   paused = false;
   autoReplay = false;
+  deferredDesktopDrops.length = 0;
   playHasAim = false;
   playAimPosition = null;
   command("reset", { seed: $("seed").value.trim() }, () => { $("seed").value = view.seed; });

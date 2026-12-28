@@ -211,6 +211,9 @@ PYBIND11_MODULE(_core, module) {
         .def("begin_decision_at_position", [](sim::Simulator& env, int64_t action, float position) {
             env.BeginDecisionAtPosition(Action(action), position);
         }, "action"_a, "position"_a)
+        .def("begin_desktop_decision_at_position", [](sim::Simulator& env, int64_t action, float position) {
+            env.BeginDesktopDecisionAtPosition(Action(action), position);
+        }, "action"_a, "position"_a)
         .def("tick", &sim::Simulator::AdvanceTick)
         .def("decision_active", &sim::Simulator::DecisionActive)
         .def("last_result", [](const sim::Simulator& env) { return Result(env.LastResult(), env); })
