@@ -1,0 +1,10 @@
+/.venv*/
+/runtime/
+/data/
+/checkpoints/
+/*.pt
+.env*
+/.pytest_cache/
+/.uv-cache/
+/build/
+/dist/

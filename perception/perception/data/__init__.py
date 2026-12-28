@@ -1,0 +1,1 @@
+"""Merge puzzle perception."""

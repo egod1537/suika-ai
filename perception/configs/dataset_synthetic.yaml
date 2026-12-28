@@ -1,0 +1,6 @@
+source: synthetic
+# Supply module:function returning an EpisodeProvider once the atomic capture API exists.
+provider: null
+out: runtime/data/synthetic
+frames_per_episode: 19
+shard_frames: 8

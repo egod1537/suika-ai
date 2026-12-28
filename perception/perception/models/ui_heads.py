@@ -1,0 +1,25 @@
+from torch import nn
+from .backbone import conv
+
+DIGITS = 6
+BLANK = 10
+
+
+class UIHeads(nn.Module):
+    def __init__(self, s):
+        super().__init__()
+        self.encoder = nn.Sequential(conv(3, 16, stride=2), conv(16, 32, stride=2),
+                                     conv(32, 48, stride=2), nn.AdaptiveAvgPool2d((2, 8)), nn.Flatten())
+        n = 48*2*8
+        self.current = nn.Linear(n, s)
+        self.next_token = nn.Linear(n, s)
+        self.drop_x = nn.Linear(n, 1)
+        self.score = nn.Linear(n, DIGITS*11)
+        self.state = nn.Linear(n, 4)
+
+    def forward(self, crops):
+        b = crops.shape[0]
+        f = self.encoder(crops.flatten(0, 1)).reshape(b, 4, -1)
+        return dict(current_type=self.current(f[:,0]), next_type=self.next_token(f[:,1]),
+                    drop_x=self.drop_x(f[:,0]).sigmoid().flatten(),
+                    score=self.score(f[:,2]).reshape(b, DIGITS, 11), gameplay_state=self.state(f[:,3]))
