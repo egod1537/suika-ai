@@ -182,7 +182,7 @@ async function record(browser, url, name) {
         const nextSrc = nextImage?.src ?? null;
         const assetTypes = ${JSON.stringify(targetAssetTypes)};
         const assetCode = nextSrc?.match(/raw-assets\\/([0-9a-f]{2})\\//)?.[1];
-        const nextType = assetCode in assetTypes ? assetTypes[assetCode] : null;
+        const nextType = assetCode && assetCode in assetTypes ? assetTypes[assetCode] : null;
         const line = typeof cc === "undefined" ? [] : cc.find("Canvas")
           .getComponentsInChildren(cc.Sprite)
           .filter((sprite) => sprite.node?.parent?.name === "lineNode")
