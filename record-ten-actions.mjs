@@ -56,18 +56,18 @@ async function connect(page) {
 
 async function sleep(ms) { await new Promise((resolve) => setTimeout(resolve, ms)); }
 
-const actions = [
-  {at_ms: 800, x: 110, y: 250},
-  {at_ms: 2800, x: 460, y: 250},
-  {at_ms: 4800, x: 360, y: 250},
-  {at_ms: 6800, x: 420, y: 250},
-  {at_ms: 8800, x: 180, y: 250},
-  {at_ms: 10800, x: 300, y: 250},
-  {at_ms: 12800, x: 480, y: 250},
-  {at_ms: 14800, x: 250, y: 250},
-  {at_ms: 16800, x: 390, y: 250},
-  {at_ms: 18800, x: 140, y: 250},
-];
+const actionPattern = [110, 460, 360, 420, 180, 300, 480, 250, 390, 140];
+const actionCount = Number(process.env.SUIKA_ACTION_COUNT ?? 10);
+const actionInterval = Number(process.env.SUIKA_ACTION_INTERVAL_MS ?? 2000);
+if (!Number.isInteger(actionCount) || actionCount < 1 ||
+    !Number.isFinite(actionInterval) || actionInterval < 250) {
+  throw new Error("invalid SUIKA_ACTION_COUNT / SUIKA_ACTION_INTERVAL_MS");
+}
+const actions = Array.from({length: actionCount}, (_, index) => ({
+  at_ms: 800 + index * actionInterval,
+  x: actionPattern[index % actionPattern.length],
+  y: 250,
+}));
 
 const target = await connect(await findPage(9224, "https://suikagame.com/"));
 const local = await connect(await findPage(9223, "http://127.0.0.1:8778/"));
@@ -195,9 +195,16 @@ async function record(browser, url, name) {
 // then replay its observed next-fruit stream in the local session so the pixel
 // comparison measures physics, layout, and rendering rather than two RNG draws.
 const targetRun = await record(target, "https://suikagame.com/", "target");
-const openingSequence = targetRun.states.map((state) => state?.nextType);
+const observedOpeningSequence = targetRun.states.map((state) => state?.nextType);
+const fallbackToken = observedOpeningSequence.findLast((type) => Number.isInteger(type)) ?? 0;
+const openingSequence = observedOpeningSequence.map((type) =>
+  Number.isInteger(type) ? type : fallbackToken);
+while (openingSequence.length < actions.length) openingSequence.push(fallbackToken);
 if (openingSequence.length !== actions.length || openingSequence.some((type) => !Number.isInteger(type))) {
-  throw new Error(`could not read target opening sequence: ${JSON.stringify(openingSequence)}`);
+  throw new Error(`could not read target opening sequence: ${JSON.stringify(observedOpeningSequence)}`);
+}
+if (observedOpeningSequence.some((type) => !Number.isInteger(type))) {
+  console.log(JSON.stringify({warning: "target stopped exposing future tokens; padded the replay sequence", observed: observedOpeningSequence.length}));
 }
 console.log(JSON.stringify({openingSequence}));
 

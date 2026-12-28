@@ -152,6 +152,31 @@ struct Simulator::Runtime {
             candidates.emplace_back(std::min(contact.first, contact.second),
                                     std::max(contact.first, contact.second));
         }
+
+        // Box2D reports begin events, but a body created inside an already
+        // occupied contact can miss that edge on the following tick. The
+        // public game merges fruits whenever their circles are touching, so
+        // keep a geometric fallback for same-type pairs that are already at
+        // the contact distance. This also preserves chain merges after a
+        // solver step where the contact event was recycled.
+        for (size_t i = 0; i < game.entities.size(); ++i) {
+            const auto& first = game.entities[i].state;
+            for (size_t j = i + 1; j < game.entities.size(); ++j) {
+                const auto& second = game.entities[j].state;
+                if (first.type != second.type) continue;
+                const bool maximum = static_cast<size_t>(first.type) + 1 == config.tokens.size();
+                if (maximum && config.maximum_type_rule == MaximumTypeRule::Keep) continue;
+                const float separation = config.tokens[first.type].radius + config.tokens[second.type].radius;
+                const float dx = first.x - second.x;
+                const float dy = first.y - second.y;
+                const float contact_slack = separation * 0.005f;
+                if (dx * dx + dy * dy > (separation + contact_slack) * (separation + contact_slack)) continue;
+                game.entities[i].state.has_contacted = true;
+                game.entities[j].state.has_contacted = true;
+                candidates.emplace_back(std::min(first.id, second.id),
+                                        std::max(first.id, second.id));
+            }
+        }
         std::sort(candidates.begin(), candidates.end());
     }
 
