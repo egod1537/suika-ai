@@ -324,6 +324,10 @@ function draw(now = performance.now()) {
   const desktopDropPosition = desktopDrop
     ? desktopDrop.start + (desktopDrop.position - desktopDrop.start) * desktopDropProgress
     : null;
+  const desktopPreviewProgress = isPlayView() && width > 425 && !desktopDrop
+    ? clamp((now - desktopPreviewHiddenUntil) / 250, 0, 1)
+    : 1;
+  const desktopPreviewScale = 1 - Math.pow(1 - desktopPreviewProgress, 3);
   const worldDropPosition = desktopDropPosition !== null
     ? desktopDropPosition
     : isPlayView() && playHasAim && playAimPosition !== null
@@ -374,7 +378,8 @@ function draw(now = performance.now()) {
     }
     drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY);
     if (dropX !== null && (!pending || (width > 425 && drawable.active))) {
-      const radius = drawable.radii[drawable.current_token] * scale;
+      const radius = drawable.radii[drawable.current_token] * scale *
+        (desktopDrop ? 1 : desktopPreviewScale);
       const tokenTop = isPlayView() && width <= 425
         ? 42.5
         : desktopDrop ? 52.33 : 52.5;
@@ -629,7 +634,7 @@ function drop() {
       duration: 100,
     };
     desktopDropAnimation = animation;
-    desktopPreviewHiddenUntil = animation.started + .50 * 1000;
+    desktopPreviewHiddenUntil = animation.started + .58 * 1000;
     if (desktopDropTimer) clearTimeout(desktopDropTimer);
     desktopDropTimer = setTimeout(() => {
       if (desktopDropAnimation !== animation) return;
