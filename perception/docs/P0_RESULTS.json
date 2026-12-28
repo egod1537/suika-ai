@@ -1,0 +1,743 @@
+{
+  "measurement_date": "2026-12-28",
+  "source": "mock",
+  "git": "049b243456d9d81df2cc1e0d7c82bb67612af3d2",
+  "host": "Windows 11 AMD64",
+  "torch": "2.8.0+cpu",
+  "run_manifest": {
+    "baseline": {
+      "comparison_sizes": [
+        [
+          144,
+          200
+        ],
+        [
+          216,
+          300
+        ]
+      ],
+      "frames": 4,
+      "loss": {
+        "heatmap": 1,
+        "offset": 1,
+        "omega": 0.25,
+        "quality": 0,
+        "radius": 0.5,
+        "ui": 1,
+        "velocity": 1
+      },
+      "max_objects": 128,
+      "size": [
+        72,
+        100
+      ],
+      "stride": 4,
+      "threshold": 0.35,
+      "ui_threshold": 0.65
+    },
+    "config": {
+      "accumulate": 2,
+      "batch": 4,
+      "dataset": "runtime/data/mock-compact",
+      "device": "cpu",
+      "epochs": 2,
+      "lr": 0.0003,
+      "model": "configs/model_baseline.yaml",
+      "output": "runtime/runs/mock-compact",
+      "patience": 5,
+      "preflight_samples": 32,
+      "preflight_steps": 24,
+      "save_steps": 4,
+      "seed": 41,
+      "size": [
+        72,
+        100
+      ],
+      "weight_decay": 0.0001
+    },
+    "device": "cpu",
+    "identity": {
+      "config_hash": "81957626ab921187ee55479ce6a4e6816f323eda4c29f3eae68e4e2d87d644a8",
+      "dataset_hash": "945cd49d662a1c3c1e41d4caf8d47f69f170596ef30f5b48c35f48a0eef32e45",
+      "lock_hash": "91b8f2dda283b0680bd8d3c25b8b4f5b36a7bb1a19913fad33d72dbcb99cfd09",
+      "profile": {
+        "board": [
+          0.0625,
+          0.1,
+          0.9375,
+          0.975
+        ],
+        "cooldown": 36,
+        "danger_y": null,
+        "height": 10.0,
+        "hz": 120,
+        "profile_id": "mock_shapes_v1",
+        "rotation_visible": false,
+        "spawnable": 4,
+        "type_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "types": 8,
+        "ui": [
+          [
+            0,
+            0,
+            0.25,
+            0.09
+          ],
+          [
+            0.25,
+            0,
+            0.5,
+            0.09
+          ],
+          [
+            0.5,
+            0,
+            0.75,
+            0.09
+          ],
+          [
+            0.75,
+            0,
+            1,
+            0.09
+          ]
+        ],
+        "viewport": [
+          144,
+          200
+        ],
+        "width": 7.2
+      },
+      "schema": "1"
+    },
+    "mps_cpu_fallback": "0",
+    "revision": "049b243456d9d81df2cc1e0d7c82bb67612af3d2",
+    "source": "mock",
+    "torch": "2.8.0+cpu",
+    "workers": 0
+  },
+  "preflight": {
+    "loss_after": 4.6663990914821625,
+    "loss_before": 12.049233198165894,
+    "samples": 32,
+    "steps": 24
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "step": 32,
+      "train": {
+        "heatmap": 1.4854320250451565,
+        "offset": 0.13187945299432613,
+        "radius": 0.6177996741607785,
+        "velocity": 0.06025209394283593,
+        "omega": 0.0,
+        "quality": 0.6183825056068599,
+        "ui": 4.203123554587364,
+        "total": 6.189586989581585,
+        "collisions": 0.0
+      },
+      "val": {
+        "heatmap": 1.6481567919254303,
+        "offset": 0.033857249887660146,
+        "radius": 0.35605955868959427,
+        "velocity": 0.022767103742808104,
+        "omega": 0.0,
+        "quality": 0.294163903221488,
+        "ui": 3.484254240989685,
+        "total": 5.367065072059631
+      },
+      "detection": {
+        "distance_threshold": 0.025,
+        "frames": 32,
+        "objects": 16,
+        "precision": 0.18181818181818182,
+        "recall": 0.375,
+        "f1": 0.24489795918367346,
+        "class_f1": {
+          "0": null,
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": 0.0,
+          "5": 0.375,
+          "6": null,
+          "7": 0.0
+        },
+        "group_recall": {
+          "small": null,
+          "large": 0.375,
+          "dense": null,
+          "occluded": null,
+          "post_merge": null
+        },
+        "errors": {
+          "center_normalized": {
+            "n": 12,
+            "mae": 0.012199476002423012,
+            "rmse": 0.013021296330622316
+          },
+          "center_px": {
+            "n": 12,
+            "mae": 1.0275533839116637,
+            "rmse": 1.085560274571346
+          },
+          "radius_m": {
+            "n": 6,
+            "mae": 0.13389845150775517,
+            "rmse": 0.14657877138715317
+          },
+          "radius_relative": {
+            "n": 6,
+            "mae": 0.2818914768584319,
+            "rmse": 0.30858688713084875
+          },
+          "velocity_xy_m_s": {
+            "n": 12,
+            "mae": 2.839458175225636,
+            "rmse": 3.5434296187259964
+          },
+          "cnn_velocity_xy_m_s": {
+            "n": 12,
+            "mae": 3.1756385764040638,
+            "rmse": 3.996188092387865
+          },
+          "tracking_velocity_xy_m_s": {
+            "n": 10,
+            "mae": 2.0297204554410744,
+            "rmse": 2.3603779956022306
+          }
+        },
+        "ui_accuracy": {
+          "current_type": 0.0,
+          "next_type": 0.0,
+          "score": 0.0,
+          "gameplay_state": 1.0
+        },
+        "ui_unknown": {
+          "current_type": 1.0,
+          "next_type": 1.0,
+          "score": 1.0,
+          "gameplay_state": 0.0
+        },
+        "state_confusion": {
+          "paused": {
+            "paused": 16
+          },
+          "game_over": {
+            "game_over": 16
+          }
+        },
+        "id_switches": 1,
+        "merge_track_failure_rate": null,
+        "low_confidence_rate": 0.5,
+        "ece": 0.4092618389563127
+      },
+      "samples_per_second": 58.03108808311158,
+      "wall_seconds": 5.030999999988126,
+      "rss": 417124352,
+      "device": "cpu",
+      "metal_driver": null
+    },
+    {
+      "epoch": 2,
+      "step": 64,
+      "train": {
+        "heatmap": 0.5749581516720355,
+        "offset": 0.04431907235994004,
+        "radius": 0.16657498863060027,
+        "velocity": 0.038829833167255856,
+        "omega": 0.0,
+        "quality": 0.44869032176211476,
+        "ui": 2.169413074851036,
+        "total": 2.9108076132833958,
+        "collisions": 0.0
+      },
+      "val": {
+        "heatmap": 1.160538673400879,
+        "offset": 0.01826790173072368,
+        "radius": 0.29157779738307,
+        "velocity": 0.02344397595152259,
+        "omega": 0.0,
+        "quality": 0.18853615410625935,
+        "ui": 3.003950834274292,
+        "total": 4.351990282535553
+      },
+      "detection": {
+        "distance_threshold": 0.025,
+        "frames": 32,
+        "objects": 16,
+        "precision": 0.35,
+        "recall": 0.4375,
+        "f1": 0.3888888888888889,
+        "class_f1": {
+          "0": null,
+          "1": null,
+          "2": 0.0,
+          "3": 0.0,
+          "4": null,
+          "5": 0.4375,
+          "6": null,
+          "7": 0.0
+        },
+        "group_recall": {
+          "small": null,
+          "large": 0.4375,
+          "dense": null,
+          "occluded": null,
+          "post_merge": null
+        },
+        "errors": {
+          "center_normalized": {
+            "n": 14,
+            "mae": 0.009423620142270597,
+            "rmse": 0.011880653152412294
+          },
+          "center_px": {
+            "n": 14,
+            "mae": 0.7994947521538988,
+            "rmse": 1.0173383439980042
+          },
+          "radius_m": {
+            "n": 7,
+            "mae": 0.21893589952012477,
+            "rmse": 0.31879149613380736
+          },
+          "radius_relative": {
+            "n": 7,
+            "mae": 0.46091768320026266,
+            "rmse": 0.6711399918606471
+          },
+          "velocity_xy_m_s": {
+            "n": 14,
+            "mae": 2.139815819624178,
+            "rmse": 2.6195750031721756
+          },
+          "cnn_velocity_xy_m_s": {
+            "n": 14,
+            "mae": 3.5727001951988435,
+            "rmse": 4.250147672685561
+          },
+          "tracking_velocity_xy_m_s": {
+            "n": 14,
+            "mae": 2.139815819624178,
+            "rmse": 2.6195750031721756
+          }
+        },
+        "ui_accuracy": {
+          "current_type": 0.0,
+          "next_type": 0.0,
+          "score": 0.0,
+          "gameplay_state": 1.0
+        },
+        "ui_unknown": {
+          "current_type": 1.0,
+          "next_type": 1.0,
+          "score": 1.0,
+          "gameplay_state": 0.0
+        },
+        "state_confusion": {
+          "paused": {
+            "paused": 16
+          },
+          "game_over": {
+            "game_over": 16
+          }
+        },
+        "id_switches": 0,
+        "merge_track_failure_rate": null,
+        "low_confidence_rate": 0.5,
+        "ece": 0.34481009244918825
+      },
+      "samples_per_second": 56.30085770848582,
+      "wall_seconds": 10.09399999998277,
+      "rss": 451940352,
+      "device": "cpu",
+      "metal_driver": null
+    }
+  ],
+  "test": {
+    "source": "mock",
+    "split": "test",
+    "dataset_hash": "945cd49d662a1c3c1e41d4caf8d47f69f170596ef30f5b48c35f48a0eef32e45",
+    "metrics": [
+      {
+        "distance_threshold": 0.01,
+        "frames": 32,
+        "objects": 48,
+        "precision": 0.48484848484848486,
+        "recall": 0.3333333333333333,
+        "f1": 0.3950617283950617,
+        "class_f1": {
+          "0": 0.0,
+          "1": null,
+          "2": 1.0,
+          "3": null,
+          "4": null,
+          "5": 0.0,
+          "6": 0.0,
+          "7": null
+        },
+        "group_recall": {
+          "small": 0.5,
+          "large": 0.0,
+          "dense": null,
+          "occluded": 0.0,
+          "post_merge": null
+        },
+        "errors": {
+          "center_normalized": {
+            "n": 32,
+            "mae": 0.0036146316880988055,
+            "rmse": 0.004544708084272984
+          },
+          "center_px": {
+            "n": 32,
+            "mae": 0.34794213864145757,
+            "rmse": 0.45117034497199976
+          },
+          "radius_m": {
+            "n": 16,
+            "mae": 0.12473688914965365,
+            "rmse": 0.12549090904400007
+          },
+          "radius_relative": {
+            "n": 16,
+            "mae": 0.4023770617730762,
+            "rmse": 0.4048093840129034
+          },
+          "velocity_xy_m_s": {
+            "n": 32,
+            "mae": 0.20559429394612974,
+            "rmse": 0.349941960665516
+          },
+          "cnn_velocity_xy_m_s": {
+            "n": 32,
+            "mae": 3.365152419846688,
+            "rmse": 3.426557813494561
+          },
+          "tracking_velocity_xy_m_s": {
+            "n": 32,
+            "mae": 0.20559429394612974,
+            "rmse": 0.349941960665516
+          }
+        },
+        "ui_accuracy": {
+          "current_type": 0.0,
+          "next_type": 0.5,
+          "score": 0.0,
+          "gameplay_state": 1.0
+        },
+        "ui_unknown": {
+          "current_type": 1.0,
+          "next_type": 0.5,
+          "score": 1.0,
+          "gameplay_state": 0.0
+        },
+        "state_confusion": {
+          "playing": {
+            "playing": 32
+          }
+        },
+        "id_switches": 0,
+        "merge_track_failure_rate": null,
+        "low_confidence_rate": 0.5,
+        "ece": 0.28300682161793567
+      },
+      {
+        "distance_threshold": 0.025,
+        "frames": 32,
+        "objects": 48,
+        "precision": 0.7878787878787878,
+        "recall": 0.5416666666666666,
+        "f1": 0.6419753086419753,
+        "class_f1": {
+          "0": 0.0,
+          "1": null,
+          "2": 1.0,
+          "3": null,
+          "4": null,
+          "5": 0.0,
+          "6": 0.625,
+          "7": null
+        },
+        "group_recall": {
+          "small": 0.5,
+          "large": 0.625,
+          "dense": null,
+          "occluded": 0.0,
+          "post_merge": null
+        },
+        "errors": {
+          "center_normalized": {
+            "n": 52,
+            "mae": 0.007293372085280207,
+            "rmse": 0.009804683568452797
+          },
+          "center_px": {
+            "n": 52,
+            "mae": 0.6576494520775231,
+            "rmse": 0.8882307073700462
+          },
+          "radius_m": {
+            "n": 26,
+            "mae": 0.22019097864388254,
+            "rmse": 0.25530478185746097
+          },
+          "radius_relative": {
+            "n": 26,
+            "mae": 0.518238947908721,
+            "rmse": 0.5462464712322854
+          },
+          "velocity_xy_m_s": {
+            "n": 52,
+            "mae": 0.6710511754318791,
+            "rmse": 1.3016722234078446
+          },
+          "cnn_velocity_xy_m_s": {
+            "n": 52,
+            "mae": 4.155536680770902,
+            "rmse": 4.564744465929225
+          },
+          "tracking_velocity_xy_m_s": {
+            "n": 50,
+            "mae": 0.5431825700038239,
+            "rmse": 0.9484899093101319
+          }
+        },
+        "ui_accuracy": {
+          "current_type": 0.0,
+          "next_type": 0.5,
+          "score": 0.0,
+          "gameplay_state": 1.0
+        },
+        "ui_unknown": {
+          "current_type": 1.0,
+          "next_type": 0.5,
+          "score": 1.0,
+          "gameplay_state": 0.0
+        },
+        "state_confusion": {
+          "playing": {
+            "playing": 32
+          }
+        },
+        "id_switches": 0,
+        "merge_track_failure_rate": null,
+        "low_confidence_rate": 0.5,
+        "ece": 0.16179470040581442
+      },
+      {
+        "distance_threshold": 0.05,
+        "frames": 32,
+        "objects": 48,
+        "precision": 0.9696969696969697,
+        "recall": 0.6666666666666666,
+        "f1": 0.7901234567901234,
+        "class_f1": {
+          "0": 0.0,
+          "1": null,
+          "2": 1.0,
+          "3": null,
+          "4": null,
+          "5": 0.0,
+          "6": 1.0,
+          "7": null
+        },
+        "group_recall": {
+          "small": 0.5,
+          "large": 1.0,
+          "dense": null,
+          "occluded": 1.0,
+          "post_merge": null
+        },
+        "errors": {
+          "center_normalized": {
+            "n": 64,
+            "mae": 0.009231154414243738,
+            "rmse": 0.01286069809562491
+          },
+          "center_px": {
+            "n": 64,
+            "mae": 0.8260105985161244,
+            "rmse": 1.1517458764882609
+          },
+          "radius_m": {
+            "n": 32,
+            "mae": 0.24322018711700258,
+            "rmse": 0.27622788235312773
+          },
+          "radius_relative": {
+            "n": 32,
+            "mae": 0.5424182337963037,
+            "rmse": 0.5705589556178552
+          },
+          "velocity_xy_m_s": {
+            "n": 64,
+            "mae": 0.7802308200809772,
+            "rmse": 1.3836314656583124
+          },
+          "cnn_velocity_xy_m_s": {
+            "n": 64,
+            "mae": 4.441689826382949,
+            "rmse": 4.922923994577742
+          },
+          "tracking_velocity_xy_m_s": {
+            "n": 62,
+            "mae": 0.6806329010147747,
+            "rmse": 1.131651173641242
+          }
+        },
+        "ui_accuracy": {
+          "current_type": 0.0,
+          "next_type": 0.5,
+          "score": 0.0,
+          "gameplay_state": 1.0
+        },
+        "ui_unknown": {
+          "current_type": 1.0,
+          "next_type": 0.5,
+          "score": 1.0,
+          "gameplay_state": 0.0
+        },
+        "state_confusion": {
+          "playing": {
+            "playing": 32
+          }
+        },
+        "id_switches": 0,
+        "merge_track_failure_rate": null,
+        "low_confidence_rate": 0.5,
+        "ece": 0.23634497505245786
+      }
+    ]
+  },
+  "compact_latency": {
+    "source": "mock",
+    "device": "cpu",
+    "batch": 1,
+    "samples": 30,
+    "capture_ms": null,
+    "input": "in-memory RGB",
+    "size": [
+      72,
+      100
+    ],
+    "ms": {
+      "preprocess": {
+        "p50": 0.8857999928295612,
+        "p95": 1.3029900088440625,
+        "p99": 1.7590179972467017
+      },
+      "forward": {
+        "p50": 5.7760000199778005,
+        "p95": 7.557730014377739,
+        "p99": 7.643278995528817
+      },
+      "decode": {
+        "p50": 0.4444499936653301,
+        "p95": 0.8187799918232478,
+        "p99": 1.0100349941058084
+      },
+      "tracking": {
+        "p50": 0.027400004910305142,
+        "p95": 0.05054000648669898,
+        "p99": 0.05719599517760799
+      },
+      "adapter": {
+        "p50": 0.0305499997921288,
+        "p95": 0.040365000313613564,
+        "p99": 0.04561198584269733
+      },
+      "total": {
+        "p50": 7.355350011494011,
+        "p95": 9.451254995656198,
+        "p99": 10.115402000665199
+      }
+    },
+    "fps": 136.20508121197773,
+    "parameters": 722094,
+    "peak_sampled_rss": 254099456,
+    "peak_sampled_metal_driver": null
+  },
+  "baseline_latency": {
+    "source": "mock",
+    "device": "cpu",
+    "batch": 1,
+    "samples": 30,
+    "capture_ms": null,
+    "input": "in-memory RGB",
+    "size": [
+      288,
+      400
+    ],
+    "ms": {
+      "preprocess": {
+        "p50": 9.905150000122376,
+        "p95": 11.961629995494148,
+        "p99": 12.57195700891316
+      },
+      "forward": {
+        "p50": 37.80064999591559,
+        "p95": 50.101305001589935,
+        "p99": 54.939848992216874
+      },
+      "decode": {
+        "p50": 2.113799986545928,
+        "p95": 3.7068450066726646,
+        "p99": 4.491465982282535
+      },
+      "tracking": {
+        "p50": 0.8308000105898827,
+        "p95": 1.4965350099373602,
+        "p99": 1.6393820114899427
+      },
+      "adapter": {
+        "p50": 0.10454999573994428,
+        "p95": 0.15261500520864496,
+        "p99": 0.16338200104655698
+      },
+      "total": {
+        "p50": 51.1393000051612,
+        "p95": 66.2865600141231,
+        "p99": 68.30966700566933
+      }
+    },
+    "fps": 18.771421711990413,
+    "parameters": 722094,
+    "peak_sampled_rss": 343355392,
+    "peak_sampled_metal_driver": null
+  },
+  "baseline_checkpoint": "single full-resolution batch probe on mock-shapes/1",
+  "storage_example": {
+    "frames": 8,
+    "size": [
+      800,
+      576,
+      3
+    ],
+    "repeats": 5,
+    "warm_os_cache": true,
+    "formats": {
+      "npz": {
+        "bytes": 11077350,
+        "write_ms_median": 6.570600002305582,
+        "read_ms_median": 5.42570001562126
+      },
+      "npz_compressed": {
+        "bytes": 50204,
+        "write_ms_median": 31.785500003024936,
+        "read_ms_median": 7.751500001177192
+      }
+    }
+  }
+}
