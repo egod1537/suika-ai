@@ -11,10 +11,12 @@ const fruits = [
 ];
 const targetAssetTypes = {
   ad: 0,
-  d0: 2,
   "0c": 1,
-  "13": 3,
-  "74": 6,
+  d0: 2,
+  "74": 3,
+  "13": 4,
+  "03": 5,
+  "66": 6,
 };
 
 await rm(root, {recursive: true, force: true});
@@ -132,6 +134,24 @@ async function record(browser, url, name) {
   const started = performance.now();
   const trace = [];
   const states = [];
+  const readReadyFruit = async () => {
+    const response = await browser.command("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `JSON.stringify((() => {
+        if (typeof cc !== "undefined") {
+          const gameFunction = cc.find("Canvas/gameManager")?._components
+            ?.find((component) => component.__classname__ === "GameFunction");
+          const fruit = gameFunction?.targetFruit;
+          return {
+            ready: Boolean(fruit),
+            type: fruit?.getComponent("fruitData")?.fruitNumber ?? null,
+          };
+        }
+        return {ready: Boolean(view?.active === false && view?.can_drop), type: view?.current_token ?? null};
+      })())`,
+    });
+    return JSON.parse(response.result?.result?.value ?? "null");
+  };
   for (const action of actions) {
     const wait = action.at_ms - (performance.now() - started);
     if (wait > 0) await sleep(wait);
@@ -139,12 +159,17 @@ async function record(browser, url, name) {
       type: "mouseMoved", x: action.x, y: action.y, button: "none",
     });
     await sleep(80);
+    const beforeInput = await readReadyFruit();
     await browser.command("Input.dispatchMouseEvent", {
       type: "mousePressed", x: action.x, y: action.y, button: "left", clickCount: 1,
     });
     await browser.command("Input.dispatchMouseEvent", {
       type: "mouseReleased", x: action.x, y: action.y, button: "left", clickCount: 1,
     });
+    const afterInput = await readReadyFruit();
+    const accepted = name === "target"
+      ? Boolean(beforeInput?.ready && !afterInput?.ready)
+      : null;
     trace.push({...action, sent_ms: Math.round(performance.now() - started)});
     const result = await browser.command("Runtime.evaluate", {
       returnByValue: true,
@@ -176,6 +201,11 @@ async function record(browser, url, name) {
       })()`,
     });
     const state = result.result?.result?.value ?? null;
+    if (state) {
+      state.accepted = accepted;
+      state.inputType = beforeInput?.type ?? null;
+      state.inputReady = Boolean(beforeInput?.ready);
+    }
     states.push(state);
     console.log(JSON.stringify({name, action: trace.at(-1).sent_ms, state}));
   }
@@ -195,18 +225,23 @@ async function record(browser, url, name) {
 // then replay its observed next-fruit stream in the local session so the pixel
 // comparison measures physics, layout, and rendering rather than two RNG draws.
 const targetRun = await record(target, "https://suikagame.com/", "target");
-const observedOpeningSequence = targetRun.states.map((state) => state?.nextType);
-const fallbackToken = observedOpeningSequence.findLast((type) => Number.isInteger(type)) ?? 0;
-const openingSequence = observedOpeningSequence.map((type) =>
-  Number.isInteger(type) ? type : fallbackToken);
+const acceptedTypes = targetRun.states
+  .filter((state) => state?.accepted && Number.isInteger(state.inputType))
+  .map((state) => state.inputType);
+if (acceptedTypes.length < 2) {
+  throw new Error(`could not observe accepted target drops: ${JSON.stringify(targetRun.states)}`);
+}
+// The simulator's first `next` value is token[0], and each subsequent turn
+// reads token[turn].  Feed the complete accepted stream so the local current
+// and next fruits have the same order as the target from the first drop.
+const observedOpeningSequence = acceptedTypes.slice();
+const fallbackToken = acceptedTypes.at(-1) ?? 0;
+const openingSequence = observedOpeningSequence.slice();
 while (openingSequence.length < actions.length) openingSequence.push(fallbackToken);
 if (openingSequence.length !== actions.length || openingSequence.some((type) => !Number.isInteger(type))) {
   throw new Error(`could not read target opening sequence: ${JSON.stringify(observedOpeningSequence)}`);
 }
-if (observedOpeningSequence.some((type) => !Number.isInteger(type))) {
-  console.log(JSON.stringify({warning: "target stopped exposing future tokens; padded the replay sequence", observed: observedOpeningSequence.length}));
-}
-console.log(JSON.stringify({openingSequence}));
+console.log(JSON.stringify({acceptedTypes, acceptedCount: acceptedTypes.length, openingSequence}));
 
 const localUrl = `http://127.0.0.1:8778/?opening_sequence=${openingSequence.join(",")}`;
 const localRun = await record(local, localUrl, "local");

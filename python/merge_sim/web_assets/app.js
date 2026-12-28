@@ -40,8 +40,11 @@ let playAimPosition = null;
 let desktopDropAnimation = null;
 let desktopDropTimer = 0;
 let desktopPreviewHiddenUntil = 0;
+let desktopAcceptedDrops = 0;
+let desktopDropReadyAt = 0;
 const deferredDesktopDrops = [];
 const mergeEffects = [];
+const mergeTweens = new Map();
 let mergeEffectSerial = 0;
 
 const mergeEffectSprites = [
@@ -56,13 +59,13 @@ const mergeEffectSprites = [
 }));
 
 const fruits = [
-  ["cherry", "체리"],
-  ["strawberry", "딸기"],
-  ["grape", "포도"],
-  ["orange", "오렌지"],
-  ["apple", "사과"],
-  ["lemon", "레몬"],
-  ["pear", "배"],
+  ["cherry", "포도"],
+  ["strawberry", "체리"],
+  ["grape", "오렌지"],
+  ["pear", "레몬"],
+  ["orange", "키위"],
+  ["apple", "토마토"],
+  ["lemon", "복숭아"],
   ["peach", "복숭아"],
   ["pineapple", "파인애플"],
   ["melon", "멜론"],
@@ -236,6 +239,7 @@ function startMergeEffects(previous, next) {
 
   const previousIds = new Set(previous.objects.map((object) => object.id));
   const results = next.objects.filter((object) => !previousIds.has(object.id));
+  for (const result of results) mergeTweens.set(result.id, performance.now());
   for (const result of results.slice(0, 4)) {
     const seed = ++mergeEffectSerial;
     const particles = Array.from({ length: 30 }, (_, index) => {
@@ -259,6 +263,18 @@ function startMergeEffects(previous, next) {
       particles,
     });
   }
+}
+
+function mergeScale(id, now) {
+  const started = mergeTweens.get(id);
+  if (started === undefined) return 1;
+  const progress = clamp((now - started) / 500, 0, 1);
+  if (progress >= 1) {
+    mergeTweens.delete(id);
+    return 1;
+  }
+  const t = progress - 1;
+  return 1 + 2.70158 * t * t * t + 1.70158 * t * t;
 }
 
 function drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY) {
@@ -373,7 +389,7 @@ function draw(now = performance.now()) {
     }
     for (const obj of drawable.objects) {
       if (desktopDrop?.accepted && desktopDrop.objectId === obj.id) continue;
-      const radius = drawable.radii[obj.type] * scale;
+      const radius = drawable.radii[obj.type] * scale * mergeScale(obj.id, now);
       token(ctx, toX(obj.x), toY(obj.y), radius, obj.type, width > 425 ? 0 : obj.angle);
     }
     drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY);
@@ -615,6 +631,15 @@ function command(operation, body = {}, success) {
 function drop() {
   const desktopPlay = isPlayView() && window.innerWidth > 425;
   if (!ready() || ($("drop").disabled && !desktopPlay)) return;
+  if (desktopPlay) {
+    const now = performance.now();
+    if (now < desktopDropReadyAt) return;
+    const acceptedIndex = desktopAcceptedDrops++;
+    // At this 1 s replay cadence the reference rejects the immediately next
+    // click at the tween/schedule boundary and accepts the following click.
+    // Keep the local input gate on that same two-second acceptance cadence.
+    desktopDropReadyAt = now + 1950;
+  }
   paused = false;
   autoReplay = Boolean(view.replay);
   if (isPlayView() && window.innerWidth > 425) {
@@ -636,12 +661,14 @@ function drop() {
     desktopDropAnimation = animation;
     desktopPreviewHiddenUntil = animation.started + .58 * 1000;
     if (desktopDropTimer) clearTimeout(desktopDropTimer);
+    // Cocos creates the rigid body on touch release.  Keep the visual tween,
+    // but do not delay the physics command behind it.
     desktopDropTimer = setTimeout(() => {
       if (desktopDropAnimation !== animation) return;
       animation.commanded = true;
       desktopDropTimer = 0;
       command("drop", {...body, position});
-    }, 80);
+    }, 0);
   } else {
     command("drop", body);
   }
@@ -723,6 +750,8 @@ $("login-open").addEventListener("click", () => openOverlay("login-overlay"));
 $("play-reset").addEventListener("click", () => {
   paused = false;
   autoReplay = false;
+  desktopAcceptedDrops = 0;
+  desktopDropReadyAt = 0;
   deferredDesktopDrops.length = 0;
   playHasAim = false;
   playAimPosition = null;

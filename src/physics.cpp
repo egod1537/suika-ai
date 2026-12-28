@@ -1,5 +1,6 @@
 #include "physics.hpp"
 
+#include <algorithm>
 #include <mutex>
 #include <stdexcept>
 
@@ -36,8 +37,10 @@ PhysicsWorld::PhysicsWorld(const SimulatorConfig& config) {
     const auto wall_def = b2DefaultBodyDef();
     const auto wall = b2CreateBody(world_, &wall_def);
     auto shape = b2DefaultShapeDef();
-    shape.material.friction = config.friction;
-    shape.material.restitution = config.restitution;
+    // Cocos' public board uses friction 0.2 and no bounce on its static
+    // frame. Fruit fixtures retain their configured material below.
+    shape.material.friction = config.public_opening_sequence ? 0.2f : config.friction;
+    shape.material.restitution = config.public_opening_sequence ? 0.0f : config.restitution;
 
     const float width = config.board_width;
     const float height = config.board_height;
@@ -64,12 +67,13 @@ PhysicsWorld::~PhysicsWorld() {
     b2DestroyWorld(world_);
 }
 
-Body PhysicsWorld::Spawn(const TokenConfig& token, const ObjectState& state, bool rotation, bool bullet) {
+Body PhysicsWorld::Spawn(const TokenConfig& token, const ObjectState& state, bool rotation, bool bullet,
+                         bool dynamic, float shape_scale) {
     auto def = b2DefaultBodyDef();
-    def.type = b2_dynamicBody;
+    def.type = dynamic ? b2_dynamicBody : b2_staticBody;
     def.position = {state.x, state.y};
     def.rotation = b2MakeRot(state.angle);
-    def.linearVelocity = {state.vx, state.vy};
+    if (dynamic) def.linearVelocity = {state.vx, state.vy};
     def.angularVelocity = rotation ? state.angular_velocity : 0;
     def.motionLocks.angularZ = !rotation;
     def.isBullet = bullet;
@@ -80,10 +84,22 @@ Body PhysicsWorld::Spawn(const TokenConfig& token, const ObjectState& state, boo
     shape.material.friction = token.friction;
     shape.material.restitution = token.restitution;
     shape.enableContactEvents = true;
-    const b2Circle circle{{0, 0}, token.radius};
+    const b2Circle circle{{0, 0}, std::max(0.001f, token.radius * shape_scale)};
     const auto circle_id = b2CreateCircleShape(body, &shape, &circle);
     Register(circle_id, state.id);
     return {body, circle_id};
+}
+
+void PhysicsWorld::SetRadius(Body body, float radius) {
+    auto circle = b2Shape_GetCircle(body.shape);
+    circle.radius = std::max(0.001f, radius);
+    b2Shape_SetCircle(body.shape, &circle);
+}
+
+void PhysicsWorld::Activate(Body body, float vx, float vy) {
+    b2Body_SetType(body.id, b2_dynamicBody);
+    b2Body_SetLinearVelocity(body.id, {vx, vy});
+    b2Body_SetAwake(body.id, true);
 }
 
 void PhysicsWorld::Destroy(Body body) {

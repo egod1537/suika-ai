@@ -25,6 +25,11 @@ struct Command {
 struct Entity {
     ObjectState state;
     detail::Body body;
+    uint64_t dynamic_tick{};
+    float activation_vx{}, activation_vy{};
+    uint64_t scale_start_tick{};
+    uint64_t scale_end_tick{};
+    float shape_scale{1.0f};
 };
 
 struct Game {
@@ -103,10 +108,36 @@ struct Simulator::Runtime {
         candidates.reserve(config.max_observed_objects);
     }
 
-    void Spawn(ObjectState state, const SimulatorConfig& config) {
+    void Spawn(ObjectState state, const SimulatorConfig& config, bool dynamic = true,
+               uint64_t dynamic_tick = 0, float shape_scale = 1.0f,
+               uint64_t scale_start_tick = 0, uint64_t scale_end_tick = 0) {
         state.id = game.next_entity++;
-        auto body = physics->Spawn(config.tokens[state.type], state, config.rotation, config.bullet_tokens);
-        game.entities.push_back({state, body});
+        auto body = physics->Spawn(config.tokens[state.type], state, config.rotation, config.bullet_tokens,
+                                   dynamic, shape_scale);
+        game.entities.push_back({state, body, dynamic ? 0 : dynamic_tick, state.vx, state.vy,
+                                 scale_start_tick, scale_end_tick, shape_scale});
+    }
+
+    static float BackOut(float progress) {
+        const float t = progress - 1.0f;
+        constexpr float c1 = 1.70158f;
+        constexpr float c3 = c1 + 1.0f;
+        return 1.0f + c3 * t * t * t + c1 * t * t;
+    }
+
+    void UpdateGrowingShapes(const SimulatorConfig& config, uint64_t tick) {
+        for (auto& entity : game.entities) {
+            if (!entity.scale_end_tick) continue;
+            const uint64_t duration = std::max<uint64_t>(1, entity.scale_end_tick - entity.scale_start_tick);
+            const float progress = std::clamp(
+                static_cast<float>(tick - entity.scale_start_tick) / static_cast<float>(duration), 0.0f, 1.0f);
+            const float scale = progress >= 1.0f ? 1.0f : BackOut(progress);
+            if (scale != entity.shape_scale) {
+                physics->SetRadius(entity.body, config.tokens[entity.state.type].radius * scale);
+                entity.shape_scale = scale;
+            }
+            if (tick >= entity.scale_end_tick) entity.scale_end_tick = 0;
+        }
     }
 
     void Destroy(uint64_t id) {
@@ -153,30 +184,6 @@ struct Simulator::Runtime {
                                     std::max(contact.first, contact.second));
         }
 
-        // Box2D reports begin events, but a body created inside an already
-        // occupied contact can miss that edge on the following tick. The
-        // public game merges fruits whenever their circles are touching, so
-        // keep a geometric fallback for same-type pairs that are already at
-        // the contact distance. This also preserves chain merges after a
-        // solver step where the contact event was recycled.
-        for (size_t i = 0; i < game.entities.size(); ++i) {
-            const auto& first = game.entities[i].state;
-            for (size_t j = i + 1; j < game.entities.size(); ++j) {
-                const auto& second = game.entities[j].state;
-                if (first.type != second.type) continue;
-                const bool maximum = static_cast<size_t>(first.type) + 1 == config.tokens.size();
-                if (maximum && config.maximum_type_rule == MaximumTypeRule::Keep) continue;
-                const float separation = config.tokens[first.type].radius + config.tokens[second.type].radius;
-                const float dx = first.x - second.x;
-                const float dy = first.y - second.y;
-                const float contact_slack = separation * 0.005f;
-                if (dx * dx + dy * dy > (separation + contact_slack) * (separation + contact_slack)) continue;
-                game.entities[i].state.has_contacted = true;
-                game.entities[j].state.has_contacted = true;
-                candidates.emplace_back(std::min(first.id, second.id),
-                                        std::max(first.id, second.id));
-            }
-        }
         std::sort(candidates.begin(), candidates.end());
     }
 
@@ -274,26 +281,47 @@ struct Simulator::Runtime {
             const bool create = static_cast<size_t>(type) + 1 < config.tokens.size();
             ObjectState result;
             if (create) {
-                const float mass_a = physics->Mass(a->body);
-                const float mass_b = physics->Mass(b->body);
-                const auto average = [mass_a, mass_b](float x, float y) {
-                    return (x * mass_a + y * mass_b) / (mass_a + mass_b);
-                };
                 result.type = static_cast<uint16_t>(type + 1);
-                result.x = average(a->state.x, b->state.x);
-                result.y = average(a->state.y, b->state.y);
-                result.vx = average(a->state.vx, b->state.vx);
-                result.vy = average(a->state.vy, b->state.vy);
-                result.has_contacted = true;
+                if (config.public_opening_sequence) {
+                    // Cocos creates the next level at the lower fruit's node
+                    // position, then gives it a small downward velocity while
+                    // the .5 s scale tween is running.  The callback only
+                    // enables its dynamic body after that tween completes.
+                    const auto& lower = a->state.y <= b->state.y ? a->state : b->state;
+                    result.x = lower.x;
+                    result.y = lower.y;
+                    result.vx = 0.0f;
+                    result.vy = -1.0f;
+                    result.has_contacted = false;
+                } else {
+                    const float mass_a = physics->Mass(a->body);
+                    const float mass_b = physics->Mass(b->body);
+                    const auto average = [mass_a, mass_b](float x, float y) {
+                        return (x * mass_a + y * mass_b) / (mass_a + mass_b);
+                    };
+                    result.x = average(a->state.x, b->state.x);
+                    result.y = average(a->state.y, b->state.y);
+                    result.vx = average(a->state.vx, b->state.vx);
+                    result.vy = average(a->state.vy, b->state.vy);
+                    result.has_contacted = true;
+                }
                 result.birth_tick = tick;
             }
             Destroy(first);
             Destroy(second);
             if (create) {
-                event.position_corrected = CorrectPlacement(result, config, true);
+                event.position_corrected = config.public_opening_sequence
+                    ? false : CorrectPlacement(result, config, true);
                 event.result_id = game.next_entity;
                 event.result_type = result.type;
-                Spawn(result, config);
+                // The reference keeps the result dynamic while its .5 s
+                // backOut node tween grows the collider with the rendered
+                // scale. Mirror that radius growth in the physics world.
+                const auto grow_end_tick = config.public_opening_sequence
+                    ? tick + config.Ticks(0.5f) : 0;
+                Spawn(result, config, true, 0,
+                      config.public_opening_sequence ? 0.001f : 1.0f,
+                      config.public_opening_sequence ? tick : 0, grow_end_tick);
                 if (event.position_corrected && config.debug_events) {
                     game.info.debug_events.push_back({tick, event.result_id, "merge_position_corrected"});
                 }
@@ -435,10 +463,10 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
     state.type = game.current;
     state.x = game.drop_x;
     state.y = config_.drop_height;
-    // The public game releases a fruit with a downward impulse.  In the
-    // simulator's 7.2-unit coordinate system the original -890 Cocos units/s
-    // is -8.9 units/s.
-    state.vy = initial_impulse ? -8.9f : 0.0f;
+    // The public game releases a fruit with a downward impulse.  Its Cocos
+    // rigid body starts at -800 px/s; the desktop board maps 100 Cocos pixels
+    // to one simulator unit, so the equivalent velocity is -8 units/s.
+    state.vy = initial_impulse ? -8.0f : 0.0f;
     state.birth_tick = game.info.total_physics_ticks;
     run_->Spawn(state, config_);
     if (config_.public_opening_sequence && config_.tokens.size() >= 11 &&
@@ -479,6 +507,13 @@ bool Simulator::AdvanceTick() {
     auto& game = run_->game;
     if (!game.active) throw std::logic_error("begin a decision before advancing physics");
     const auto tick = game.info.total_physics_ticks + 1;
+    run_->UpdateGrowingShapes(config_, tick);
+    for (auto& entity : game.entities) {
+        if (entity.dynamic_tick && tick >= entity.dynamic_tick) {
+            run_->physics->Activate(entity.body, entity.activation_vx, entity.activation_vy);
+            entity.dynamic_tick = 0;
+        }
+    }
     run_->physics->Step(config_.TimeStep(), config_.physics_substeps);
     if (run_->ReadPhysics(config_, tick)) {
         run_->Collect(config_, tick);
@@ -666,6 +701,12 @@ std::string Simulator::StateHash() const {
         hash.Integer(state.sleeping);
         hash.Integer(state.has_contacted);
         hash.Integer(state.birth_tick);
+        hash.Integer(entity.dynamic_tick);
+        hash.Float(entity.activation_vx);
+        hash.Float(entity.activation_vy);
+        hash.Integer(entity.scale_start_tick);
+        hash.Integer(entity.scale_end_tick);
+        hash.Float(entity.shape_scale);
     }
     return hash.Hex();
 }
