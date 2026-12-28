@@ -27,8 +27,11 @@ let autoReplay = false;
 let replayFile = "";
 let tickCredit = 0;
 let lastFrame = 0;
+let renderState = null;
+let renderStateAt = 0;
 let playHasAim = false;
 let playAimPosition = null;
+let playPreviewHiddenUntil = 0;
 const deferredDesktopDrops = [];
 
 const fruits = [
@@ -138,11 +141,28 @@ function geometry() {
     bottom: (height + view.board_height * scale) / 2 - 3 };
 }
 
-function draw() {
+function stateForRender(now = performance.now()) {
+  if (!renderState || !isPlayView() || window.innerWidth <= 425 || !renderState.active) {
+    return renderState ?? view;
+  }
+  const elapsed = clamp((now - renderStateAt) / 1000, 0, .045);
+  if (elapsed <= 0 || !renderState.objects.length) return renderState;
+  return {
+    ...renderState,
+    objects: renderState.objects.map((obj) => ({
+      ...obj,
+      x: obj.x + obj.vx * elapsed,
+      y: obj.y + obj.vy * elapsed - 4.5 * elapsed * elapsed,
+    })),
+  };
+}
+
+function draw(now = performance.now()) {
   if (!view || !board.clientWidth) return;
+  const drawable = stateForRender(now);
   const { width, height, scale, left, bottom } = geometry();
   if (scale <= 0) return;
-  const fieldWidth = view.board_width * scale;
+  const fieldWidth = drawable.board_width * scale;
   const ratio = Math.min(window.devicePixelRatio || 1, 2.5);
   if (board.width !== Math.round(width * ratio) || board.height !== Math.round(height * ratio)) {
     board.width = Math.round(width * ratio);
@@ -152,18 +172,20 @@ function draw() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  const fieldHeight = view.board_height * scale;
+  const fieldHeight = drawable.board_height * scale;
   const top = bottom - fieldHeight;
   const toX = (x) => left + x * scale;
   const toY = (y) => bottom - y * scale;
   const right = left + fieldWidth;
-  const action = view.replay ? view.replay.next_action : selected();
+  const action = drawable.replay ? drawable.replay.next_action : selected();
   const worldDropPosition = isPlayView() && playHasAim && playAimPosition !== null
     ? playAimPosition
-    : isPlayView() && !playHasAim && !view.replay
-      ? view.board_width / 2
-      : view.min_x + action * (view.max_x - view.min_x) / (view.action_bins - 1);
-  const previewAllowed = view.can_drop || (isPlayView() && width > 425 && view.active);
+    : isPlayView() && !playHasAim && !drawable.replay
+      ? drawable.board_width / 2
+      : drawable.min_x + action * (drawable.max_x - drawable.min_x) / (drawable.action_bins - 1);
+  const desktopPreviewSuppressed = isPlayView() && width > 425 && now < playPreviewHiddenUntil;
+  const previewAllowed = drawable.can_drop ||
+    (isPlayView() && width > 425 && drawable.active && !desktopPreviewSuppressed);
   const dropX = previewAllowed && action !== null
     ? toX(worldDropPosition)
     : null;
@@ -198,14 +220,14 @@ function draw() {
       ctx.fillStyle = floor;
       ctx.fill();
     }
-    for (const obj of view.objects) {
-      const radius = view.radii[obj.type] * scale * (width > 425 ? 1.02 : 1);
+    for (const obj of drawable.objects) {
+      const radius = drawable.radii[obj.type] * scale;
       token(ctx, toX(obj.x), toY(obj.y), radius, obj.type, width > 425 ? 0 : obj.angle);
     }
-    if (dropX !== null && (!pending || (width > 425 && view.active))) {
-      const radius = view.radii[view.current_token] * scale * (isPlayView() && width > 425 ? 1.02 : 1);
+    if (dropX !== null && (!pending || (width > 425 && drawable.active))) {
+      const radius = drawable.radii[drawable.current_token] * scale;
       const tokenTop = isPlayView() && width <= 425 ? 42.5 : 52.5;
-      token(ctx, dropX, Math.max(tokenTop, radius + 3), radius, view.current_token);
+      token(ctx, dropX, Math.max(tokenTop, radius + 3), radius, drawable.current_token);
     }
     return;
   }
@@ -222,18 +244,18 @@ function draw() {
   ctx.rect(left, top, fieldWidth, fieldHeight);
   ctx.save();
   ctx.clip();
-  const dangerY = toY(view.danger_line);
+  const dangerY = toY(drawable.danger_line);
   ctx.fillStyle = "rgba(255, 121, 127, .06)";
   ctx.fillRect(left, top, fieldWidth, Math.max(0, dangerY - top));
   ctx.beginPath();
   ctx.strokeStyle = "rgba(154, 176, 223, .16)";
   ctx.lineWidth = 1;
-  const yInterval = Math.max(1, Math.ceil(view.board_height / 10));
-  const xInterval = Math.max(1, Math.ceil(view.board_width / 9));
-  for (let y = yInterval; y < view.board_height; y += yInterval) {
+  const yInterval = Math.max(1, Math.ceil(drawable.board_height / 10));
+  const xInterval = Math.max(1, Math.ceil(drawable.board_width / 9));
+  for (let y = yInterval; y < drawable.board_height; y += yInterval) {
     ctx.moveTo(left, toY(y)); ctx.lineTo(right, toY(y));
   }
-  for (let x = xInterval; x < view.board_width; x += xInterval) {
+  for (let x = xInterval; x < drawable.board_width; x += xInterval) {
     ctx.moveTo(toX(x), top); ctx.lineTo(toX(x), bottom);
   }
   ctx.stroke();
@@ -246,30 +268,30 @@ function draw() {
   ctx.setLineDash([]);
 
   if (dropX !== null) {
-    const dropY = toY(view.drop_height);
+    const dropY = toY(drawable.drop_height);
     ctx.beginPath();
     ctx.strokeStyle = "rgba(197, 212, 248, .55)";
     ctx.setLineDash([3, 6]);
     ctx.moveTo(dropX, dropY); ctx.lineTo(dropX, bottom);
     ctx.stroke();
     ctx.setLineDash([]);
-    const radius = Math.max(2, view.radii[view.current_token] * scale);
+    const radius = Math.max(2, drawable.radii[drawable.current_token] * scale);
     ctx.save();
     ctx.globalAlpha = .7;
-    drawFruit(ctx, dropX, dropY, radius, view.current_token);
+    drawFruit(ctx, dropX, dropY, radius, drawable.current_token);
     ctx.restore();
     ctx.beginPath();
     ctx.arc(dropX, dropY, radius, 0, 2 * Math.PI);
     ctx.fillStyle = "rgba(205, 214, 245, .16)";
     ctx.fill();
-    ctx.strokeStyle = color(view.current_token);
+    ctx.strokeStyle = color(drawable.current_token);
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
-  for (const obj of view.objects) {
+  for (const obj of drawable.objects) {
     const x = toX(obj.x), y = toY(obj.y);
-    token(ctx, x, y, view.radii[obj.type] * scale, obj.type, obj.angle);
+    token(ctx, x, y, drawable.radii[obj.type] * scale, obj.type, obj.angle);
     if ($("velocity").checked && Math.hypot(obj.vx, obj.vy) > .08) {
       const tx = toX(obj.x + obj.vx * .16), ty = toY(obj.y + obj.vy * .16);
       const angle = Math.atan2(ty - y, tx - x);
@@ -285,7 +307,7 @@ function draw() {
     }
   }
   if ($("contacts").checked) {
-    for (const collision of view.contacts.slice(-40)) {
+    for (const collision of drawable.contacts.slice(-40)) {
       ctx.beginPath();
       ctx.arc(toX(collision.x), toY(collision.y), 3, 0, 2 * Math.PI);
       ctx.strokeStyle = "#fff1a0";
@@ -304,9 +326,9 @@ function draw() {
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.fillStyle = "#a3b3d3";
-  for (let y = 0; y <= view.board_height; y += 2 * yInterval) ctx.fillText(String(y), left - 9, toY(y));
+  for (let y = 0; y <= drawable.board_height; y += 2 * yInterval) ctx.fillText(String(y), left - 9, toY(y));
   ctx.textAlign = "center";
-  for (let x = 0; x <= view.board_width; x += 2 * xInterval) ctx.fillText(String(x), toX(x), bottom + 15);
+  for (let x = 0; x <= drawable.board_width; x += 2 * xInterval) ctx.fillText(String(x), toX(x), bottom + 15);
   ctx.textAlign = "right";
   ctx.fillStyle = "#f5a3ad";
   ctx.fillText("위험선", right - 8, Math.max(top + 8, dangerY - 8));
@@ -382,6 +404,8 @@ function update() {
 
 function accept(state) {
   view = state;
+  renderState = state;
+  renderStateAt = performance.now();
   if (replayFinished() || view.termination_reason) autoReplay = false;
   if (view.replay) {
     const progress = view.replay.index + " / " + view.replay.total + " 결정";
@@ -436,7 +460,8 @@ function drop() {
   if (isPlayView() && playHasAim && playAimPosition !== null) {
     body.position = clamp(playAimPosition, view.min_x, view.max_x);
   }
-  const desktopInputDelay = desktopPlay ? 40 : 0;
+  if (desktopPlay) playPreviewHiddenUntil = performance.now() + 500;
+  const desktopInputDelay = 0;
   if (desktopInputDelay) setTimeout(() => command("drop", body), desktopInputDelay);
   else command("drop", body);
   if (isPlayView()) {
@@ -484,6 +509,7 @@ function animate(now) {
     tickCredit = 0;
     if (autoReplay && !pending) command("drop");
   }
+  draw(now);
   requestAnimationFrame(animate);
 }
 
@@ -542,7 +568,6 @@ $("step").addEventListener("click", () => manualStep("step"));
 $("action").addEventListener("input", update);
 $("contacts").addEventListener("change", draw);
 $("velocity").addEventListener("change", draw);
-board.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") aim(event); });
 board.addEventListener("pointerdown", aim);
 board.addEventListener("click", (event) => {
   if (!isPlayView()) return;

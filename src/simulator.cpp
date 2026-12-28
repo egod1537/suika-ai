@@ -416,15 +416,16 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
     state.vy = initial_impulse ? -8.9f : 0.0f;
     state.birth_tick = game.info.total_physics_ticks;
     run_->Spawn(state, config_);
-    game.current = game.next;
-    if (config_.public_opening_sequence && config_.tokens.size() >= 11) {
-        if (!config_.public_opening_tokens.empty() &&
-            game.info.turn < config_.public_opening_tokens.size()) {
-            // The injected sequence records the fruit shown as NEXT after
-            // each target drop.  The previous NEXT is already the new
-            // current fruit, so advance only the future slot here.
-            game.next = config_.public_opening_tokens[game.info.turn];
-        } else {
+    if (config_.public_opening_sequence && config_.tokens.size() >= 11 &&
+        !config_.public_opening_tokens.empty() &&
+        game.info.turn < config_.public_opening_tokens.size()) {
+        // The observed target line is one slot ahead of the just-spawned
+        // fruit. Keep the internal drop order aligned to that future slot.
+        game.current = game.next;
+        game.next = config_.public_opening_tokens[game.info.turn];
+    } else {
+        game.current = game.next;
+        if (config_.public_opening_sequence && config_.tokens.size() >= 11) {
             // Keep a useful default for the normal local game when no target
             // trace has been injected yet.
             switch (game.info.turn) {
@@ -441,8 +442,9 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
                 default: game.next = Draw(game, config_.spawn_distribution); break;
             }
         }
-    } else {
-        game.next = Draw(game, config_.spawn_distribution);
+        else {
+            game.next = Draw(game, config_.spawn_distribution);
+        }
     }
     game.cooldown = run_->minimum_interval;
     game.active = true;
@@ -585,7 +587,9 @@ RenderState Simulator::GetRenderState() const {
     state.next_token = game.next;
     state.score = game.info.score;
     state.turn = game.info.turn;
-    state.can_drop = !IsFinished() && !DecisionActive();
+    const bool settled = game.cooldown == 0 && game.stable >= run_->settlement;
+    state.can_drop = !IsFinished() && (!DecisionActive() ||
+        (config_.public_opening_sequence && settled));
     state.termination_reason = game.info.termination_reason;
     return state;
 }

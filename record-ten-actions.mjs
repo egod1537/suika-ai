@@ -89,17 +89,28 @@ async function setup(browser, url) {
       document.documentElement.scrollTop=0;
       document.body.scrollTop=0;
       window.scrollTo(0, 0);
-      document.querySelectorAll('audio,video').forEach((media) => {
-        media.muted = true;
-        media.volume = 0;
-        media.pause();
-      });
-      if (typeof cc !== 'undefined' && cc.audioEngine) {
-        cc.audioEngine.stopAll?.();
-        cc.audioEngine.setMusicVolume?.(0);
-        cc.audioEngine.setEffectsVolume?.(0);
-        cc.audioEngine.setVolume?.(0);
-      }
+      const mute = () => {
+        document.querySelectorAll('audio,video').forEach((media) => {
+          media.muted = true;
+          media.volume = 0;
+          media.pause();
+        });
+        if (typeof cc !== 'undefined' && cc.audioEngine) {
+          const engine = cc.audioEngine;
+          engine.stopAll?.();
+          engine.setMusicVolume?.(0);
+          engine.setEffectsVolume?.(0);
+          engine.setVolume?.(0);
+          if (!engine.__codexAudioMuted) {
+            engine.__codexAudioMuted = true;
+            engine.playEffect = () => null;
+            engine.playMusic = () => null;
+          }
+        }
+      };
+      clearInterval(window.__codexMuteTimer);
+      mute();
+      window.__codexMuteTimer = setInterval(mute, 50);
     })()`,
   });
 }
