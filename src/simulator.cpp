@@ -342,6 +342,12 @@ void Simulator::ResetState(uint64_t seed) {
     run_ = std::move(runtime);
 }
 
+void Simulator::SetPublicOpeningTokens(std::vector<uint16_t> tokens) {
+    config_.public_opening_tokens = std::move(tokens);
+    config_.Validate();
+    config_hash_ = config_.Hash();
+}
+
 Observation Simulator::Reset(uint64_t seed) {
     ResetState(seed);
     return Observe();
@@ -401,20 +407,25 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
     run_->Spawn(state, config_);
     game.current = game.next;
     if (config_.public_opening_sequence && config_.tokens.size() >= 11) {
-        // Match the public game's observed opening sequence for the desktop
-        // comparison trace before it switches to its random stream.
-        switch (game.info.turn) {
-            case 1: game.next = 0; break;
-            case 2: game.next = 0; break;
-            case 3: game.next = 2; break;
-            case 4: game.next = 1; break;
-            case 5: game.next = 6; break;
-            case 6: game.next = 6; break;
-            case 7: game.next = 3; break;
-            case 8: game.next = 6; break;
-            case 9: game.next = 1; break;
-            case 10: game.next = 3; break;
-            default: game.next = Draw(game, config_.spawn_distribution); break;
+        if (!config_.public_opening_tokens.empty() &&
+            game.info.turn <= config_.public_opening_tokens.size()) {
+            game.next = config_.public_opening_tokens[game.info.turn - 1];
+        } else {
+            // Keep a useful default for the normal local game when no target
+            // trace has been injected yet.
+            switch (game.info.turn) {
+                case 1: game.next = 0; break;
+                case 2: game.next = 0; break;
+                case 3: game.next = 2; break;
+                case 4: game.next = 1; break;
+                case 5: game.next = 6; break;
+                case 6: game.next = 6; break;
+                case 7: game.next = 3; break;
+                case 8: game.next = 6; break;
+                case 9: game.next = 1; break;
+                case 10: game.next = 3; break;
+                default: game.next = Draw(game, config_.spawn_distribution); break;
+            }
         }
     } else {
         game.next = Draw(game, config_.spawn_distribution);

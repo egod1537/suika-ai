@@ -129,6 +129,7 @@ public:
     void RestoreSnapshot(const Snapshot& snapshot);
     std::unique_ptr<Simulator> Clone(SnapshotMode mode = SnapshotMode::Exact) const;
     void ReseedFuture(uint64_t seed);
+    void SetPublicOpeningTokens(std::vector<uint16_t> tokens);
     std::vector<uint8_t> GetLegalActions() const;
     bool IsTerminated() const;
     bool IsTruncated() const;

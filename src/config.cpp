@@ -75,6 +75,14 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
                                 token.value("friction", c.friction),
                                 token.value("restitution", c.restitution)});
         }
+        if (j.contains("public_opening_tokens")) {
+            Require(j.at("public_opening_tokens").is_array(), "public_opening_tokens");
+            for (const auto& token : j.at("public_opening_tokens")) {
+                const auto value = ReadUnsigned(token, "public_opening_tokens");
+                Require(value < c.tokens.size(), "public_opening_tokens");
+                c.public_opening_tokens.push_back(static_cast<uint16_t>(value));
+            }
+        }
         c.spawn_distribution = j.at("spawn_distribution").get<std::vector<double>>();
         c.action_bins = read_uint("action_bins");
         c.drop_epsilon = read_float("drop_epsilon");
@@ -130,6 +138,10 @@ void SimulatorConfig::Validate() const {
         Require(InRange(token.density, 0.0001, 10000) && InRange(token.friction, 0, 10) &&
                 InRange(token.restitution, 0, 1), "token material");
     }
+    Require(public_opening_tokens.size() <= max_episode_turns, "public_opening_tokens");
+    for (const auto token : public_opening_tokens) {
+        Require(token < tokens.size(), "public_opening_tokens");
+    }
     Require(!spawn_distribution.empty() && spawn_distribution.size() <= tokens.size(), "spawn types");
     double probability_sum = 0;
     for (size_t i = 0; i < spawn_distribution.size(); ++i) {
@@ -177,7 +189,7 @@ std::string SimulatorConfig::Hash() const {
     const Json data = {board_width, board_height, drop_height, danger_line, gravity, physics_hz,
         physics_substeps, contact_hertz, contact_damping_ratio, contact_push_speed,
         contact_recycle_distance, bullet_tokens,
-        friction, restitution, rotation, sleeping, token_data, spawn_distribution,
+        friction, restitution, rotation, sleeping, token_data, public_opening_tokens, spawn_distribution,
         action_bins, drop_epsilon, minimum_drop_interval, settlement_time, linear_velocity_threshold,
         angular_velocity_threshold, max_decision_duration, danger_line_timeout, free_fall_timeout,
         out_of_bounds_margin, max_episode_turns, max_observed_objects, velocity_reference,

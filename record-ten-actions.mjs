@@ -5,12 +5,26 @@ const dirs = {
   target: `${root}/target-frames`,
   local: `${root}/local-frames`,
 };
+const fruits = [
+  "cherry", "grape", "strawberry", "orange", "apple", "lemon", "pear",
+  "peach", "pineapple", "melon", "watermelon",
+];
+const targetAssetTypes = {
+  ad: 0,
+  d0: 1,
+  "0c": 2,
+  "13": 3,
+  "74": 6,
+};
+
 await rm(root, {recursive: true, force: true});
 await Promise.all(Object.values(dirs).map((dir) => mkdir(dir, {recursive: true})));
 
 async function findPage(port, url) {
   const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const page = pages.find((item) => item.type === "page" && item.url === url);
+  const candidates = pages.filter((item) => item.type === "page" &&
+    (item.url === url || item.url.startsWith(url)));
+  const page = candidates.at(-1);
   if (!page) throw new Error(`page not found on ${port}: ${url}`);
   return page;
 }
@@ -40,50 +54,7 @@ async function connect(page) {
   return {ws, command};
 }
 
-const target = await connect(await findPage(9224, "https://suikagame.com/"));
-const local = await connect(await findPage(9223, "http://127.0.0.1:8778/"));
-const browsers = [target, local];
-const captures = {target: [], local: []};
-const names = new Map([[target, "target"], [local, "local"]]);
-
-for (const browser of browsers) {
-  await browser.command("Page.enable");
-  await browser.command("Runtime.enable");
-  await browser.command("Emulation.setDeviceMetricsOverride", {width: 576, height: 800, deviceScaleFactor: 1, mobile: false});
-  await browser.command("Emulation.setScrollbarsHidden", {hidden: true});
-  await browser.command("Page.navigate", {url: browser === target ? "https://suikagame.com/" : "http://127.0.0.1:8778/"});
-}
-await new Promise((resolve) => setTimeout(resolve, 4500));
-for (const browser of browsers) {
-  await browser.command("Runtime.evaluate", {expression: "document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden'; document.documentElement.scrollTop=0; document.body.scrollTop=0; window.scrollTo(0, 0)"});
-}
-
-for (const browser of browsers) {
-  const name = names.get(browser);
-  browser.ws.addEventListener("message", (event) => {
-    const message = JSON.parse(event.data);
-    if (message.method !== "Page.screencastFrame") return;
-    captures[name].push({
-      timestamp: message.params.metadata.timestamp ?? null,
-      data: message.params.data,
-    });
-    browser.command("Page.screencastFrameAck", {sessionId: message.params.sessionId});
-  });
-  await browser.command("Page.startScreencast", {
-    format: "png",
-    quality: 100,
-    maxWidth: 576,
-    maxHeight: 800,
-    everyNthFrame: 1,
-  });
-}
-
 async function sleep(ms) { await new Promise((resolve) => setTimeout(resolve, ms)); }
-async function dispatch(type, x, y, button = "none") {
-  await Promise.all(browsers.map((browser) => browser.command("Input.dispatchMouseEvent", {
-    type, x, y, button, clickCount: 1,
-  })));
-}
 
 const actions = [
   {at_ms: 800, x: 110, y: 250},
@@ -97,20 +68,65 @@ const actions = [
   {at_ms: 16800, x: 390, y: 250},
   {at_ms: 18800, x: 140, y: 250},
 ];
-const started = performance.now();
-for (const action of actions) {
-  const wait = action.at_ms - (performance.now() - started);
-  if (wait > 0) await sleep(wait);
-  await dispatch("mouseMoved", action.x, action.y);
-  await sleep(80);
-  await dispatch("mousePressed", action.x, action.y, "left");
-  await dispatch("mouseReleased", action.x, action.y, "left");
-  action.sent_ms = Math.round(performance.now() - started);
-  const states = await Promise.all(browsers.map(async (browser) => {
+
+const target = await connect(await findPage(9224, "https://suikagame.com/"));
+const local = await connect(await findPage(9223, "http://127.0.0.1:8778/"));
+
+async function setup(browser, url) {
+  await browser.command("Page.bringToFront");
+  await browser.command("Page.enable");
+  await browser.command("Runtime.enable");
+  await browser.command("Emulation.setDeviceMetricsOverride", {
+    width: 576, height: 800, deviceScaleFactor: 1, mobile: false,
+  });
+  await browser.command("Emulation.setScrollbarsHidden", {hidden: true});
+  await browser.command("Page.navigate", {url});
+  await sleep(4500);
+  await browser.command("Runtime.evaluate", {
+    expression: "document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden'; document.documentElement.scrollTop=0; document.body.scrollTop=0; window.scrollTo(0, 0)",
+  });
+}
+
+async function record(browser, url, name) {
+  await setup(browser, url);
+  const frames = [];
+  const onMessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.method !== "Page.screencastFrame") return;
+    frames.push({timestamp: message.params.metadata.timestamp ?? null, data: message.params.data});
+    browser.command("Page.screencastFrameAck", {sessionId: message.params.sessionId});
+  };
+  browser.ws.addEventListener("message", onMessage);
+  await browser.command("Page.startScreencast", {
+    format: "png", quality: 100, maxWidth: 576, maxHeight: 800, everyNthFrame: 1,
+  });
+
+  const started = performance.now();
+  const trace = [];
+  const states = [];
+  for (const action of actions) {
+    const wait = action.at_ms - (performance.now() - started);
+    if (wait > 0) await sleep(wait);
+    await browser.command("Input.dispatchMouseEvent", {
+      type: "mouseMoved", x: action.x, y: action.y, button: "none",
+    });
+    await sleep(80);
+    await browser.command("Input.dispatchMouseEvent", {
+      type: "mousePressed", x: action.x, y: action.y, button: "left", clickCount: 1,
+    });
+    await browser.command("Input.dispatchMouseEvent", {
+      type: "mouseReleased", x: action.x, y: action.y, button: "left", clickCount: 1,
+    });
+    trace.push({...action, sent_ms: Math.round(performance.now() - started)});
     const result = await browser.command("Runtime.evaluate", {
       returnByValue: true,
       expression: `(() => {
         const nextImage = document.querySelector("#NextFruits img, .next-item img");
+        const files = ${JSON.stringify(fruits)};
+        const nextSrc = nextImage?.src ?? null;
+        const assetTypes = ${JSON.stringify(targetAssetTypes)};
+        const assetCode = nextSrc?.match(/raw-assets\\/([0-9a-f]{2})\\//)?.[1];
+        const nextType = assetCode in assetTypes ? assetTypes[assetCode] : null;
         const line = typeof cc === "undefined" ? [] : cc.find("Canvas")
           .getComponentsInChildren(cc.Sprite)
           .filter((sprite) => sprite.node?.parent?.name === "lineNode")
@@ -120,28 +136,62 @@ for (const action of actions) {
           active:document.body.dataset.simActive,
           current:document.body.dataset.simCurrent,
           next:document.body.dataset.simNext,
-          nextSrc:nextImage?.src ?? null,
+          nextSrc,
+          nextType,
           line,
         };
       })()`,
     });
-    return result.result?.result?.value ?? null;
-  }));
-  console.log(JSON.stringify({action: actions.length && action.sent_ms, target: states[0], local: states[1]}));
+    const state = result.result?.result?.value ?? null;
+    states.push(state);
+    console.log(JSON.stringify({name, action: trace.at(-1).sent_ms, state}));
+  }
+  await sleep(2800);
+  await browser.command("Page.stopScreencast");
+  await sleep(100);
+  browser.ws.removeEventListener("message", onMessage);
+  const firstTimestamp = frames.find(({timestamp}) => timestamp !== null)?.timestamp ?? 0;
+  return {
+    trace,
+    states,
+    frames: frames.map(({timestamp, data}) => ({timestamp: timestamp === null ? null : timestamp - firstTimestamp, data})),
+  };
 }
-await sleep(2800);
 
-for (const browser of browsers) await browser.command("Page.stopScreencast");
-for (const [name, frames] of Object.entries(captures)) {
-  await Promise.all(frames.map((frame, index) => writeFile(
+// The public game chooses future fruits randomly. Capture one real target run,
+// then replay its observed next-fruit stream in the local session so the pixel
+// comparison measures physics, layout, and rendering rather than two RNG draws.
+const targetRun = await record(target, "https://suikagame.com/", "target");
+const openingSequence = targetRun.states.map((state) => state?.nextType);
+if (openingSequence.length !== actions.length || openingSequence.some((type) => !Number.isInteger(type))) {
+  throw new Error(`could not read target opening sequence: ${JSON.stringify(openingSequence)}`);
+}
+console.log(JSON.stringify({openingSequence}));
+
+const localUrl = `http://127.0.0.1:8778/?opening_sequence=${openingSequence.join(",")}`;
+const localRun = await record(local, localUrl, "local");
+
+for (const [name, run] of Object.entries({target: targetRun, local: localRun})) {
+  await Promise.all(run.frames.map(({data}, index) => writeFile(
     `${dirs[name]}/frame-${String(index).padStart(5, "0")}.png`,
-    Buffer.from(frame.data, "base64"),
+    Buffer.from(data, "base64"),
   )));
 }
 await writeFile(`${root}/input-trace.json`, JSON.stringify({
   viewport: {width: 576, height: 800, deviceScaleFactor: 1},
-  actions,
-  frames: Object.fromEntries(Object.entries(captures).map(([name, frames]) => [name, frames.map(({timestamp}) => ({timestamp}))])),
+  actions: targetRun.trace,
+  openingSequence,
+  frames: {
+    target: targetRun.frames.map(({timestamp}) => ({timestamp})),
+    local: localRun.frames.map(({timestamp}) => ({timestamp})),
+  },
 }, null, 2));
-for (const browser of browsers) browser.ws.close();
-console.log(JSON.stringify({actions: actions.length, targetFrames: captures.target.length, localFrames: captures.local.length, root}));
+target.ws.close();
+local.ws.close();
+console.log(JSON.stringify({
+  actions: actions.length,
+  openingSequence,
+  targetFrames: targetRun.frames.length,
+  localFrames: localRun.frames.length,
+  root,
+}));

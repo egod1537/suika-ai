@@ -23,6 +23,7 @@ struct SimulatorConfig {
     float friction{}, restitution{};
     bool rotation{}, sleeping{}, bullet_tokens{}, debug_events{}, public_opening_sequence{};
     std::vector<TokenConfig> tokens;
+    std::vector<uint16_t> public_opening_tokens;
     std::vector<double> spawn_distribution;
     uint32_t action_bins{}, max_episode_turns{}, max_observed_objects{};
     double minimum_drop_interval{}, settlement_time{}, max_decision_duration{};

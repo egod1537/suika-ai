@@ -40,9 +40,15 @@ def read_seed(value):
 
 
 class WebSession:
-    def __init__(self, config, seed):
+    def __init__(self, config, seed, opening_sequence=None):
         self.config = config
-        self.env = Simulator(config, debug_events=True)
+        if opening_sequence is None:
+            opening_sequence = []
+        if (not isinstance(opening_sequence, list) or len(opening_sequence) > 10000 or
+                any(type(token) is not int or token < 0 or token >= 11 for token in opening_sequence)):
+            raise ClientError("opening_sequence은 0~10 사이 정수 배열이어야 합니다.")
+        self.opening_sequence = tuple(opening_sequence)
+        self.env = self._new_env()
         self.seed = seed
         self.env.reset(seed)
         self.rows = None
@@ -51,9 +57,15 @@ class WebSession:
         self.recording = []
         self.action = None
 
+    def _new_env(self):
+        env = Simulator(self.config, debug_events=True)
+        if self.opening_sequence:
+            env.set_public_opening_tokens(list(self.opening_sequence))
+        return env
+
     def reset(self, seed):
         if self.rows is not None:
-            self.env = Simulator(self.config, debug_events=True)
+            self.env = self._new_env()
         self.rows = None
         self.seed = seed
         self.rewind()
@@ -66,14 +78,14 @@ class WebSession:
         self.action = None
 
     def load(self, text):
-        env = Simulator(self.config)
+        env = self._new_env()
         lines = text.removeprefix("\ufeff").splitlines()
         try:
             seed, rows = parse(lines, env)
         except ValueError as error:
             if str(error) != "incompatible replay config_hash":
                 raise
-            env = Simulator(self.config, debug_events=True)
+            env = self._new_env()
             seed, rows = parse(lines, env)
         env.reset(seed)
         self.env, self.seed, self.rows = env, seed, rows
@@ -235,7 +247,7 @@ class WebServer(ThreadingHTTPServer):
                 if len(self.sessions) >= MAX_SESSIONS:
                     self.sessions.popitem(last=False)
                 session_id = secrets.token_urlsafe(18)
-                session = WebSession(self.config, self.seed)
+                session = WebSession(self.config, self.seed, payload.get("opening_sequence"))
                 self.sessions[session_id] = session
                 return {"session": session_id, "state": session.state()}
             if session_id not in self.sessions:

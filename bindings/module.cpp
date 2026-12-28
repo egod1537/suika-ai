@@ -197,6 +197,7 @@ PYBIND11_MODULE(_core, module) {
         .def("clone", [](const sim::Simulator& env, const std::string& mode) { return env.Clone(Mode(mode)); },
              "mode"_a="exact")
         .def("reseed_future", &sim::Simulator::ReseedFuture, "seed"_a)
+        .def("set_public_opening_tokens", &sim::Simulator::SetPublicOpeningTokens, "tokens"_a)
         .def("is_finished", &sim::Simulator::IsFinished)
         .def("is_terminated", &sim::Simulator::IsTerminated)
         .def("is_truncated", &sim::Simulator::IsTruncated)

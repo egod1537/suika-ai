@@ -598,7 +598,16 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
-post("/api/session", {}).then(({ session: id, state }) => {
+function openingSequenceFromUrl() {
+  const value = new URLSearchParams(window.location.search).get("opening_sequence");
+  if (!value) return null;
+  const sequence = value.split(",").map(Number);
+  return sequence.length && sequence.every((token) => Number.isInteger(token) && token >= 0 && token <= 10)
+    ? sequence : null;
+}
+
+const openingSequence = openingSequenceFromUrl();
+post("/api/session", openingSequence ? { opening_sequence: openingSequence } : {}).then(({ session: id, state }) => {
   session = id;
   $("seed").value = state.seed;
   $("action").value = Math.floor(state.action_bins / 2);
