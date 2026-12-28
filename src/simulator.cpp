@@ -314,14 +314,15 @@ struct Simulator::Runtime {
                     ? false : CorrectPlacement(result, config, true);
                 event.result_id = game.next_entity;
                 event.result_type = result.type;
-                // The reference keeps the result dynamic while its .5 s
-                // backOut node tween grows the collider with the rendered
-                // scale. Mirror that radius growth in the physics world.
-                const auto grow_end_tick = config.public_opening_sequence
-                    ? tick + config.Ticks(0.5f) : 0;
-                Spawn(result, config, true, 0,
-                      config.public_opening_sequence ? 0.001f : 1.0f,
-                      config.public_opening_sequence ? tick : 0, grow_end_tick);
+                // Keep the full collider stable while the browser renderer
+                // performs the .5 s scale tween, then release the result with
+                // the reference's small downward velocity. This avoids a
+                // Box2D proxy-resize impulse in a crowded long replay.
+                if (config.public_opening_sequence) {
+                    Spawn(result, config, false, tick + config.Ticks(0.5f), 1.0f);
+                } else {
+                    Spawn(result, config);
+                }
                 if (event.position_corrected && config.debug_events) {
                     game.info.debug_events.push_back({tick, event.result_id, "merge_position_corrected"});
                 }
