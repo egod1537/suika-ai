@@ -194,11 +194,11 @@ function startMergeEffects(previous, next) {
       const phase = seed * 1.61803398875 + index * 2.39996322973;
       const unit = (Math.sin(phase * 1.73) + 1) / 2;
       const angle = phase % (2 * Math.PI);
-      const speed = 3.8 + unit * 6.2;
+      const distance = .35 + unit * .45;
       return {
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed + 2.2,
-        scale: .7 + unit * 1.8,
+        dx: Math.cos(angle) * distance,
+        dy: Math.sin(angle) * distance,
+        scale: 1.3 + unit * 1.0,
         rotation: phase * .7,
         sprite: index & 1,
       };
@@ -207,7 +207,7 @@ function startMergeEffects(previous, next) {
       x: result.x,
       y: result.y,
       type: result.type,
-      started: performance.now(),
+      started: performance.now() - 100,
       particles,
     });
   }
@@ -224,13 +224,16 @@ function drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY) {
       continue;
     }
     const sprites = mergeEffectSprites[effect.type === 0 ? 0 : effect.type === 3 ? 2 : 1];
-    const alpha = age < .8 ? 1 : clamp(1 - (age - .8) / .9, 0, 1);
+    const spread = 1 - Math.pow(1 - clamp(age / .25, 0, 1), 3);
+    const scaleFade = clamp(1 - age / .75, 0, 1);
+    const alpha = age < 1.2 ? 1 : clamp(1 - (age - 1.2) / .55, 0, 1);
     for (const particle of effect.particles) {
-      const x = effect.x + particle.vx * age;
-      const y = effect.y + particle.vy * age - 9 * age * age;
+      const x = effect.x + particle.dx * spread;
+      const y = effect.y + particle.dy * spread;
       const image = sprites[particle.sprite];
       if (!image?.naturalWidth) continue;
-      const size = image.naturalWidth * pixelsPerPhysicsUnit * particle.scale;
+      const particleScale = .3 + (particle.scale - .3) * scaleFade;
+      const size = image.naturalWidth * pixelsPerPhysicsUnit * particleScale;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(toX(x), toY(y));
