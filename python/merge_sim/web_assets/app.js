@@ -33,6 +33,19 @@ let playHasAim = false;
 let playAimPosition = null;
 let playPreviewHiddenUntil = 0;
 const deferredDesktopDrops = [];
+const mergeEffects = [];
+let mergeEffectSerial = 0;
+
+const mergeEffectSprites = [
+  ["effect-cherry-a.png", "effect-cherry-b.png"],
+  ["effect-pink-a.png", "effect-pink-b.png"],
+  ["effect-orange-a.png", "effect-orange-b.png"],
+].map((files) => files.map((file) => {
+  const image = new Image();
+  image.addEventListener("load", update, { once: true });
+  image.src = "/suikagame/" + file;
+  return image;
+}));
 
 const fruits = [
   ["cherry", "체리"],
@@ -157,6 +170,77 @@ function stateForRender(now = performance.now()) {
   };
 }
 
+function startMergeEffects(previous, next) {
+  if (!isPlayView() || !previous || !next) return;
+  let previousScore;
+  let nextScore;
+  try {
+    previousScore = BigInt(previous.score);
+    nextScore = BigInt(next.score);
+  } catch {
+    return;
+  }
+  if (next.turn < previous.turn || nextScore < previousScore) {
+    mergeEffects.length = 0;
+    return;
+  }
+  if (nextScore <= previousScore) return;
+
+  const previousIds = new Set(previous.objects.map((object) => object.id));
+  const results = next.objects.filter((object) => !previousIds.has(object.id));
+  for (const result of results.slice(0, 4)) {
+    const seed = ++mergeEffectSerial;
+    const particles = Array.from({ length: 30 }, (_, index) => {
+      const phase = seed * 1.61803398875 + index * 2.39996322973;
+      const unit = (Math.sin(phase * 1.73) + 1) / 2;
+      const angle = phase % (2 * Math.PI);
+      const speed = 3.8 + unit * 6.2;
+      return {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + 2.2,
+        scale: .7 + unit * 1.8,
+        rotation: phase * .7,
+        sprite: index & 1,
+      };
+    });
+    mergeEffects.push({
+      x: result.x,
+      y: result.y,
+      type: result.type,
+      started: performance.now(),
+      particles,
+    });
+  }
+}
+
+function drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY) {
+  if (!mergeEffects.length) return;
+  const pixelsPerPhysicsUnit = fieldWidth / (drawable.board_width * 100);
+  for (let effectIndex = mergeEffects.length - 1; effectIndex >= 0; effectIndex--) {
+    const effect = mergeEffects[effectIndex];
+    const age = (now - effect.started) / 1000;
+    if (age >= 1.7) {
+      mergeEffects.splice(effectIndex, 1);
+      continue;
+    }
+    const sprites = mergeEffectSprites[effect.type === 0 ? 0 : effect.type === 3 ? 2 : 1];
+    const alpha = age < .8 ? 1 : clamp(1 - (age - .8) / .9, 0, 1);
+    for (const particle of effect.particles) {
+      const x = effect.x + particle.vx * age;
+      const y = effect.y + particle.vy * age - 9 * age * age;
+      const image = sprites[particle.sprite];
+      if (!image?.naturalWidth) continue;
+      const size = image.naturalWidth * pixelsPerPhysicsUnit * particle.scale;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(toX(x), toY(y));
+      ctx.rotate(particle.rotation + age * 4);
+      ctx.drawImage(image, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+  }
+}
+
 function draw(now = performance.now()) {
   if (!view || !board.clientWidth) return;
   const drawable = stateForRender(now);
@@ -224,6 +308,7 @@ function draw(now = performance.now()) {
       const radius = drawable.radii[obj.type] * scale;
       token(ctx, toX(obj.x), toY(obj.y), radius, obj.type, width > 425 ? 0 : obj.angle);
     }
+    drawMergeEffects(ctx, drawable, now, fieldWidth, toX, toY);
     if (dropX !== null && (!pending || (width > 425 && drawable.active))) {
       const radius = drawable.radii[drawable.current_token] * scale;
       const tokenTop = isPlayView() && width <= 425 ? 42.5 : 52.5;
@@ -403,6 +488,7 @@ function update() {
 }
 
 function accept(state) {
+  startMergeEffects(view, state);
   view = state;
   renderState = state;
   renderStateAt = performance.now();
