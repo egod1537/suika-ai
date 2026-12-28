@@ -25,7 +25,9 @@ h1, h2, p, dl, dd { margin: 0; }
   #desktop-header-reference { left: 0; top: 0; width: 576px; height: 56px; }
   #desktop-hud-reference {
     left: 73px; top: 78px; width: 75px; height: 84px;
-    clip-path: polygon(0 0, 100% 0, 100% 63.1%, 64% 63.1%, 64% 100%, 0 100%);
+    /* Keep only the exact static NEXT label/background. The score and next
+       fruit are live state and must remain visible above the canvas. */
+    clip-path: polygon(0 47%, 64% 47%, 64% 100%, 0 100%);
   }
   #desktop-brand-reference { left: 434px; top: 92px; width: 51px; height: 14px; }
 

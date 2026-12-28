@@ -109,7 +109,21 @@ for (const action of actions) {
   const states = await Promise.all(browsers.map(async (browser) => {
     const result = await browser.command("Runtime.evaluate", {
       returnByValue: true,
-      expression: "({turn:document.body.dataset.simTurn, active:document.body.dataset.simActive, current:document.body.dataset.simCurrent, next:document.body.dataset.simNext})",
+      expression: `(() => {
+        const nextImage = document.querySelector("#NextFruits img, .next-item img");
+        const line = typeof cc === "undefined" ? [] : cc.find("Canvas")
+          .getComponentsInChildren(cc.Sprite)
+          .filter((sprite) => sprite.node?.parent?.name === "lineNode")
+          .map((sprite) => ({frame:sprite.spriteFrame?.name ?? null, size:[sprite.node.width,sprite.node.height]}));
+        return {
+          turn:document.body.dataset.simTurn,
+          active:document.body.dataset.simActive,
+          current:document.body.dataset.simCurrent,
+          next:document.body.dataset.simNext,
+          nextSrc:nextImage?.src ?? null,
+          line,
+        };
+      })()`,
     });
     return result.result?.result?.value ?? null;
   }));

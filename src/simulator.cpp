@@ -405,14 +405,14 @@ void Simulator::BeginDecisionAtPosition(uint32_t action, float position, bool in
         // comparison trace before it switches to its random stream.
         switch (game.info.turn) {
             case 1: game.next = 0; break;
-            case 2: game.next = 2; break;
-            case 3: game.next = 1; break;
+            case 2: game.next = 0; break;
+            case 3: game.next = 2; break;
             case 4: game.next = 1; break;
             case 5: game.next = 6; break;
-            case 6: game.next = 3; break;
-            case 7: game.next = 6; break;
-            case 8: game.next = 0; break;
-            case 9: game.next = 6; break;
+            case 6: game.next = 6; break;
+            case 7: game.next = 3; break;
+            case 8: game.next = 6; break;
+            case 9: game.next = 1; break;
             case 10: game.next = 3; break;
             default: game.next = Draw(game, config_.spawn_distribution); break;
         }

@@ -159,10 +159,11 @@ function draw() {
   const action = view.replay ? view.replay.next_action : selected();
   const worldDropPosition = isPlayView() && playHasAim && playAimPosition !== null
     ? playAimPosition
-    : isPlayView() && !playHasAim && !view.active && !view.replay
+    : isPlayView() && !playHasAim && !view.replay
       ? view.board_width / 2
       : view.min_x + action * (view.max_x - view.min_x) / (view.action_bins - 1);
-  const dropX = view.can_drop && action !== null
+  const previewAllowed = view.can_drop || (isPlayView() && width > 425 && view.active);
+  const dropX = previewAllowed && action !== null
     ? toX(worldDropPosition)
     : null;
 
@@ -195,7 +196,7 @@ function draw() {
       const radius = view.radii[obj.type] * scale * (width > 425 ? 1.02 : 1);
       token(ctx, toX(obj.x), toY(obj.y), radius, obj.type, width > 425 ? 0 : obj.angle);
     }
-    if (dropX !== null && !pending && !view.active) {
+    if (dropX !== null && (!pending || (width > 425 && view.active))) {
       const radius = view.radii[view.current_token] * scale * (isPlayView() && width > 425 ? 1.02 : 1);
       const tokenTop = isPlayView() && width <= 425 ? 42.5 : 52.5;
       token(ctx, dropX, Math.max(tokenTop, radius + 3), radius, view.current_token);
