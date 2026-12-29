@@ -1,0 +1,15 @@
+device: cpu
+dataset: runtime/data/mock-compact
+output: runtime/runs/mock-compact
+model: configs/model_baseline.yaml
+size: [72, 100]
+batch: 4
+accumulate: 2
+epochs: 2
+patience: 5
+seed: 41
+lr: 0.0003
+weight_decay: 0.0001
+preflight_samples: 32
+preflight_steps: 24
+save_steps: 4

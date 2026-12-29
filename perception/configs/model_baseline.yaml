@@ -1,0 +1,8 @@
+size: [288, 400]
+comparison_sizes: [[144, 200], [216, 300]]
+frames: 4
+stride: 4
+max_objects: 128
+threshold: 0.35
+ui_threshold: 0.65
+loss: {heatmap: 1, offset: 1, radius: 0.5, velocity: 1, omega: 0.25, quality: 0, ui: 1}

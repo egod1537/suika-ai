@@ -1,0 +1,14 @@
+/.venv*/
+/runtime/
+/data/
+/checkpoints/
+/*.pt
+.env*
+/.pytest_cache/
+/.uv-cache/
+/build/
+/dist/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/

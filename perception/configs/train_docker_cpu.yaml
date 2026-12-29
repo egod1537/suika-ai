@@ -1,0 +1,14 @@
+device: cpu
+dataset: /runtime/data/mock
+output: /runtime/runs/cpu
+model: configs/model_baseline.yaml
+batch: 2
+accumulate: 4
+epochs: 30
+patience: 5
+seed: 41
+lr: 0.0003
+weight_decay: 0.0001
+preflight_samples: 32
+preflight_steps: 32
+save_steps: 25

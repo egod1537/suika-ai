@@ -1,0 +1,29 @@
+services:
+  perception-cpu:
+    build: .
+    platform: linux/arm64
+    cpus: 3.0
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 256
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    user: "${RUN_UID:-10001}:${RUN_GID:-10001}"
+    environment:
+      DEVICE: cpu
+      OMP_NUM_THREADS: "3"
+      MKL_NUM_THREADS: "3"
+      OPENBLAS_NUM_THREADS: "3"
+      PYTHONDONTWRITEBYTECODE: "1"
+      GIT_REVISION: "${GIT_REVISION:-unknown}"
+    volumes:
+      - ./perception:/workspace/perception:ro
+      - ./configs:/workspace/configs:ro
+      - ./uv.lock:/workspace/uv.lock:ro
+      - ./runtime:/runtime
+    working_dir: /workspace
+    command: ["python","-m","perception.cli","train","--config","configs/train_docker_cpu.yaml"]
