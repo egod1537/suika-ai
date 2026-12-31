@@ -3,6 +3,7 @@
 import argparse
 import os
 import plistlib
+import shutil
 import subprocess
 import sys
 import time
@@ -23,6 +24,24 @@ def service(role, action):
         if role == "controller"
         else ["research_dashboard"]
     )
+    if role == "public":
+        # This service has no operator routes or ticket handling. A staged,
+        # immutable release can also be used while the trainer is running.
+        viewer = Path(__file__).resolve().parents[1] / "research_dashboard/public.py"
+        command = [str(PROJECT / ".venv/bin/python"), "-I", str(viewer)]
+    if role == "tunnel":
+        binary = shutil.which("cloudflared")
+        config = ROOT / "public-ingress" / "config.yml"
+        if not binary or (
+            action != "stop"
+            and (
+                not config.is_file()
+                or config.is_symlink()
+                or config.stat().st_mode & 0o077
+            )
+        ):
+            raise RuntimeError("private tunnel configuration required")
+        command = [binary, "tunnel", "--config", str(config), "--no-autoupdate", "run"]
     values = dict(
         Label=agent,
         ProgramArguments=command,
@@ -39,6 +58,12 @@ def service(role, action):
         StandardOutPath=str(ROOT / "logs" / (role + ".log")),
         StandardErrorPath=str(ROOT / "logs" / (role + ".error.log")),
     )
+    if role == "tunnel":
+        tunnel_log = ROOT / "public-ingress"
+        values.update(
+            StandardOutPath=str(tunnel_log / "out.log"),
+            StandardErrorPath=str(tunnel_log / "err.log"),
+        )
     if path.is_symlink():
         raise ValueError("refusing symlink")
     if path.exists():
@@ -79,7 +104,7 @@ def service(role, action):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("role", choices=["controller", "dashboard"])
+    p.add_argument("role", choices=["controller", "dashboard", "public", "tunnel"])
     p.add_argument("action", choices=["start", "restart", "stop"])
     args = p.parse_args()
     service(args.role, args.action)

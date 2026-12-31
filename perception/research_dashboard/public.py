@@ -1,0 +1,303 @@
+"""Small public scoreboard. No imports of operator routes, auth, IPC or job code."""
+
+import asyncio
+import json
+import math
+import os
+import re
+import sqlite3
+import time
+from contextlib import closing, suppress
+from pathlib import Path
+
+HOST = "suika.mangagaki.net"
+SITE = Path(__file__).with_name("public_site")
+FILES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/style.css": ("style.css", "text/css; charset=utf-8"),
+}
+RECIPES = {
+    "data": r"web-capture-(?:100|1000|10000)",
+    "camera": r"web-camera-check",
+    "training": r"web-cnn-(?:train|256|pilot|batch|100)",
+    "val": r"web-cnn-val",
+    "test": r"web-cnn-test",
+    "learning": r"web-ppo-(?:cpu|mps)-(?:batch|100|pilot|long)",
+    "random": r"web-random-(?:smoke|validation|promotion)",
+    "actor": r"web-actor-(?:smoke|validation|promotion)",
+    "rgb": r"web-rgb-(?:cpu|mps)-(?:smoke|pilot|validation|promotion)",
+    "film": r"web-film-(?:clip|typical|high|quick)",
+    "export": r"web-export",
+}
+SUMMARY = {
+    "data": "frames windows episodes failures",
+    "learning": "decisions",
+    "training": "epoch best_val_loss",
+    "val": "f1 precision recall frames can_drop_accuracy current_type_accuracy next_type_accuracy score_accuracy",
+    "test": "f1 precision recall frames can_drop_accuracy current_type_accuracy next_type_accuracy score_accuracy",
+    "random": "score_mean score_median episodes errors illegal terminal",
+    "actor": "score_mean score_median episodes errors illegal terminal",
+    "rgb": "score_mean score_median score_max episodes errors terminal illegal no_action gt_score decision_p95_ms decision_ui_accuracy",
+}
+ACTIVE = {
+    "running",
+    "preflight",
+    "pausing",
+    "resuming",
+    "starting",
+    "draining",
+    "cancelling",
+}
+UNITS = {
+    "episodes",
+    "decisions",
+    "steps",
+    "epoch",
+    "epochs",
+    "windows",
+    "samples",
+    "job",
+    "frames",
+    "batches",
+    "games",
+}
+
+
+def num(v):
+    if type(v) in (int, float) and -1e10 <= v <= 1e10 and math.isfinite(v):
+        return round(v, 5)
+    return None
+
+
+def select(body, fields):
+    raw = json.loads(body).get("metrics", {})
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        k: v
+        for k in fields.split()
+        if isinstance(raw.get(k), dict) and (v := num(raw[k].get("value"))) is not None
+    }
+
+
+def last(db, j, kind, stage, fields):
+    row = db.execute(
+        "SELECT body FROM events WHERE job=? AND kind=? AND json_extract(body,'$.stage')=? ORDER BY at DESC,seq DESC LIMIT 1",
+        (j, kind, stage),
+    ).fetchone()
+    return select(row[0], fields) if row else {}
+
+
+def curve(db, j):
+    raw = db.execute(
+        "SELECT body FROM events WHERE job=? AND kind='metric' AND json_extract(body,'$.stage')='epoch' ORDER BY at DESC,seq DESC LIMIT 1600",
+        (j,),
+    )
+    points = {}
+    for (body,) in raw:
+        p = select(body, "decisions score_mean val_score")
+        if p.get("decisions", 0) > 0 and "score_mean" in p:
+            points.setdefault(p["decisions"], p)
+    stride = max(1, len(points) // 180)
+    return [
+        points[k]
+        for i, k in enumerate(sorted(points))
+        if i % stride == 0 or "val_score" in points[k] or i == len(points) - 1
+    ]
+
+
+def snapshot(db):
+    # Project from the ledger into an explicit numeric schema. No paths, IDs,
+    # environment strings, logs, image URLs or free-form text cross this boundary.
+    rows = db.execute("""SELECT j.id,json_extract(r.body,'$.config_id'),j.state,j.stage,j.progress,j.updated
+      FROM jobs j JOIN requests r ON j.id=r.id
+      WHERE json_extract(r.body,'$.profile_id')='classic512'
+      ORDER BY j.updated DESC LIMIT 256""").fetchall()
+    active = []
+    results = {}
+    history = []
+    seen = set()
+    queue = 0
+    chart = None
+    chart_steps = 0
+    for j, key, state, stage, progress, at in rows:
+        category = next(
+            (
+                k
+                for k, rx in RECIPES.items()
+                if isinstance(key, str) and re.fullmatch(rx, key)
+            ),
+            None,
+        )
+        if category is None:
+            continue
+        if state == "queued":
+            queue += 1
+        if state in ACTIVE and len(active) < 2:
+            info = json.loads(progress or "{}")
+            unit = info.get("unit")
+            live = last(
+                db,
+                j,
+                "progress",
+                stage,
+                "score decisions end_to_end_ms no_action score_mean errors",
+            )
+            active.append(
+                dict(
+                    kind=category,
+                    done=num(info.get("done")),
+                    total=num(info.get("total")),
+                    unit=unit if unit in UNITS else None,
+                    at=num(at),
+                    **live,
+                )
+            )
+            if category == "learning" and key.endswith(("pilot", "long")):
+                chart = j
+                chart_steps = 1e10
+        if state != "succeeded" or category not in SUMMARY:
+            continue
+        # Keep an actual multi-episode measurement in preference to smoke tests.
+        if category in ("training", "learning") and key.endswith(("-batch", "-100")):
+            continue
+        if key in seen and category != "rgb":
+            continue
+        seen.add(key)
+        v = last(db, j, "metric", "result", SUMMARY[category])
+        if not v:
+            continue
+        if category in ("actor", "random", "rgb"):
+            if (
+                v.get("errors") != 0
+                or v.get("illegal") != 0
+                or not v.get("episodes")
+                or v.get("terminal") != v["episodes"]
+                or "score_mean" not in v
+            ):
+                continue
+            if category == "rgb" and len(history) < 8:
+                history.append(dict(at=num(at), **v))
+        if category == "learning" and v.get("decisions", 0) > chart_steps:
+            chart, chart_steps = j, v["decisions"]
+        if category in results:
+            if category in ("actor", "random", "rgb"):
+                if results[category]["episodes"] >= 20 or v["episodes"] < 20:
+                    continue
+            elif category == "data":
+                if results[category].get("windows", 0) >= v.get("windows", 0):
+                    continue
+            else:
+                continue
+        results[category] = dict(at=num(at), **v)
+    return dict(
+        at=int(time.time()),
+        active=active,
+        queued=queue,
+        results=results,
+        curve=curve(db, chart) if chart else [],
+        recent=history,
+    )
+
+
+def collect(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("ledger unavailable")
+    with closing(
+        sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.35)
+    ) as db:
+        db.execute("PRAGMA query_only=ON")
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("BEGIN")
+        out = snapshot(db)
+    return json.dumps(out, separators=(",", ":"), allow_nan=False).encode()
+
+
+class Board:
+    def __init__(self, path):
+        self.path = path
+        self.files = {
+            k: ((SITE / file).read_bytes(), mime) for k, (file, mime) in FILES.items()
+        }
+        self.live = None
+
+    async def refresh(self):
+        while True:
+            try:
+                self.live = await asyncio.to_thread(collect, self.path)
+            except Exception:
+                self.live = None
+            await asyncio.sleep(3)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "lifespan":
+            await receive()
+            task = asyncio.create_task(self.refresh())
+            await send({"type": "lifespan.startup.complete"})
+            await receive()
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+            await send({"type": "lifespan.shutdown.complete"})
+            return
+        if scope["type"] != "http":
+            return await send({"type": "websocket.close", "code": 1008})
+        path = scope["path"]
+        host = [v.lower() for k, v in scope["headers"] if k.lower() == b"host"]
+        status, body, mime = 404, b"", "text/plain"
+        if host != [HOST.encode()]:
+            status = 421
+        elif scope["method"] not in ("GET", "HEAD"):
+            status = 405
+        elif scope.get("query_string") or scope.get("raw_path") != path.encode():
+            status = 404
+        elif path == "/live.json":
+            status, body, mime = (
+                (200, self.live, "application/json")
+                if self.live
+                else (503, b"{}", "application/json")
+            )
+        elif path in self.files:
+            body, mime = self.files[path]
+            status = 200
+        headers = [
+            (b"content-type", mime.encode()),
+            (b"content-length", str(len(body)).encode()),
+            (b"cache-control", b"private, no-store, no-transform"),
+            (b"x-content-type-options", b"nosniff"),
+            (b"referrer-policy", b"no-referrer"),
+            (b"x-frame-options", b"DENY"),
+            (b"cross-origin-resource-policy", b"same-origin"),
+            (b"x-robots-tag", b"noindex, nofollow, noarchive"),
+            (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+            (
+                b"content-security-policy",
+                b"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            ),
+        ]
+        await send(dict(type="http.response.start", status=status, headers=headers))
+        await send(
+            dict(
+                type="http.response.body",
+                body=body if scope["method"] != "HEAD" else b"",
+            )
+        )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    root = Path(os.environ["SUIKA_RUNTIME"]).resolve(strict=True)
+    uvicorn.run(
+        Board(root / "jobs.sqlite3"),
+        host="127.0.0.1",
+        port=8783,
+        ws="none",
+        lifespan="on",
+        proxy_headers=False,
+        access_log=False,
+        server_header=False,
+        limit_concurrency=64,
+        timeout_keep_alive=5,
+    )
