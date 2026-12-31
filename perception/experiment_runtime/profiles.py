@@ -360,6 +360,25 @@ register(
 )
 
 
+register(
+    "rgb-cpu-record",
+    "policy_closed_loop_eval",
+    profile="display-v2",
+    workers=1,
+    threads=3,
+    rss=1470,
+    disk=256,
+    episodes=1,
+    seconds=600,
+    requires="bundle-model",
+    resumable=True,
+    suite="showcase",
+    seed=14239,
+    device="cpu",
+    record=True,
+)
+
+
 for device in ("cpu", "mps"):
     for stage, suite, n in (
         ("smoke", "validation", 3),
@@ -420,7 +439,7 @@ for stage, steps in (("pilot", 25), ("long", 245), ("scale", 733)):
         threads=1,
         gpu=True,
         rss=1280,
-        driver=1000,
+        driver=1450,
         disk=256,
         seconds=600 if stage == "pilot" else 3600,
         steps=steps,

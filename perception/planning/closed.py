@@ -145,6 +145,8 @@ def play(c, client, scene, idx, n, suite):
         row["ui"].append(a["observation_confidence"])
         row["actions"].append(action)
         ob, r, term, trunc, info = advance(env, action, history[-1][0], history, p, c)
+        if c.options.get("record"):
+            row.setdefault("decision_hashes", []).append(env.state_hash())
         if info["error"] or info["score"] - row["score"] != r:
             row.update(error=True, reason="physics_error")
             break
@@ -305,9 +307,14 @@ def evaluate(c):
     )
     write_json(c.path / "evaluation.json", details)
     c.output("evaluation", "evaluation.json", True)
+    if c.options.get("record"):
+        from .film import record as record_film
+
+        stats.update(record_film(c, scene, rows[0]))
     for r, a in zip(rows, gt, strict=True):
         for key in ("stages", "ui", "latency", "confidence", "misses", "actions"):
             r.pop(key, None)
+        r.pop("decision_hashes", None)
         r["gt_score"] = a["score"]
     write_json(c.path / "scores.json", rows)
     c.output("scores", "scores.json", True)
