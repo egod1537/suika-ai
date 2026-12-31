@@ -310,6 +310,7 @@ def tests(c):
                 "tests/planning/test_intervals.py",
                 "tests/planning/test_public_v2.py",
                 "tests/unit/test_motion.py",
+                "tests/unit/test_supplement.py",
             ],
             plugins=[Pulse()],
         )
@@ -448,6 +449,10 @@ def execute(c):
         return run(c)
     if c.options.get("paired_screen"):
         from .screen import run
+
+        return run(c)
+    if c.options.get("supplement"):
+        from .supplement import run
 
         return run(c)
     if c.options.get("motion"):

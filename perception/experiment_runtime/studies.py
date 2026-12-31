@@ -107,6 +107,37 @@ def resolve(m, name, stage):
             or exp["collection_seed"] in data["seeds"].values()
         ):
             raise ValueError("invalid independent holdout")
+    if exp["kind"] == "supplement":
+        import re
+
+        if (
+            exp["split"] != "val"
+            or exp["workers"] != 1
+            or data["model"]["observation"] != "estimated"
+            or not 1 <= exp["epochs"] <= 32
+            or not 1 <= exp["steps"] <= 200
+            or not 1 <= exp["interval"] <= exp["epochs"]
+            or exp["batch"] not in (2, 4, 8)
+            or not 1 <= exp["block"] <= 64
+            or not 0 < exp["lr"] <= 0.003
+            or not 0 <= exp["backbone_factor"] <= 1
+            or not 0 <= exp["weight_decay"] <= 0.01
+            or not 0 < exp["grad_clip"] <= 5
+            or not 1 <= exp["high_weight"] <= 10
+            or not 0 <= exp["max_f1_loss"] <= 0.01
+            or not 0 <= exp["max_small_loss"] <= 0.02
+            or not 2 <= exp["min_games"] <= 20
+            or not 4 <= exp["min_support"] <= 80
+            or not 0.7 <= exp["min_recall"] <= 1
+            or not 0.7 <= exp["min_precision"] <= 1
+            or not re.fullmatch("a[a-f0-9]{24}", exp["dataset"])
+            or not re.fullmatch("nm-rare-[a-z0-9-]+", exp["collection"])
+            or any(
+                not re.fullmatch("[a-f0-9]{64}", exp[k]) for k in ("detector", "base")
+            )
+            or m["measurements"][exp["collection"][3:]]["kind"] != "rare"
+        ):
+            raise ValueError("invalid mixed camera training")
     if exp["kind"] == "rare":
         import re
 
@@ -291,6 +322,29 @@ def register_studies(register):
                 lr=e["lr"],
                 rank_coef=0.0,
                 value_coef=e["value_coef"],
+            )
+            continue
+        if kind == "supplement":
+            gpu = study["resources"]["device"] == "mps"
+            register(
+                "nm-" + name,
+                "perception_train",
+                profile=m["profile"],
+                workers=1,
+                threads=3,
+                rss=1650,
+                disk=82,
+                seconds=e["seconds"],
+                gpu=gpu,
+                driver=1800 if gpu else 0,
+                epochs=e["epochs"],
+                seed=m["seeds"]["perception"],
+                resumable=True,
+                requires="rare-both",
+                web_view=True,
+                study=study,
+                device=study["resources"]["device"],
+                supplement=True,
             )
             continue
         if kind in ("decisions", "rare"):

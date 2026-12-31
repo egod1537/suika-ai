@@ -812,6 +812,35 @@
       "changes": {
         "model.observation": "estimated"
       }
+    },
+    "late-smoke": {
+      "kind": "supplement",
+      "split": "val",
+      "workers": 1,
+      "seconds": 420,
+      "epochs": 1,
+      "steps": 8,
+      "interval": 1,
+      "batch": 4,
+      "block": 12,
+      "lr": 0.0003,
+      "backbone_factor": 0.4,
+      "high_weight": 3,
+      "grad_clip": 1,
+      "weight_decay": 0.0001,
+      "min_games": 3,
+      "min_support": 10,
+      "min_recall": 0.7,
+      "min_precision": 0.7,
+      "max_f1_loss": 0.01,
+      "max_small_loss": 0.02,
+      "dataset": "ac482b45acc3022d401280882",
+      "base": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "collection": "nm-rare-check",
+      "changes": {
+        "model.observation": "estimated"
+      }
     }
   },
   "motion": {

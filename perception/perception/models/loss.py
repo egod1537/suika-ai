@@ -83,12 +83,16 @@ def masked_mean(values, mask):
     return (values * mask).sum() / mask.sum().clamp_min(1)
 
 
-def losses(out, target, weights):
+def losses(out, target, weights, *, class_weights=None):
     logits, truth = out["class_center_logits"], target["heatmap"]
     prob = logits.sigmoid()
     pos = truth.eq(1)
     focal = -pos.float() * (1 - prob).square() * F.logsigmoid(logits)
     focal -= (~pos).float() * (1 - truth) ** 4 * prob.square() * F.logsigmoid(-logits)
+    if class_weights is not None:
+        if class_weights.shape != (truth.shape[1],):
+            raise ValueError("wrong number of class weights")
+        focal = focal * class_weights.view(1, -1, 1, 1)
     parts = {"heatmap": focal.sum() / pos.sum().clamp_min(1)}
     for name, head, mask in (
         ("offset", "center_offset", "valid"),
