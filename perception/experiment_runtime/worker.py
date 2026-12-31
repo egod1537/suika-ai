@@ -299,6 +299,9 @@ def capture(c):
         from perception.data.provider_web import configuration
 
         configuration(settings, c.options["windows_per_episode"])
+        if c.options.get("actor_capture"):
+            actor = c.input("checkpoint")
+            settings.update(capture_actor=str(actor), actor_sha256=digest(actor))
     if c.options.get("independent"):
         settings["simulator"] = "../configs/default.json"
     result = generate_parallel(

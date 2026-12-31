@@ -312,6 +312,10 @@ def plan(settings, windows):
         k: settings[k]
         for k in ("seed", "windows_per_episode", "storage", "board_size", "layout")
     }
+    if "actor_sha256" in settings:
+        if not web or digest(settings["capture_actor"]) != settings["actor_sha256"]:
+            raise ValueError("capture policy identity")
+        cfg["actor_sha256"] = settings["actor_sha256"]
     identity = dict(
         schema=SIM_SCHEMA,
         source="web" if web else "synthetic",

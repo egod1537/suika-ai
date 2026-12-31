@@ -720,6 +720,27 @@ for size, per in ((100, 10), (1000, 50), (10000, 100)):
     )
 
 
+for size, per in ((100, 10), (10000, 100)):
+    register(
+        f"web-capture-mixed-{size}",
+        "perception_capture",
+        profile="classic512",
+        workers=1,
+        threads=3,
+        rss=3140,
+        disk=90 + size * 9 // 10,
+        seconds=600 if size == 100 else 3600,
+        episodes=size // per,
+        seed=167183 if size == 100 else 417647,
+        resumable=True,
+        requires="actor-model",
+        actor_capture=True,
+        windows=size,
+        web_view=True,
+        windows_per_episode=per,
+    )
+
+
 for stage, steps, wall in (
     ("batch", 1, 180),
     ("100", 100, 600),

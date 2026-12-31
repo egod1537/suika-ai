@@ -2,6 +2,7 @@
 
 import json
 import random
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -10,7 +11,7 @@ import yaml
 from ..adapters.simulator import _check_observation, _ui_labels
 from ..adapters.web import CLASSIC, LAYOUT
 from ..contracts import SIM_SCHEMA, WEB_RENDERER, Label, Profile, Snapshot
-from .provider_simulator import Plan, action, clips, episode_seed
+from .provider_simulator import Plan, action, capture_policy, clips, episode_seed
 from .schemas import digest
 
 HOLD = 16
@@ -69,16 +70,54 @@ def web_profile():
     )
 
 
-def trajectory(seed, p, policy, max_turns):
+def capture_actor(settings, profile):
+    """Only the capture worker uses public simulator observations to select scenes."""
+    if "actor_sha256" not in settings:
+        return None
+    import torch
+
+    from planning.policy import (
+        WEB_VERSION,
+        distribution,
+        load_actor,
+        pack,
+        tensor_inputs,
+    )
+
+    torch.set_num_threads(1)
+    actor = load_actor(Path(settings["capture_actor"]), settings["actor_sha256"])
+    spec = actor.spec
+    if (
+        spec.version != WEB_VERSION
+        or spec.profile_id != profile.profile_id
+        or spec.config_hash != profile.config_hash
+        or spec.actions != profile.action_bins
+        or spec.hold_ticks != HOLD
+    ):
+        raise ValueError("capture actor does not match the web profile")
+
+    @torch.inference_mode()
+    def choose(obs):
+        batch = pack({k: np.expand_dims(v, 0) for k, v in obs.items()}, observable=True)
+        inputs = tensor_inputs(batch)
+        probs = distribution(actor(inputs), inputs["action_mask"])[0][0]
+        return int(probs.argmax())
+
+    return choose
+
+
+def trajectory(seed, p, policy, max_turns, actor=None):
     """Plan ordinary commands at one physics step per frame and verify browser playback."""
     from merge_sim import Simulator
 
     env = Simulator(CLASSIC, debug_events=True)
     env.reset(seed)
     rng = random.Random(seed ^ 0xBE47)
+    if (policy == "actor") != (actor is not None):
+        raise ValueError("invalid capture policy")
     actions, bounds, merges = [], [], []
     for _ in range(max_turns):
-        a = action(env, policy, rng, p)
+        a = actor(env.observe()) if actor is not None else action(env, policy, rng, p)
         actions.append(a)
         env.begin_desktop_decision_at_position(a, env.action_position(a))
         while not (env.can_drop() or env.is_finished()):
@@ -129,6 +168,7 @@ class WebProvider:
         self.profile = web_profile()
         self.settings = settings
         self.view = view
+        self.actor = capture_actor(settings, self.profile)
         self.stride = settings["layout"]["stride"]
 
     def snap(self, i, plan):
@@ -189,8 +229,13 @@ class WebProvider:
     def stream(self, index, windows):
         p, v = self.profile, self.view
         seed = episode_seed(self.settings["seed"], index)
-        policy = ("random", "heuristic", "greedy")[seed % 3]
-        plan = trajectory(seed, p, policy, (42, 86, 154)[(seed // 3) % 3])
+        policy = capture_policy(seed, mixed=self.actor is not None)
+        if policy == "actor":
+            plan = trajectory(seed, p, policy, 360, self.actor)
+        else:
+            # Keep the historical turn distribution for baseline-only data.
+            divisor = 9 if self.actor is not None else 3
+            plan = trajectory(seed, p, policy, (42, 86, 154)[(seed // divisor) % 3])
         schedule = clips(plan, windows, self.stride, seed)
         ticks = []
         starts = []

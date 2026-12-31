@@ -27,6 +27,14 @@ def episode_seed(dataset_seed, index):
     return int.from_bytes(hashlib.sha256(key).digest()[:8], "big") >> 1
 
 
+def capture_policy(seed, *, mixed=False):
+    # Assign the entire episode before any states or scores are observed.
+    # All three older policies retain coverage in the mixed web collection.
+    if mixed and seed % 9 >= 3:
+        return "actor"
+    return ("random", "heuristic", "greedy")[seed % 3]
+
+
 def action(env, policy, rng, p):
     if policy == "random":
         return rng.randrange(p.action_bins)
@@ -129,7 +137,7 @@ class SimulatorProvider:
     def stream(self, index, windows):
         p, env = self.profile, self.env
         seed = episode_seed(self.settings["seed"], index)
-        policy = ("random", "heuristic", "greedy")[seed % 3]
+        policy = capture_policy(seed)
         plan = rollout(env, p, seed, policy, max_turns=(45, 80, 150)[(seed // 3) % 3])
         schedule = clips(plan, windows, self.stride, seed)
         ticks = [t for burst in schedule for t in burst]

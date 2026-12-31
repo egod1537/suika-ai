@@ -18,7 +18,7 @@ FILES = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
 RECIPES = {
-    "data": r"web-capture-(?:100|1000|10000)",
+    "data": r"web-capture-(?:100|1000|10000|mixed-100|mixed-10000)",
     "camera": r"web-camera-check",
     "training": r"web-cnn-(?:train|256|pilot|batch|100)",
     "val": r"web-cnn-val",

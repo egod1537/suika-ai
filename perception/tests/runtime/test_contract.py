@@ -228,6 +228,15 @@ def test_web_pilot_has_room_for_one_learner_but_final_tests_are_exclusive():
     )
     assert admission(play, host | dict(pressure=2), [gpu]) == "warning_pressure"
     assert admission(gpu, host, [make("web-film-high")]) is None
+    for name in ("web-capture-mixed-100", "web-capture-mixed-10000"):
+        mixed = make(name)
+        assert admission(mixed, host, [gpu]) is None
+        assert admission(gpu, host, [mixed]) is None
+        assert (
+            admission(gpu, host | {"ram_available": 4 * GIB}, [mixed])
+            == "insufficient_headroom"
+        )
+        assert admission(mixed, host, [play]) == "slots_busy"
     assert admission(gpu, host, [make("web-rgb-cpu-test-1")]) == "slots_busy"
     assert admission(gpu, host, [make("web-rgb-cpu-validation-1")]) == "slots_busy"
     assert admission(gpu, host, [make("web-rgb-mps-pilot")]) == "slots_busy"

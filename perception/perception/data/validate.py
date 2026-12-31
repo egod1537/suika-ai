@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import numpy as np
 
 from ..adapters.display import RENDERER
 from ..contracts import SIM_SCHEMA, WEB_RENDERER, Label, Profile
-from .provider_simulator import episode_seed
+from .provider_simulator import capture_policy, episode_seed
 from .regions import UI_SIZE, pixels
 from .schemas import digest
 from .shards import fingerprint, paths, read_array
@@ -63,6 +64,14 @@ def read_manifest(root, building=False):
         or (m["source"], m["renderer_version"])
         not in (("synthetic", RENDERER), ("web", WEB_RENDERER))
         or (m["source"] == "web") != p.profile_id.startswith(WEB_RENDERER + "-")
+        or (
+            "actor_sha256" in m
+            and (
+                m["source"] != "web"
+                or not isinstance(m["actor_sha256"], str)
+                or not re.fullmatch("[a-f0-9]{64}", m["actor_sha256"])
+            )
+        )
         or m["config_hash"] != p.config_hash
         or m["box"] != list(geometry.box)
         or m["ui_size"] != list(UI_SIZE)
@@ -251,7 +260,7 @@ def validate(root, building=False):
             or ep["config_hash"] != p.config_hash
         ):
             raise ValueError("episode identity mismatch")
-        if ep["policy"] != ("random", "heuristic", "greedy")[ep["seed"] % 3]:
+        if ep["policy"] != capture_policy(ep["seed"], mixed="actor_sha256" in m):
             raise ValueError("policy mismatch")
         policies[ep["policy"]] += 1
         name, meta = paths(ep, m["storage"])
