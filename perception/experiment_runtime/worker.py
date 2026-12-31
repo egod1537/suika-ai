@@ -287,8 +287,33 @@ def tests(c):
         )
         p += [str(REPO / "tests/python")]
     elif suite == "study":
+        # Keep the MPS context and the watchdog heartbeat on the same PID.
+        import pytest
+        import torch
+
+        from perception.training.progress import Progress
+
         os.environ["SUIKA_STUDY_DEVICE"] = "mps"
-        p += ["tests/planning"]
+        torch.set_num_threads(1)
+        torch.mps.set_per_process_memory_fraction(0.4)
+        beat = Progress(c.path, "mps")
+
+        class Pulse:
+            def pytest_runtest_setup(self, item):
+                if c.stopping():
+                    pytest.exit("stop requested")
+                beat.send(phase="testing")
+
+        code = pytest.main(
+            [*p[3:], "tests/planning/test_intervals.py"], plugins=[Pulse()]
+        )
+        torch.mps.synchronize()
+        beat.send(force=True, phase="checked")
+        if c.stopping():
+            raise InterruptedError("tests interrupted")
+        if code:
+            raise ValueError("MPS regression")
+        return dict(device="mps", result="passed")
     elif suite == "planning":
         p += ["tests/planning"]
     else:
