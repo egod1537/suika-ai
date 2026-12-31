@@ -324,6 +324,15 @@
     "clean-s02": {
       "ppo.lr": 0.0001,
       "model.strategy": "S2"
+    },
+    "o01": {
+      "ppo.entropy": 0.001
+    },
+    "o02": {
+      "ppo.value_coef": 0.05
+    },
+    "o03": {
+      "ppo.lr": 0.001
     }
   },
   "enabled": [
@@ -359,7 +368,10 @@
     "i01",
     "clean",
     "noise-s02",
-    "clean-s02"
+    "clean-s02",
+    "o01",
+    "o02",
+    "o03"
   ],
   "measurements": {
     "b01": {
