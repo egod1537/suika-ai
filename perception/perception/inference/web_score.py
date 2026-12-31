@@ -1,6 +1,7 @@
 """Digit features for the measured score ROI. These never enter the actor."""
 
 import numpy as np
+from scipy.ndimage import find_objects, label
 
 COLS, ROWS = 10, 14
 DIMS = COLS * ROWS + 2
@@ -11,28 +12,23 @@ def features(crop):
         return None
     # Current score is centred above the smaller best score. Subtract the
     # warm background and project the light interiors of the digits.
-    rgb = crop[8:54, 23:169]
+    rgb = crop[7:58, 30:162]
     r, g, b = rgb.transpose(2, 0, 1)
-    mask = (r >= 226) & (g >= 163) & (b >= 105)
-    ys, xs = np.nonzero(mask)
-    if not len(ys):
-        return None
-    occupied = mask.sum(0) >= 3
-    edges = np.flatnonzero(np.diff(np.r_[False, occupied, False]))
+    mask = (r >= 230) & (g >= 165)
+    components, n = label(mask, structure=np.ones((3, 3), np.uint8))
     glyphs = []
-    for lo, hi in edges.reshape(-1, 2):
-        width = hi - lo
-        if width < 4:
+    for k, (yslice, xslice) in sorted(
+        enumerate(find_objects(components), 1), key=lambda pair: pair[1][1].start
+    ):
+        width = xslice.stop - xslice.start
+        height = yslice.stop - yslice.start
+        if not (4 <= width <= 25 and 17 <= height <= 34):
             continue
-        ink = mask[:, lo:hi]
-        yy, xx = np.nonzero(ink)
-        height = 1 + yy.max() - yy.min()
-        if height < 15:
+        if not 16 <= 0.5 * (yslice.stop + yslice.start) <= 38:
             continue
-        if width > 25 or height > 34:
-            return None
-        # Integral cell averages are stable across fractional baseline shifts.
-        ink = ink[yy.min() : yy.max() + 1]
+        ink = components[yslice, xslice] == k
+        # Pool each digit separately so the surrounding panel and the smaller
+        # best score cannot join two neighbouring digits.
         ys = np.round(np.linspace(0, height, ROWS + 1)).astype(int)
         xs = np.round(np.linspace(0, width, COLS + 1)).astype(int)
         sums = np.zeros((height + 1, width + 1), np.float32)
