@@ -104,7 +104,7 @@ def score(row, view):
 
 def play(c, client, view, idx, n, suite):
     begin = time.perf_counter()
-    seed = seed_for("game", suite, c.req.seed, idx)
+    seed = seed_for("game", suite, c.req.seed, c.options.get("offset", 0) + idx)
     view.reset(seed)
     row = dict(
         episode=idx,
@@ -276,6 +276,7 @@ def evaluate(c):
             n,
             suite=suite,
             base=c.req.seed,
+            offset=c.options.get("offset", 0),
             pulse=partial(c.progress, "gt_only", unit="episodes"),
         )
         write_json(path, gt)
@@ -306,20 +307,32 @@ def evaluate(c):
                 force=True,
                 score_mean=float(np.mean([r["score"] for r in rows])),
                 errors=sum(r["error"] for r in rows),
+                terminal=sum(r["terminal"] and not r["error"] for r in rows),
             )
             if c.stopping():
                 raise InterruptedError
+    isolation = read(c.path / "isolation.json")
+    if n == 20:
+        write_json(
+            c.path / "batch.json",
+            dict(rgb=rows, gt=gt, warmup=warm, isolation=isolation),
+        )
+        c.output("web-batch", "batch.json")
+    return publish(c, rows, gt, bundle, device, suite, warm, isolation)
+
+
+def publish(c, rows, gt, bundle, device, suite, warm, isolation):
     stats, info = reports(rows, gt, sum(r["wall_seconds"] for r in rows), device, suite)
     stats.update(
         web_view=True,
         action_bins=512,
-        score_max=max(r["score"] for r in rows),
+        score_max=max(
+            (r["score"] for r in rows if r["terminal"] and not r["error"]), default=None
+        ),
         decision_ui_accuracy=sum(r["verified_ui"] for r in rows)
         / max(1, sum(r["length"] for r in rows)),
     )
-    info.update(
-        warmup_ms=warm, summary=stats, isolation=read(c.path / "isolation.json")
-    )
+    info.update(warmup_ms=warm, summary=stats, isolation=isolation)
     write_json(c.path / "evaluation.json", info)
     c.output("evaluation", "evaluation.json", True)
     traces = []

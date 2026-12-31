@@ -56,7 +56,7 @@ def verified(db, j, kind):
     a = db.artifact(records[0]["id"])
     p = confined(run_dir(j, db.root), a["path"])
     if (
-        a["bytes"] > 4 * 1024**2
+        a["bytes"] > (12 if kind == "web-batch" else 4) * 1024**2
         or p.stat().st_size != a["bytes"]
         or digest(p) != a["hash"]
     ):
@@ -126,7 +126,14 @@ def read_case(db, j, suite):
     ):
         raise ValueError("inconsistent score artifact")
     model = training(db, req.checkpoint_id)
-    if req.job_type == "rl_eval":
+    if (
+        req.job_type == "rl_eval"
+        and req.config_id.startswith("web-random-")
+        and not model
+        and result.get("agent") == "random"
+    ):
+        group = "R0"
+    elif req.job_type == "rl_eval":
         if model["model_sha256"] != result["actor_sha256"]:
             raise ValueError("model mismatch")
         group = LABEL[model["algorithm"]]
@@ -224,7 +231,7 @@ def decision(cases, mode):
 def compare(c):
     db = Store(readonly=True)
     mode = c.options["comparison"]
-    suite = "promotion" if mode == "policy" else "validation"
+    suite = c.options.get("suite", "promotion" if mode == "policy" else "validation")
     reference = None
     cases = []
     try:
@@ -238,6 +245,8 @@ def compare(c):
                 raise InterruptedError
             case, scores = read_case(db, j, suite)
 
+            if case["profile"] != c.req.profile_id and c.req.profile_id == "classic512":
+                raise ValueError("web comparison profile mismatch")
             if reference is None:
                 reference = scores
             case["paired"] = paired(scores, reference)

@@ -386,6 +386,10 @@ def execute(c):
         return compare(c)
     if c.req.job_type == "policy_closed_loop_eval":
         if c.req.profile_id == "classic512":
+            if c.options.get("aggregate"):
+                from .web_series import combine
+
+                return combine(c)
             if c.options.get("record"):
                 from .web_film import record
 

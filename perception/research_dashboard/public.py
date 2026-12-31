@@ -24,9 +24,9 @@ RECIPES = {
     "val": r"web-cnn-val",
     "test": r"web-cnn-test",
     "learning": r"web-ppo-(?:cpu|mps)-(?:batch|100|pilot|long)",
-    "random": r"web-random-(?:smoke|validation|promotion)",
-    "actor": r"web-actor-(?:smoke|validation|promotion)",
-    "rgb": r"web-rgb-(?:cpu|mps)-(?:smoke|pilot|validation|promotion)",
+    "random": r"web-random-(?:smoke|validation|promotion|test)",
+    "actor": r"web-actor-(?:smoke|validation|promotion|test)",
+    "rgb": r"web-rgb-(?:cpu|mps)-(?:smoke|pilot|validation|promotion|test|(?:validation|promotion|test)-[1-5])",
     "film": r"web-film-(?:clip|typical|high|quick)",
     "export": r"web-export",
 }
@@ -161,6 +161,8 @@ def snapshot(db):
             continue
         # Keep an actual multi-episode measurement in preference to smoke tests.
         if category in ("training", "learning") and key.endswith(("-batch", "-100")):
+            continue
+        if category == "rgb" and key[-1].isdigit():
             continue
         if key in seen and category != "rgb":
             continue

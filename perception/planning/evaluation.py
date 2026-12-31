@@ -20,6 +20,7 @@ def actor_scores(
     *,
     suite="validation",
     base=28131,
+    offset=0,
     observable=True,
     device="cpu",
     stochastic=False,
@@ -37,11 +38,11 @@ def actor_scores(
     for idx in range(count):
         if idx in records:
             continue
-        seed = seed_for("game", suite, base, idx)
-        rng = np.random.default_rng(seed_for("eval-sample", suite, base, idx))
+        seed = seed_for("game", suite, base, offset + idx)
+        rng = np.random.default_rng(seed_for("eval-sample", suite, base, offset + idx))
         ob, _ = env.reset(seed)
         if noise is not None:
-            noise.reset(seed_for("eval-sensor", suite, base, idx))
+            noise.reset(seed_for("eval-sensor", suite, base, offset + idx))
         row = dict(
             episode=idx,
             seed=seed,

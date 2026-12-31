@@ -711,7 +711,7 @@ for size, per in ((100, 10), (1000, 50), (10000, 100)):
         disk=90 + size * 9 // 10,
         seconds=600 if size == 100 else 3600,
         episodes=size // per,
-        seed=379753,
+        seed=379753 if size < 10000 else 945823,
         resumable=True,
         windows=size,
         web_view=True,
@@ -791,6 +791,7 @@ for stage, suite, n in (
     ("smoke", "web-validation", 20),
     ("validation", "web-validation", 100),
     ("promotion", "web-promotion", 100),
+    ("test", "web-test", 100),
 ):
     for policy in ("random", "actor"):
         register(
@@ -835,12 +836,42 @@ register(
 
 
 for device in ("cpu", "mps"):
-    for stage, suite, n in (
-        ("smoke", "web-validation", 1),
-        ("pilot", "web-validation", 20),
-        ("validation", "web-validation", 100),
-        ("promotion", "web-promotion", 100),
-    ):
+    for stage in ("validation", "promotion", "test"):
+        suite = f"web-{stage}"
+        for part in range(5):
+            register(
+                f"web-rgb-{device}-{stage}-{part + 1}",
+                "policy_closed_loop_eval",
+                profile="classic512",
+                workers=2,
+                threads=2,
+                rss=3150,
+                driver=720,
+                gpu=device == "mps",
+                disk=250,
+                episodes=20,
+                seconds=3300,
+                requires="bundle-model",
+                resumable=True,
+                suite=suite,
+                seed=28131,
+                device=device,
+                web_view=True,
+                offset=20 * part,
+            )
+        register(
+            f"web-rgb-{device}-{stage}",
+            "policy_closed_loop_eval",
+            profile="classic512",
+            rss=940,
+            seconds=180,
+            episodes=100,
+            requires="bundle-model",
+            suite=suite,
+            device=device,
+            aggregate=True,
+        )
+    for stage, n in (("smoke", 1), ("pilot", 20)):
         register(
             f"web-rgb-{device}-{stage}",
             "policy_closed_loop_eval",
@@ -852,14 +883,26 @@ for device in ("cpu", "mps"):
             gpu=device == "mps",
             disk=250,
             episodes=n,
-            seconds=600 if n == 1 else 1800 if n == 20 else 3600,
+            seconds=600 if n == 1 else 3300,
             requires="bundle-model",
             resumable=True,
-            suite=suite,
+            suite="web-validation",
             seed=28131,
             device=device,
             web_view=True,
         )
+
+
+for stage in ("validation", "promotion", "test"):
+    register(
+        f"web-compare-{stage}",
+        "policy_eval",
+        profile="classic512",
+        suite=f"web-{stage}",
+        comparison="describe",
+        rss=640,
+        seconds=180,
+    )
 
 
 for variant, speed in (("typical", 1), ("high", 1), ("quick", 2)):
@@ -916,6 +959,8 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
             raise ValueError(name + " selection")
     if item["options"].get("comparison") and len(form.depends_on) < 2:
         raise ValueError("choose two to eight 100-game evaluations")
+    if item["options"].get("aggregate") and len(form.depends_on) != 5:
+        raise ValueError("choose five matching web batches")
     limits = item["limits"].copy()
     if form.limits:
         for k, v in form.limits.model_dump(exclude_none=True).items():
