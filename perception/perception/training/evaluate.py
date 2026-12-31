@@ -28,19 +28,36 @@ def evaluate(
         device,
         baseline["threshold"],
         baseline["ui_threshold"],
+        calibrated=baseline.get("calibrated", False),
+        panel=baseline.get("panel", "auto"),
+        refine=baseline.get("refine", False),
+        source_size=ds.manifest.get("board_size", (384, 576)),
     )
     metrics = [Metrics(ds.profile, t, small) for t in thresholds]
     session = None
+    previous = None
     for i in range(len(ds)):
         if stop():
             return []
         window = ds.raw(i)
         meta = window[-1][1]
-        seq = window if session != meta["episode_id"] else window[-1:]
+        new_clip = session != meta["episode_id"] or (
+            ds.packed and previous != meta["frame_index"] - 1
+        )
+        seq = window if new_clip else window[-1:]
+        if new_clip:
+            predictor.stream.reset()
+            for metric in metrics:
+                metric.last = {}
+        previous = meta["frame_index"] if ds.packed else None
         session = meta["episode_id"]
         for frame, m in seq:
-            obs = predictor(
-                PublicView(frame, m["timestamp"], session, ds.profile.profile_id)
+            obs = (
+                predictor.from_regions(frame, m["timestamp"], session)
+                if ds.packed
+                else predictor(
+                    PublicView(frame, m["timestamp"], session, ds.profile.profile_id)
+                )
             )
         for metric in metrics:
             metric.add(meta, obs, ds.geometry)
@@ -52,7 +69,11 @@ def evaluate_file(checkpoint, dataset, split, device, config):
     baseline = dict(state["baseline"])
     settings = yaml.safe_load(Path(config).read_text())
     baseline.update(
-        threshold=settings["confidence"], ui_threshold=settings["ui_confidence"]
+        threshold=settings["confidence"],
+        ui_threshold=settings["ui_confidence"],
+        panel=settings.get("panel", "auto"),
+        calibrated=settings.get("calibrated", False),
+        refine=settings.get("refine", False),
     )
     ds = WindowDataset(dataset, split, baseline["size"])
     from dataclasses import asdict

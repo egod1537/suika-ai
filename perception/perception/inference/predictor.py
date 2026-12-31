@@ -3,10 +3,13 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from ..adapters.external_observation import view_issue
-from ..contracts import UI_KEYS
+from ..adapters.external_observation import PublicView, view_issue
+from ..contracts import SIM_SCHEMA, UI_KEYS
+from ..data.regions import Regions, extract
 from ..data.transforms import Geometry, inputs
 from ..models.decoder import decode, decode_ui
+from .panel import recognize
+from .refine import fit_circles
 from .stream import Stream
 
 
@@ -25,9 +28,21 @@ class Predictor:
         threshold=0.35,
         ui_threshold=0.65,
         calibrated=False,
+        panel="auto",
+        source_size=(384, 576),
+        refine=False,
     ):
         self.model, self.device = model.to(device).eval(), device
         self.geometry = Geometry(profile, tuple(size))
+        self.refine = refine
+        self.camera_geometry = Geometry(profile, tuple(source_size))
+        if panel not in ("auto", "cnn", "template"):
+            raise ValueError("unknown UI reader")
+        self.templates = (
+            panel != "cnn"
+            and profile.schema == SIM_SCHEMA
+            and profile.profile_id.startswith("instrument-1-")
+        )
         self.stream = Stream(profile)
         self.threshold, self.ui_threshold, self.calibrated = (
             threshold,
@@ -38,8 +53,39 @@ class Predictor:
 
     @torch.inference_mode()
     def __call__(self, view):
+        start = perf_counter()
         p = self.geometry.profile
         issue = view_issue(view, p)
+        regions = None
+        if issue is None and p.schema == SIM_SCHEMA:
+            regions = extract(view.rgb, self.camera_geometry)
+        return self._predict(view, regions, issue, start)
+
+    @torch.inference_mode()
+    def from_regions(self, frame, timestamp, session):
+        """Offline crops only. Never accepts a label or a simulator object."""
+        start = perf_counter()
+        if (
+            not isinstance(frame, Regions)
+            or frame.board.dtype != np.uint8
+            or frame.ui.dtype != np.uint8
+            or frame.board.ndim != 3
+            or frame.board.shape[2] != 3
+            or frame.ui.ndim != 4
+            or frame.ui.shape[0] != 4
+            or frame.ui.shape[-1] != 3
+            or not np.isfinite(timestamp)
+            or timestamp < 0
+            or not session
+        ):
+            raise ValueError("invalid calibrated regions")
+        view = PublicView(
+            frame.board, timestamp, session, self.geometry.profile.profile_id
+        )
+        return self._predict(view, frame, None, start)
+
+    def _predict(self, view, regions, issue, start):
+        p = self.geometry.profile
         ui = {
             k: None
             for k in (
@@ -72,8 +118,7 @@ class Predictor:
         if issue:
             self.stream.reset()
             return obs
-        start = perf_counter()
-        frames, times = self.stream.append(view)
+        frames, times = self.stream.append(view, regions)
         x = inputs(frames, times, self.geometry)
         flags["temporal_valid_mask"] = x["temporal_valid_mask"].tolist()
         batch = {k: v.unsqueeze(0).to(self.device) for k, v in x.items()}
@@ -90,11 +135,23 @@ class Predictor:
             velocity_valid=len(times) > 1,
         )
         estimates, conf = decode_ui(output["ui"], self.ui_threshold)
-        for key, roi in zip(UI_KEYS, p.ui):
-            l, t, r, bottom = p.rect(roi)
-            if np.ptp(view.rgb[t:bottom, l:r], axis=(0, 1)).max() < 4:
+        if self.refine and regions is not None:
+            l, _, r, _ = p.rect(p.board)
+            fit_circles(objects, regions.board, 2 * regions.board.shape[1] / (r - l))
+        self.cnn_ui = dict(estimates)
+        if self.templates:
+            estimates, conf = recognize(regions.ui, p)
+        for index, (key, roi) in enumerate(zip(UI_KEYS, p.ui)):
+            if regions is None:
+                l, t, r, bottom = p.rect(roi)
+                crop = view.rgb[t:bottom, l:r]
+            else:
+                crop = regions.ui[index]
+            if np.ptp(crop[::4, ::4], axis=(0, 1)).max() < 4:
                 estimates[key] = None
                 conf[key] = 0.0
+                if key == "gameplay_state":
+                    estimates["can_drop"] = None
                 if key == "current_type":
                     estimates["drop_x"] = None
         ui.update(estimates)
@@ -119,8 +176,14 @@ class Predictor:
                 else 0
             )
         flags["global_valid"] = {k: v is not None for k, v in ui.items()}
+        complete = p.schema != SIM_SCHEMA or (
+            ui["can_drop"] is True and ui["drop_x"] is not None
+        )
+        if not complete and p.schema == SIM_SCHEMA and ui["can_drop"] is None:
+            flags["reason"] = "unreadable_state"
         flags["policy_ready"] = (
             self.calibrated
+            and complete
             and len(times) == 4
             and not any(quality.values())
             and ui["gameplay_state"] == "playing"

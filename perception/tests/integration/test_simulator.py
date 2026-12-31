@@ -116,3 +116,40 @@ def test_active_frame_alignment_and_policy():
         replace(view, rgb=np.zeros_like(b.rgb)),
     ):
         assert view_issue(bad, p)
+
+
+def test_public_roi_and_template_baseline():
+    from perception.data.regions import extract
+    from perception.inference.panel import PANEL_SIZES, recognize
+    from perception.inference.predictor import Predictor
+    from perception.inference.refine import fit_circles
+    from perception.models.model import PerceptionModel
+
+    env = SimulatorProvider(settings("steam-classic"))
+    p = env.profile
+    camera = Geometry(p, (384, 576))
+    raw = Predictor(PerceptionModel(p), p, (128, 192), threshold=0.99, refine=True)
+    cropped = Predictor(raw.model, p, (128, 192), threshold=0.99, refine=True)
+    count = 0
+    for snap in env.stream(3, 4):
+        frame = extract(snap.rgb, camera)
+        for size in (None, [(96, 32)] * 4, PANEL_SIZES):
+            ui, _ = recognize(frame.ui, p, size)
+            for key, value in ui.items():
+                if key == "drop_x":
+                    assert value == pytest.approx(snap.ui[key], abs=0.006)
+                else:
+                    assert value == snap.ui[key]
+        first = raw(PublicView(snap.rgb, snap.timestamp, "sample", p.profile_id))
+        second = cropped.from_regions(frame, snap.timestamp, "sample")
+        assert first == second
+        count += 1
+    assert count == 7
+    # A uniform image does not contain a usable circle. Keep the prediction.
+    proposal = dict(center_xy=[0.1, 0.9], radius_normalized=0.1)
+    fit_circles([proposal], np.zeros_like(frame.board), 1)
+    assert not proposal["circle_refined"] and proposal["center_xy"] == [0.1, 0.9]
+    black = frame.ui.copy()
+    black[:] = 0
+    ui, _ = recognize(black, p)
+    assert all(value is None for value in ui.values())

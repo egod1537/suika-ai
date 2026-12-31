@@ -49,6 +49,10 @@ def main(argv=None):
             a.add_argument("--config", default="configs/evaluation.yaml")
         elif name == "benchmark":
             a.add_argument("--repeats", type=int, default=30)
+            a.add_argument("--live-config")
+            a.add_argument(
+                "--refine", action=argparse.BooleanOptionalAction, default=None
+            )
         else:
             a.add_argument("--frames", nargs="+", required=True)
             a.add_argument("--timestamps", nargs="+", type=float, required=True)
@@ -170,7 +174,14 @@ def main(argv=None):
 
             if args.repeats < 1:
                 p.error("--repeats must be positive")
-            result = benchmark(args.checkpoint, args.dataset, args.device, args.repeats)
+            result = benchmark(
+                args.checkpoint,
+                args.dataset,
+                args.device,
+                args.repeats,
+                live_config=args.live_config,
+                refine=args.refine,
+            )
         else:
             import numpy as np
             from PIL import Image

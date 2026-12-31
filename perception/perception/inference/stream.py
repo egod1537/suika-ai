@@ -14,7 +14,7 @@ class Stream:
         self.tracker = Tracker(self.profile)
         self.danger_since = None
 
-    def append(self, view):
+    def append(self, view, regions=None):
         if (
             self.session != view.session
             or self.frames
@@ -22,5 +22,7 @@ class Stream:
         ):
             self.reset()
         self.session = view.session
-        self.frames.append((view.rgb.copy(), view.timestamp))
+        self.frames.append(
+            (view.rgb.copy() if regions is None else regions, view.timestamp)
+        )
         return zip(*self.frames)
