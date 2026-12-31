@@ -53,6 +53,11 @@ def sample(name, rows=(0, 1, 9), motion=None):
         "a02",
         "a03",
         "a04",
+        "a00p",
+        "a01s",
+        "a02s",
+        "a03s",
+        "a04s",
         "t01",
         "t04",
         "f00",
@@ -105,10 +110,10 @@ def test_network_public_contract(tmp_path, name):
     mirrored, estimate = net(x)
     torch.testing.assert_close(logits, mirrored, atol=1e-6, rtol=2e-5)
     torch.testing.assert_close(value, estimate, atol=1e-6, rtol=2e-5)
-    if name == "a03":
-        direct, ctx = net.controller(x, chunk=512)
+    if name in ("a03", "a03s"):
+        direct, ctx = net._query_outputs(x, chunk=512)
         torch.testing.assert_close(mirrored, direct, atol=1e-6, rtol=1e-5)
-        maps, _ = net.controller(x, explain=True)
+        maps, _ = net._query_outputs(x, explain=True)
         assert maps.shape == (3, 512, 10) and not maps[0, :, 1:].any()
         torch.testing.assert_close(maps.sum(-1), torch.ones(3, 512))
     if name == "h03":
@@ -132,7 +137,10 @@ def test_network_public_contract(tmp_path, name):
         torch.testing.assert_close(values.cpu(), estimate, rtol=2.0e-3, atol=2.0e-4)
 
 
-@pytest.mark.parametrize("name", ["a01", "a02", "a03", "a04", "l01", "l02"])
+@pytest.mark.parametrize(
+    "name",
+    ["a01", "a02", "a03", "a04", "l01", "l02", "a00p", "a01s", "a02s", "a03s", "a04s"],
+)
 def test_full_capacity(name):
     spec, batch, x = sample(name, [128])
     with torch.no_grad():
@@ -244,3 +252,53 @@ def test_long_fixed_wait_is_a_non_deployable_control():
     m["variants"]["t04"]["env.hold_mode"] = "drop_wait"
     with pytest.raises(ValueError):
         resolve(m, "t04", "pilot")
+
+
+@pytest.mark.parametrize("name", ["a01s", "a02s", "a03s", "a04s"])
+def test_spatial_control_uses_the_identical_512_by_17_queries(name):
+    spec, _, batch = sample(name)
+    x = tensor_inputs(batch)
+    base = Actor(spec.original())
+    net = ActorCritic(spec)
+    q = net.surface_features(x)
+    assert q.shape == (3, 512, 17)
+    torch.testing.assert_close(q, base.surface_features(x), atol=0, rtol=0)
+    out = net(x)
+    cached = net(x, queries=q)
+    torch.testing.assert_close(out, cached)
+    with pytest.raises(ValueError, match="cached spatial"):
+        net(x, queries=q[:, :511])
+    with torch.no_grad():
+        net.spatial.weight.fill_(0.025)
+    # Actor-only inference never takes query tensors supplied by a caller.
+    from planning.evaluation import actor_copy
+
+    actor = actor_copy(net)
+    torch.testing.assert_close(
+        actor(x), actor(x | dict(queries=torch.full_like(q, 1e6)))
+    )
+    assert not torch.equal(net(x)[0], net(x, queries=torch.zeros_like(q))[0])
+
+
+def test_added_query_features_have_zero_initial_effect_then_receive_gradient():
+    basic, _, batch = sample("a03")
+    x = tensor_inputs(batch)
+    torch.manual_seed(79)
+    control = ActorCritic(basic)
+    torch.manual_seed(79)
+    model = ActorCritic(replace(basic, head="surface_query"))
+    assert dict(model.named_parameters()).keys() - dict(
+        control.named_parameters()
+    ).keys() == {"spatial.weight"}
+    assert dict(model.named_buffers()).keys() - dict(
+        control.named_buffers()
+    ).keys() == {"points", "radii"}
+    torch.testing.assert_close(control(x), model(x), rtol=0, atol=0)
+    model(x)[0].mean().backward()
+    assert model.spatial.weight.grad.abs().sum() > 0
+    with pytest.raises(ValueError):
+        replace(model.spec, encoder="gnn")
+    m = matrix()
+    m["variants"]["a03s"]["model.cache_spatial"] = False
+    with pytest.raises(ValueError, match="spatial cache"):
+        resolve(m, "a03s", "pilot")

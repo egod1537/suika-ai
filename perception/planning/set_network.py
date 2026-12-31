@@ -87,7 +87,7 @@ def graph(b, x, v, spec, radii):
     return edge, mask
 
 
-class SetController(nn.Module):
+class SetEncoder(nn.Module):
     def __init__(self, spec):
         super().__init__()
         self.spec = spec
@@ -108,19 +108,6 @@ class SetController(nn.Module):
         self.fuse = nn.Sequential(
             nn.Linear(3 * h, h), nn.LayerNorm(h), nn.GELU(), nn.Linear(h, h), nn.GELU()
         )
-        if spec.head == "pooled":
-            self.logits = nn.Linear(h, spec.actions)
-        else:
-            self.project = nn.Linear(h + spec.spawnable + 4, h)
-            self.cross = Attention(h, spec.heads)
-            self.score = nn.Sequential(nn.Linear(2 * h, h), nn.GELU(), nn.Linear(h, 1))
-            q = [[spec.x(0, a) / spec.width, 1.0, 0.0, 0.0] for a in range(512)] + [
-                [0.0, 0.0, 1.0, n / spec.hz] for n in spec.wait_ticks
-            ]
-            self.register_buffer("queries", torch.tensor(q))
-        end = self.logits if spec.head == "pooled" else self.score[-1]
-        nn.init.normal_(end.weight, std=0.01)
-        nn.init.zeros_(end.bias)
 
     def encode(self, b):
         mask = b["object_mask"]
@@ -156,7 +143,28 @@ class SetController(nn.Module):
         z = self.fuse(torch.cat([ctx, mean, torch.where(count > 0, peak, 0.0)], -1))
         return z, torch.cat([ctx[:, None, :], tokens], 1), full, glob
 
-    def forward(self, b, explain=False, chunk=None):
+
+class SetController(SetEncoder):
+    def __init__(self, spec):
+        super().__init__(spec)
+        h = spec.hidden
+        if spec.head == "pooled":
+            self.logits = nn.Linear(h, spec.actions)
+        else:
+            self.project = nn.Linear(h + spec.spawnable + 4, h)
+            self.cross = Attention(h, spec.heads)
+            self.score = nn.Sequential(nn.Linear(2 * h, h), nn.GELU(), nn.Linear(h, 1))
+            q = [[spec.x(0, a) / spec.width, 1.0, 0.0, 0.0] for a in range(512)] + [
+                [0.0, 0.0, 1.0, n / spec.hz] for n in spec.wait_ticks
+            ]
+            self.register_buffer("queries", torch.tensor(q))
+        end = self.logits if spec.head == "pooled" else self.score[-1]
+        nn.init.normal_(end.weight, std=0.01)
+        nn.init.zeros_(end.bias)
+
+    def forward(self, b, explain=False, chunk=None, *, spatial=None):
+        if (spatial is not None) != (self.spec.head == "surface_query"):
+            raise ValueError("inconsistent action query features")
         h, kv, mask, g = self.encode(b)
         if self.spec.head == "pooled":
             if explain:
@@ -164,7 +172,9 @@ class SetController(nn.Module):
             return self.logits(h), h
         context = torch.cat([h, g[:, : self.spec.spawnable]], -1)
         result = []
-        for q in self.queries.split(chunk or self.spec.query_chunk):
+        step = chunk or self.spec.query_chunk
+        for start in range(0, len(self.queries), step):
+            q = self.queries[start : start + step]
             query = self.project(
                 torch.cat(
                     [
@@ -174,6 +184,8 @@ class SetController(nn.Module):
                     -1,
                 )
             )
+            if spatial is not None:
+                query = query + spatial[:, start : start + len(q)]
             out = self.cross(query, kv, mask, explain)
             result.append(
                 out if explain else self.score(torch.cat([query, out], -1)).squeeze(-1)

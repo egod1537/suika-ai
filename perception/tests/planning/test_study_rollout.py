@@ -50,7 +50,23 @@ def test_waits_are_decisions_and_deadline_is_a_truncation():
 
 
 @pytest.mark.parametrize(
-    "name", ["a00", "t01", "a03", "a04", "s02", "h03", "r02", "f02", "f03"]
+    "name",
+    [
+        "a00",
+        "t01",
+        "a03",
+        "a04",
+        "a00p",
+        "a01s",
+        "a02s",
+        "a03s",
+        "a04s",
+        "s02",
+        "h03",
+        "r02",
+        "f02",
+        "f03",
+    ],
 )
 def test_study_rollout_update_on_cpu(name):
     torch.manual_seed(71)

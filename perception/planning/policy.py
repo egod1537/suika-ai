@@ -142,12 +142,19 @@ class StudySpec(PolicySpec):
         ):
             raise ValueError("unrecognized public features")
         if (
-            (self.encoder == "existing" and self.head not in STUDY_FEATURES)
+            (
+                self.encoder == "existing"
+                and self.head not in (*STUDY_FEATURES, "pooled")
+            )
             or (
                 self.encoder != "existing"
-                and self.head not in ("pooled", "action_query")
+                and self.head
+                not in ("pooled", "action_query", "surface", "surface_query")
             )
-            or (self.head == "action_query" and self.encoder != "transformer")
+            or (
+                self.head in ("action_query", "surface_query")
+                and self.encoder != "transformer"
+            )
         ):
             raise ValueError("incompatible policy head")
         if (
@@ -264,10 +271,69 @@ class Actor(nn.Module):
         self.spec = spec
         h = spec.hidden
         if isinstance(spec, StudySpec) and spec.encoder != "existing":
-            from .set_network import SetController
+            from .set_network import SetController, SetEncoder
 
-            self.controller = SetController(spec)
-            return
+            if spec.head == "surface":
+                self.set_encoder = SetEncoder(spec)
+            else:
+                self.controller = SetController(spec)
+                if spec.head != "surface_query":
+                    return
+        else:
+            self._init_existing(spec)
+        if spec.head in ("flat", "pooled"):
+            if spec.head == "pooled":
+                self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
+            self.actor = nn.Linear(h, spec.actions)
+        else:
+            # Per-bin queries attend to nearby visible tokens. The tensors contain
+            # relative position and token identity only. No dynamics or lookahead.
+            self.register_buffer(
+                "points",
+                torch.tensor(
+                    [
+                        [
+                            spec.x(k, a) / spec.width
+                            for a in range(
+                                512 if isinstance(spec, StudySpec) else spec.actions
+                            )
+                        ]
+                        for k in range(spec.spawnable)
+                    ]
+                ),
+            )
+            self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
+            if spec.head == "surface_query":
+                # The direct Action Query control and its critic start unchanged.
+                # The additive projection is trainable from the first minibatch.
+                with torch.random.fork_rng(devices=[]):
+                    self.spatial = nn.Linear(STUDY_FEATURES["surface"], h, bias=False)
+                nn.init.zeros_(self.spatial.weight)
+                return
+            if spec.head in STUDY_FEATURES:
+                self.context = nn.Linear(h, 32)
+                self.spatial = nn.Linear(STUDY_FEATURES[spec.head], 32)
+                if spec.head == "profile":
+                    from .contours import ProfileLayer
+
+                    self.comparison = ProfileLayer(spec)
+                self.actor = nn.Sequential(
+                    nn.SiLU(), nn.Linear(32, 24), nn.SiLU(), nn.Linear(24, 1)
+                )
+            else:
+                self.actor = nn.Sequential(
+                    nn.Linear(h + 10, 64), nn.GELU(), nn.Linear(64, 1)
+                )
+        last = self.actor if isinstance(self.actor, nn.Linear) else self.actor[-1]
+        nn.init.normal_(last.weight, std=0.01)
+        nn.init.zeros_(last.bias)
+        if spec.head != "pooled" and getattr(spec, "wait_ticks", ()):
+            self.wait = nn.Linear(h, len(spec.wait_ticks))
+            nn.init.normal_(self.wait.weight, std=0.01)
+            nn.init.zeros_(self.wait.bias)
+
+    def _init_existing(self, spec):
+        h = spec.hidden
         extra = 0
         if isinstance(spec, StudySpec):
             from .token_features import feature_width
@@ -289,49 +355,10 @@ class Actor(nn.Module):
             nn.Linear(2 * h, h),
             nn.GELU(),
         )
-        if spec.head == "flat":
-            self.actor = nn.Linear(h, spec.actions)
-        else:
-            # Per-bin queries attend to nearby visible tokens. The tensors contain
-            # relative position and token identity only. No dynamics or lookahead.
-            self.register_buffer(
-                "points",
-                torch.tensor(
-                    [
-                        [
-                            spec.x(k, a) / spec.width
-                            for a in range(
-                                512 if isinstance(spec, StudySpec) else spec.actions
-                            )
-                        ]
-                        for k in range(spec.spawnable)
-                    ]
-                ),
-            )
-            self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
-            if spec.head in STUDY_FEATURES:
-                self.context = nn.Linear(h, 32)
-                self.spatial = nn.Linear(STUDY_FEATURES[spec.head], 32)
-                if spec.head == "profile":
-                    from .contours import ProfileLayer
-
-                    self.comparison = ProfileLayer(spec)
-                self.actor = nn.Sequential(
-                    nn.SiLU(), nn.Linear(32, 24), nn.SiLU(), nn.Linear(24, 1)
-                )
-            else:
-                self.actor = nn.Sequential(
-                    nn.Linear(h + 10, 64), nn.GELU(), nn.Linear(64, 1)
-                )
-        last = self.actor if spec.head == "flat" else self.actor[-1]
-        nn.init.normal_(last.weight, std=0.01)
-        nn.init.zeros_(last.bias)
-        if getattr(spec, "wait_ticks", ()):
-            self.wait = nn.Linear(h, len(spec.wait_ticks))
-            nn.init.normal_(self.wait.weight, std=0.01)
-            nn.init.zeros_(self.wait.bias)
 
     def encode(self, b):
+        if hasattr(self, "set_encoder"):
+            return self.set_encoder.encode(b)[0]
         m = b["object_mask"]
         v = b["feature_valid"] & m.unsqueeze(-1)
         x = torch.where(v, b["objects"], 0.0)
@@ -417,7 +444,7 @@ class Actor(nn.Module):
             dim=-1,
         )
 
-        if self.spec.head in ("surface", "profile"):
+        if self.spec.head in ("surface", "profile", "surface_query"):
             return basic
         if self.spec.head == "flanks":
             from .contours import flank_features
@@ -505,7 +532,7 @@ class Actor(nn.Module):
         return logits
 
     def logits(self, b, h):
-        if self.spec.head == "flat":
+        if self.spec.head in ("flat", "pooled"):
             return self.actor(h)
         if self.spec.head in STUDY_FEATURES:
             return self.surface_scores(self.surface_features(b), h)
@@ -555,9 +582,26 @@ class Actor(nn.Module):
             torch.cat((h[:, None, :].expand(-1, self.spec.actions, -1), query), -1)
         ).squeeze(-1)
 
+    def _query_outputs(self, b, queries=None, *, explain=False, chunk=None):
+        if self.spec.head == "surface_query":
+            features = self.surface_features(b) if queries is None else queries
+            if features.shape != (
+                len(b["globals"]),
+                self.points.shape[-1],
+                self.spatial.in_features,
+            ):
+                raise ValueError("cached spatial feature shape")
+            extra = self.spatial(features)
+            if self.spec.wait_ticks:
+                extra = nn.functional.pad(extra, (0, 0, 0, len(self.spec.wait_ticks)))
+            return self.controller(b, explain, chunk, spatial=extra)
+        if queries is not None:
+            raise ValueError("unexpected geometry cache")
+        return self.controller(b, explain, chunk)
+
     def forward(self, b):
         if hasattr(self, "controller"):
-            return self.controller(b)[0]
+            return self._query_outputs(b)[0]
         return self.logits(b, self.encode(b))
 
 
@@ -581,9 +625,7 @@ class ActorCritic(Actor):
         # Only a learner can reuse geometry. A deployed actor always recomputes
         # it from the current observation, even for untrusted input dictionaries.
         if h is None:
-            if queries is not None:
-                raise ValueError("unexpected geometry cache")
-            logits, h = self.controller(b)
+            logits, h = self._query_outputs(b, queries)
         elif queries is None:
             logits = self.logits(b, h)
         else:

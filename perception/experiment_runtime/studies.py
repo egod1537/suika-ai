@@ -352,6 +352,14 @@ def resolve(m, name, stage):
             or not 0 < exp["lr"] <= 0.01
         ):
             raise ValueError("invalid imitation settings")
+    arch = data["model"]
+    if exp["kind"] == "ppo":
+        query = arch["head"]
+        if (query in ("pooled", "action_query")) == arch["cache_spatial"] or (
+            query in ("surface_query", "action_query")
+            and arch["encoder"] != "transformer"
+        ):
+            raise ValueError("inconsistent policy head and spatial cache")
     value_context = data["model"].get("value_context", "pooled")
     if value_context not in ("pooled", "surface") or (
         value_context == "surface" and data["model"]["encoder"] != "existing"

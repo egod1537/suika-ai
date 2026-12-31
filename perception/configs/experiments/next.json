@@ -371,6 +371,23 @@
     },
     "c02": {
       "model.curriculum": "C2"
+    },
+    "a00p": {
+      "model.head": "pooled",
+      "model.cache_spatial": false
+    },
+    "a01s": {
+      "model.encoder": "deepsets"
+    },
+    "a02s": {
+      "model.encoder": "transformer"
+    },
+    "a03s": {
+      "model.encoder": "transformer",
+      "model.head": "surface_query"
+    },
+    "a04s": {
+      "model.encoder": "gnn"
     }
   },
   "enabled": [
@@ -420,7 +437,12 @@
     "w03e",
     "w03f",
     "t04",
-    "c02"
+    "c02",
+    "a00p",
+    "a01s",
+    "a02s",
+    "a03s",
+    "a04s"
   ],
   "measurements": {
     "b01": {
