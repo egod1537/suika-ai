@@ -107,8 +107,20 @@ def check_checkpoint(db, request):
         require(
             type(n) is int and 0 < n <= request.limits.max_episodes, "no completed game"
         )
+        hashes = progress.get("episodes")
+        if "reference" in progress or hashes is not None:
+            require(
+                isinstance(hashes, list)
+                and len(hashes) == n
+                and digest(p / "gt.json") == progress.get("reference"),
+                "changed reference",
+            )
         for i in range(n):
             f = p / f"rgb-{i:04d}.json"
+            if hashes is not None:
+                require(
+                    not f.is_symlink() and digest(f) == hashes[i], "changed episode"
+                )
             require(f.is_file() and not f.is_symlink(), "missing game record")
             row = read(f)
             require(
@@ -120,7 +132,7 @@ def check_checkpoint(db, request):
                 and not row["illegal"],
                 "incomplete game record",
             )
-        boundary = dict(episodes=n)
+        boundary = dict(episodes=n, episode_hashes=hashes is not None)
     else:
         raise ValueError("no checkpoint reader for this workload")
     return stopped, boundary

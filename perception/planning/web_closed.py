@@ -23,6 +23,7 @@ from .isolated import camera
 from .policy import Actor, PolicySpec
 from .proposal import compatible
 from .state import seed_for
+from .web_resume import commit_game, restore
 
 # Inspect drawn pixels only. Advance by small clock increments until the
 # recentered guide is visible, or until a visible dialog covers the board.
@@ -277,7 +278,12 @@ def evaluate(c):
     actor = Actor(spec)
     actor.load_state_dict(s["model"])
     path = c.path / "gt.json"
-    if not path.exists():
+    if c.resume:
+        gt, rows, hashes = restore(c)
+        reference_hash = c.resume["data"]["reference"]
+    else:
+        if path.exists() or path.is_symlink():
+            raise ValueError("existing reference without a checkpoint")
         gt, _ = actor_scores(
             actor,
             n,
@@ -287,29 +293,21 @@ def evaluate(c):
             pulse=partial(c.progress, "gt_only", unit="episodes"),
         )
         write_json(path, gt)
-    gt = read(path)
+        rows, hashes = [], []
+        reference_hash = digest(path)
+        c.checkpoint("web_rgb", dict(next=0, reference=reference_hash, episodes=[]))
     del actor, s
-    rows = []
     warm = []
     with browser() as view, camera(c, bundle, device) as client:
         view.reset(seed_for("warmup", c.req.seed))
         for i in range(5):
             result = predict(client, *window(client, view, i * 10, advance=False))
             warm.append(result["timing"]["end_to_end_ms"])
-        c.checkpoint("web_rgb", dict(next=0))
-        for i in range(n):
-            path = c.path / f"rgb-{i:04}.json"
-            if not path.exists():
-                write_json(
-                    path,
-                    play(c, client, view, i, n, suite, sum(r["error"] for r in rows)),
-                )
-            row = read(path)
-            if row["seed"] != gt[i]["seed"] or row["episode"] != i:
-                raise ValueError("unpaired evaluation")
+        for i in range(len(rows), n):
+            row = play(c, client, view, i, n, suite, sum(r["error"] for r in rows))
+            hashes = commit_game(c, row, gt[i], hashes, reference_hash)
             rows.append(row)
             valid = [r["score"] for r in rows if r["terminal"] and not r["error"]]
-            c.checkpoint("web_rgb", dict(next=i + 1))
             c.progress(
                 "web_rgb",
                 i + 1,
