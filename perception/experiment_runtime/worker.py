@@ -295,6 +295,10 @@ def capture(c):
 
     settings = yaml.safe_load((PROJECT / "configs/dataset_actual.yaml").read_bytes())
     settings.update(out=str(c.path / "data"), seed=c.req.seed)
+    if c.options.get("web_view"):
+        from perception.data.provider_web import configuration
+
+        configuration(settings, c.options["windows_per_episode"])
     if c.options.get("independent"):
         settings["simulator"] = "../configs/default.json"
     result = generate_parallel(

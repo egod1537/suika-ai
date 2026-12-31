@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from ..adapters.display import RENDERER
-from ..contracts import SIM_SCHEMA, Label, Profile
+from ..contracts import SIM_SCHEMA, WEB_RENDERER, Label, Profile
 from .provider_simulator import episode_seed
 from .regions import UI_SIZE, pixels
 from .schemas import digest
@@ -60,8 +60,9 @@ def read_manifest(root, building=False):
     if (
         m["schema"] != SIM_SCHEMA
         or p.schema != SIM_SCHEMA
-        or m["source"] != "synthetic"
-        or m["renderer_version"] != RENDERER
+        or (m["source"], m["renderer_version"])
+        not in (("synthetic", RENDERER), ("web", WEB_RENDERER))
+        or (m["source"] == "web") != p.profile_id.startswith(WEB_RENDERER + "-")
         or m["config_hash"] != p.config_hash
         or m["box"] != list(geometry.box)
         or m["ui_size"] != list(UI_SIZE)

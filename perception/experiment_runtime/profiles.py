@@ -699,6 +699,25 @@ register(
 )
 
 
+for size, per in ((100, 10), (1000, 50), (10000, 100)):
+    register(
+        "web-capture-" + str(size),
+        "perception_capture",
+        profile="classic512",
+        workers=1,
+        threads=3,
+        rss=3000,
+        disk=90 + size * 9 // 10,
+        seconds=600 if size == 100 else 3600,
+        episodes=size // per,
+        seed=379753,
+        resumable=True,
+        windows=size,
+        web_view=True,
+        windows_per_episode=per,
+    )
+
+
 def recipes():
     return list(RECIPES.values())
 

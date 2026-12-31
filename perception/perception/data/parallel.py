@@ -9,6 +9,7 @@ import subprocess
 import time
 import traceback
 from collections import deque
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from multiprocessing.connection import wait
 from pathlib import Path
@@ -16,7 +17,7 @@ from pathlib import Path
 import psutil
 
 from ..adapters.display import RENDERER
-from ..contracts import SIM_SCHEMA
+from ..contracts import SIM_SCHEMA, WEB_RENDERER
 from ..locking import exclusive
 from .provider_simulator import SimulatorProvider
 from .regions import UI_SIZE, pixels
@@ -42,8 +43,15 @@ def disk_budget(root, floor_gib, reserve=0):
 
 
 def _worker(pipe, settings, root, identity):
+    stack = ExitStack()
     try:
-        provider = SimulatorProvider(settings)
+        if settings.get("provider") == "web":
+            from ..adapters.web import browser
+            from .provider_web import WebProvider
+
+            provider = WebProvider(settings, stack.enter_context(browser()))
+        else:
+            provider = SimulatorProvider(settings)
         while True:
             task = pipe.recv()
             if task is None:
@@ -64,6 +72,7 @@ def _worker(pipe, settings, root, identity):
     except Exception:
         pipe.send(("error", traceback.format_exc(limit=6)))
     finally:
+        stack.close()
         pipe.close()
 
 
@@ -276,8 +285,16 @@ def run_pool(
 
 
 def plan(settings, windows):
-    provider = SimulatorProvider(settings)
-    p = provider.profile
+    web = settings.get("provider") == "web"
+    if web:
+        from .provider_web import web_profile
+
+        p = web_profile()
+        stride = settings["layout"]["stride"]
+    else:
+        provider = SimulatorProvider(settings)
+        p = provider.profile
+        stride = provider.stride
     size = settings["board_size"]
     if size not in ([128, 192], [256, 384], [384, 576]) or settings["storage"] not in (
         "npz",
@@ -297,14 +314,14 @@ def plan(settings, windows):
     }
     identity = dict(
         schema=SIM_SCHEMA,
-        source="synthetic",
+        source="web" if web else "synthetic",
         profile=asdict(p),
         config_hash=p.config_hash,
         sim_config_sha=digest(settings["simulator"]),
         pipeline_hash=fingerprint(cfg),
-        renderer_version=RENDERER,
+        renderer_version=WEB_RENDERER if web else RENDERER,
         commit=commit,
-        stride=provider.stride,
+        stride=stride,
         image_to_world=p.image_to_world(),
         ui_size=UI_SIZE,
         box=g.box,

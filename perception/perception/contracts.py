@@ -7,6 +7,7 @@ import numpy as np
 
 SCHEMA = "1"
 SIM_SCHEMA = "2"
+WEB_RENDERER = "classic-web-512-v1"
 STATES = ("playing", "paused", "game_over", "unknown")
 UI_KEYS = ("current_type", "next_type", "score", "gameplay_state")
 

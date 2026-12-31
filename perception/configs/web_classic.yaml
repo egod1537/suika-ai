@@ -3,10 +3,10 @@
 viewport: [1920, 1080]
 dpr: 1
 board: [625, 40, 1295, 1010]
-current: [595, 66, 1325, 216]
+current: [864, 55, 1056, 222]
 next: [1518, 148, 1730, 360]
 score: [82, 136, 494, 268]
-state: [575, 10, 1415, 244]
+state: [844, 4, 1076, 412]
 physics_hz: 50
 stride: 2
 action_bins: 512
