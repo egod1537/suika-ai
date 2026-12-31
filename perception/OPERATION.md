@@ -140,3 +140,11 @@ PYTHONPATH="$PWD" .venv/bin/python tests/dashboard/local_console.py
 ```
 
 별도 브라우저 픽스처의 `tests/dashboard/browser.py`는 비어 있는 상태, 정상 데이터, 오래된 데이터, API 오류를 데스크톱과 모바일의 밝은 테마와 어두운 테마에서 각각 확인한다. 운영 데이터와 픽스처 수치는 구분한다.
+
+### 맥에서 현황판 부하 측정
+
+```sh
+PYTHONPATH="$PWD" .venv/bin/python tests/dashboard/local_profile.py
+```
+
+SSH로 접속할 때 사용하는 로컬 주소에서 한 세션으로 54초 동안 측정한다. 처음 받은 목록의 크기와 이후 변경분, 웹소켓 이벤트 나이, 서버 RSS 및 CPU를 구분한다. 같은 맥의 단조 시계를 사용한다. 집계 수치만 출력하며 브라우저의 화면 그리기와 TLS 전송 비용은 포함하지 않는다. 별도의 작업을 시작하거나 중단하지 않는다. 압력이 정상이 아니거나 안전 중지가 걸리면 종료한다.
