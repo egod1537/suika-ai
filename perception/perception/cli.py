@@ -29,6 +29,8 @@ def main(argv=None):
     tune.add_argument("--config", default="configs/train_mps_safe.yaml")
     tune.add_argument("--seconds", type=int, default=600)
     tune.add_argument("--steps", type=int, default=18)
+    tune.add_argument("--max-batch", type=int, choices=[2, 4, 8, 16], default=16)
+    tune.add_argument("--max-workers", type=int, choices=[0, 1, 2], default=2)
     train = sub.add_parser("train")
     train.add_argument("--config", required=True)
     train.add_argument("--resume")
@@ -122,7 +124,14 @@ def main(argv=None):
     elif args.action == "tune":
         from .training.tune import tune
 
-        result = tune(args.run_id, args.config, args.seconds, args.steps)
+        result = tune(
+            args.run_id,
+            args.config,
+            args.seconds,
+            args.steps,
+            args.max_batch,
+            args.max_workers,
+        )
     elif args.action == "train":
         from .training.train import train
 

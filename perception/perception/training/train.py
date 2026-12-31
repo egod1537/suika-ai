@@ -513,8 +513,9 @@ def train(
                 step=step,
                 phase="training",
                 samples_s=timing["samples_per_second"],
-                eta=(config["epochs"] - epoch)
-                * (timing["seconds"] + row["validation_s"]),
+                eta=max(0, min(steps, stop_after or steps) - step)
+                * (timing["seconds"] + row["validation_s"])
+                / max(1, timing["steps"]),
             )
             if requested:
                 break

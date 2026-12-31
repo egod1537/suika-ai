@@ -72,11 +72,13 @@ def summarize(run, batch, workers):
     )
 
 
-def tune(run, config, seconds=600, steps=18):
+def tune(run, config, seconds=600, steps=18, max_batch=16, max_workers=2):
     if (
         not re.fullmatch("[A-Za-z0-9_-]{1,52}", run)
         or not 6 <= steps <= 25
         or not 30 <= seconds <= 600
+        or max_batch not in (2, 4, 8, 16)
+        or max_workers not in (0, 1, 2)
     ):
         raise ValueError("invalid pilot limits")
     path = Path("runtime/tuning") / run
@@ -93,6 +95,8 @@ def tune(run, config, seconds=600, steps=18):
             steps=steps,
             warmup=3,
             precision="fp32",
+            max_batch=max_batch,
+            max_workers=max_workers,
             rows=rows,
             selected=selected,
         )
@@ -135,19 +139,20 @@ def tune(run, config, seconds=600, steps=18):
 
     save("running")
     try:
-        for b in (4, 2, 8):
-            if not candidate(b, 0):
+        for b in (2, 4, 8):
+            if b > max_batch or not candidate(b, 0):
                 break
         winner = choose(rows)
         if (
-            winner["batch"] == 8
+            max_batch == 16
+            and winner["batch"] == 8
             and winner["driver"] < winner["limit"] * 0.35
             and winner["peak_rss"] < 2 * GIB
             and winner["swap_delta"] < 0.1 * GIB
         ):
             candidate(16, 0)
             winner = choose(rows)
-        for w in (1, 2):
+        for w in range(1, max_workers + 1):
             if not candidate(winner["batch"], w):
                 break
         winner = choose(rows)
