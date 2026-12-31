@@ -74,7 +74,7 @@ PIXELS = """async () => {
      !document.getElementById("loading").hidden || !document.getElementById("menu").hidden)
    throw Error("Unexpected web viewport or overlay");
  const v=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
- const r=await fetch("/_pixels",{method:"POST",body:v});
+ const r=await fetch("/_pixels",{method:"POST",body:new Blob([v])});
  if(!r.ok) throw Error("pixel readback rejected");
  return [+d.renderTick,+d.simTicks,+d.simTurn];
 }"""
