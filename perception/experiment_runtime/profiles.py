@@ -386,6 +386,30 @@ for device in ("cpu", "mps"):
         )
 
 
+for device in ("cpu", "mps"):
+    register(
+        "ppo-" + device + "-query-long",
+        "rl_train",
+        workers=2,
+        threads=1,
+        gpu=device == "mps",
+        rss=830,
+        driver=460,
+        disk=210,
+        seconds=3600,
+        steps=977,
+        seed=41,
+        resumable=True,
+        head="query",
+        device=device,
+        envs=8,
+        horizon=128,
+        updates=4,
+        val_games=24,
+        stage="query-long",
+    )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

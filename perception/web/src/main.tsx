@@ -93,7 +93,7 @@ function Console() {
   }, [theme])
   const health = useRead<Health>(expired ? undefined : "health", 9000, revision)
   const home = useRead<Overview>(expired ? undefined : "overview", 5500, revision)
-  const profiles = useRead<Profiles>(expired ? undefined : "profiles")
+  const profiles = useRead<Profiles>(expired ? undefined : "profiles", 60000, revision)
   const stream = useStream(home.data?.seq, home.refresh)
   const refresh = () => revise((n) => n + 1)
   const error = health.error ?? profiles.error ?? home.error

@@ -173,7 +173,9 @@ class Proposer:
         batch = pack(state, estimated=True)
         if not batch["action_mask"].any():
             return reject("empty_mask")
-        x = tensor_inputs(batch, self.device)
+        # MPS compiles an actor graph per input shape. A fixed bounded tensor
+        # avoids a cold compilation every time the visible object count grows.
+        x = tensor_inputs(batch, self.device, trim=self.device != "mps")
         sync(self.device)
         c = time.perf_counter()
         logits = self.actor(x)
