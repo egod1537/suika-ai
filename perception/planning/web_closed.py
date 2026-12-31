@@ -34,7 +34,13 @@ FOLLOW = """async () => {
     await classic.present(dt);
     ticks += dt;
     const v = ctx.getImageData(950,206,20,797).data;
-    let clear = 0;
+    let clear = 0, center = 0;
+    for (let r=9;r<29;++r) {
+      for(let j=80*r+32;j<80*r+48;j+=4) {
+        if (Math.min(v[j],v[j+1],v[j+2])>=249) ++center;
+      }
+    }
+    if(center>=60) return ticks;
     const low = j=>Math.min(v[j],v[j+1],v[j+2]);
     for(let j=0;j<v.length;j+=80) {
       if (low(j)>=243 || low(j+76)>=243) continue;

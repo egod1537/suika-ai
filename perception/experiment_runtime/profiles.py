@@ -683,6 +683,7 @@ def input_kinds(item):
         "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
         "bundle-model": {"checkpoint": "policy-bundle"},
         "web-record": {"checkpoint": "web-traces"},
+        "web-recheck": {"dataset": "web-traces", "checkpoint": "policy-bundle"},
     }[item["requires"]]
 
 
@@ -922,6 +923,20 @@ for variant, speed in (("typical", 1), ("high", 1), ("quick", 2)):
         speed=speed,
         web_view=True,
     )
+
+
+register(
+    "web-recheck",
+    "policy_closed_loop_eval",
+    profile="classic512",
+    workers=2,
+    threads=2,
+    rss=3150,
+    disk=64,
+    seconds=900,
+    requires="web-recheck",
+    recheck=True,
+)
 
 
 def recipes():
