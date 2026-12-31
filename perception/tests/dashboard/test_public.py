@@ -213,6 +213,22 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         public = json.loads(data)
         assert public["training_mode"] == "optimization" and public["queued"] == 3
         assert b"456123" not in data and b"nm-" not in data
+        for i, (variant, label) in enumerate(
+            [
+                ("l01", "flanks"),
+                ("l02", "profile"),
+                ("v01", "value_surface"),
+                ("w03d", "horizon"),
+                ("t02", "timed"),
+                ("t03", "wait_bias"),
+            ],
+            29,
+        ):
+            db.db.execute("update jobs set state='stopped' where state='running'")
+            insert(i, f"nm-{variant}-pilot", "running", dict(seed=456123))
+            data = collect(tmp_path / "jobs.sqlite3")
+            assert json.loads(data)["training_mode"] == label
+            assert b"456123" not in data and b"nm-" not in data
 
 
 def test_only_four_get_resources(tmp_path):
