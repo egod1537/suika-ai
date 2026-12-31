@@ -25,15 +25,15 @@ def init(root=ROOT):
         (root / ".gitignore").write_text("*\n", encoding="utf-8")
 
 
-def revision():
+def revision(repo=REPO):
     return subprocess.check_output(
-        ["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True, timeout=5
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True, timeout=5
     ).strip()
 
 
-def clean():
+def clean(repo=REPO):
     return not subprocess.check_output(
-        ["git", "-C", str(REPO), "status", "--porcelain", "--untracked-files=normal"],
+        ["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=normal"],
         text=True,
         timeout=10,
     ).strip()

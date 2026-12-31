@@ -13,7 +13,7 @@ from .contracts import ACTIVE, Selection, encode, metric, safe_id, utc
 from .paths import BLOCK, PROJECT, revision, run_dir
 from .profiles import RECIPES
 from .store import Blocked, Conflict
-from .supervisor import admission, host, launch, preflight
+from .supervisor import admission, host, launch, preflight, worker_project
 from .telemetry import metrics, system
 from .worker import read
 
@@ -90,7 +90,8 @@ class Scheduler:
         with self.db.atomic():
             self.db.transition(j, "preflight", stage="preflight")
         prev = self.db.job(j)
-        reason = preflight(req, active, self.sample)
+        project = worker_project(req)
+        reason = preflight(req, active, self.sample, project=project)
         attempt = read(d / "attempt.json").get("number", 0) + 1
         if prev["checkpoint_id"]:
             a = self.db.artifact(prev["checkpoint_id"])
@@ -141,7 +142,7 @@ class Scheduler:
         log = d / "console.log"
         if log.exists() and log.stat().st_size > 2 * 1024**2:
             log.replace(d / "console.log.1")
-        proc, info = launch(req, d)
+        proc, info = launch(req, d, project=project)
         self.children[j] = proc
         with self.db.atomic():
             self.db.transition(

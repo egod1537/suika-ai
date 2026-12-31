@@ -5,6 +5,7 @@ import platform
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import psutil
 
@@ -145,22 +146,57 @@ def doctor():
     )
 
 
-def preflight(req, active, previous):
+def worker_project(req):
+    """Only the controller operator can opt into draining one detached PPO checkout."""
+    old = os.environ.get("SUIKA_PREVIOUS_PROJECT")
+    if not old or req.job_type != "rl_train" or req.git_commit == revision():
+        return PROJECT
+    project = Path(old)
+    # A missing runtime override would send the old worker to a different ledger.
+    runtime = os.environ.get("SUIKA_RUNTIME")
+    if (
+        not runtime
+        or not Path(runtime).is_absolute()
+        or Path(runtime).resolve() != ROOT
+        or not project.is_absolute()
+        or project.resolve() != project
+        or project.name != PROJECT.name
+        or not (project / ".venv/bin/python").is_file()
+        or not (project / "uv.lock").is_file()
+        or digest(project / "uv.lock") != digest(PROJECT / "uv.lock")
+    ):
+        return PROJECT
+    listing = subprocess.check_output(
+        ["git", "-C", str(PROJECT.parent), "worktree", "list", "--porcelain", "-z"],
+        timeout=5,
+    )
+    expected = [
+        b"worktree " + os.fsencode(project.parent),
+        b"HEAD " + req.git_commit.encode("ascii"),
+        b"detached",
+    ]
+    if any(entry.split(b"\0")[:3] == expected for entry in listing.split(b"\0\0")):
+        return project
+    return PROJECT
+
+
+def preflight(req, active, previous, *, project=PROJECT):
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         return "arm64_mac_required"
     if (
-        req.git_commit != revision()
+        req.git_commit != revision(project.parent)
+        or req.config_id not in RECIPES
         or req.config_hash != recipe_digest(RECIPES[req.config_id])
-        or not clean()
+        or not clean(project.parent)
     ):
         return "revision_mismatch"
     if BLOCK.exists():
         return "safety_review_required"
     if (
-        not (PROJECT / "uv.lock").is_file()
+        not (project / "uv.lock").is_file()
         or subprocess.run(
             ["uv", "lock", "--check", "--offline"],
-            cwd=PROJECT,
+            cwd=project,
             timeout=10,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -172,7 +208,7 @@ def preflight(req, active, previous):
     if req.resources.gpu_slots and req.config_id != "mps-check":
         m = read(ROOT / "mps.json")
         if (
-            m.get("lock") != digest(PROJECT / "uv.lock")
+            m.get("lock") != digest(project / "uv.lock")
             or time.time() - m.get("at", 0) > 86400
         ):
             return "mps_probe_required"
@@ -332,7 +368,7 @@ def launch_guard(j):
                 legacy.close()
 
 
-def launch(req, d):
+def launch(req, d, *, project=PROJECT):
     num = req.resources.cpu_threads_per_worker
     env = {
         k: os.environ[k]
@@ -358,7 +394,11 @@ def launch(req, d):
         PYTORCH_ENABLE_MPS_FALLBACK="0",
         PERCEPTION_STAGE=RECIPES[req.config_id]["options"].get("stage", req.job_type),
         PYTHONPATH=os.pathsep.join(
-            [str(PROJECT), str(ROOT / "build" / active / "native"), str(REPO_PYTHON)]
+            [
+                str(project),
+                str(ROOT / "build" / active / "native"),
+                str(project.parent / "python"),
+            ]
         ),
     )
     with (d / "console.log").open("ab") as log:
@@ -367,12 +407,14 @@ def launch(req, d):
                 "nice",
                 "-n",
                 "10",
-                sys.executable,
+                sys.executable
+                if project == PROJECT
+                else str(project / ".venv/bin/python"),
                 "-m",
                 "experiment_runtime.supervisor",
                 req.job_id,
             ],
-            cwd=PROJECT,
+            cwd=project,
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -384,6 +426,5 @@ def launch(req, d):
     return child, info
 
 
-REPO_PYTHON = PROJECT.parent / "python"
 if __name__ == "__main__":
     sys.exit(launch_guard(sys.argv[1]))

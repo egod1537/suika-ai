@@ -6,6 +6,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -80,6 +81,10 @@ def service(role, action):
         old = plistlib.loads(path.read_bytes())
         if old.get("WorkingDirectory") != str(PROJECT) or old.get("Label") != agent:
             raise ValueError("service name occupied")
+        if role == "controller":
+            previous = old.get("EnvironmentVariables", {}).get("SUIKA_PREVIOUS_PROJECT")
+            if previous:
+                values["EnvironmentVariables"]["SUIKA_PREVIOUS_PROJECT"] = previous
     loaded = (
         subprocess.run(
             ["launchctl", "print", domain + "/" + agent],
@@ -96,9 +101,13 @@ def service(role, action):
     if action == "stop" or loaded:
         return
     path.parent.mkdir(exist_ok=True, parents=True)
-    tmp = ROOT / (role + ".plist.tmp")
-    tmp.write_bytes(plistlib.dumps(values))
-    tmp.replace(path)
+    # The runtime can live on an external SSD. Rename on the LaunchAgents volume.
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(plistlib.dumps(values))
+    try:
+        Path(tmp.name).replace(path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
     # bootout returns before launchd has fully retired the previous label.
     for delay in (0.15, 0.4, 1, 2, 3):
         time.sleep(delay)
