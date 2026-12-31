@@ -25,6 +25,11 @@ def update(t, batch, version, pulse=lambda: None):
     if (queries is not None) != bool(t.cfg.get("cache_spatial")):
         raise ValueError("spatial cache mismatch")
     m = len(outputs["actions"])
+    aux = None
+    if "aux_target" in outputs:
+        from .auxiliary import Auxiliary
+
+        aux = Auxiliary(t.cfg["study"]["model"])
     rows = []
     count = 0
     stopped = False
@@ -40,7 +45,13 @@ def update(t, batch, version, pulse=lambda: None):
                 action_mask=mini["action_mask"], version=batch.version
             )
             t.opt.zero_grad(set_to_none=True)
-            if queries is None:
+            if aux:
+                logits, values, auxiliary = t.model(
+                    mini,
+                    queries=None if queries is None else queries.index_select(0, ids),
+                    labels=True,
+                )
+            elif queries is None:
                 logits, values = t.model(mini)
             else:
                 logits, values = t.model(mini, queries=queries.index_select(0, ids))
@@ -53,7 +64,12 @@ def update(t, batch, version, pulse=lambda: None):
                 value_coef=t.cfg["value_coef"],
                 entropy_coef=t.cfg["entropy_coef"],
             )
-            if not torch.isfinite(stats).all().item():
+            if aux:
+                objective = aux.total(t.model, objective, auxiliary, targets, not rows)
+            if (
+                not torch.isfinite(stats).all().item()
+                or not torch.isfinite(objective).item()
+            ):
                 raise FloatingPointError("non-finite PPO loss")
             objective.backward()
             grad = torch.nn.utils.clip_grad_norm_(
@@ -79,13 +95,17 @@ def update(t, batch, version, pulse=lambda: None):
         "clip_fraction",
         "grad_norm",
     )
-    return dict(zip(keys, map(float, np.mean(rows, axis=0)), strict=True)) | dict(
-        early_kl=stopped,
-        learner_s=duration,
-        update_samples_s=count / duration,
-        updates=len(rows),
-        update_samples=count,
-        lr=t.opt.param_groups[0]["lr"],
+    return (
+        dict(zip(keys, map(float, np.mean(rows, axis=0)), strict=True))
+        | dict(
+            early_kl=stopped,
+            learner_s=duration,
+            update_samples_s=count / duration,
+            updates=len(rows),
+            update_samples=count,
+            lr=t.opt.param_groups[0]["lr"],
+        )
+        | (aux.metrics() if aux else {})
     )
 
 
@@ -121,10 +141,23 @@ def train(c):
     )
     if opts.get("cache_spatial"):
         cfg["cache_spatial"] = True
-    spec = spec_for(opts.get("head", "flat"))
+    study = opts.get("study")
+    if study:
+        from .study_policy import policy_for
+
+        cfg.update(
+            study=study,
+            **{
+                k: study["ppo"][k]
+                for k in ("gae_lambda", "clip", "value_coef", "grad_clip", "target_kl")
+            },
+        )
+        spec = policy_for(study)
+    else:
+        spec = spec_for(opts.get("head", "flat"))
     batch = cfg["envs"] * cfg["horizon"]
     rounds = c.req.limits.max_steps
-    target = rounds * batch
+    target = study["experiment"]["budget"] if study else rounds * batch
     teacher = c.req.checkpoint_id
     perturb = None
     if teacher:
@@ -161,7 +194,7 @@ def train(c):
             raise ValueError(
                 "robustness fine-tuning requires a PPO model in compatible units"
             )
-    t.optimizer(rounds * cfg["update_epochs"] * math.ceil(batch / cfg["minibatch"]))
+    t.optimizer(cfg["update_epochs"] * math.ceil(target / cfg["minibatch"]))
     old = ActorCritic(spec)
     t.resume()
     worlds = Worlds(
@@ -170,6 +203,7 @@ def train(c):
         c.req.seed,
         t.extra.get("worlds"),
         spec=spec,
+        study=study,
     )
     counters = t.extra.get(
         "counters",
@@ -185,15 +219,29 @@ def train(c):
             total_updates=0,
         ),
     )
+    version_ends = t.extra.get("version_ends", [])
+    selected = t.extra.get("selected")
+    if study:
+        counters.setdefault("total_removals", 0)
+        counters.setdefault("total_waits", 0)
+        counters.setdefault("total_drops", 0)
+        from .study_training import StudyLog
+
+        log = StudyLog(c, t, study)
     starting = next(t.model.parameters()).detach().cpu().clone()
 
     def save(best=False):
-        t.save(dict(worlds=worlds.state(), counters=counters), best=best)
+        extra = dict(worlds=worlds.state(), counters=counters)
+        if study:
+            extra.update(version_ends=version_ends, selected=selected)
+        t.save(extra, best=best)
 
     if not c.resume:
         save()
     result = t.extra.get("metrics", {})
-    while t.epoch < rounds:
+    while t.epoch < rounds and counters["decisions"] < target:
+        if study and counters["total_ticks"] >= study["env"]["train_ticks"]:
+            raise InterruptedError("training tick budget")
         if c.stopping():
             raise InterruptedError
         # Immutable CPU actor. No optimizer update until this rollout is fully closed.
@@ -214,12 +262,14 @@ def train(c):
         batch_data = collect(
             worlds,
             old,
-            cfg["horizon"],
+            min(cfg["horizon"], (target - counters["decisions"]) // worlds.count),
             version,
             cfg,
             progress=collecting,
             perturb=perturb,
         )
+
+        batch = batch_data.raw["actions"].size
 
         def pulse():
             if c.stopping():
@@ -248,9 +298,17 @@ def train(c):
             batch_data.raw["reward"][batch_data.raw["valid"]].sum()
         )
         counters["total_updates"] += learned["updates"]
+        if study:
+            counters["total_removals"] += data["cycle_events"]
+            counters["total_waits"] += data["waits"]
+            counters["total_drops"] += data["drops"]
+            version_ends.append(worlds.games.turn)
+            log.record(worlds, batch_data, version)
         del batch_data
         t.epoch += 1
         validate = t.epoch in (1, rounds) or t.epoch % max(10, rounds // 5) == 0
+        if study:
+            validate = log.due(counters["decisions"], batch, target, t.epoch)
         best = False
         # Earlier clean and ramp checkpoints remain in the training log.
         # Only a policy that experienced the full mixture can win a noise run.
@@ -263,21 +321,41 @@ def train(c):
                     raise InterruptedError
                 t.beat("validation", counters["decisions"], target)
 
-            _, result = actor_scores(
-                actor_copy(t.model),
-                opts.get("val_games", 8),
-                pulse=pulse_eval,
-                suite="classic-train-monitor" if spec.x_bounds else "validation",
-            )
-            val_score = result.get("score_mean")
+            if study:
+                from .study_eval import validation
+
+                with torch.random.fork_rng(devices=[]):
+                    _, result = validation(
+                        c, study, actor_copy(t.model), t.epoch, pulse_eval
+                    )
+                val_score = result["median_score"]
+                data.update(
+                    val_mean=result["mean_score"],
+                    val_drops=result["mean_drops"],
+                    val_p95_ms=result["p95_ms"],
+                    val_success_rate=result["success_rate"],
+                    val_double_removals=result["double_removals"],
+                    val_ticks=result["mean_ticks"],
+                )
+            else:
+                _, result = actor_scores(
+                    actor_copy(t.model),
+                    opts.get("val_games", 8),
+                    pulse=pulse_eval,
+                    suite="classic-train-monitor" if spec.x_bounds else "validation",
+                )
+                val_score = result.get("score_mean")
             if (
                 eligible
                 and val_score is not None
                 and result["illegal"] == 0
                 and not result["errors"]
-                and result["decision_p95_ms"] < 40
+                and result["decision_p95_ms"]
+                < (study["selection"]["latency_ms"] if study else 40)
                 and val_score > t.best
             ):
+                if study:
+                    selected = result
                 t.best = val_score
                 best = True
         throughput = batch / steps
@@ -321,10 +399,23 @@ def train(c):
     if perturb and not trained_with_noise(noise_fraction(rounds - 1, rounds), counters):
         raise ValueError("no full-mixture PPO update")
     if worlds.web:
-        worlds.games.export(c, t.identity, cfg["horizon"], counters)
+        worlds.games.export(
+            c, t.identity, cfg["horizon"], counters, version_ends=version_ends
+        )
+    if study:
+        log.finish(worlds, selected)
     sha = t.export(use_best=math.isfinite(t.best))
     return dict(
         **counters,
+        **(
+            dict(
+                validation=selected,
+                observation=study["model"]["observation"],
+                promoted=False,
+            )
+            if study
+            else {}
+        ),
         algorithm=t.algorithm,
         device=device,
         epochs=t.epoch,

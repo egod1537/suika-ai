@@ -82,8 +82,7 @@
     "danger_line": 7.979,
     "profile_columns": 64,
     "reserve_open": 1.2,
-    "eval_grace_seconds": 12,
-    "max_episode_active_ms": 180000
+    "eval_grace_seconds": 12
   },
   "ppo": {
     "envs": 16,
@@ -104,8 +103,7 @@
     "cycle_tail": 64,
     "interval_recheck": 32,
     "cycle_aware": false,
-    "reference_source": "jf91defbbaa984a7c",
-    "norm_advantage": true
+    "reference_source": "jf91defbbaa984a7c"
   },
   "model": {
     "head": "surface",
@@ -131,8 +129,7 @@
     ],
     "contact_gap": 0.06,
     "confidence_floor": 0,
-    "imitation": false,
-    "auxiliary_positives": 1
+    "imitation": false
   },
   "reward": {
     "name": "R0",
@@ -194,26 +191,22 @@
     "a01": {
       "model.encoder": "deepsets",
       "model.head": "pooled",
-      "model.cache_spatial": false,
-      "ppo.minibatch": 64
+      "model.cache_spatial": false
     },
     "a02": {
       "model.encoder": "transformer",
       "model.head": "pooled",
-      "model.cache_spatial": false,
-      "ppo.minibatch": 64
+      "model.cache_spatial": false
     },
     "a03": {
       "model.encoder": "transformer",
       "model.head": "action_query",
-      "model.cache_spatial": false,
-      "ppo.minibatch": 64
+      "model.cache_spatial": false
     },
     "a04": {
       "model.encoder": "gnn",
       "model.head": "pooled",
-      "model.cache_spatial": false,
-      "ppo.minibatch": 64
+      "model.cache_spatial": false
     },
     "f00": {
       "model.feature_set": "F0"
@@ -232,8 +225,7 @@
     "t00": {},
     "t01": {
       "env.hold_mode": "drop_wait",
-      "ppo.discount": "time",
-      "model.cache_spatial": true
+      "ppo.discount": "time"
     },
     "w00": {},
     "w01a": {
@@ -316,7 +308,33 @@
       "model.imitation": true
     }
   },
-  "enabled": [],
+  "enabled": [
+    "a00",
+    "t01",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "f00",
+    "w01a",
+    "w01b",
+    "w01c",
+    "w02a",
+    "w02b",
+    "w03a",
+    "w03b",
+    "w04",
+    "r01",
+    "r02",
+    "h01",
+    "h02",
+    "h03",
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "neighbors"
+  ],
   "measurements": {
     "b01": {
       "kind": "actor",

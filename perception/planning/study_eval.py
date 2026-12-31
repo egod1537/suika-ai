@@ -24,18 +24,25 @@ def check_env(env, settings):
     return p
 
 
-def decision(actor, batch, device="cpu"):
+def decision(actor, batch, device="cpu", *, armed=False, successive=0, noise=None):
     import torch
 
     from .policy import distribution, pack, tensor_inputs
 
     with torch.inference_mode():
-        inputs = tensor_inputs(pack(batch, observable=True), device)
+        b = pack(batch, observable=True)
+        if noise is not None:
+            b = noise(b)
+        if hasattr(actor.spec, "wait_ticks"):
+            from .public_state import visible
+
+            b = visible(b, actor.spec, armed=armed, successive=successive)
+        inputs = tensor_inputs(b, device)
         prob = distribution(actor(inputs), inputs["action_mask"])[0]
         return prob.argmax(-1).cpu().numpy()
 
 
-def play(args, *, actor=None, pulse=lambda *_: None):
+def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
     # Spawned search workers create no model and own exactly one environment.
     from merge_sim import Simulator
 
@@ -77,6 +84,9 @@ def play(args, *, actor=None, pulse=lambda *_: None):
         wait_score=0,
     )
     reason = None
+    successive = 0
+    if noise is not None:
+        noise.reset(seed_for("nm-sensor", split, study["seeds"][split], idx))
     while not reason:
         i = row["decisions"]
         if time.monotonic() >= deadline:
@@ -91,16 +101,39 @@ def play(args, *, actor=None, pulse=lambda *_: None):
                 break
         else:
             batch = {k: np.expand_dims(v, 0) for k, v in ob.items()}
-            action = int(decision(actor, batch)[0])
+            action = int(
+                decision(
+                    actor,
+                    batch,
+                    armed=row["drops"] > 0,
+                    successive=successive,
+                    noise=noise,
+                )[0]
+            )
         row["latency_ms"].append((time.perf_counter() - start) * 1000.0)
-        if not 0 <= action < p.actions or not ob["action_mask"][action]:
+        from .intervals import legal_mask
+
+        legal = legal_mask(ob["action_mask"], config, row["drops"], successive)
+        if not 0 <= action < len(legal) or not legal[action] or not env.can_drop():
             row["illegal"] += 1
             reason = "error"
             break
         curr = int(ob["global"][: p.S].argmax())
-        ob, reward, term, trunc, info = env.step_classic_interval(
-            drop_bin=action, hold_ticks=config["fixed_hold_ticks"]
-        )
+        if action < p.actions:
+            successive = 0
+            hold = (
+                config["fixed_hold_ticks"] if config["hold_mode"] == "fixed_drop" else 0
+            )
+            ob, reward, term, trunc, info = env.step_classic_interval(
+                drop_bin=action, hold_ticks=hold
+            )
+        else:
+            ticks = config["wait_ticks"][action - p.actions]
+            ob, reward, term, trunc, info = env.step_classic_interval(wait_ticks=ticks)
+            row["waits"].append(ticks)
+            row["merges_in_wait"] += len(info["merge_events"])
+            row["wait_score"] += int(reward)
+            successive += 1
         if info["error"]:
             reason = "error"
             row["simulator_reason"] = str(info["termination_reason"])
@@ -316,8 +349,48 @@ def measure(c):
     torch.set_num_threads(1)
     path = c.input("checkpoint")
     actor = load_actor(path, digest(path))
-    if not actor.spec.x_bounds or actor.spec != spec_for(actor.spec.head):
+    if not actor.spec.x_bounds or (
+        not hasattr(actor.spec, "wait_ticks")
+        and actor.spec != spec_for(actor.spec.head)
+    ):
         raise ValueError("actor incompatible with Classic 512")
     if kind == "speed":
         return speed(c, actor)
     return evaluate(c, study, c.req.checkpoint_id, c.req.limits.max_episodes, actor)
+
+
+def validation(c, study, actor, version, pulse):
+    """Use exactly the same frozen games for every policy variant and actor seed."""
+    start = time.monotonic()
+    n = study["experiment"]["val_games"]
+    deadline = (
+        c.started + c.req.limits.max_wall_seconds - study["env"]["eval_grace_seconds"]
+    )
+    rows = []
+    for i in range(n):
+        rows.append(
+            play(
+                (study, i, f"{c.req.job_id}-{version}", deadline),
+                actor=actor,
+                pulse=pulse,
+            )
+        )
+        if rows[-1]["termination_reason"] in (
+            "error",
+            "observation_failure",
+            "evaluation_budget",
+        ):
+            write_json(c.path / "failed-validation.json", rows)
+            if rows[-1]["termination_reason"] == "evaluation_budget":
+                raise InterruptedError("validation budget")
+            raise InvalidPhysics("validation failure")
+    summary = summarize(rows, time.monotonic() - start, "val")
+    write_json(c.path / f"val-{version:04d}.json", rows)
+    return rows, summary | dict(
+        errors=n - summary["scored_n"],
+        score_mean=summary["mean_score"],
+        decision_p95_ms=summary["p95_ms"],
+        epoch=version,
+        observation="oracle",
+        action_mode=study["env"]["hold_mode"],
+    )

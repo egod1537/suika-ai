@@ -47,7 +47,9 @@ class TrainingGames:
         for kind in keep:
             self.selected[kind] = row
 
-    def export(self, c, identity, horizon, counters):
+    def export(self, c, identity, horizon, counters, *, version_ends=()):
+        from bisect import bisect_left
+
         if self.turn * c.options["envs"] != counters["decisions"]:
             raise ValueError("training game step count")
         if self.selected.get("peak", {}).get("score") != counters[
@@ -68,8 +70,12 @@ class TrainingGames:
             # A trajectory can straddle a rollout boundary. The exported best
             # actor is unrelated to these sampled historical action choices.
             item = row | dict(
-                first_policy_version=(start - 1) // horizon,
-                last_policy_version=(end - 1) // horizon,
+                first_policy_version=bisect_left(version_ends, start)
+                if version_ends
+                else (start - 1) // horizon,
+                last_policy_version=bisect_left(version_ends, end)
+                if version_ends
+                else (end - 1) // horizon,
             )
             games[kind] = item | dict(sha256=digest_obj(item))
         file = "training-games.json"

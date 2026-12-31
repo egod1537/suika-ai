@@ -93,6 +93,16 @@ def resolve(m, name, stage):
         if exp["budget"] % batch or batch % ppo["minibatch"]:
             raise ValueError("budget must contain complete rollouts and minibatches")
         exp["rollouts"] = exp["budget"] // batch
+        if ppo["cycle_aware"]:
+            from math import ceil
+
+            minimum = ppo["horizon"] - ppo["cycle_tail"]
+            if (
+                minimum < ppo["interval_recheck"]
+                or (ppo["interval_recheck"] * ppo["envs"]) % ppo["minibatch"]
+            ):
+                raise ValueError("invalid collection bounds")
+            exp["rollouts"] = ceil(exp["budget"] / (minimum * ppo["envs"]))
     return data
 
 
@@ -130,7 +140,7 @@ def register_studies(register):
                 "rl_train",
                 profile=m["profile"],
                 gpu=r["device"] == "mps",
-                workers=r["workers"],
+                workers=min(r["workers"], p["envs"]),
                 threads=r["threads"],
                 rss=r["trainer_rss_mib"],
                 driver=r["driver_mib"],
