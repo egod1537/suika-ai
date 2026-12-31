@@ -432,6 +432,10 @@ def speed(c, actor):
 def measure(c):
     study = c.options["study"]
     kind = study["experiment"]["kind"]
+    if kind == "actor" and study["experiment"]["split"] != "val":
+        from experiment_runtime.freeze import verify
+
+        verify(c)
     if kind in ("search", "teacher"):
         return evaluate(c, study, c.req.config_id, c.req.limits.max_episodes)
     import torch

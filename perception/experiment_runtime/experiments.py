@@ -151,6 +151,8 @@ def main(argv):
         )
         q.add_argument("--dataset-id")
         q.add_argument("--dry-run", action="store_true")
+    q = commands.add_parser("freeze")
+    q.add_argument("--validation", required=True)
     q = commands.add_parser("report")
     q.add_argument("--run", required=True)
     q = commands.add_parser("select")
@@ -166,10 +168,14 @@ def main(argv):
     q.add_argument("--runs", required=True, nargs="+")
     q.add_argument("--split", choices=("val", "test_locked", "stress"), default="val")
     opts = p.parse_args(argv)
-    if opts.action in ("report", "compare", "select", "motion-compare"):
+    if opts.action in ("report", "compare", "select", "motion-compare", "freeze"):
         db = Store(readonly=True)
         try:
-            if opts.action == "report":
+            if opts.action == "freeze":
+                from .freeze import recipes
+
+                result = recipes(db, opts.validation)
+            elif opts.action == "report":
                 result = summarize(db, opts.run)
             elif opts.action == "motion-compare":
                 from .compare_motion import compare

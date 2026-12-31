@@ -1140,6 +1140,12 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
         raise ValueError("choose five matching web batches")
     study = item["options"].get("study")
     if study:
+        lock = study["experiment"].get("lock")
+        if lock and (
+            form.checkpoint_id not in (lock["actor"], "pending")
+            or form.limits is not None
+        ):
+            raise ValueError("actor and budget are locked")
         if study["experiment"]["kind"] in ("ppo", "imitation"):
             if form.seed is not None and form.seed not in study["seeds"]["train"]:
                 raise ValueError("unregistered training seed")

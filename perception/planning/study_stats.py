@@ -253,10 +253,19 @@ def compare_runs(db, ids, split):
         if any(x["split"] != split for x in r):
             raise ValueError("score split mismatch")
         rows.append(r)
+        origin = (
+            m["inputs"]["checkpoint"]["job"]
+            if e["kind"] == "actor"
+            else j
+            if e["kind"] == "ppo"
+            else None
+        )
         item = dict(
             run=j,
+            training_run=origin,
+            cohort_seed=study["seeds"][split],
             experiment=study["experiment"]["id"],
-            train_seed=m["request"]["seed"],
+            train_seed=db.request(origin).seed if origin is not None else None,
             summary=summarize(r, max(sum(x["runtime_s"] for x in r), 1e-9), split),
         )
         if len(rows) > 1:

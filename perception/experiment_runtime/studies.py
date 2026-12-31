@@ -107,6 +107,10 @@ def resolve(m, name, stage):
             or exp["collection_seed"] in data["seeds"].values()
         ):
             raise ValueError("invalid independent holdout")
+    if exp["kind"] == "actor":
+        from .freeze import check_lock
+
+        check_lock(data)
     if exp["kind"] == "supplement":
         import re
 
@@ -114,7 +118,7 @@ def resolve(m, name, stage):
             exp["split"] != "val"
             or exp["workers"] != 1
             or data["model"]["observation"] != "estimated"
-            or not 1 <= exp["epochs"] <= 32
+            or not 1 <= exp["epochs"] <= 30
             or not 1 <= exp["steps"] <= 200
             or not 1 <= exp["interval"] <= exp["epochs"]
             or exp["batch"] not in (2, 4, 8)
