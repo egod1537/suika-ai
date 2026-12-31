@@ -194,7 +194,8 @@ def create_app(root=ROOT, web=None, ipc=call):
             {
                 "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' {'ws' if auth.local else 'wss'}://{auth.host}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
                 "X-Content-Type-Options": "nosniff",
-                "Referrer-Policy": "no-referrer",
+                # Form navigations need a non-opaque Origin for the same-site POST.
+                "Referrer-Policy": "same-origin",
                 "X-Frame-Options": "DENY",
                 "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
                 "Cache-Control": "private, max-age=3600"

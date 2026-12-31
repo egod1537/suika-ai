@@ -60,6 +60,13 @@ def login(c, root):
 def test_auth(root):
     with session(root) as (c, app):
         assert c.get("/healthz").json() == {"ok": True}
+        assert c.get("/").headers["referrer-policy"] == "same-origin"
+        assert (
+            c.post(
+                "/session", data={"ticket": "x"}, headers={"origin": "null"}
+            ).status_code
+            == 403
+        )
         for target in (
             "jobs",
             "jobs/no/logs",
