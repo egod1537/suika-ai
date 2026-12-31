@@ -1,4 +1,11 @@
-# 개발 상태 · 2026-12-28
+# 개발 상태 · Mac 단독 운영
+
+[최신 실험 기록](experiments/MAC_PILOTS.md) · [운영과 선정 규칙](MAC_RUNTIME.md) · [SSH 대시보드](DASHBOARD.md) · [관측과 탐색 자료형](DATA_FORMAT.md)
+
+2026-12-31 현재 독립 화면으로 CNN과 공개 상태 정책을 학습하고 있다. `feature/mac-standalone-runtime`에서 새 실행을 관리한다. 아래는 초기 진단부터 시간순으로 기록한 이력이다. P0 당시의 자원 차단과 이전 컴퓨터 구성은 과거 상태다.
+
+## 2026-12-28 · P0 이력
+
 
 **P0 CPU mock 인수 경로 통과.** 학습 시작, optimizer 갱신, 체크포인트 중단·재개, 별도 가중치 export, 평가, 순차 프레임 추론 및 정책 배열 변환을 검증했다. Mac mini의 native MPS 학습은 자원 사전 점검에서 차단됐다.
 
