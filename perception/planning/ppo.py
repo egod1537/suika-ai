@@ -398,6 +398,8 @@ def train(c):
         save(best)
         if c.stopping() and t.epoch < rounds:
             raise InterruptedError
+    if study and counters["decisions"] != target:
+        raise ValueError("study did not seal its full decision budget")
     delta = float((next(t.model.parameters()).detach().cpu() - starting).abs().max())
     if not c.resume and not delta > 0:
         raise FloatingPointError("unchanged PPO parameters")

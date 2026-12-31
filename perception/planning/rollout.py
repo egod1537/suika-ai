@@ -358,7 +358,7 @@ def collect(
                 rule = accounting.study["ppo"]
                 used = t + 1
                 if (
-                    used >= horizon - rule["cycle_tail"]
+                    used >= rule["horizon"] - rule["cycle_tail"]
                     and used % rule["interval_recheck"] == 0
                     and used < horizon
                 ):

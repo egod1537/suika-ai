@@ -104,6 +104,11 @@ def test_shortened_horizon_keeps_all_failures_and_bootstrap():
     assert b.raw["reward"].shape == (64, 4)
     assert len(b.finals) == 20 and b.metrics["truncated"] == 20
     assert b.queries.shape[:2] == (256, 512)
+    # A final budget of 64 cannot shrink to 32 just because a game ended.
+    tail = collect(
+        w, net, 64, 1, study["ppo"] | dict(observable=True, cache_spatial=True)
+    )
+    assert tail.raw["reward"].shape == (64, 4)
     assert (b.raw["episode_id"][-1] >= 20).all()
     assert b.samples["target"].isfinite().all()
 
