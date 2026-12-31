@@ -13,6 +13,8 @@ docker compose -f compose.classic.yaml ps
 
 기본 포트는 **127.0.0.1의 8781**이다. 다른 포트를 원하면 실행 전에 PowerShell에서 `$env:CLASSIC_PORT = "8782"`처럼 설정한다. 중지할 때는 `docker compose -f compose.classic.yaml down`을 사용한다. 실행 중인 판은 서버 메모리에 있고 완료된 점수와 음소거 설정은 브라우저에 남는다.
 
+브라우저의 기본 투하 구간은 `configs/steam-classic-512.json`에 정의한 512개다. 1920×1080 해상도에서 양 끝을 포함해 약 1.09px 간격이다. 마우스 좌표는 이전과 같이 연속값을 보존한다. 64개 위치로 저장한 이전 리플레이는 `merge-sim-classic --config configs/steam-classic.json`으로 연다.
+
 ## 조작
 
 | 동작 | 입력 |
