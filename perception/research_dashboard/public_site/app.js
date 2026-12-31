@@ -92,7 +92,7 @@ function jobs(d) {
         )
       if (stop.decisions)
         item.append(
-          node("small", "위치 선택 학습 " + fmt(stop.decisions) + " / " + fmt(stop.target) + "회"),
+          node("small", "정책 학습 " + fmt(stop.decisions) + " / " + fmt(stop.target) + "회"),
         )
     } else {
       item.append(
@@ -442,7 +442,7 @@ function render(d) {
   put(
     "plotInfo",
     samples.length
-      ? "누적 투하 " + fmt(samples.at(-1).decisions) + "회 · 가로축은 학습한 투하 횟수"
+      ? "학습 결정 " + fmt(samples.at(-1).decisions) + "회 · 대기를 선택한 경우도 포함합니다."
       : "수집된 구간이 없습니다.",
   )
   const v = r.test ?? r.val
