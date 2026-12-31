@@ -400,7 +400,10 @@
     "l01",
     "l02",
     "w03c",
-    "w03d"
+    "w03d",
+    "v01",
+    "t02",
+    "t03"
   ],
   "measurements": {
     "b01": {
@@ -1229,5 +1232,17 @@
     "noise",
     "clean-s02",
     "noise-s02"
-  ]
+  ],
+  "disabled": {
+    "f01": "Same configuration as A00",
+    "f04": "Spatial hypotheses are tested with S01 to S04",
+    "t00": "Same configuration as A00",
+    "w00": "Same configuration as A00",
+    "r00": "Same configuration as A00",
+    "r03": "No verified removal samples to calibrate a residual bonus",
+    "h00": "Same configuration as A00",
+    "c00": "Same configuration as A00",
+    "s00": "Same configuration as A00",
+    "i00": "Same configuration as A00"
+  }
 }

@@ -21,6 +21,22 @@ def plan(names, parents, seeds=None):
     return preview(options, "a" * 40)["items"]
 
 
+def test_every_declared_hypothesis_has_recipes_or_explicit_reason():
+    from experiment_runtime.profiles import RECIPES
+    from experiment_runtime.studies import matrix
+
+    m = matrix()
+    planned = set(m["enabled"])
+    held = set(m["disabled"])
+    assert not planned & held
+    assert planned | held == set(m["variants"])
+    assert len(planned) == len(m["enabled"])
+    assert all(reason.strip() for reason in m["disabled"].values())
+    for name in planned:
+        for stage in m["stages"]:
+            assert f"nm-{name}-{stage}" in RECIPES
+
+
 def test_response_reuses_frozen_screen_indices():
     items = plan(["nm-screen-policy"], [A, B])
     assert [i["seed"] for i in items] == [452923, 452923]
