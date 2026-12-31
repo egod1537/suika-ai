@@ -1223,6 +1223,43 @@
         10,
         30
       ]
+    },
+    "screen-late": {
+      "kind": "sensor",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 420,
+      "detector": "f6c0a416751c9dbba4b305e7059b5da7767ed81f6f94ad1d93a6cd0c9433df75",
+      "source": "3a6396030e2006e7b7096b9b38e6bfdf6269ad79ffead5ac1ba57ac37eca7428",
+      "previous_seed": 379753,
+      "previous_n": 20,
+      "holdout_seed": 1093781,
+      "holdout_n": 40,
+      "saved_cue": true,
+      "control": "ac482b45acc3022d401280882",
+      "ordinary": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde"
+    },
+    "screen-final": {
+      "kind": "response",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 240,
+      "within_world": 0.15,
+      "saved_cue": true,
+      "detector": "f6c0a416751c9dbba4b305e7059b5da7767ed81f6f94ad1d93a6cd0c9433df75",
+      "ordinary": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde"
     }
   },
   "motion": {
