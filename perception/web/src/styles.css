@@ -1376,3 +1376,29 @@ figcaption {
     transition: none !important;
   }
 }
+@media (max-width: 600px) {
+  .layout .tablewrap td:last-child,
+  .layout .tablewrap th:last-child {
+    display: none;
+  }
+  .layout .tablewrap td:first-child small {
+    max-width: 123px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .layout .tablewrap td:first-child .link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .layout th,
+  .layout td {
+    padding-inline: 8px;
+  }
+  .layout .tablewrap td:first-child,
+  .layout .tablewrap th:first-child {
+    padding-left: 13px;
+  }
+  .layout .tablewrap .badge {
+    font-size: 11px;
+  }
+}

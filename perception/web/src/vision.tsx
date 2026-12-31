@@ -108,7 +108,7 @@ function Frame({
                 paintOrder="stroke"
               >
                 {o.type}
-                {!gt && o.confidence != null && " " + fmt(o.confidence * 100, 0) + "%"}
+                {!gt && o.confidence != null && "·" + fmt(o.confidence * 100, 0) + "%"}
               </text>
             </g>
           )
@@ -216,6 +216,7 @@ function Confusion({ matrix: m }: { matrix: Matrix }) {
 }
 
 export function Vision({ j, recipe, events }: { j: Job; recipe?: Recipe; events: Sample[] }) {
+  const [expanded, toggle] = useState(false)
   const art = j.artifacts ?? [],
     a = art.find((v) => v.kind === "vision-report")
   const { data: report, error } = useRead<Evaluation>(a && "artifacts/" + a.id)
@@ -236,8 +237,8 @@ export function Vision({ j, recipe, events }: { j: Job; recipe?: Recipe; events:
         action={<code>{Array.isArray(size) ? size.join(" × ") : "128 × 192"} · T = 4</code>}
       >
         <p className="hint">
-          Residual backbone → Temporal → Dense heads + UI heads　
-          {report && report.split + " · " + report.distortion}
+          Residual backbone → Temporal → Dense heads + UI heads
+          {report && " · " + report.split + " · " + report.distortion}
         </p>
         <KPIs
           rows={[
@@ -272,16 +273,36 @@ export function Vision({ j, recipe, events }: { j: Job; recipe?: Recipe; events:
         <>
           <Inspector items={art} />
           <div className="two">
-            <Panel title="위치 · 반지름 · 속도">
+            <Panel
+              title="위치 · 반지름 · 속도"
+              action={
+                <button className="link" onClick={() => toggle(!expanded)}>
+                  {expanded ? "요약" : "세부 항목"}
+                </button>
+              }
+            >
               <Table headers={["측정 항목", "MAE", "RMSE", "N"]}>
-                {Object.entries(m.errors).map(([k, r]) => (
-                  <tr key={k}>
-                    <td>{k}</td>
-                    <td>{fmt(r.mae, 5)}</td>
-                    <td>{fmt(r.rmse, 5)}</td>
-                    <td>{fmt(r.n ?? r.count)}</td>
-                  </tr>
-                ))}
+                {Object.entries(m.errors)
+                  .filter(
+                    ([k]) =>
+                      expanded ||
+                      [
+                        "center_distance_px",
+                        "radius_m",
+                        "velocity_xy_m_s",
+                        "cnn_velocity_xy_m_s",
+                        "tracking_velocity_xy_m_s",
+                        "drop_x_normalized",
+                      ].includes(k),
+                  )
+                  .map(([k, r]) => (
+                    <tr key={k}>
+                      <td>{k}</td>
+                      <td>{fmt(r.mae, 5)}</td>
+                      <td>{fmt(r.rmse, 5)}</td>
+                      <td>{fmt(r.n ?? r.count)}</td>
+                    </tr>
+                  ))}
               </Table>
             </Panel>
             <Panel title="패널 인식 정확도">

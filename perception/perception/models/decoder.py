@@ -87,8 +87,8 @@ def decode_ui(pred, threshold):
             else:
                 value = int(ids)
         result[key] = value
-    if "can_drop" in pred and result["can_drop"] is not True:
-        result["current_type"] = None
+    # Some cameras already display the next piece before the drop lock clears.
+    # Visibility is a separate observation from readiness.
     result["drop_x"] = (
         float(pred["drop_x"][0])
         if "can_drop" in pred or result["current_type"] is not None

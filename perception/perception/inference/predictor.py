@@ -144,6 +144,23 @@ class Predictor:
         if self.refine and regions is not None:
             l, _, r, _ = p.rect(p.board)
             fit_circles(objects, regions.board, 2 * regions.board.shape[1] / (r - l))
+        # Only the calibrated instrument profile has a known empty center patch.
+        # Cooldown and an empty panel are different public observations.
+        if (
+            p.schema == SIM_SCHEMA
+            and regions is not None
+            and p.profile_id.startswith("instrument-1-")
+        ):
+            current = regions.ui[0]
+            center = current[round(current.shape[0] * 80 / 192), current.shape[1] // 2]
+            if (
+                np.linalg.norm(
+                    center.astype(np.float32) - current[2, 2].astype(np.float32)
+                )
+                < 32
+            ):
+                estimates["current_type"] = None
+                conf["current_type"] = 0.0
         self.cnn_ui = dict(estimates)
         if self.templates:
             estimates, conf = recognize(regions.ui, p)

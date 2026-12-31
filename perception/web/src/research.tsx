@@ -208,6 +208,36 @@ function Scores({ ctx, list, group }: { ctx: Context; list: Job[]; group: Group 
     </Panel>
   )
 }
+function EndToEnd({ j }: { j: Job }) {
+  const ref = j.artifacts?.find((v) => v.kind === "evaluation")
+  const { data } = useRead<{
+    timing_ms: Record<string, Values>
+    paired_rgb_minus_gt: { ci95?: number[]; pairs: number; mean_delta: number }
+    rejections: Values
+  }>(ref && "artifacts/" + ref.id)
+  if (!data?.timing_ms) return null
+  const diff = data.paired_rgb_minus_gt
+  return (
+    <Panel title="단계별 지연 · ms" action={<span className="muted">워밍업 제외</span>}>
+      <p className="hint">
+        RGB − GT　{diff.pairs}쌍 · 평균 {fmt(diff.mean_delta)}점 · 95% 신뢰구간{" "}
+        {diff.ci95?.map((x) => fmt(x, 1)).join(" ~ ") ?? "—"}
+      </p>
+      <Table headers={["구간", "p50", "p95", "p99"]}>
+        {Object.entries(data.timing_ms).map(([k, v]) => (
+          <tr key={k}>
+            <td>{k}</td>
+            <td>{fmt(v.p50, 3)}</td>
+            <td>{fmt(v.p95, 3)}</td>
+            <td>{fmt(v.p99, 3)}</td>
+          </tr>
+        ))}
+      </Table>
+      {Object.keys(data.rejections).length > 0 && <Facts record={data.rejections} />}
+    </Panel>
+  )
+}
+
 function Policy({ ctx, j, list, events }: DetailProps) {
   const m = { ...values(j.latest), ...values(events.at(-1)), ...j.result }
   const active = busy(j)
@@ -273,22 +303,25 @@ function Policy({ ctx, j, list, events }: DetailProps) {
         </div>
       )}
       {j.request.job_type === "policy_closed_loop_eval" && (
-        <Panel title="RGB 폐루프">
-          <Facts
-            record={m}
-            keys={[
-              "gt_score",
-              "score_mean",
-              "score_drop",
-              "no_action_rate",
-              "terminal_accuracy",
-              "illegal",
-              "confidence",
-              "mcts_calls",
-              "decision_p95_ms",
-            ]}
-          />
-        </Panel>
+        <>
+          <Panel title="RGB 폐루프">
+            <Facts
+              record={m}
+              keys={[
+                "gt_score",
+                "score_mean",
+                "score_drop",
+                "no_action_rate",
+                "terminal_accuracy",
+                "illegal",
+                "confidence",
+                "mcts_calls",
+                "decision_p95_ms",
+              ]}
+            />
+          </Panel>
+          <EndToEnd j={j} />
+        </>
       )}
       {j.request.job_type === "expert_iteration" && (
         <Panel title="후보 승격 판단">
