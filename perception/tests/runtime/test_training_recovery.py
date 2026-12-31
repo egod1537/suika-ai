@@ -8,6 +8,7 @@ import pytest
 from experiment_runtime.contracts import GIB, Selection
 from experiment_runtime.paths import init, run_dir
 from experiment_runtime.store import Blocked, Store
+from experiment_runtime.telemetry import system
 from perception.data.schemas import digest, write_json
 from scripts import mac_pressure_report as report
 from scripts import mac_resume_training as cli
@@ -58,6 +59,11 @@ def review(tmp_path, monkeypatch):
             job, "resume", receipt.name, digest(receipt), receipt.stat().st_size
         )
         db.transition(job, "failed", "warning_pressure", checkpoint=aid)
+        # Exercise the real review interval and the report's duration calculation.
+        now = time.time()
+        for lag in range(90, 0, -2):
+            seq = db.event(None, "resource", system(sample, 100))
+            db.db.execute("update events set at=? where seq=?", (now - lag, seq))
         with pytest.raises(Blocked, match="safety_review_required"):
             db.control(job, "retry", "ordinary", "cli")
     monkeypatch.setattr(cli, "ROOT", root)
@@ -70,7 +76,6 @@ def review(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "host", lambda: sample)
     monkeypatch.setattr(report, "revision", lambda: "1" * 40)
     monkeypatch.setattr(report, "clean", lambda: True)
-    monkeypatch.setattr(report, "check_samples", lambda *_: 100)
     return job, digest(marker), aid
 
 
@@ -80,6 +85,8 @@ def test_one_review_one_request(review):
     assert answer["boundary"] == {"epoch": 160, "step": 10240}
     assert not cli.BLOCK.exists()
     (backup,) = cli.run_dir(job).glob("pressure-review-*")
+    summary = report.read(backup / "review.json")
+    assert summary["normal_samples"] == 45 and summary["normal_seconds"] == 88
     assert digest(backup / "safety-stop.json") == notice
     assert digest(backup / "latest.pt") == digest(cli.run_dir(job) / "latest.pt")
     with closing(Store(cli.ROOT, readonly=True)) as db:
