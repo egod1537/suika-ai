@@ -18,7 +18,15 @@ from .validate import checked, read_manifest
 
 class WindowDataset(Dataset):
     def __init__(
-        self, root, split, size, augment=False, *, cache_root=None, progress=None
+        self,
+        root,
+        split,
+        size,
+        augment=False,
+        *,
+        cache_root=None,
+        progress=None,
+        bounded=False,
     ):
         self.root = Path(root)
         self.hash = digest(self.root / "manifest.json")
@@ -51,7 +59,7 @@ class WindowDataset(Dataset):
         if cache_root is not None and self.packed:
             from .cache import RegionCache
 
-            self.regions_cache = RegionCache(self, split, cache_root, progress)
+            self.regions_cache = RegionCache(self, split, cache_root, progress, bounded)
             self.cache.clear()
 
     def __getstate__(self):

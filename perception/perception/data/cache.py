@@ -20,7 +20,7 @@ def resize(rgb, size):
 
 
 class RegionCache:
-    def __init__(self, dataset, split, root, progress=None):
+    def __init__(self, dataset, split, root, progress=None, bounded=False):
         import json
 
         self.offsets = {}
@@ -30,6 +30,8 @@ class RegionCache:
             count += ep["frames"]
         self.w, self.h = dataset.geometry.box[2:]
         self.array = None
+        self.bounded = bounded
+        self.data_start = None
         spec = dict(
             manifest=dataset.hash,
             split=split,
@@ -58,38 +60,45 @@ class RegionCache:
             ):
                 raise OSError("low_disk")
             partial = self.path.with_suffix(".partial")
-            array = np.lib.format.open_memmap(
-                partial, mode="w+", dtype=np.uint8, shape=self.shape
-            )
-            for ep in dataset.episodes:
-                if progress:
-                    progress()
-                for i in range(ep["frames"]):
-                    frame, _ = dataset.frame(ep, i)
-                    dest = array[self.offsets[ep["index"]] + i]
-                    dest[: self.w * self.h] = resize(
-                        frame.board, (self.w, self.h)
-                    ).reshape(-1, 3)
-                    dest[self.w * self.h :] = np.stack(
-                        [resize(ui, UI_NETWORK) for ui in frame.ui]
-                    ).reshape(-1, 3)
-                    del dest
-            array.flush()
-            del array
-            with partial.open("rb+") as f:
+            # Stream NPY rows during construction. Do not pin a writable map of the entire dataset.
+            with partial.open("wb") as f:
+                np.lib.format.write_array_header_2_0(
+                    f, dict(descr="|u1", fortran_order=False, shape=self.shape)
+                )
+                for ep in dataset.episodes:
+                    if progress:
+                        progress()
+                    for i in range(ep["frames"]):
+                        frame, _ = dataset.frame(ep, i)
+                        f.write(resize(frame.board, (self.w, self.h)).tobytes())
+                        for ui in frame.ui:
+                            f.write(resize(ui, UI_NETWORK).tobytes())
+                f.flush()
                 os.fsync(f.fileno())
             os.replace(partial, self.path)
             atomic_json(receipt, dict(spec=spec, sha256=digest(self.path)))
 
     def __getstate__(self):
-        return {**vars(self), "array": None}
+        return {**vars(self), "array": None, "data_start": None}
 
     def get(self, ep, i):
-        if self.array is None:
-            self.array = np.load(self.path, mmap_mode="r", allow_pickle=False)
-            if self.array.shape != self.shape or self.array.dtype != np.uint8:
+        if self.data_start is None:
+            array = np.load(self.path, mmap_mode="r", allow_pickle=False)
+            if array.shape != self.shape or array.dtype != np.uint8:
                 raise ValueError("invalid cache")
-        row = self.array[self.offsets[ep] + i]
+            self.data_start = array.offset
+            if not self.bounded:
+                self.array = array
+        idx = self.offsets[ep] + i
+        if self.bounded:
+            count = self.shape[1] * 3
+            with self.path.open("rb") as f:
+                f.seek(self.data_start + idx * count)
+                row = np.frombuffer(f.read(count), dtype=np.uint8).reshape(
+                    self.shape[1:]
+                )
+        else:
+            row = self.array[idx]
         return Regions(
             row[: self.w * self.h].reshape(self.h, self.w, 3),
             row[self.w * self.h :].reshape(4, UI_NETWORK[1], UI_NETWORK[0], 3),

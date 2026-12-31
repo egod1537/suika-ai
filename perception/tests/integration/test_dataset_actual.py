@@ -44,10 +44,13 @@ def test_reproducible_snapshot_and_loader(actual, tmp_path):
     parallel.generate_parallel(c, 40, 3)
     a = WindowDataset(actual, "train", (128, 192))
     b = WindowDataset(actual, "train", (128, 192), cache_root=tmp_path / "cache")
+    streaming = WindowDataset(
+        actual, "train", (128, 192), cache_root=tmp_path / "cache", bounded=True
+    )
     m = WindowDataset(c["out"], "train", (128, 192))
     for i in (0, 7, 15, len(a) - 1):
         x, y = a[i]
-        for ds in (b, m):
+        for ds in (b, m, streaming):
             x2, y2 = ds[i]
             for k, v in x.items():
                 torch.testing.assert_close(v, x2[k], atol=0, rtol=0)

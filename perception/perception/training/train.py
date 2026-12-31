@@ -1,3 +1,4 @@
+import gc
 import json
 import math
 import os
@@ -164,7 +165,11 @@ def train(
                 raise InterruptedError("stop during dataset initialization")
             progress.send(phase="cache")
 
-        args = dict(cache_root=config.get("cache"), progress=initializing)
+        args = dict(
+            cache_root=config.get("cache"),
+            progress=initializing,
+            bounded=config.get("bounded_reads", False),
+        )
         ds = WindowDataset(config["dataset"], "train", base["size"], **args)
         val = WindowDataset(config["dataset"], "val", base["size"], **args)
         if not len(ds) or not len(val):
@@ -328,6 +333,11 @@ def train(
             print(
                 json.dumps(preflight(ds, base, config, output, stop_probe)), flush=True
             )
+            if device == "mps":
+                # Drop only allocations of the discarded overfit network.
+                gc.collect()
+                torch.mps.synchronize()
+                torch.mps.empty_cache()
             preflight_done = True
             save()
         ds.augment = config.get("augment", True) and not batch_probe
