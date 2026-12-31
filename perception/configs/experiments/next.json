@@ -680,6 +680,50 @@
       "lr": 0.001,
       "value_coef": 0,
       "source": "teacher"
+    },
+    "screen-capture": {
+      "kind": "decisions",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 1800,
+      "capture_actor": "0ea6c0d721dceeaa26828b5ed4bbbc4c565b39c6782c4ee08cb6cbc7d0ac7a44"
+    },
+    "screen-sensor": {
+      "kind": "sensor",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 420,
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "source": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "previous_seed": 379753,
+      "previous_n": 20,
+      "holdout_seed": 1093781,
+      "holdout_n": 40
+    },
+    "screen-policy": {
+      "kind": "response",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 240,
+      "within_world": 0.15
     }
   },
   "motion": {

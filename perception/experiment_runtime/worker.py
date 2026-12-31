@@ -341,8 +341,17 @@ def capture(c):
             settings.update(
                 test_only=True, min_free_gib=max(30, settings["min_free_gib"])
             )
+        if c.options.get("decision_only"):
+            settings.update(
+                decision_only=True, min_free_gib=max(30, settings["min_free_gib"])
+            )
         if c.options.get("actor_capture"):
             actor = c.input("checkpoint")
+            if (
+                c.options.get("decision_only")
+                and digest(actor) != c.options["study"]["experiment"]["capture_actor"]
+            ):
+                raise ValueError("wrong capture policy")
             settings.update(capture_actor=str(actor), actor_sha256=digest(actor))
     if c.options.get("independent"):
         settings["simulator"] = "../configs/default.json"
@@ -354,7 +363,11 @@ def capture(c):
         control=c,
     )
     c.output(
-        "vision-holdout" if c.options.get("test_only") else "vision-dataset",
+        "vision-decisions"
+        if c.options.get("decision_only")
+        else "vision-holdout"
+        if c.options.get("test_only")
+        else "vision-dataset",
         "data/manifest.json",
     )
     return result
@@ -421,6 +434,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.options.get("paired_screen"):
+        from .screen import run
+
+        return run(c)
     if c.options.get("motion"):
         from .motion import run
 

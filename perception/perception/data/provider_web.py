@@ -162,6 +162,18 @@ def visible_body(o, frame, p):
     )
 
 
+def decision_clips(plan, count, stride):
+    """Four real frames before uniformly spaced commands, including the last ready state."""
+    ends = plan.boundaries[:-1] if plan.terminal else plan.boundaries
+    if count < 1 or len(ends) < count or stride != 2:
+        raise ValueError("insufficient decision positions")
+    indices = np.rint(np.linspace(0, len(ends) - 1, count)).astype(int)
+    groups = [list(range(ends[i] - 3 * stride, ends[i] + 1, stride)) for i in indices]
+    if groups[0][0] < 0 or any(a[-1] >= b[0] for a, b in zip(groups, groups[1:])):
+        raise ValueError("overlapping decision clips")
+    return groups
+
+
 class WebProvider:
     def __init__(self, settings, view):
         self.profile = web_profile()
@@ -235,7 +247,12 @@ class WebProvider:
             # Keep the historical turn distribution for baseline-only data.
             divisor = 9 if self.actor is not None else 3
             plan = trajectory(seed, p, policy, (42, 86, 154)[(seed // divisor) % 3])
-        schedule = clips(plan, windows, self.stride, seed)
+        decisions = self.settings.get("decision_only", False)
+        schedule = (
+            decision_clips(plan, windows, self.stride)
+            if decisions
+            else clips(plan, windows, self.stride, seed)
+        )
         ticks = []
         starts = []
         for burst in schedule:
@@ -272,6 +289,12 @@ class WebProvider:
                 s = self.snap(i, plan)
                 if s.tick != now:
                     raise ValueError("missed capture tick")
+                if (
+                    decisions
+                    and i % 4 == 3
+                    and (now != stop or not v.env.can_drop() or v.env.is_finished())
+                ):
+                    raise ValueError("not a live release boundary")
                 i += 1
                 yield s
             if now < stop:

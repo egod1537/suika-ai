@@ -17,8 +17,13 @@ from .shards import fingerprint, paths, read_array
 from .transforms import Geometry
 
 
-def tasks(windows, per_episode, seed, *, test_only=False):
-    if type(test_only) is not bool:
+def tasks(windows, per_episode, seed, *, test_only=False, decision_only=False):
+    if (
+        type(test_only) is not bool
+        or type(decision_only) is not bool
+        or test_only
+        and decision_only
+    ):
         raise ValueError("invalid holdout partition")
     if windows < 1 or not 1 <= per_episode <= 100:
         raise ValueError("invalid window or episode bounds")
@@ -36,7 +41,11 @@ def tasks(windows, per_episode, seed, *, test_only=False):
                 "episode_id": f"ep{index:07d}",
                 "index": index,
                 "seed": episode_seed(seed, index),
-                "split": "test" if test_only else assignment[index],
+                "split": "test"
+                if test_only
+                else "val"
+                if decision_only
+                else assignment[index],
                 "windows": min(per_episode, windows - index * per_episode),
             }
         )
@@ -80,6 +89,15 @@ def read_manifest(root, building=False):
                 m["test_only"] is not True
                 or m["source"] != "web"
                 or m["splits"] != {"train": 0, "val": 0, "test": m["windows"]}
+            )
+        )
+        or (
+            "decision_only" in m
+            and (
+                m["decision_only"] is not True
+                or m["source"] != "web"
+                or "actor_sha256" not in m
+                or m["splits"] != {"train": 0, "val": m["windows"], "test": 0}
             )
         )
         or m["config_hash"] != p.config_hash
@@ -249,6 +267,7 @@ def validate(root, building=False):
         m["windows_per_episode"],
         m["seed"],
         test_only=m.get("test_only", False),
+        decision_only=m.get("decision_only", False),
     )
     eps = [json.loads(s) for s in load("episodes.jsonl").read_bytes().splitlines()]
     if len(eps) != m["episodes"] or len(eps) != len(expected):
@@ -277,6 +296,12 @@ def validate(root, building=False):
             raise ValueError("episode identity mismatch")
         if ep["policy"] != capture_policy(ep["seed"], mixed="actor_sha256" in m):
             raise ValueError("policy mismatch")
+        if m.get("decision_only"):
+            if (
+                ep["starts"] != list(range(0, ep["windows"] * 4, 4))
+                or ep["frames"] != 4 * ep["windows"]
+            ):
+                raise ValueError("overlapping decision windows")
         policies[ep["policy"]] += 1
         name, meta = paths(ep, m["storage"])
         required.update([name, meta])

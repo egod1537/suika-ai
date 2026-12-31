@@ -107,6 +107,16 @@ def resolve(m, name, stage):
             or exp["collection_seed"] in data["seeds"].values()
         ):
             raise ValueError("invalid independent holdout")
+    if exp["kind"] in ("decisions", "sensor", "response"):
+        if (
+            exp["split"] != "val"
+            or data["model"]["observation"] != "estimated"
+            or exp["workers"] != 1
+            or not 1 <= exp["n"] <= 40
+            or not 1 <= exp["per"] <= 20
+            or exp["per"] * exp["n"] > 400
+        ):
+            raise ValueError("invalid policy response study")
     if exp["kind"] == "motion":
         motion = exp["motion"] = data.pop("motion")
         if (
@@ -221,6 +231,46 @@ def register_studies(register):
                 lr=e["lr"],
                 rank_coef=0.0,
                 value_coef=e["value_coef"],
+            )
+            continue
+        if kind == "decisions":
+            size = e["n"] * e["per"]
+            register(
+                "nm-" + name,
+                "perception_capture",
+                profile=m["profile"],
+                workers=1,
+                threads=3,
+                rss=3140,
+                disk=90 + size * 2,
+                seconds=e["seconds"],
+                episodes=e["n"],
+                seed=e["collection_seed"],
+                resumable=True,
+                study=study,
+                requires="actor-model",
+                actor_capture=True,
+                windows=size,
+                windows_per_episode=e["per"],
+                web_view=True,
+                decision_only=True,
+            )
+            continue
+        if kind in ("sensor", "response"):
+            register(
+                "nm-" + name,
+                "perception_eval" if kind == "sensor" else "rl_eval",
+                profile=m["profile"],
+                workers=1,
+                threads=2 if kind == "sensor" else 1,
+                rss=1240,
+                disk=64,
+                seconds=e["seconds"],
+                episodes=e["n"],
+                seed=e["collection_seed"],
+                study=study,
+                requires="decisions-cnn" if kind == "sensor" else "decisions-actor",
+                paired_screen=True,
             )
             continue
         if kind == "capture":

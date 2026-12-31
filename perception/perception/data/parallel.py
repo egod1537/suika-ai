@@ -312,6 +312,10 @@ def plan(settings, windows):
         k: settings[k]
         for k in ("seed", "windows_per_episode", "storage", "board_size", "layout")
     }
+    if settings.get("decision_only"):
+        if not web or "actor_sha256" not in settings:
+            raise ValueError("missing decision reference policy")
+        cfg["decision_only"] = True
     if settings.get("test_only"):
         if not web or "actor_sha256" in settings:
             raise ValueError("holdout capture is web reference only")
@@ -386,6 +390,7 @@ def generate_parallel(settings, windows, workers=None, resume=False, *, control=
         meta["windows_per_episode"],
         meta["seed"],
         test_only=meta.get("test_only", False),
+        decision_only=meta.get("decision_only", False),
     )
     out = Path(settings["out"]).resolve()
     stage = out.parent / ("." + out.name + ".building")
@@ -414,7 +419,12 @@ def generate_parallel(settings, windows, workers=None, resume=False, *, control=
         ]
         # Reserve the uncompressed upper bound plus labels and temporary buffers.
         reserve = sum(
-            (t["windows"] + 3 * math.ceil(t["windows"] / 5)) * (pixels(g) * 3 + 65536)
+            (
+                4 * t["windows"]
+                if meta.get("decision_only")
+                else t["windows"] + 3 * math.ceil(t["windows"] / 5)
+            )
+            * (pixels(g) * 3 + 65536)
             for t in pending
         )
         disk_budget(root, settings["min_free_gib"], reserve)

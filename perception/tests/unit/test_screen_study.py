@@ -1,0 +1,138 @@
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from experiment_runtime.profiles import RECIPES, input_kinds
+from experiment_runtime.screen import check, delta, policy_response, reference, summary
+from experiment_runtime.studies import matrix, resolve
+from perception.contracts import Profile
+from perception.data.provider_web import decision_clips
+from perception.data.validate import tasks
+from planning.policy import V2, Actor, StudySpec
+
+
+def test_capture_schedules_only_whole_ready_windows():
+    plan = SimpleNamespace(boundaries=[50, 90, 150, 190, 201], terminal=True)
+    bursts = decision_clips(plan, 3, 2)
+    assert bursts == [[44, 46, 48, 50], [144, 146, 148, 150], [184, 186, 188, 190]]
+    with pytest.raises(ValueError):
+        decision_clips(plan, 5, 2)
+    with pytest.raises(ValueError):
+        decision_clips(SimpleNamespace(boundaries=[90, 95], terminal=False), 2, 2)
+    with pytest.raises(ValueError):
+        tasks(5, 5, 116, decision_only=True, test_only=True)
+    e = resolve(matrix(), "screen-sensor", "benchmark")["experiment"]
+    count = e["n"] * e["per"]
+    episodes = [
+        r | dict(starts=list(range(0, e["per"] * 4, 4)))
+        for r in tasks(count, e["per"], e["collection_seed"], decision_only=True)
+    ]
+    assert {r["split"] for r in episodes} == {"val"}
+    ds = SimpleNamespace(
+        manifest=dict(
+            seed=e["collection_seed"],
+            decision_only=True,
+            windows=count,
+            frames=4 * count,
+        ),
+        episodes=episodes,
+    )
+    check(ds, e)
+    with pytest.raises(ValueError, match="overlapping"):
+        check(ds, e | dict(previous_seed=e["collection_seed"]))
+    assert input_kinds(RECIPES["nm-screen-policy"]) == {
+        "dataset": "screen-states",
+        "checkpoint": "actor",
+    }
+    for item in RECIPES.values():
+        if input_kinds(item).get("dataset") in ("screen-states", "vision-decisions"):
+            assert item["job_type"] in ("perception_eval", "rl_eval")
+
+
+def test_reference_pack_and_public_actor():
+    p = Profile(
+        profile_id="camera",
+        config_hash="test",
+        width=6.208,
+        height=8.979,
+        types=2,
+        spawnable=2,
+        radii=(0.23, 0.30),
+        type_ids=(0, 1),
+        max_objects=5,
+        policy_version="merge-4",
+        action_bins=512,
+        velocity_reference=10.0,
+        hz=50,
+    )
+    spec = StudySpec(
+        p.profile_id,
+        "fixture",
+        517,
+        2,
+        2,
+        5,
+        6.208,
+        8.979,
+        10.0,
+        p.radii,
+        0.01,
+        50,
+        version=V2,
+        x_bounds=(0.444, 5.604),
+        head="surface",
+        wait_ticks=(3, 5, 13, 25, 50),
+    )
+    obs = dict(
+        objects=[
+            dict(
+                entity_id=456,
+                visible_fraction=1.0,
+                regression_valid=True,
+                x=3.104,
+                y=0.8979,
+                vx=1,
+                vy=2,
+                type_id=1,
+            )
+        ],
+        ui=dict(
+            current_type=0,
+            next_type=1,
+            drop_x=0.5,
+            gameplay_state="playing",
+            can_drop=True,
+            score=2500,
+        ),
+    )
+    ref = reference(obs, p)
+    np.testing.assert_allclose(ref["objects"][0, 0], [0.5, 0.1, 0.1, 0.2, 0, 1])
+    obs["ui"]["score"] = 0
+    obs["objects"][0]["entity_id"] = 999
+    for k, v in reference(obs, p).items():
+        np.testing.assert_array_equal(v, ref[k])
+    actor = Actor(spec).eval()
+    with torch.inference_mode():
+        action, probs = policy_response(actor, ref)
+    assert action in range(517) and probs.sum() == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="nonpublic"):
+        policy_response(actor, ref | dict(seed=0))
+    obs["ui"]["next_type"] = None
+    assert reference(obs, p) is None
+
+
+def test_conditional_statistics_report_wait_switches_and_missing_windows():
+    prob = np.ones(517) / 517.0
+    a, b, w = (0, prob), (511, prob), (513, prob)
+    records = [
+        dict(episode=i, **delta(a, v, 0.444, 5.604, 0.15))
+        for i, v in enumerate([a, b, w])
+    ]
+    r = summary(records, 4, 13, 100)
+    assert r["coverage"] == 0.75 and r["both_drop"] == 2
+    assert r["identical"] == r["wait_flip"] == pytest.approx(1 / 3)
+    assert r["within"] == 0.5 and r["delta_x"] == pytest.approx(2.58)
+    assert r["episode_ci"]["wait_flip"]["n"] == 3
+    assert r["episode_ci"]["delta_x"]["n"] == 2

@@ -160,6 +160,30 @@ def load_bundle(path, sha256, device="cpu"):
     return Proposer(predictor, actor.to(device), s["identity"]["actor_sha256"])
 
 
+def public_input(obs, p):
+    """Identical visibility and confidence checks for a crop audit and live policy."""
+    if obs["global"]["gameplay_state"] == "game_over":
+        return None, None, "terminal"
+    if obs["global"]["can_drop"] is False:
+        return None, None, "not_ready"
+    if not obs["validity"]["policy_ready"]:
+        return None, None, obs["validity"].get("reason") or "uncertain_observation"
+    state = policy_state([obs], p)
+    if not state["policy_ready"][0]:
+        return None, None, "missing_public_state"
+    batch = pack(state, estimated=True)
+    if not batch["action_mask"].any():
+        return None, None, "empty_mask"
+    conf = obs["validity"]["ui_confidence"]
+    scores = [
+        float(conf[k])
+        for k in ("current_type", "next_type", "can_drop", "gameplay_state", "drop_x")
+    ]
+    if not all(0.65 <= c <= 1.00001 for c in scores):
+        return None, None, "uncertain_ui"
+    return batch, min(scores), None
+
+
 class Proposer:
     """One instance per stream. Timestamps and now must use the same seconds clock."""
 
@@ -232,20 +256,12 @@ class Proposer:
             {k + "_ms": 1000 * v for k, v in self.predictor.timings.items()}
         )
         b = time.perf_counter()
-        if obs["global"]["gameplay_state"] == "game_over":
-            self._clock = None
-            self._waits = 0
-            return reject("terminal")
-        if obs["global"]["can_drop"] is False:
-            return reject("not_ready")
-        if not obs["validity"]["policy_ready"]:
-            return reject(obs["validity"].get("reason") or "uncertain_observation")
-        state = policy_state([obs], p)
-        if not state["policy_ready"][0]:
-            return reject("missing_public_state")
-        batch = pack(state, estimated=True)
-        if not batch["action_mask"].any():
-            return reject("empty_mask")
+        batch, confidence, issue = public_input(obs, p)
+        if issue:
+            if issue == "terminal":
+                self._clock = None
+                self._waits = 0
+            return reject(issue)
         if spec.version == V2:
             if self._clock is not None and self._clock[0] != views[-1].session:
                 self._clock = None
@@ -279,19 +295,6 @@ class Proposer:
         world = None if wait else spec.x(current, action)
         normalized = None if wait else world / spec.width
         screen = None if wait else screen_x(p, world)
-        conf = obs["validity"]["ui_confidence"]
-        confidence = min(
-            float(conf[k])
-            for k in (
-                "current_type",
-                "next_type",
-                "can_drop",
-                "gameplay_state",
-                "drop_x",
-            )
-        )
-        if not 0.65 <= confidence <= 1.00001:
-            return reject("uncertain_ui")
         complete = time.perf_counter()
         self.timings.update(
             state_ms=1000 * (c - b),
