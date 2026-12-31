@@ -6,6 +6,15 @@
 
 namespace sim::detail {
 
+inline RenderObject RenderBody(const ObjectState& o) {
+    return {o.id, o.type, o.x, o.y, o.vx, o.vy, o.angle, o.has_contacted};
+}
+
+inline bool IsError(TerminationReason reason) {
+    return reason == TerminationReason::InvalidPhysicsState ||
+           reason == TerminationReason::ObjectOutOfBounds;
+}
+
 inline TerminationReason CheckObject(const ObjectState& state, const SimulatorConfig& config) {
     if (!(std::isfinite(state.x) && std::isfinite(state.y) &&
           std::isfinite(state.vx) && std::isfinite(state.vy) &&

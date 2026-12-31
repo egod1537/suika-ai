@@ -29,11 +29,20 @@ docker compose -f compose.classic.yaml ps
 
 ## 엔진과 화면
 
-- C++17의 [클래식 물리](../src/classic.cpp)와 [시뮬레이터](../src/simulator.cpp)가 [PhysX 4.1.2](https://raw.githubusercontent.com/NVIDIAGameWorks/PhysX/4.1/physx/include/PxPhysicsVersion.h) CPU 솔버, 과일 순서, 입력 범위, 합체, 점수, 게임 종료를 처리한다. [설정](../configs/steam-classic.json)에 과일별 충돌 반경과 점수표가 있다. 일반 시뮬레이터의 Box2D 설정도 유지한다.
-- [Python 서버](../python/merge_sim/web.py)는 탭마다 별도의 C++ 세션을 만들어 입력과 상태를 전달한다. 웹 워커가 명령을 순서대로 보내며 서버가 반환한 포즈만 그린다. 32개 세션이 차면 가장 오래 사용하지 않은 세션이 만료된다.
+- [시뮬레이터](../src/simulator.cpp)가 입력을 확인하고 투하와 프레임 진행을 조율한다. [런타임](../src/runtime.hpp)은 매 게임에 에피소드, 입력 기록, 물리 보드 하나를 연결한다. 클래식은 [PhysX 4.1.2](../src/classic.cpp)를 쓰며 [설정](../configs/steam-classic.json)에 과일별 충돌 반경과 점수표가 있다.
+- [Python 서버](../python/merge_sim/web.py)가 탭마다 [세션](../python/merge_sim/web_session.py)을 하나씩 관리한다. [브라우저 명령 큐](../python/merge_sim/web_assets/classic-transport.js)는 한 번에 한 요청을 전송한다. 32개 세션이 차면 가장 오래 사용하지 않은 세션이 만료된다.
 - [웹 렌더러](../python/merge_sim/web_assets/classic-render.js)가 16:9 보드와 한국어 UI를 그린다. WebGL 2를 쓸 수 있으면 [플레이 영역과 시작 연출](../python/merge_sim/web_assets/classic-webgl.js)을 GPU에서 처리하고, 소프트웨어 환경에서는 Canvas 2D로 처리한다. 게임을 실행할 때 Unity, Steam, 네이티브 그래픽 프로그램을 설치할 필요가 없다.
 - 물리는 원본의 50Hz 고정 간격을 따른다. [브라우저 보간](../python/merge_sim/web_assets/classic-motion.js)은 약 30ms의 포즈 이력을 두고 화면 갱신마다 과일 ID별 위치와 회전을 계산한다. 새 과일은 원래 과일의 마지막 위치에서 임의로 이동시키지 않는다. 보간된 값은 충돌이나 점수 계산에 쓰지 않는다.
 - 스토리, 서커스, 멀티플레이, Steam 온라인 순위는 범위에서 제외했다. 타이틀은 1인 플레이로 돌아가기 위한 간소화 화면이고 순위는 해당 브라우저에 저장된 기록이다.
+
+### 투하 한 번을 추적하는 순서
+
+1. `Simulator::StartDrop`이 투하 위치를 검증하고 입력을 기록한다. [에피소드](../src/episode.cpp)는 턴별 이벤트를 비우고 새 과일의 ID와 시작 상태를 정한다.
+2. [클래식 보드](../src/classic_board.cpp)의 `AdvanceFrame`이 프레임에 속한 물리 틱을 모두 실행한다. 착지하거나 먼저 합체된 과일은 한 번만 다음 과일을 꺼낸다. 마지막 틱의 부모 위치로 합체를 처리한 뒤 종료와 다음 입력 가능 여부를 판정한다. 학습용 결정은 착지 시 끝나고 실시간 플레이에서는 조준 중에도 물리가 진행된다.
+3. [Box2D 보드](../src/box_board.cpp)는 투하 시 다음 과일을 꺼낸다. 방출 대기, 합체 예약, 겹침 보정과 안정 판정을 틱 단위로 처리한다. 두 보드 모두 합체 결과를 `Episode::AddMerge`에 전달해 점수와 이벤트를 함께 갱신한다.
+4. [상태 조회](../src/observation.cpp)는 같은 에피소드에서 학습용 관측값과 화면용 상태를 각각 읽는다. 웹의 `frame_state()`는 화면과 턴 통계를 반환한다. 합체 뒤 잠시 남는 과일 잔상은 학습용 물체 목록에 들어가지 않는다.
+
+[스냅샷](../src/snapshot.cpp)은 복원한 게임의 상태 해시를 확인한 뒤 실행 중인 게임을 교체한다. 클래식은 입력과 프레임 경계를 재생하고, Box2D의 빠른 복원은 저장한 물리 상태를 사용한다. [JSONL 재생](../python/merge_sim/replay.py)은 기록된 턴의 틱 수를 따른다. 빌드 식별자가 바뀌면 이전 빌드의 스냅샷과 JSONL을 직접 불러올 수 없다. 리팩터링 전후 비교에는 동일한 장면 입력으로 양쪽에서 새로 만든 보고서를 사용한다.
 
 ### 브라우저의 그래픽 설정
 

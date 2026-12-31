@@ -176,6 +176,19 @@ py::dict RenderState(const sim::Simulator& env) {
     return result;
 }
 
+// A browser frame needs the current counters, without allocating the policy
+// observation or converting the complete decision history to Python objects.
+py::dict FrameState(const sim::Simulator& env) {
+    auto view = RenderState(env);
+    const auto& info = env.Info();
+    view["reward"] = env.Reward();
+    view["physics_ticks"] = info.physics_ticks;
+    view["total_ticks"] = info.total_physics_ticks;
+    view["merge_count"] = info.merges.size();
+    view["decision_timeout"] = info.decision_timeout;
+    return view;
+}
+
 }  // namespace
 
 PYBIND11_MODULE(_core, module) {
@@ -245,6 +258,8 @@ PYBIND11_MODULE(_core, module) {
         .def("decision_active", &sim::Simulator::DecisionActive)
         .def("last_result", [](const sim::Simulator& env) { return Result(env.LastResult(), env); })
         .def("render_state", &RenderState)
+        .def("frame_state", &FrameState)
+        .def_property_readonly("score", [](const sim::Simulator& env) { return env.Info().score; })
         .def("render_rgb", [](const sim::Simulator& env, int width, int height) {
             return py::module_::import("merge_sim.viewer").attr("render_rgb")(RenderState(env), width, height);
         }, "width"_a=288, "height"_a=400);

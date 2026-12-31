@@ -1,7 +1,7 @@
 import {loadClassic} from "./classic-assets.js";
 import {ClassicRenderer} from "./classic-render.js";
 import {Motion, NextPanel, mergeSprites} from "./classic-motion.js";
-import {request, transport} from "./classic-transport.js";
+import {CommandQueue, request, transport} from "./classic-transport.js";
 import {dialogs, localScores, resultArrows, resultRanks} from "./classic-dialog.js";
 
 const query = new URLSearchParams(location.search);
@@ -20,7 +20,7 @@ const nextPanel = new NextPanel();
 const storage = "merge-sim.classic.";
 const clock = () => performance.now() / 1000;
 const newSeed = () => String(crypto.getRandomValues(new Uint32Array(1))[0]);
-let send, state, renderer, introLength, last, elapsed = 0, queue = Promise.resolve(), inFlight = 0;
+let commands, state, renderer, introLength, last, elapsed = 0;
 let dropQueued = false, advancing = false, endedAt = null, mute = query.has("mute") || manual;
 let revision = 0, music, gesture = false, running = true;
 let touchAim = null;
@@ -126,38 +126,35 @@ function fail(error) {
   console.error(error);
 }
 
-function command(data) {
+async function command(data) {
   const serial = revision;
-  const execute = async () => {
-    const next = await send(data);
-    if (data.command === "export") return next.text;
-    if (serial === revision && (data.command === "aim" || data.axis || data.command === "reset")) {
-      ui.x = next.player_x;
-    }
-    if (data.command === "drop") play("drop");
-    for (const effect of next.merge_effects) {
-      if (effect.tick <= state.total_ticks) continue;
-      play(effect.level >= 9 ? "watermelonMerge" : "merge");
-    }
-    if (next.score !== state.score || next.can_drop !== state.can_drop) {
-      status.textContent = next.score + "점" + (next.can_drop ? ", 떨어뜨릴 수 있습니다." : "");
-    }
-    state = next;
-    if (!manual) motion.receive(next);
-    if (state.termination_reason && endedAt === null) {
-      endedAt = ui.time;
-      recordResult();
-      music?.pause();
-      play("game_over");
-      play("game_over_wow");
-    }
-    return next;
-  };
-  // Start immediately, before spending the rest of this animation frame
-  // rasterizing. Serialize a click or a reset behind a pending update.
-  const pending = inFlight++ ? queue.then(execute) : execute();
-  queue = pending.catch(fail).finally(() => { inFlight--; });
-  return pending;
+  const next = await commands.submit(data);
+  if (data.command === "export") return next.text;
+  applyState(data, next, serial);
+  return next;
+}
+
+function applyState(data, next, serial) {
+  if (serial === revision && (data.command === "aim" || data.axis || data.command === "reset")) {
+    ui.x = next.player_x;
+  }
+  if (data.command === "drop") play("drop");
+  for (const effect of next.merge_effects) {
+    if (effect.tick <= state.total_ticks) continue;
+    play(effect.level >= 9 ? "watermelonMerge" : "merge");
+  }
+  if (next.score !== state.score || next.can_drop !== state.can_drop) {
+    status.textContent = next.score + "점" + (next.can_drop ? ", 떨어뜨릴 수 있습니다." : "");
+  }
+  state = next;
+  if (!manual) motion.receive(next);
+  if (state.termination_reason && endedAt === null) {
+    endedAt = ui.time;
+    recordResult();
+    music?.pause();
+    play("game_over");
+    play("game_over_wow");
+  }
 }
 
 function changePage(dir) {
@@ -252,9 +249,10 @@ function initRound() {
 async function restart() {
   if (dropQueued) return;
   dropQueued = true;
-  await command({command: "reset", seed: query.get("seed") || newSeed()});
-  dropQueued = false;
-  initRound();
+  try {
+    await command({command: "reset", seed: query.get("seed") || newSeed()});
+    initRound();
+  } finally { dropQueued = false; }
 }
 
 function isPlaying() {
@@ -364,6 +362,19 @@ function bindInputs() {
   });
 }
 
+async function advancePlayer(dt) {
+  const axis = Number(held.has("ArrowRight") || held.has("KeyD")) -
+               Number(held.has("ArrowLeft") || held.has("KeyA"));
+  elapsed = !state.active && axis ? elapsed + dt : 0;
+  const ticks = state.active ? motion.step(dt, state) : Math.min(32, Math.floor(elapsed * state.physics_hz));
+  if (!ticks || advancing || dropQueued) return;
+  if (!state.active) elapsed -= ticks / state.physics_hz;
+  advancing = true;
+  try {
+    await command({command: state.active ? "frame" : "advance", ticks, axis, aim: ui.x});
+  } finally { advancing = false; }
+}
+
 function frame(timestamp) {
   if (!running) return;
   // A queued animation timestamp can predate the initial shader compilation
@@ -378,18 +389,7 @@ function frame(timestamp) {
       state.objects.forEach((o, i) => { if (age >= i * 0.018) ui.sad.add(o.id); });
       if (age > 1.4) showMenu();
     }
-    if (isPlaying()) {
-      const axis = Number(held.has("ArrowRight") || held.has("KeyD")) -
-                   Number(held.has("ArrowLeft") || held.has("KeyA"));
-      elapsed = !state.active && axis ? elapsed + dt : 0;
-      const ticks = state.active ? motion.step(dt, state) : Math.min(32, Math.floor(elapsed * state.physics_hz));
-      if (ticks && !advancing && !dropQueued) {
-        if (!state.active) elapsed -= ticks / state.physics_hz;
-        advancing = true;
-        command({command: state.active ? "frame" : "advance", ticks, axis, aim: ui.x})
-          .finally(() => { advancing = false; }).catch(fail);
-      }
-    }
+    if (isPlaying()) advancePlayer(dt).catch(fail);
     draw();
   }
   requestAnimationFrame(frame);
@@ -401,7 +401,7 @@ async function start() {
   if (query.has("seed")) options.seed = query.get("seed");
   const [assets, game] = await Promise.all([loadClassic(profile), request("session", null, options)]);
   state = game.state;
-  send = transport(game.session, !manual);
+  commands = new CommandQueue(transport(game.session, !manual));
   resize();
   renderer = new ClassicRenderer(desk, assets, playfield, query.get("raster"));
   introLength = assets.manifest.opening.reduce((sum, clip) => sum + clip.length, 0);
@@ -430,7 +430,7 @@ async function start() {
         draw();
       },
       async aim(position) { await command({command: "aim", aim: position}); draw(); },
-      async drop() { await drop(); await queue; },
+      async drop() { await drop(); await commands.idle(); },
       async frame(ticks, axis = 0) {
         await command({command: "frame", ticks, axis, aim: ui.x});
         ui.time += ticks / state.physics_hz;
@@ -439,7 +439,7 @@ async function start() {
       },
       async advance(ticks, axis = 0) {
         if (!Number.isSafeInteger(ticks) || ticks < 0) throw Error("Invalid tick count");
-        await queue;
+        await commands.idle();
         while (ticks > 0 && isPlaying()) {
           const n = Math.min(32, ticks);
           await command({command: "advance", ticks: n, axis, aim: ui.x});

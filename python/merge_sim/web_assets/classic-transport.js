@@ -29,3 +29,30 @@ export function transport(session, background) {
     worker.postMessage({session, command});
   });
 }
+
+// The worker has one response handler. Start the first request before draw()
+// and keep every later command behind it, including resets and exports.
+export class CommandQueue {
+  #pending;
+  #send;
+
+  constructor(send) {
+    this.#send = send;
+  }
+
+  submit(command) {
+    const start = () => this.#send(command);
+    const result = this.#pending ? this.#pending.then(start) : start();
+    const finish = () => {
+      if (this.#pending === drained) this.#pending = undefined;
+    };
+    // Each caller receives its own error. Draining never retries a command.
+    const drained = result.then(finish, finish);
+    this.#pending = drained;
+    return result;
+  }
+
+  idle() {
+    return this.#pending ?? Promise.resolve();
+  }
+}

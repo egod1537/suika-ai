@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {readFile} from "node:fs/promises";
 
 import {Motion, NextPanel, mergeSprites} from "../../python/merge_sim/web_assets/classic-motion.js";
+import {CommandQueue} from "../../python/merge_sim/web_assets/classic-transport.js";
 import {openingSprites, sampleCurve} from "../../python/merge_sim/web_assets/classic-effects.js";
 import {Colors, Surface} from "../../python/merge_sim/web_assets/classic-raster.js";
 import {decodeBlocks} from "../../python/merge_sim/web_assets/classic-assets.js";
@@ -13,6 +14,30 @@ function pose(tick, id = 1, turn = 1) {
   return {physics_hz: 50, total_ticks: tick, turn, score: "0", can_drop: false,
           objects: [{id, type: 0, x: 3, y: 8 - 0.004 * tick * (tick + 1), angle: 0}]};
 }
+
+test("a worker receives one command at a time and a failed drop is never retried", async () => {
+  const calls = [];
+  let finishFrame;
+  const queue = new CommandQueue(async command => {
+    calls.push(command);
+    if (command === "frame") return new Promise(resolve => { finishFrame = resolve; });
+    if (command === "drop") throw Error("rejected drop");
+    return command;
+  });
+  const frame = queue.submit("frame");
+  const drop = queue.submit("drop");
+  const reset = queue.submit("reset");
+  assert.deepEqual(calls, ["frame"]);
+  finishFrame(12);
+  assert.equal(await frame, 12);
+  await assert.rejects(drop, /rejected drop/);
+  await queue.idle();
+  assert.equal(await reset, "reset");
+  assert.deepEqual(calls, ["frame", "drop", "reset"]);
+  const aim = queue.submit("aim");
+  assert.equal(calls.at(-1), "aim");
+  await aim;
+});
 
 for (const hz of [60, 90, 120, 144, 165, 240]) {
   test(`smooth falling at ${hz} Hz with an asynchronous 50 Hz source`, () => {

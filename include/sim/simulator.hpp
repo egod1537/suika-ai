@@ -169,6 +169,7 @@ public:
     // that frame. The Classic director processes the collision queue once.
     bool AdvanceFrame(uint32_t ticks);
     StepResult LastResult() const;
+    int64_t Reward() const;
     const StepInfo& Info() const;
 
     // State-only operations for C++ callers that do not need a policy tensor.

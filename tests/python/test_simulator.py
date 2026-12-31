@@ -30,6 +30,25 @@ def config_path(tmp_path, **changes):
     return path
 
 
+def test_frame_counters_match_policy_results_without_changing_render_state():
+    env = Simulator(debug_events=True)
+    env.reset(42)
+    for action in (0, 31, 63, 31):
+        env.begin_decision(action)
+        env.tick()
+        for _ in range(2):
+            _, reward, _, _, info = env.last_result()
+            render = env.render_state()
+            assert "reward" not in render
+            assert env.frame_state() == {
+                **render, "reward": reward, "physics_ticks": info["physics_ticks"],
+                "total_ticks": info["total_physics_ticks"], "merge_count": info["merge_count"],
+                "decision_timeout": info["decision_timeout"],
+            }
+            while env.decision_active():
+                env.tick()
+
+
 def test_observation_api(tmp_path):
     assert build_info()["engine"] == "3.2.0"
     path = config_path(tmp_path, action_bins=17, max_observed_objects=19,

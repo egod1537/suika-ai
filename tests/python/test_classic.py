@@ -7,6 +7,7 @@ import pytest
 
 from merge_sim import Simulator, Snapshot
 from merge_sim.replay import parse, verify
+from merge_sim.viewer import Viewer
 from merge_sim.web import ClientError, WebSession, WebServer
 
 
@@ -49,6 +50,95 @@ def drop(game, x=960):
 
 def frame(game, n):
     return game.command({"command": "frame", "ticks": n})
+
+
+def test_invalid_opening_preserves_seed_stream_and_snapshot():
+    env = Simulator(CONFIG)
+    env.set_public_opening_tokens(SEQUENCE)
+    env.reset(42)
+    env.step(31)
+    before = env.snapshot()
+    expected = env.clone()
+    with pytest.raises(ValueError, match="public_opening_tokens"):
+        env.set_public_opening_tokens([11])
+    assert env.config_hash == expected.config_hash
+    env.restore(before)
+    for action in (31, 12, 48):
+        env.step(action)
+        expected.step(action)
+        assert env.state_hash() == expected.state_hash()
+    env.reset(42)
+    assert env.render_state()["current_token"] == SEQUENCE[0]
+
+
+@pytest.mark.parametrize("ticks", [0, 9])
+def test_live_replay_stops_at_recorded_boundary_and_reports_divergence(tmp_path, ticks):
+    game = WebSession(CONFIG, 42)
+    drop(game)
+    if ticks:
+        frame(game, ticks)
+    recording = game.export()
+    path = tmp_path / "partial.jsonl"
+    path.write_text(recording, encoding="utf-8")
+    expected = game.env.state_hash()
+    env = Simulator(CONFIG, debug_events=True)
+    assert verify(path, env) == 1
+    assert env.state_hash() == expected
+    game.load(recording)
+    state = game.command({"command": "step"})
+    assert state["replay"]["index"] == 1 and state["replay"]["error"] is None
+    assert not state["active"] and not state["can_drop"]
+    assert game.env.state_hash() == expected and game.env.decision_active()
+
+    header, row = recording.splitlines()
+    invalid = header + "\n" + json.dumps(dict(json.loads(row), score=5000)) + "\n"
+    path.write_text(invalid, encoding="utf-8")
+    game.load(invalid)
+    view = game.command({"command": "step"})
+    assert view["replay"]["index"] == 0
+    error = view["replay"]["error"]
+    assert error == "replay diverged at turn 1 (score)"
+    with pytest.raises(ClientError):
+        game.begin(None)
+    viewer = Viewer(CONFIG, 0, path)
+    viewer.begin()
+    while viewer.active():
+        viewer.tick()
+    assert viewer.paused and viewer.message == error and viewer.replay_index == 0
+    with pytest.raises(ValueError, match="diverged at turn 1"):
+        verify(path, env)
+    game.rewind()
+    assert game.state()["replay"]["error"] is None
+    assert game.state()["can_drop"]
+
+
+def test_full_board_ends_live_decision_without_an_extra_tick(tmp_path):
+    path = tmp_path / "one.json"
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(dict(config, max_observed_objects=1)), encoding="utf-8")
+    env = Simulator(path)
+    env.begin_desktop_decision_at_position(31, CENTER)
+    while not env.can_drop():
+        assert env.tick()
+    ticks = env.frame_state()["total_ticks"]
+    env.begin_desktop_decision_at_position(31, CENTER)
+    assert env.is_truncated() and not env.decision_active()
+    assert env.frame_state()["total_ticks"] == ticks
+    assert env.last_result()[-1]["debug_events"][-1]["kind"] == "object_capacity"
+    assert env.clone().state_hash() == env.state_hash()
+
+
+def test_web_score_is_updated_even_without_reading_a_frame():
+    game = WebSession(CONFIG, 42, [0, 0, 2])
+    for _ in range(2):
+        game.begin(31, CENTER)
+        game.advance(60)
+    assert game.env.score == game.best_score == 1
+    before = game.env.state_hash()
+    assert game.state() == game.state()
+    assert game.env.state_hash() == before
+    game.reset(123)
+    assert game.state()["best_score"] == "1"
 
 
 def test_drop_is_gated_by_contact_and_replay_keeps_updates(tmp_path):

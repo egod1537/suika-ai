@@ -128,20 +128,65 @@ class ReplayTurn:
         return active and self.remaining > 0
 
 
+class Playback:
+    """Advance recorded turns independently of the live scene's drop clock."""
+
+    def __init__(self, env, rows):
+        self.env = env
+        self.rows = rows
+        self.rewind()
+
+    def rewind(self):
+        self.index = 0
+        self._turn = None
+        self.divergence = None
+
+    def active(self):
+        return self._turn is not None
+
+    def next_row(self):
+        return self.rows[self.index] if self.index < len(self.rows) else None
+
+    def has_next(self):
+        return self.divergence is None and self.index < len(self.rows)
+
+    def begin(self):
+        self._turn = ReplayTurn(self.env, self.rows[self.index])
+        if not self._turn.active():
+            self._complete()
+
+    def tick(self):
+        if self._turn.tick():
+            return True
+        self._complete()
+        return False
+
+    def _complete(self):
+        self._turn = None
+        try:
+            check_decision(self.env, self.rows[self.index], self.env.last_result())
+        except ValueError as error:
+            self.divergence = str(error)
+        else:
+            self.index += 1
+
+
 def verify(path, env):
     seed, rows = load(path, env)
     env.reset(seed=seed)
     # A positioned drop can also interrupt the preceding discrete action.
     timed = any("position" in row for row in rows)
-    for row in rows:
-        if timed:
-            turn = ReplayTurn(env, row)
-            while turn.active():
-                turn.tick()
-            result = env.last_result()
-        else:
-            result = env.step(row["action"])
-        check_decision(env, row, result)
+    if timed:
+        playback = Playback(env, rows)
+        while playback.has_next():
+            playback.begin()
+            while playback.active():
+                playback.tick()
+        if playback.divergence:
+            raise ValueError(playback.divergence)
+    else:
+        for row in rows:
+            check_decision(env, row, env.step(row["action"]))
     return len(rows)
 
 

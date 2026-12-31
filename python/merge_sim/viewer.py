@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from . import Simulator
-from .replay import ReplayTurn, check_decision, load
+from .replay import Playback, load
 
 
 def _pygame():
@@ -88,9 +88,7 @@ class Viewer:
         self.seed = seed
         self.env.reset(seed)
         self.action = self.env.schema()["actions"] // 2
-        self.rows = None
-        self.replay_index = 0
-        self.replay_turn = None
+        self.playback = None
         self.paused = False
         self.collisions = False
         self.velocities = False
@@ -111,49 +109,46 @@ class Viewer:
             env = Simulator(self.config, debug_events=True)
             seed, rows = load(path, env)
         env.reset(seed)
-        self.env, self.seed, self.rows = env, seed, rows
-        self.replay_index = 0
-        self.replay_turn = None
+        self.env, self.seed = env, seed
+        self.playback = Playback(env, rows)
         self.paused = True
         self.credit = 0.0
         self.message = f"Replay loaded · {len(rows)} turns"
 
     def reset(self):
         self.env.reset(self.seed)
-        self.replay_index = 0
-        self.replay_turn = None
+        if self.playback is not None:
+            self.playback.rewind()
         self.credit = 0.0
 
+    @property
+    def replay_index(self):
+        return self.playback.index if self.playback is not None else 0
+
     def active(self):
-        if self.rows is not None:
-            return self.replay_turn is not None and self.replay_turn.active()
-        return self.env.decision_active()
+        return self.env.decision_active() if self.playback is None else self.playback.active()
 
     def begin(self):
         if self.active() or self.env.is_finished():
             return
-        if self.rows is None:
+        if self.playback is None:
             self.env.begin_decision(self.action)
-        elif self.replay_index < len(self.rows):
-            self.replay_turn = ReplayTurn(self.env, self.rows[self.replay_index])
-            if not self.replay_turn.active():
-                self.finish_replay_turn()
+        elif self.playback.has_next():
+            self.playback.begin()
+            self._check_replay()
 
-    def finish_replay_turn(self):
-        try:
-            check_decision(self.env, self.rows[self.replay_index], self.env.last_result())
-            self.replay_index += 1
-        except ValueError as error:
-            self.message = str(error)
+    def _check_replay(self):
+        if self.playback.divergence:
+            self.message = self.playback.divergence
             self.paused = True
 
     def tick(self):
         if not self.active():
             return
-        if self.rows is None:
+        if self.playback is None:
             self.env.tick()
-        elif not self.replay_turn.tick():
-            self.finish_replay_turn()
+        elif not self.playback.tick():
+            self._check_replay()
 
     def handle(self, pg, event):
         if event.type == pg.MOUSEMOTION and event.pos[0] < 360:
@@ -174,7 +169,7 @@ class Viewer:
                         if not 0 <= seed < 2**64:
                             raise ValueError("seed must be an unsigned 64-bit integer")
                         self.env = Simulator(self.config, debug_events=True)
-                        self.rows = None
+                        self.playback = None
                         self.seed = seed
                         self.reset()
                         self.message = f"Seed {seed}"
@@ -217,7 +212,7 @@ class Viewer:
         if self.paused or self.prompt is not None:
             self.credit = 0.0
             return
-        if self.rows is not None:
+        if self.playback is not None:
             self.begin()
         self.credit += min(elapsed, 0.1) * self.env.physics_hz
         ticks = int(self.credit)
@@ -230,8 +225,8 @@ class Viewer:
         surface.fill((25, 32, 47))
         board = surface.subsurface((0, 0, 360, surface.get_height()))
         preview = self.env.action_position(self.action)
-        if self.rows is not None and self.replay_index < len(self.rows):
-            row = self.rows[self.replay_index]
+        row = self.playback.next_row() if self.playback is not None else None
+        if row is not None:
             preview = row.get("position", self.env.action_position(row["action"]))
         _draw(pg, board, state, font, preview=preview,
               collisions=self.collisions, velocities=self.velocities)
