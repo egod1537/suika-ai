@@ -155,6 +155,8 @@ def main(argv):
     q.add_argument("--validation", required=True)
     q = commands.add_parser("report")
     q.add_argument("--run", required=True)
+    q = commands.add_parser("resources")
+    q.add_argument("--runs", required=True, nargs="+")
     q = commands.add_parser("select")
     q.add_argument("--runs", required=True, nargs="+")
     q = commands.add_parser("motion-compare")
@@ -168,13 +170,24 @@ def main(argv):
     q.add_argument("--runs", required=True, nargs="+")
     q.add_argument("--split", choices=("val", "test_locked", "stress"), default="val")
     opts = p.parse_args(argv)
-    if opts.action in ("report", "compare", "select", "motion-compare", "freeze"):
+    if opts.action in (
+        "report",
+        "compare",
+        "select",
+        "motion-compare",
+        "freeze",
+        "resources",
+    ):
         db = Store(readonly=True)
         try:
             if opts.action == "freeze":
                 from .freeze import recipes
 
                 result = recipes(db, opts.validation)
+            elif opts.action == "resources":
+                from .resource_report import resources
+
+                result = resources(db, opts.runs)
             elif opts.action == "report":
                 result = summarize(db, opts.run)
             elif opts.action == "motion-compare":
