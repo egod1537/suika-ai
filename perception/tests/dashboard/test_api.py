@@ -1,6 +1,7 @@
 """Isolated ASGI tests. No production tickets, processes, network or control actions."""
 
 import hashlib
+import json
 import time
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -71,6 +72,7 @@ def test_auth(root):
             "jobs",
             "jobs/no/logs",
             "profiles",
+            "experiments",
             "events",
             "artifacts/no",
             "health",
@@ -271,3 +273,70 @@ def test_readonly_and_login_rate(root):
             == 429
         )
         assert not app.state.auth.can_control(None, SimpleNamespace(role="reader"))
+
+
+def test_study_cursor_and_private_summary(root):
+    from experiment_runtime.profiles import RECIPES
+
+    url = "/api/v1/experiments"
+    with session(root) as (c, app):
+        headers = login(c, root)
+        assert c.get(url).json()["items"] == []
+        assert c.get(url + "?since=-1").status_code == 422
+        assert c.get(url + "?limit=201").status_code == 422
+        assert '"study":' not in c.get("/api/v1/profiles?compact=1").text
+        recipe = "nm-a00-smoke"
+        q = c.post(
+            "/api/v1/jobs",
+            json=dict(config_id=recipe, idempotency_key="once"),
+            headers=headers,
+        )
+        assert q.status_code == 202
+        j = q.json()["job_id"]
+        page = c.get(url).json()
+        assert page["items"][0]["config"]["budget"] == 4096
+        route = url + "?since=" + str(page["cursor"])
+        assert c.get(route).json()["items"] == []
+        db = Store(root)
+        d = run_dir(j, root)
+        d.mkdir()
+        request = db.request(j)
+        meta = dict(
+            config_hash=request.config_hash,
+            request=request.model_dump(),
+            git=request.git_commit,
+            resolved=RECIPES[recipe]["options"]["study"],
+        )
+        info = dict(
+            job_id=j,
+            elapsed=8,
+            result=dict(
+                decisions=4096,
+                private="/tmp/secret",
+                validation=dict(n=3, median_score=10, notes="secret", unauthorized=42),
+            ),
+        )
+        with db.atomic():
+            for kind, v in [("manifest", meta), ("result", info)]:
+                path = d / (kind + ".json")
+                raw = json.dumps(v).encode()
+                path.write_bytes(raw)
+                db.add_artifact(
+                    j, kind, path.name, hashlib.sha256(raw).hexdigest(), len(raw)
+                )
+            db.db.execute("update jobs set state='succeeded' where id=?", (j,))
+            db.event(j, "metric", {"entropy": metric(3.4, "value")}, stage="epoch")
+        db.close()
+        reply = c.get(route)
+        row = reply.json()["items"][0]
+        assert row["verified"] and row["evaluation"] == {"n": 3, "median_score": 10}
+        assert row["train"] == dict(entropy=3.4, decisions=4096)
+        assert all(
+            x not in reply.text
+            for x in ("secret", "once", "requested_by", "idempotency_key")
+        )
+        assert c.get(url + "?since=" + str(row["seq"])).json()["items"] == []
+        (d / "result.json").write_text('{"result":{"n":12}}')
+        broken = c.get(url).json()["items"][0]
+        assert not broken["verified"] and broken["evaluation"] == {}
+        assert broken["reason"] == "unverified_summary"

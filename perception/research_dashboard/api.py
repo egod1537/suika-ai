@@ -37,6 +37,7 @@ from experiment_runtime.store import Blocked, Conflict
 from experiment_runtime.telemetry import tail
 
 from .auth import COOKIE, LIFETIME, Auth
+from .experiments import experiments
 from .read import (
     history,
     job_summary,
@@ -260,10 +261,25 @@ def create_app(root=ROOT, web=None, ipc=call):
         with reader(root) as db:
             return overview(db)
 
+    @app.get(prefix + "/experiments")
+    def study_delta(
+        since: int = Query(0, ge=0, le=2**53 - 1), limit: int = Query(160, ge=1, le=200)
+    ):
+        with reader(root) as db:
+            return experiments(db, since, limit)
+
     @app.get(prefix + "/profiles")
-    def profiles():
+    def profiles(compact: bool = False):
+        configs = []
+        for r in recipes():
+            data = r | {"inputs": input_kinds(r)}
+            if compact and "study" in data["options"]:
+                data["options"] = {
+                    k: v for k, v in data["options"].items() if k != "study"
+                }
+            configs.append(data)
         return dict(
-            configs=[r | {"inputs": input_kinds(r)} for r in recipes()],
+            configs=configs,
             caps=dict(
                 cpu=8,
                 gpu=1,
