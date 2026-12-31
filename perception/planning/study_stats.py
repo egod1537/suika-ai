@@ -200,7 +200,7 @@ def compare_runs(db, ids, split):
     for j in ids:
         if db.job(j)["state"] != "succeeded":
             raise ValueError("unfinished trial")
-        path = run_dir(j)
+        path = run_dir(j, db.root)
         hashes = {db.artifact(a["id"])["path"]: a["hash"] for a in db.artifacts(j)}
 
         def load(name):
@@ -214,7 +214,14 @@ def compare_runs(db, ids, split):
         if study["experiment"]["split"] != split:
             raise ValueError("wrong split")
         env = study["env"]
+        e = study["experiment"]
+        if e["kind"] not in ("ppo", "search", "actor"):
+            raise ValueError("not a game evaluation")
         conditions = [
+            e["stage"],
+            e.get("budget"),
+            e.get("val_games", e.get("n")),
+            study["model"]["observation"],
             m["environment_sha256"],
             study["seeds"][split],
             study["selection"],

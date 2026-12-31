@@ -116,3 +116,68 @@ def test_short_classic_mcts_with_live_decision():
         assert result["natural_n"] == 0 and result["mean_final_score"] is None
         assert result["median_score"] == row["score"]
         assert np.isfinite(result["p95_ms"]) and result["success_rate"] == 0
+
+
+def test_decision_wall_budget_and_multi_seed_screen():
+    from planning.study_selection import at_time, crossed, frontier
+
+    curve = [
+        dict(
+            epoch=i,
+            wall_seconds=i * 10.0,
+            val_score=v,
+            val_p95_ms=8.0,
+            eligible_for_export=True,
+        )
+        for i, v in enumerate([80, 140, 120, 170], 1)
+    ]
+    assert at_time(curve, 32, 40)["epoch"] == 2
+    assert at_time(curve, 9, 40) is None
+    assert at_time(curve, 45, 4) is None
+    with pytest.raises(ValueError):
+        at_time(curve[::-1], 30, 40)
+    row = dict(
+        id="a", median=110, drops=22, samples_s=900, negative_p95=-1, negative_rss=-1024
+    )
+    assert frontier(
+        [
+            row,
+            row | dict(id="b", median=80),
+            row | dict(id="c", median=80, drops=33),
+            dict(id="no"),
+        ]
+    ) == ["a", "c"]
+
+    def population(d):
+        return {
+            seed: [
+                dict(
+                    seed=100 + j,
+                    episode=j,
+                    score=100 + j + d,
+                    drops=25 + d,
+                    ticks=500 + d,
+                    number_removed=0,
+                    first_cycle_success=False,
+                )
+                for j in range(8)
+            ]
+            for seed in [3, 11, 24]
+        }
+
+    a, b = population(0), population(20)
+    rule = matrix()["selection"]
+    result = crossed(a, b, rule, 52)
+    assert (
+        result["decision"] == "candidate"
+        and result["median_ci"] == [20, 20]
+        and not result["cycle_evidence"]
+    )
+    assert crossed(a, a, rule, 52)["decision"] == "inconclusive"
+    assert crossed(b, a, rule, 52)["decision"] == "hold"
+    b[3][0]["seed"] = 2000
+    with pytest.raises(ValueError):
+        crossed(a, b, rule, 52)
+    del b[3]
+    with pytest.raises(ValueError):
+        crossed(a, b, rule, 52)

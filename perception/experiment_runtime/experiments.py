@@ -121,15 +121,21 @@ def main(argv):
         q.add_argument("--dry-run", action="store_true")
     q = commands.add_parser("report")
     q.add_argument("--run", required=True)
+    q = commands.add_parser("select")
+    q.add_argument("--runs", required=True, nargs="+")
     q = commands.add_parser("compare")
     q.add_argument("--runs", required=True, nargs="+")
     q.add_argument("--split", choices=("val", "test_locked", "stress"), default="val")
     opts = p.parse_args(argv)
-    if opts.action in ("report", "compare"):
+    if opts.action in ("report", "compare", "select"):
         db = Store(readonly=True)
         try:
             if opts.action == "report":
                 result = summarize(db, opts.run)
+            elif opts.action == "select":
+                from planning.study_selection import select
+
+                result = select(db, opts.runs)
             else:
                 from planning.study_stats import compare_runs
 
