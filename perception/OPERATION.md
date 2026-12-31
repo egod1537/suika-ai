@@ -40,6 +40,16 @@ rt list
 
 이미 등록된 데이터의 학습·재평가, 화면을 띄우지 않는 PPO와 MCTS, 운영 콘솔은 맥 단독으로 실행한다. 웹 검증을 새로 만들려면 사용자가 제공한 기존 로컬 브라우저 입력이 필요하다. 이번 환경의 대체 로딩 경로는 `$SUIKA_RUNTIME/viewer.sock`이다. 소유자가 일치하고 그룹과 다른 사용자 권한이 없는 유닉스 소켓만 허용한다. 음원은 요청하지 않는다. 작업 중 새로운 브라우저를 열 때 필요한 입력이 사라졌다면 해당 작업의 기록을 확인하고 원래 권한 범위에서 연결이 회복된 뒤 재개한다.
 
+### 현재 맥미니의 저장 위치
+
+`~/proj/suika-ai/runtime`은 `/Volumes/DockerSSD/Suika-AI/runtime`을 가리킨다. 작업별 체크포인트, 결과, 학습 자료와 SQLite 실행 원장은 외장 SSD에 쓴다. 기존 명령과 LaunchAgent는 같은 홈 디렉터리 경로를 사용한다. 학습 큐를 돌리는 동안 SSD를 연결해 둔다.
+
+macOS가 LaunchAgent에서 실행한 Python에 외장 볼륨 접근을 요구했다. 전환 당일에는 기존 SSH 계정에서 컨트롤러와 대시보드를 분리된 프로세스로 실행했다. 접속을 끊어도 맥에서 계속 실행된다. 맥 재부팅 후 LaunchAgent로 복구할 때는 맥 화면에서 Python의 외장 볼륨 접근을 허용해야 한다. 외장 런타임을 쓰는 새 LaunchAgent의 로그는 내부 디스크의 `~/Library/Logs/Suika-AI/`에 둔다.
+
+외장하드의 `/Volumes/외장하드/Suika-AI/training-*`에는 전환 시점의 일관된 `jobs.sqlite3`, 실행 기록·자료·기존 원장 백업을 담은 `training-runs.tar`, `SHA256SUMS`가 있다. 이 사본은 해당 시점까지의 기록이다. 복구할 때는 체크섬을 검사하고 별도 복원 폴더에 푼 뒤 같은 코드 버전과 실행 ID를 확인한다. Cloudflare 설정과 인증 자료는 기존 내부 저장소에 둔다.
+
+맥에서 `~/.local/bin/suika-ledger-backup`을 실행하면 학습 중에도 원장의 일관된 사본을 외장하드의 `Suika-AI/ledger-backups/`에 직접 만든다. 이 명령의 백업 범위는 SQLite 원장이다. 모델 가중치와 학습 자료는 전환 시점의 전체 보관본에 있다. 외장하드가 연결되지 않았으면 오류를 반환한다. 다른 장비에 설치할 때는 [원장 백업 도구](scripts/mac_backup_ledger.py)에 런타임 경로와 백업 볼륨 UUID를 지정한다.
+
 ## 계획과 실행
 
 ```sh

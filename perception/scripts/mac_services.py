@@ -42,6 +42,16 @@ def service(role, action):
         ):
             raise RuntimeError("private tunnel configuration required")
         command = [binary, "tunnel", "--config", str(config), "--no-autoupdate", "run"]
+    logs = ROOT / "logs"
+    if ROOT.is_relative_to(Path("/Volumes")) and role != "tunnel":
+        logs = Path.home() / "Library" / "Logs" / "Suika-AI"
+        logs.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if (
+            logs.is_symlink()
+            or logs.stat().st_uid != os.getuid()
+            or logs.stat().st_mode & 0o077
+        ):
+            raise PermissionError("service log directory must be private")
     values = dict(
         Label=agent,
         ProgramArguments=command,
@@ -55,8 +65,8 @@ def service(role, action):
         KeepAlive=True,
         ThrottleInterval=15,
         Umask=0o077,
-        StandardOutPath=str(ROOT / "logs" / (role + ".log")),
-        StandardErrorPath=str(ROOT / "logs" / (role + ".error.log")),
+        StandardOutPath=str(logs / (role + ".log")),
+        StandardErrorPath=str(logs / (role + ".error.log")),
     )
     if role == "tunnel":
         tunnel_log = ROOT / "public-ingress"
