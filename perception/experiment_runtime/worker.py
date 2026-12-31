@@ -286,6 +286,9 @@ def tests(c):
             ["ctest", "--test-dir", str(build_dir), "--output-on-failure"], "ctest"
         )
         p += [str(REPO / "tests/python")]
+    elif suite == "study":
+        os.environ["SUIKA_STUDY_DEVICE"] = "mps"
+        p += ["tests/planning"]
     elif suite == "planning":
         p += ["tests/planning"]
     else:

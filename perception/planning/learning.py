@@ -7,7 +7,16 @@ from .policy import distribution
 
 
 def gae(
-    reward, value, next_value, terminated, truncated, valid, *, gamma=0.995, lam=0.95
+    reward,
+    value,
+    next_value,
+    terminated,
+    truncated,
+    valid,
+    *,
+    gamma=0.995,
+    lam=0.95,
+    duration=None,
 ):
     if not (0 < gamma <= 1 and 0 <= lam <= 1):
         raise ValueError("discount")
@@ -16,6 +25,15 @@ def gae(
         for x in (value, next_value, terminated, truncated, valid)
     ):
         raise ValueError("GAE shape")
+    if duration is not None:
+        if (
+            duration.shape != reward.shape
+            or not torch.isfinite(duration).all()
+            or (duration <= 0).any()
+        ):
+            raise ValueError("invalid duration in reference intervals")
+        gammas = torch.pow(gamma, duration)
+        lambdas = torch.pow(lam, duration)
     adv = torch.zeros_like(value)
     future = torch.zeros_like(reward[0])
     for i in range(len(reward) - 1, -1, -1):
@@ -23,11 +41,10 @@ def gae(
         # ends at resets and invalid transitions, including dropped physics errors.
         bootstrap = valid[i] & ~terminated[i]
         cont = bootstrap & ~truncated[i]
-        delta = (
-            reward[i] + gamma * torch.where(bootstrap, next_value[i], 0.0) - value[i]
-        )
+        g, l = (gamma, lam) if duration is None else (gammas[i], lambdas[i])
+        delta = reward[i] + g * torch.where(bootstrap, next_value[i], 0.0) - value[i]
         future = torch.where(
-            valid[i], delta + gamma * lam * torch.where(cont, future, 0.0), 0.0
+            valid[i], delta + g * l * torch.where(cont, future, 0.0), 0.0
         )
         adv[i] = future
     return adv, adv + value

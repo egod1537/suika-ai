@@ -82,6 +82,17 @@ register(
     incremental=True,
     resumable=True,
 )
+register(
+    "nm-mps-check",
+    "test",
+    gpu=True,
+    threads=1,
+    driver=1400,
+    rss=1500,
+    disk=180,
+    seconds=420,
+    suite="study",
+)
 register("runtime-check", "test", rss=400, seconds=180, suite="runtime")
 register(
     "native-check", "test", threads=2, rss=1600, disk=450, seconds=900, suite="native"
