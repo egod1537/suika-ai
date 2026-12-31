@@ -11,6 +11,13 @@ from concurrent.futures import ThreadPoolExecutor
 FORBIDDEN = (
     "merge_sim",
     "planning.search",
+    "planning.study_search",
+    "planning.study_eval",
+    "planning.study_rollout",
+    "planning.cycles",
+    "planning.curriculum",
+    "perception.data.provider_web",
+    "perception.data.motion",
     "planning.rollout",
     "planning.evaluation",
     "planning.learning",
@@ -65,6 +72,9 @@ def main():
         torch.mps.set_per_process_memory_fraction(0.4)
     with os.fdopen(int(weight_fd), "rb") as f:
         proposer = load_bundle(f, checksum, device)
+    # This transport carries frames only and cannot confirm executed waits.
+    if getattr(proposer.actor.spec, "wait_ticks", ()):
+        raise ValueError("wait proposals require the public acknowledgement API")
     profile = proposer.camera
     w, h = profile.viewport
     if (w, h) != (1920, 1080):

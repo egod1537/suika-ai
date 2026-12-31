@@ -20,7 +20,7 @@ from perception.inference.web_panel import result_screen
 from .closed import reports
 from .evaluation import actor_scores
 from .isolated import camera
-from .policy import Actor, PolicySpec
+from .policy import Actor, spec_from_dict
 from .proposal import compatible
 from .state import seed_for
 from .web_resume import commit_game, restore
@@ -273,7 +273,9 @@ def evaluate(c):
     device = c.options["device"]
     suite = c.options["suite"]
     s = torch.load(bundle, map_location="cpu", weights_only=True)
-    spec = PolicySpec(**s["spec"])
+    spec = spec_from_dict(s["spec"])
+    if getattr(spec, "wait_ticks", ()):
+        raise ValueError("fixed-drop web benchmark only")
     compatible(web_profile(), spec)
     actor = Actor(spec)
     actor.load_state_dict(s["model"])

@@ -30,9 +30,12 @@ def actor_scores(
     noise=None,
 ):
     start = time.perf_counter()
-    env, profile = environment_for(actor.spec.head)
-    if actor.spec != spec_for(actor.spec.head):
-        raise ValueError("model and profile mismatch")
+    from .public_state import visible
+    from .rollout import compatible_head
+
+    env, profile = environment_for(compatible_head(actor.spec))
+    if getattr(actor.spec, "wait_ticks", ()):
+        raise ValueError("fixed-drop evaluator only")
     actor.eval()
     records = {r["episode"]: r for r in existing}
     for idx in range(count):
@@ -65,6 +68,8 @@ def actor_scores(
             )
             if noise is not None:
                 b = noise(b)
+            if hasattr(actor.spec, "wait_ticks"):
+                b = visible(b, actor.spec)
             x = tensor_inputs(b, device)
             logits = actor(x)
             p = distribution(logits, x["action_mask"])[0][0].cpu().numpy()

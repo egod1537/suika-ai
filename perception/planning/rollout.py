@@ -75,6 +75,20 @@ def spec_for(head="flat"):
     return spec
 
 
+def compatible_head(spec):
+    """Validate the unchanged drop coordinates in the training/evaluation process."""
+    from dataclasses import replace
+
+    if hasattr(spec, "original"):
+        expected = spec_for("surface")
+        if spec.original() != replace(expected, hidden=spec.hidden):
+            raise ValueError("study environment mismatch")
+        return "surface"
+    if spec != spec_for(spec.head):
+        raise ValueError("model and profile mismatch")
+    return spec.head
+
+
 class Worlds:
     """C++ BatchSimulator with exact public-history replay at optimizer boundaries."""
 

@@ -142,3 +142,112 @@ def test_camera_heartbeat_satisfies_native_watchdog(tmp_path):
             camera_heartbeat(
                 100, 101, {k: v for k, v in sample.items() if k != key}, 10, 4, 2
             )
+
+
+def test_rgb_v2_wait_acknowledgement_and_fixed_geometry(monkeypatch):
+    from dataclasses import replace
+
+    import torch
+
+    from perception.contracts import WEB_RENDERER
+    from planning.policy import V2, StudySpec
+    from planning.public_state import preprocessing_hash
+
+    _, obs, _ = setup()
+    p = Profile(
+        profile_id=WEB_RENDERER + "-unit",
+        config_hash="test",
+        width=6.208,
+        height=8.979,
+        viewport=(1920, 1080),
+        board=(625 / 1920, 40 / 1080, 1295 / 1920, 1010 / 1080),
+        types=2,
+        spawnable=2,
+        radii=(0.23, 0.30),
+        type_ids=(0, 1),
+        max_objects=5,
+        policy_version="merge-4",
+        action_bins=512,
+        velocity_reference=10.0,
+        hz=50,
+    )
+    spec = StudySpec(
+        p.profile_id,
+        "fixture",
+        517,
+        2,
+        2,
+        5,
+        6.208,
+        8.979,
+        10.0,
+        p.radii,
+        0.01,
+        50,
+        version=V2,
+        x_bounds=(0.444, 5.604),
+        head="surface",
+        wait_ticks=(3, 5, 13, 25, 50),
+    )
+    contract = proposal.decoder(spec)
+    assert contract["bins"] == 512 and contract["action_count"] == 517
+    assert contract["preprocessing_sha256"] == preprocessing_hash(spec)
+    with pytest.raises(ValueError, match="motion oracle"):
+        proposal.compatible(p, replace(spec, feature_set="F2"))
+    obs.update(profile_id=p.profile_id)
+    geom = Geometry(p, (128, 192))
+    predictor = SimpleNamespace(
+        geometry=geom,
+        camera_geometry=geom,
+        device="cpu",
+        stream=Stream(p),
+        timings={},
+        _predict=lambda *_: obs,
+    )
+
+    class WaitFirst(torch.nn.Module):
+        def forward(self, x):
+            assert x["globals"][0, -3].item() == 0 and not x["global_valid"][0, -1]
+            logits = torch.zeros((1, 517))
+            logits[0, 514] = 10
+            logits[0, 511] = 5
+            return logits
+
+    policy = WaitFirst()
+    policy.spec = spec
+    player = proposal.Proposer(predictor, policy, "web")
+    pixels = np.zeros((1080, 1920, 3), np.uint8)
+    pixels[0, 0] = 255
+
+    def ask(t, session="first"):
+        views = [
+            PublicView(pixels, t + (i - 3) * 0.04, session, p.profile_id)
+            for i in range(4)
+        ]
+        return player.propose(views, now=t)
+
+    first = ask(1.0)
+    assert first.action_bin == 511 and first.world_x == pytest.approx(5.604)
+    unconfirmed = ask(2.0)
+    assert unconfirmed.action_type == "drop"
+    with pytest.raises(ValueError, match="stale"):
+        player.acknowledge(first)
+    player.acknowledge(unconfirmed)
+    assert ask(2.0).rejection_reason == "nonadvancing_observation"
+    for tick in (3.0, 4.0):
+        wait = ask(tick)
+        assert wait.action_type == "wait" and wait.wait_ticks == 13
+        assert (
+            wait.world_x
+            is wait.normalized_x
+            is wait.action_bin
+            is wait.screen_x
+            is None
+        )
+        player.acknowledge(wait)
+        with pytest.raises(ValueError):
+            player.acknowledge(wait)
+    drop = ask(5.0)
+    assert drop.action_type == "drop" and drop.wait_ticks is None
+    player.acknowledge(drop)
+    assert ask(6.0, "next").action_type == "drop"

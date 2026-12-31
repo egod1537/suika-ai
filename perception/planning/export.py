@@ -8,8 +8,8 @@ from perception.contracts import Profile
 from perception.data.schemas import digest, write_json
 from perception.training.checkpoint import save
 
-from .policy import load_actor
-from .proposal import FORMAT, compatible, decoder, load_bundle
+from .policy import V2, load_actor
+from .proposal import FORMAT, STUDY_FORMAT, compatible, decoder, load_bundle
 
 
 def export(c):
@@ -27,9 +27,10 @@ def export(c):
     if c.req.profile_id == "classic512":
         from perception.data.provider_web import web_profile
 
-        from .rollout import spec_for
+        from .rollout import compatible_head
 
-        if not spec.x_bounds or p != web_profile() or spec != spec_for(spec.head):
+        compatible_head(spec)
+        if not spec.x_bounds or p != web_profile():
             raise ValueError(
                 "camera and policy must match the deployed web configuration"
             )
@@ -37,7 +38,7 @@ def export(c):
         raise ValueError("wrong export profile")
     if not vision.get("inference", {}).get("calibrated"):
         raise ValueError("calibrated perception required")
-    if any(k.startswith("critic.") for k in policy["model"]):
+    if any(k.startswith(("critic.", "auxiliary.")) for k in policy["model"]):
         raise ValueError("critic leakage")
     identity = dict(
         actor_sha256=sha,
@@ -50,7 +51,7 @@ def export(c):
         revision=c.req.git_commit,
     )
     meta = dict(
-        format=FORMAT,
+        format=STUDY_FORMAT if spec.version == V2 else FORMAT,
         identity=identity,
         spec=asdict(spec),
         camera=asdict(p),

@@ -19,9 +19,19 @@ from perception.inference.predictor import Predictor, sync
 from perception.inference.web_panel import is_web
 from perception.models.model import PerceptionModel
 
-from .policy import WEB_VERSION, Actor, PolicySpec, distribution, pack, tensor_inputs
+from .policy import (
+    V2,
+    WEB_VERSION,
+    Actor,
+    distribution,
+    pack,
+    spec_from_dict,
+    tensor_inputs,
+)
+from .public_state import preprocessing_hash, visible
 
 FORMAT = "rgb-actor-v1"
+STUDY_FORMAT = "rgb-actor-v2"
 MAX_AGE_S = 0.25
 
 
@@ -55,7 +65,17 @@ def decoder(spec):
         origin="bottom-left",
         wait=False,
     )
-    if spec.version == WEB_VERSION:
+    if spec.version == V2:
+        contract.update(
+            bins=512,
+            wait=bool(spec.wait_ticks),
+            wait_ticks=list(spec.wait_ticks),
+            action_count=spec.actions,
+            max_waits=spec.max_waits,
+            after_drop_only=True,
+            preprocessing_sha256=preprocessing_hash(spec),
+        )
+    if spec.version in (WEB_VERSION, V2):
         contract.update(
             world_x_bounds=list(spec.x_bounds),
             pixels_per_unit=108,
@@ -73,6 +93,10 @@ def screen_x(p, world_x):
 
 def compatible(p, spec):
     """Relate the camera's native profile ID to the actor's public coordinates."""
+    if spec.version == V2:
+        if spec.feature_set in ("F2", "F3"):
+            raise ValueError("motion oracle is not a deployable sensor")
+        spec = spec.original()
     if spec.version == WEB_VERSION:
         if (
             not is_web(p)
@@ -106,9 +130,10 @@ def load_bundle(path, sha256, device="cpu"):
             raise ValueError("bundle checksum")
         f.seek(0)
         s = torch.load(f, map_location="cpu", weights_only=True)
-    if s["format"] != FORMAT or device not in ("cpu", "mps"):
+    spec = spec_from_dict(s["spec"])
+    expected = STUDY_FORMAT if spec.version == V2 else FORMAT
+    if s["format"] != expected or device not in ("cpu", "mps"):
         raise ValueError("unsupported model")
-    spec = PolicySpec(**s["spec"])
     p = Profile(**s["camera"])
     compatible(p, spec)
     if s["decoder"] != decoder(spec):
@@ -147,6 +172,18 @@ class Proposer:
         self.policy_id = policy_id
         self.timings = {}
         self.observation = None
+        self._clock = None
+        self._pending = None
+        self._waits = 0
+
+    def acknowledge(self, proposal):
+        """Only accept this instance's most recent, actually executed proposal."""
+        if self._pending is None or self._pending[0] is not proposal:
+            raise ValueError("unknown or stale proposal")
+        _, session = self._pending
+        self._pending = None
+        self._clock = (session, proposal.observation_timestamp)
+        self._waits = self._waits + 1 if proposal.action_type == "wait" else 0
 
     @torch.inference_mode()
     def propose(self, views, *, now, crop_map=map):
@@ -154,7 +191,9 @@ class Proposer:
         self.observation = None
         self.timings = {}
         frame_time = None
+        self._pending = None
         p = self.camera
+        spec = self.actor.spec
 
         def reject(reason):
             self.predictor.stream.reset()
@@ -194,6 +233,8 @@ class Proposer:
         )
         b = time.perf_counter()
         if obs["global"]["gameplay_state"] == "game_over":
+            self._clock = None
+            self._waits = 0
             return reject("terminal")
         if obs["global"]["can_drop"] is False:
             return reject("not_ready")
@@ -205,6 +246,18 @@ class Proposer:
         batch = pack(state, estimated=True)
         if not batch["action_mask"].any():
             return reject("empty_mask")
+        if spec.version == V2:
+            if self._clock is not None and self._clock[0] != views[-1].session:
+                self._clock = None
+                self._waits = 0
+            if self._clock is not None and frame_time <= self._clock[1]:
+                return reject("nonadvancing_observation")
+            try:
+                batch = visible(
+                    batch, spec, armed=self._clock is not None, successive=self._waits
+                )
+            except ValueError:
+                return reject("invalid_public_state")
         # MPS compiles an actor graph per input shape. A fixed bounded tensor
         # avoids a cold compilation every time the visible object count grows.
         x = tensor_inputs(batch, self.device, trim=self.device != "mps")
@@ -221,11 +274,11 @@ class Proposer:
         if not batch["action_mask"][0, action] or not 0 < probability <= 1:
             return reject("illegal_policy_output")
         e = time.perf_counter()
-        spec = self.actor.spec
+        wait = spec.wait_ticks[action - 512] if action >= 512 else None
         current = obs["global"]["current_type"]
-        world = spec.x(current, action)
-        normalized = world / spec.width
-        screen = screen_x(p, world)
+        world = None if wait else spec.x(current, action)
+        normalized = None if wait else world / spec.width
+        screen = None if wait else screen_x(p, world)
         conf = obs["validity"]["ui_confidence"]
         confidence = min(
             float(conf[k])
@@ -249,12 +302,13 @@ class Proposer:
         )
         if now + complete - t > frame_time + MAX_AGE_S:
             return reject("expired_during_inference")
-        return ActionProposal(
+        output = ActionProposal(
             p.profile_id,
             self.policy_id,
             frame_time,
-            action_type="drop",
-            action_bin=action,
+            action_type="wait" if wait else "drop",
+            action_bin=None if wait else action,
+            wait_ticks=wait,
             normalized_x=normalized,
             world_x=world,
             screen_x=screen,
@@ -263,3 +317,5 @@ class Proposer:
             valid_until=frame_time + MAX_AGE_S,
             policy_ready=True,
         )
+        self._pending = (output, views[-1].session)
+        return output
