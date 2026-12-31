@@ -205,7 +205,7 @@ def test_overlap_is_restricted_to_the_fixed_work_pair():
     assert admission(policy, host, [vector]) == "slots_busy"
 
 
-def test_web_pilot_has_room_for_one_learner_but_final_tests_are_exclusive():
+def test_browser_jobs_run_alone_even_if_initial_memory_looks_sufficient():
     def make(name):
         return plan(
             Selection(
@@ -219,24 +219,20 @@ def test_web_pilot_has_room_for_one_learner_but_final_tests_are_exclusive():
         )
 
     host = dict(pressure=1, disk=40 * GIB, swap=0, ram_available=6 * GIB)
-    gpu = make("web-ppo-mps-pilot")
-    play = make("web-rgb-cpu-pilot")
-    assert admission(play, host, [gpu]) is None
-    assert (
-        admission(play, host | dict(ram_available=4 * GIB), [gpu])
-        == "insufficient_headroom"
-    )
-    assert admission(play, host | dict(pressure=2), [gpu]) == "warning_pressure"
-    assert admission(gpu, host, [make("web-film-high")]) is None
-    for name in ("web-capture-mixed-100", "web-capture-mixed-10000"):
-        mixed = make(name)
-        assert admission(mixed, host, [gpu]) is None
-        assert admission(gpu, host, [mixed]) is None
-        assert (
-            admission(gpu, host | {"ram_available": 4 * GIB}, [mixed])
-            == "insufficient_headroom"
-        )
-        assert admission(mixed, host, [play]) == "slots_busy"
-    assert admission(gpu, host, [make("web-rgb-cpu-test-1")]) == "slots_busy"
-    assert admission(gpu, host, [make("web-rgb-cpu-validation-1")]) == "slots_busy"
-    assert admission(gpu, host, [make("web-rgb-mps-pilot")]) == "slots_busy"
+    for learner in ("web-ppo-mps-pilot", "web-ppo-mps-long"):
+        gpu = make(learner)
+        for recipe in (
+            "web-rgb-cpu-pilot",
+            "web-capture-mixed-100",
+            "web-capture-mixed-10000",
+            "web-film-high",
+            "web-rgb-cpu-test-1",
+            "web-rgb-cpu-validation-1",
+            "web-rgb-mps-pilot",
+        ):
+            browser = make(recipe)
+            assert admission(browser, host, [gpu]) == "slots_busy"
+            assert admission(gpu, host, [browser]) == "slots_busy"
+            assert (
+                admission(browser, host | dict(pressure=2), [gpu]) == "warning_pressure"
+            )
