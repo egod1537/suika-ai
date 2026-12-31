@@ -708,6 +708,7 @@ def input_kinds(item):
         "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
         "bundle-model": {"checkpoint": "policy-bundle"},
         "web-record": {"checkpoint": "web-traces"},
+        "study-film": {"checkpoint": "actor", "dataset": "scores"},
         "web-recheck": {"dataset": "web-traces", "checkpoint": "policy-bundle"},
     }[item["requires"]]
 
@@ -972,6 +973,25 @@ for variant, speed in (("typical", 1), ("high", 1), ("quick", 2), ("preview", 1)
 
 
 register(
+    "web-film-study",
+    "policy_closed_loop_eval",
+    profile="classic512",
+    workers=2,
+    threads=2,
+    rss=2940,
+    disk=520,
+    seconds=1800,
+    episodes=1,
+    requires="study-film",
+    record=True,
+    study_film=True,
+    selection="validation-high",
+    speed=1,
+    web_view=True,
+)
+
+
+register(
     "web-recheck",
     "policy_closed_loop_eval",
     profile="classic512",
@@ -1080,7 +1100,7 @@ def recipes():
 
 def recipe_digest(item):
     files = [REPO / "configs/default.json"]
-    if "study" in item["options"]:
+    if "study" in item["options"] or item["options"].get("study_film"):
         files.append(CLASSIC)
     if item["profile_id"] == "classic512":
         files += [

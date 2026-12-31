@@ -100,11 +100,16 @@ def replay(c, view, row, speed):
 
 
 def record(c):
-    src = c.input("checkpoint")
-    trace = read(src)
     variant = c.options["selection"]
     speed = c.options["speed"]
-    idx, row = select_episode(trace, variant)
+    if c.options.get("study_film"):
+        from .study_film import validation_replay
+
+        src, trace, idx, row = validation_replay(c)
+    else:
+        src = c.input("checkpoint")
+        trace = read(src)
+        idx, row = select_episode(trace, variant)
     tools = [shutil.which(t) for t in ("ffmpeg", "ffprobe")]
     if not all(tools):
         raise RuntimeError("ffmpeg and ffprobe required")
@@ -183,7 +188,9 @@ def record(c):
         ),
         episode=idx,
         score=row["score"],
-        verified_decisions=row["length"],
+        source=trace["format"],
+        verified_decisions=row.get("decisions", row["length"]),
+        verified_drops=row["length"],
         first_decision=1,
         speed=speed,
         frames=count,
@@ -200,6 +207,7 @@ def record(c):
             bundle=trace["bundle"],
             seed=row["seed"],
             final_hash=row["final_hash"],
+            model_version=row.get("model_version"),
         ),
     )
     c.output("episode-video", target.name)

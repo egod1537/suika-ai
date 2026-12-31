@@ -234,6 +234,7 @@ class Store:
         if not recipe:
             raise ValueError("unknown config")
         dh = None
+        dataset_job = None
         for aid, typ in (
             (form.dataset_id, "dataset"),
             (form.checkpoint_id, "checkpoint"),
@@ -247,6 +248,9 @@ class Store:
                     raise Conflict("incompatible artifact")
                 if typ == "dataset":
                     dh = a["hash"]
+                    dataset_job = a["job"]
+                elif recipe["requires"] == "study-film" and dataset_job != a["job"]:
+                    raise Conflict("actor and scores must have the same producer")
         j = "j" + uuid.uuid4().hex[:16]
         req = plan(form, actor, sha, j, dh)
         if "study" in recipe["options"]:

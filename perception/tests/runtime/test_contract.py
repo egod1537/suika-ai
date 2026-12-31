@@ -317,6 +317,21 @@ def test_study_reserve(db):
     assert admission(req, sample) == "low_disk"
     assert reserve_for(req) + MIN_FREE >= 30 * GIB + req.resources.estimated_disk_bytes
     assert not admission(req, sample | {"disk": 31 * GIB})
+    film = plan(
+        Selection(
+            config_id="web-film-study",
+            idempotency_key="record",
+            dataset_id="a",
+            checkpoint_id="b",
+        ),
+        "cli",
+        "1" * 40,
+        "film",
+        "0" * 64,
+    )
+    assert admission(film, sample) == "low_disk"
+    assert not admission(film, sample | {"disk": 31 * GIB})
+    assert admission(film, sample | {"disk": 40 * GIB}, [req]) == "slots_busy"
     assert (
         reserve_for(db.request(submit(db)))
         == db.request(submit(db)).resources.estimated_disk_bytes

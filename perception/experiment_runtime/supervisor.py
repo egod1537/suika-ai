@@ -61,7 +61,8 @@ def reserve_for(req):
     """The same additional headroom applies at admission and throughout the run."""
     floor = (
         30 * GIB
-        if req.config_id.startswith("nm-") or req.config_id == "native-incremental"
+        if req.config_id.startswith("nm-")
+        or req.config_id in ("native-incremental", "web-film-study")
         else 0
     )
     return req.resources.estimated_disk_bytes + max(0, floor - MIN_FREE)
