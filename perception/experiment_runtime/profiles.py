@@ -566,7 +566,7 @@ for w in (1, 2, 4, 6, 8):
         "perception_capture",
         profile="display-v2",
         workers=w,
-        rss=215 + 125 * w,
+        rss=100 + 200 * w,
         disk=180,
         seconds=180,
         windows=480,
