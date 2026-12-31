@@ -107,6 +107,29 @@ def resolve(m, name, stage):
             or exp["collection_seed"] in data["seeds"].values()
         ):
             raise ValueError("invalid independent holdout")
+    if exp["kind"] == "diagnostics":
+        lags = exp.get("track_after_drops", [])
+        if (
+            not isinstance(lags, list)
+            or not 1 <= len(lags) <= 8
+            or any(type(n) is not int or not 1 <= n <= 200 for n in lags)
+            or sorted(set(lags)) != lags
+        ):
+            raise ValueError("invalid movement reporting times")
+        if "training_collection" in exp:
+            key = exp["training_collection"]
+            if (
+                m["measurements"][key]["kind"] != "rare"
+                or exp["split"] != "train"
+                or env["hold_mode"] != "fixed_drop"
+            ):
+                raise ValueError("requires a registered training cohort")
+            cohort = resolve(m, key, "benchmark")["experiment"]
+            if exp["max_games"] != cohort["n"]:
+                raise ValueError("all selected training games required")
+            # Keep the exact trajectory references in the resolved manifest.
+            for k in ("n", "per", "base", "independent_camera", "sources"):
+                exp[k] = copy.deepcopy(cohort[k])
     if exp["kind"] == "actor":
         from .freeze import check_lock
 
@@ -303,10 +326,11 @@ def register_studies(register):
         kind = e["kind"]
         if kind in ("diagnostics", "web_diagnostics"):
             browser = kind == "web_diagnostics"
+            training = not browser and "training_collection" in e
             if browser and (e["suite"] != "web-validation" or e["suite_seed"] != 28131):
                 raise ValueError("unexpected web cohort")
             if (
-                e["split"] != "val"
+                e["split"] != ("train" if training else "val")
                 or e["workers"] != 1
                 or not 1 <= e["max_games"] <= 100
             ):
@@ -321,9 +345,14 @@ def register_studies(register):
                 disk=56,
                 seconds=e["seconds"],
                 episodes=e["max_games"],
-                seed=m["seeds"][e["split"]],
+                seed=m["seeds"]["audit" if training else e["split"]],
                 study=study,
-                requires="web-record" if browser else "study-trace",
+                requires="vision-data"
+                if training
+                else "web-record"
+                if browser
+                else "study-trace",
+                **({"windows": e["n"] * e["per"]} if training else {}),
                 trace_diagnostics=True,
                 browser_diagnostics=browser,
             )

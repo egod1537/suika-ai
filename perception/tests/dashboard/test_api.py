@@ -402,6 +402,8 @@ def test_replay_and_motion_cohorts_do_not_mix_with_normal_training():
     )
     assert view("web-audit")["eval_seed"] == 28131
     assert view("web-audit")["observation"] == "rgb_replay"
+    assert view("audit-late")["split"] == "train"
+    assert view("audit-late")["eval_seed"] is None
     assert view("late-fit")["eval_seed"] == 949339
     assert evaluation(
         dict(eligible=False, tier10_f1=0.816, late_f1=0.97, secret="no")

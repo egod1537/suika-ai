@@ -792,7 +792,11 @@
       "max_games": 100,
       "minimum_clearance": 0.6,
       "small_radius": 0.32,
-      "changes": {}
+      "changes": {},
+      "track_after_drops": [
+        10,
+        30
+      ]
     },
     "audit-wait": {
       "kind": "diagnostics",
@@ -805,7 +809,11 @@
       "changes": {
         "env.hold_mode": "drop_wait",
         "ppo.discount": "time"
-      }
+      },
+      "track_after_drops": [
+        10,
+        30
+      ]
     },
     "rare-check": {
       "kind": "rare",
@@ -1189,6 +1197,19 @@
       "within_world": 0.15,
       "saved_cue": true,
       "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df"
+    },
+    "audit-late": {
+      "kind": "diagnostics",
+      "split": "train",
+      "workers": 1,
+      "seconds": 360,
+      "max_games": 20,
+      "training_collection": "rare-web",
+      "changes": {},
+      "track_after_drops": [
+        10,
+        30
+      ]
     }
   },
   "motion": {

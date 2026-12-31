@@ -66,3 +66,55 @@ def test_replay_verifies_public_timing_ledger_and_seeds(timing, monkeypatch):
     changed["actions"][0] = 512
     with pytest.raises(ValueError, match="illegal"):
         inspect(changed)
+
+
+def test_training_geometry_is_pinned_and_separate_from_scores():
+    assert input_kinds(RECIPES["nm-audit-late"]) == {"dataset": "vision-dataset"}
+    m = matrix()
+    e = resolve(m, "audit-late", "benchmark")["experiment"]
+    assert e["split"] == "train" and len(e["sources"]) == e["max_games"]
+    assert e["sources"] == m["measurements"]["rare-web"]["sources"]
+    assert not any("actions" in r for r in e["sources"])
+    for change in (
+        dict(split="val"),
+        dict(training_collection="audit-late"),
+        dict(max_games=2),
+        dict(track_after_drops=[10, 10]),
+    ):
+        altered = deepcopy(m)
+        altered["measurements"]["audit-late"].update(change)
+        with pytest.raises(ValueError):
+            resolve(altered, "audit-late", "benchmark")
+
+
+def test_first_top_exposure_uses_actual_drop_counts_and_censors():
+    from planning.strategy_audit import FirstTop
+
+    p = SimpleNamespace(K=3, width=6, height=8, radii=[0.1, 0.4, 1.0])
+    tracker = FirstTop(p, [10, 30])
+    assert tracker.summary() is None
+
+    def step(drop, tick, board, *events):
+        tracker.step(
+            dict(turn=drop, total_physics_ticks=tick, merge_events=events),
+            np.array(board).reshape(-1, 3),
+        )
+
+    event = dict(input_type=1, result_type=2, x=3.0, y=4.0, tick=10)
+    step(8, 12, [[2.4, 2.4, 2]], event)
+    step(8, 41, [[2.1, 2.4, 2]])
+    step(18, 312, [[1.0, 2.0, 2], [4.2, 2.0, 1]])
+    step(19, 330, [[1.0, 2.0, 2], [3.8, 2.0, 2]], dict(event, tick=329))
+    result = tracker.summary()
+    assert result["samples"] == 3 and result["closed"]
+    assert result["after"]["0"]["ticks_since"] == 2
+    assert result["after"]["10"]["companions"] == 1
+    assert result["after"]["30"] is None
+    assert result["min_wall_gap"] == 0
+    assert result["max_horizontal_change"] == pytest.approx(1 / 3)
+    # Never continue following an arbitrary top after the first two coexist.
+    step(38, 700, [[2.0, 2.0, 2]])
+    assert tracker.summary() == result
+    tracker = FirstTop(p, [10])
+    with pytest.raises(ValueError, match="lost"):
+        step(8, 12, [], event)

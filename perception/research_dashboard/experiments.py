@@ -72,6 +72,10 @@ def config(study):
     probe = None
     if e["kind"] == "diagnostics":
         evaluation_mode = "trace"
+        if e.get("training_collection"):
+            seed = (
+                None  # individual stochastic training seeds, never a validation cohort
+            )
     if e["kind"] == "web_diagnostics":
         evaluation_mode = "rgb_replay"
         seed = e["suite_seed"]

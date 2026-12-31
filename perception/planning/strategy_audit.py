@@ -1,4 +1,4 @@
-"""Replay sealed validation actions for descriptive board geometry outside the policy."""
+"""Describe board geometry from sealed validation or selected training replays."""
 
 from collections import Counter
 
@@ -8,7 +8,7 @@ from experiment_runtime.studies import CLASSIC
 from experiment_runtime.worker import read
 from perception.data.schemas import digest, write_json
 
-from .cycles import Cycles, geometry, world_objects
+from .cycles import Cycles, geometry, is_double, world_objects
 from .intervals import legal_mask
 from .state import seed_for
 from .study_eval import check_env
@@ -58,6 +58,140 @@ def relations(objects, p, gap, small):
     )
 
 
+class FirstTop:
+    """Observe the first top-tier object at decision boundaries until identity is lost."""
+
+    def __init__(self, p, lags):
+        self.p = p
+        self.lags = tuple(lags)
+        self.closed = False
+        self.first = None
+        self.samples = []
+
+    def step(self, info, board):
+        if self.closed:
+            return
+        p = self.p
+        for event in info["merge_events"]:
+            if event["result_type"] == p.K - 1:
+                if self.first is not None:
+                    # No GT identifiers: two simultaneous tops would be ambiguous.
+                    self.closed = True
+                    return
+                self.first = dict(
+                    drop=info["turn"],
+                    tick=event["tick"],
+                    x=event["x"] / p.width,
+                    y=event["y"] / p.height,
+                )
+            if is_double(event, p):
+                self.closed = True
+                return
+        if self.first is None:
+            return
+        top = board[board[:, 2] == p.K - 1]
+        if len(top) != 1:
+            raise ValueError("top-tier trace lost")
+        x, y = map(float, top[0, :2])
+        self.samples.append(
+            dict(
+                drops_since=info["turn"] - self.first["drop"],
+                ticks_since=info["total_physics_ticks"] - self.first["tick"],
+                x=x / p.width,
+                y=y / p.height,
+                wall_gap=min(x, p.width - x) - p.radii[-1],
+                floor_gap=y - p.radii[-1],
+                companions=int(np.count_nonzero(board[:, 2] == p.K - 2)),
+            )
+        )
+
+    def summary(self):
+        if self.first is None:
+            return None
+        return dict(
+            birth=self.first,
+            samples=len(self.samples),
+            after={
+                str(k): next((s for s in self.samples if s["drops_since"] == k), None)
+                for k in (0, *self.lags)
+            },
+            last=self.samples[-1] if self.samples else None,
+            min_wall_gap=min((s["wall_gap"] for s in self.samples), default=None),
+            max_horizontal_change=max(
+                (abs(s["x"] - self.first["x"]) for s in self.samples), default=None
+            ),
+            max_companions=max((s["companions"] for s in self.samples), default=None),
+            closed=self.closed,
+        )
+
+
+def training_replay(index, row, study, env, stopping):
+    cfg, exp = study["env"], study["experiment"]
+    p = check_env(env, cfg)
+    track = FirstTop(p, exp["track_after_drops"])
+    env.reset(row["seed"])
+    score = ticks = removals = 0
+    actions = row["actions"]
+    for i, a in enumerate(actions, 1):
+        if stopping():
+            raise InterruptedError
+        if not env.can_drop() or type(a) is not int or not 0 <= a < p.actions:
+            raise ValueError("illegal historical action")
+        ob, reward, term, trunc, info = env.step_classic_interval(
+            drop_bin=a, hold_ticks=cfg["fixed_hold_ticks"]
+        )
+        score += int(reward)
+        ticks += info["physics_ticks"]
+        if (
+            info["error"]
+            or trunc
+            or term != (i == len(actions))
+            or score != info["score"]
+            or ticks != info["total_physics_ticks"]
+            or info["turn"] != i
+        ):
+            raise ValueError("historical turn mismatch")
+        track.step(info, world_objects(ob, p))
+        removals += sum(is_double(m, p) for m in info["merge_events"])
+    if score != row["score"] or track.first is None:
+        raise ValueError("missing top or historical score mismatch")
+    return dict(
+        episode=index,
+        seed=row["seed"],
+        trajectory=row["trajectory"],
+        camera_fold=row["split"],
+        source=row["source"],
+        score=score,
+        ticks=ticks,
+        drops=len(actions),
+        removals=removals,
+        motion=track.summary(),
+    )
+
+
+def training_audit(c, study, env):
+    from experiment_runtime.rare import histories
+
+    games = histories(c)
+    exp = study["experiment"]
+    if len(games) != exp["max_games"] or exp["split"] != "train":
+        raise ValueError("training corpus mismatch")
+    episodes = []
+    for i, game in enumerate(games):
+        episodes.append(training_replay(i, game, study, env, c.stopping))
+        c.progress("diagnostics", i + 1, len(games), "games")
+    result = dict(
+        n=len(episodes),
+        first_tops=len(episodes),
+        observed_removals=sum(row["removals"] for row in episodes),
+        samples=sum(row["motion"]["samples"] for row in episodes),
+        selected_for_top=True,
+    )
+    write_json(c.path / "diagnostics.json", dict(summary=result, episodes=episodes))
+    c.output("diagnostics", "diagnostics.json")
+    return result
+
+
 def replay(row, study, env, stopping):
     cfg = study["env"]
     e = study["experiment"]
@@ -74,6 +208,7 @@ def replay(row, study, env, stopping):
         raise ValueError("unexpected validation trace")
     ob, _ = env.reset(seed)
     ledger = Cycles(idx, row["model_version"], p, cfg)
+    track = FirstTop(p, e["track_after_drops"])
     successive = drops = ticks = score = 0
     events = Counter()
     first = last = None
@@ -114,6 +249,7 @@ def replay(row, study, env, stopping):
         ):
             raise ValueError("interval replay drift")
         board = world_objects(ob, p)
+        track.step(info, board)
         counts = relations(board, p, study["model"]["contact_gap"], e["small_radius"])
         g = geometry(board, p, cfg)
         risky = g["clearance"] < e["minimum_clearance"]
@@ -158,6 +294,8 @@ def replay(row, study, env, stopping):
         raise ValueError("cycle event drift")
     return dict(
         episode=idx,
+        seed=seed,
+        motion=track.summary(),
         model=row["model_version"],
         termination=row["termination_reason"],
         final=last,
@@ -173,6 +311,8 @@ def run(c):
 
     study = c.options["study"]
     e = study["experiment"]
+    if "training_collection" in e:
+        return training_audit(c, study, Simulator(CLASSIC))
     source = c.input("dataset")
     traces = read(source)
     if not 0 < len(traces) <= e["max_games"] or any(
