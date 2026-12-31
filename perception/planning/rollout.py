@@ -246,6 +246,8 @@ class Worlds:
                 self.history[i] = []
         self.obs = ob
         if self.curriculum:
+            # Exclude restored starts and time limits from the mastery window.
+            self.curriculum.observe(ended, version)
             self.curriculum.reset(self, np.flatnonzero(term | trunc).tolist())
         return r.astype(np.float32), term, trunc, valid, details, ended
 
@@ -528,6 +530,15 @@ def collect(
                 metrics[key + "_labels"] = int(ok.sum())
                 metrics[key + "_positives"] = int(samples["aux_target"][:, i][ok].sum())
     if getattr(worlds, "curriculum", None):
+        if worlds.curriculum.adaptive:
+            schedule = worlds.curriculum.adaptive
+            metrics.update(
+                curriculum_level=schedule.level,
+                ordinary_games=schedule.total,
+                probability_empty=schedule.mixture[0],
+                probability_mid=schedule.mixture[1],
+                probability_late=schedule.mixture[2],
+            )
         metrics.update(
             {"starts_" + k: int(v) for k, v in worlds.curriculum.counts.items()}
         )

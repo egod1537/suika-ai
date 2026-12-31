@@ -1142,6 +1142,11 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
     study = item["options"].get("study")
     if study:
         exp = study["experiment"]
+        if "adaptive" in exp and form.dataset_id not in (
+            "pending",
+            exp["adaptive"]["dataset"],
+        ):
+            raise ValueError("fixed curriculum training source")
         if "detector_variant" in exp:
             pin = exp["comparison"][exp["detector_variant"]]
             if (

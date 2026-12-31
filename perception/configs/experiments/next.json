@@ -368,6 +368,9 @@
     "t04": {
       "ppo.discount": "time",
       "env.fixed_hold_ticks": 50
+    },
+    "c02": {
+      "model.curriculum": "C2"
     }
   },
   "enabled": [
@@ -416,7 +419,8 @@
     "t03",
     "w03e",
     "w03f",
-    "t04"
+    "t04",
+    "c02"
   ],
   "measurements": {
     "b01": {
@@ -1381,6 +1385,22 @@
         452923,
         30
       ]
+    ]
+  },
+  "adaptive_curriculum": {
+    "dataset": "a94ab3fdad92704bba7237f4b",
+    "source": "562afbef4a99e5750095ff8801ab759105dae8e6510105b5c7b2f7750bc458fb",
+    "training": "j094a0db9f984488f",
+    "window": 64,
+    "every": 32,
+    "mid_drops": 95,
+    "late_drops": 150,
+    "mid_rate": 0.7,
+    "late_rate": 0.4,
+    "mid_mix": [
+      0.8,
+      0.2,
+      0
     ]
   }
 }

@@ -54,10 +54,16 @@ class StudyLog:
             if worlds.history[i]:
                 q.model = self.t.epoch - 1
                 q.finish(acc.ticks[i], acc.drops[i], len(worlds.history[i]), "censored")
-                partial.append(
-                    q.rows[-1]
-                    | dict(seed=worlds.seeds[i], slot=i, policy_version=q.model)
+                row = q.rows[-1] | dict(
+                    seed=worlds.seeds[i], slot=i, policy_version=q.model
                 )
+                if worlds.curriculum:
+                    prefix = worlds.curriculum.prefix(i)
+                    row.update(
+                        start_kind=(prefix or {}).get("kind", "empty"),
+                        left_censored=bool(prefix and row["cycle_id"] == 0),
+                    )
+                partial.append(row)
         write_json(c.path / "partial-cycles.json", partial)
         best = c.path / ("val-%04d.json" % selected["epoch"])
         rows = json.loads(best.read_bytes())

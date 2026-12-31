@@ -350,6 +350,42 @@ def resolve(m, name, stage):
     ):
         raise ValueError("surface value requires a spatial policy")
     if exp["kind"] == "ppo":
+        schedule = data["model"]["curriculum"]
+        if schedule not in ("C0", "C1", "C2"):
+            raise ValueError("unknown curriculum")
+        if schedule == "C2":
+            import re
+
+            a = exp["adaptive"] = copy.deepcopy(m["adaptive_curriculum"])
+            if (
+                not re.fullmatch("a[0-9a-f]{24}", a["dataset"])
+                or not re.fullmatch("j[0-9a-f]{16}", a["training"])
+                or not re.fullmatch("[0-9a-f]{64}", a["source"])
+                or any(
+                    type(a[k]) is not int
+                    for k in ("window", "every", "mid_drops", "late_drops")
+                )
+                or not 8 <= a["every"] <= a["window"] <= 512
+                or not 0 < a["mid_drops"] < a["late_drops"] <= 2000
+                or not 0 < a["late_rate"] <= a["mid_rate"] <= 1
+                or any(
+                    len(mix) != 3
+                    or any(not 0 <= p <= 1 for p in mix)
+                    or abs(sum(mix) - 1) > 1e-9
+                    or mix[0] < 0.5
+                    for mix in (a["mid_mix"], data["model"]["mixture"])
+                )
+                or a["mid_mix"][2] != 0
+                or env["hold_mode"] != "fixed_drop"
+                or data["model"]["observation"] != "oracle"
+                or data["model"]["head"] != "surface"
+                or data["model"]["encoder"] != "existing"
+                or data["model"]["feature_set"] != "F1"
+                or data["model"]["strategy"] != "S0"
+                or data["model"]["auxiliary"] != "H0"
+                or value_context != "pooled"
+            ):
+                raise ValueError("invalid adaptive curriculum")
         mass = ppo.get("initial_wait_mass", 0)
         if not 0 <= mass <= 0.25 or (
             mass
@@ -640,7 +676,9 @@ def register_studies(register):
                 or (e.get("initialization") == "ppo" and not measured)
                 else "noise-both"
                 if measured
-                else ("training-games" if model["curriculum"] == "C1" else None),
+                else (
+                    "training-games" if model["curriculum"] in ("C1", "C2") else None
+                ),
                 study=study,
                 device=r["device"],
                 head=model["head"],

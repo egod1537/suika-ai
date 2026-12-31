@@ -184,7 +184,7 @@ def train(c):
     finetune = bool(study and study["experiment"].get("initialization") == "ppo")
     if finetune and not teacher:
         raise ValueError("PPO initialization is required")
-    if study and study["model"]["curriculum"] == "C1":
+    if study and study["model"]["curriculum"] in ("C1", "C2"):
         cfg["start_manifest"] = digest(c.input("dataset"))
     if teacher:
         cfg["initial_model"] = digest(c.input("checkpoint"))
@@ -260,7 +260,7 @@ def train(c):
         spec=spec,
         study=study,
         starts=c.input("dataset")
-        if study and study["model"]["curriculum"] == "C1"
+        if study and study["model"]["curriculum"] in ("C1", "C2")
         else None,
     )
     counters = t.extra.get(

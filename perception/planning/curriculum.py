@@ -7,10 +7,82 @@ import numpy as np
 
 from experiment_runtime.contracts import digest_obj
 from experiment_runtime.studies import CLASSIC
-from perception.data.schemas import write_json
+from perception.data.schemas import digest, write_json
 
 from .cycles import is_double, world_objects
 from .state import seed_for
+
+
+class AdaptiveStarts:
+    """Choose only the next reset distribution from recent completed ordinary games."""
+
+    def __init__(self, config, full, has_mid):
+        self.cfg = config
+        middle = config["mid_mix"] if has_mid else [1.0, 0.0, 0.0]
+        self.mixtures = [[1.0, 0.0, 0.0], list(middle), list(full)]
+        self.window = []
+        self.total = 0
+        self.history = []
+
+    @property
+    def level(self):
+        return self.history[-1]["level"] if self.history else 0
+
+    @property
+    def mixture(self):
+        return self.mixtures[self.level]
+
+    def observe(self, ended, version):
+        c = self.cfg
+        for _, turns, _ in ended:
+            self.window.append(int(turns))
+            self.window = self.window[-c["window"] :]
+            self.total += 1
+            if (
+                len(self.window) < c["window"]
+                or (self.total - c["window"]) % c["every"]
+            ):
+                continue
+            mid = sum(t >= c["mid_drops"] for t in self.window) / len(self.window)
+            late = sum(t >= c["late_drops"] for t in self.window) / len(self.window)
+            level = 0 if mid < c["mid_rate"] else 1 + int(late >= c["late_rate"])
+            self.history.append(
+                dict(
+                    level=level,
+                    policy_version=int(version),
+                    ordinary_games=self.total,
+                    mid=mid,
+                    late=late,
+                    mixture=self.mixtures[level].copy(),
+                )
+            )
+
+    def state(self):
+        return dict(
+            window=self.window.copy(), total=self.total, history=self.history.copy()
+        )
+
+    def restore(self, data):
+        n = data["total"]
+        w = self.cfg["window"]
+        steps = range(w, n + 1, self.cfg["every"])
+        if (
+            type(n) is not int
+            or n < 0
+            or len(data["window"]) != min(n, w)
+            or any(type(t) is not int or t < 1 for t in data["window"])
+            or len(steps) != len(data["history"])
+            or any(
+                x["ordinary_games"] != i
+                or x["level"] not in (0, 1, 2)
+                or x["mixture"] != self.mixtures[x["level"]]
+                for i, x in zip(steps, data["history"], strict=True)
+            )
+        ):
+            raise ValueError("incompatible curriculum progress")
+        self.window = data["window"].copy()
+        self.total = n
+        self.history = data["history"].copy()
 
 
 class Curriculum:
@@ -26,6 +98,11 @@ class Curriculum:
         self.active = [None] * study["ppo"]["envs"]
         self.counts = Counter()
         data = json.loads(source.read_bytes())
+        adaptive = study["model"]["curriculum"] == "C2"
+        if adaptive:
+            pin = study["experiment"]["adaptive"]
+            if data["job"] != pin["training"] or digest(source) != pin["source"]:
+                raise ValueError("wrong adaptive curriculum source")
         original = spec_for("surface")
         frozen = data["identity"]
         if (
@@ -104,12 +181,30 @@ class Curriculum:
             if not self.groups[k]:
                 weights[0] += weights[j]
                 weights[j] = 0
-        self.mixture = weights.tolist()
+        self.full = weights.tolist()
+        self.adaptive = (
+            AdaptiveStarts(pin, self.full, bool(self.groups["mid"]))
+            if adaptive
+            else None
+        )
+
+    @property
+    def mixture(self):
+        return self.adaptive.mixture if self.adaptive else self.full
+
+    def observe(self, ended, version):
+        if self.adaptive:
+            self.adaptive.observe(ended, version)
 
     def state(self):
-        return dict(active=self.active.copy(), counts=dict(self.counts))
+        state = dict(active=self.active.copy(), counts=dict(self.counts))
+        if self.adaptive:
+            state["adaptive"] = self.adaptive.state()
+        return state
 
     def restore(self, state):
+        if self.adaptive:
+            self.adaptive.restore(state["adaptive"])
         self.active = state["active"].copy()
         self.counts = Counter(state["counts"])
 
@@ -178,6 +273,7 @@ class Curriculum:
             c.path / "curriculum.json",
             dict(
                 source=self.source,
+                adaptive=self.adaptive.state() if self.adaptive else None,
                 mixture=self.mixture,
                 counts=dict(self.counts),
                 items=[
