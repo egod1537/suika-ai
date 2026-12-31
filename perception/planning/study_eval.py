@@ -8,6 +8,7 @@ from experiment_runtime.studies import CLASSIC
 from perception.data.schemas import digest, write_json
 
 from .cycles import Cycles, geometry, world_objects
+from .fruit_ledger import FruitLedger, current_type
 from .parallel import bounded, workers
 from .state import InvalidPhysics, Profile, seed_for
 from .study_stats import summarize
@@ -68,6 +69,7 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
     started = time.monotonic()
     deadline = min(deadline, started + config["max_time_per_episode_s"])
     ledger = Cycles(idx, model, p, config)
+    inventory = FruitLedger(p)
     searcher = None
     if actor is None:
         from .study_search import Planner
@@ -150,7 +152,7 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
             row["illegal"] += 1
             reason = "error"
             break
-        curr = int(ob["global"][: p.S].argmax())
+        curr = current_type(ob, p)
         if teaching:
             public = training_observation(ob)
         if action < p.actions:
@@ -201,6 +203,7 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
             decisions=i + 1,
         )
         obj = world_objects(ob, p)
+        inventory.step(curr if action < p.actions else None, info, obj)
         if len(obj):
             clearance = config["danger_line"] - float(
                 (obj[:, 1] + np.asarray(p.radii)[obj[:, 2].astype(int)]).max()
@@ -260,6 +263,7 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
         runtime_s=time.monotonic() - started,
         termination_reason=reason,
         number_removed=count,
+        inventory=inventory.report(count),
         first_cycle_success=count > 0,
         cycles=ledger.rows,
         merges=ledger.merges,

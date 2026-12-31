@@ -53,6 +53,12 @@ def test_replay_verifies_public_timing_ledger_and_seeds(timing, monkeypatch):
         return replay(r, study, Simulator(CLASSIC), lambda: False)
 
     ok = inspect(row)
+    assert ok["inventory"] == row["inventory"]
+    assert sum(ok["inventory"]["drop_counts"]) == row["drops"]
+    with pytest.raises(ValueError, match="inventory drift"):
+        inspect(dict(row, inventory={}))
+    legacy = {k: v for k, v in row.items() if k != "inventory"}
+    assert inspect(legacy)["inventory"] == ok["inventory"]
     assert ok["totals"]["samples"] == 12 and ok["final"]["score"] == row["score"]
     with pytest.raises(ValueError, match="trace"):
         inspect(dict(row, split="test_locked"))

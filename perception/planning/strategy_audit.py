@@ -9,6 +9,7 @@ from experiment_runtime.worker import read
 from perception.data.schemas import digest, write_json
 
 from .cycles import Cycles, geometry, is_double, world_objects
+from .fruit_ledger import FruitLedger, current_type
 from .intervals import legal_mask
 from .state import seed_for
 from .study_eval import check_env
@@ -129,7 +130,8 @@ def training_replay(index, row, study, env, stopping):
     cfg, exp = study["env"], study["experiment"]
     p = check_env(env, cfg)
     track = FirstTop(p, exp["track_after_drops"])
-    env.reset(row["seed"])
+    ob, _ = env.reset(row["seed"])
+    inventory = FruitLedger(p)
     score = ticks = removals = 0
     actions = row["actions"]
     for i, a in enumerate(actions, 1):
@@ -137,6 +139,7 @@ def training_replay(index, row, study, env, stopping):
             raise InterruptedError
         if not env.can_drop() or type(a) is not int or not 0 <= a < p.actions:
             raise ValueError("illegal historical action")
+        current = current_type(ob, p)
         ob, reward, term, trunc, info = env.step_classic_interval(
             drop_bin=a, hold_ticks=cfg["fixed_hold_ticks"]
         )
@@ -151,7 +154,9 @@ def training_replay(index, row, study, env, stopping):
             or info["turn"] != i
         ):
             raise ValueError("historical turn mismatch")
-        track.step(info, world_objects(ob, p))
+        board = world_objects(ob, p)
+        inventory.step(current, info, board)
+        track.step(info, board)
         removals += sum(is_double(m, p) for m in info["merge_events"])
     if score != row["score"] or track.first is None:
         raise ValueError("missing top or historical score mismatch")
@@ -166,6 +171,7 @@ def training_replay(index, row, study, env, stopping):
         drops=len(actions),
         removals=removals,
         motion=track.summary(),
+        inventory=inventory.report(removals),
     )
 
 
@@ -208,6 +214,7 @@ def replay(row, study, env, stopping):
         raise ValueError("unexpected validation trace")
     ob, _ = env.reset(seed)
     ledger = Cycles(idx, row["model_version"], p, cfg)
+    inventory = FruitLedger(p)
     track = FirstTop(p, e["track_after_drops"])
     audit = None
     if "choice_radius" in e:
@@ -241,6 +248,7 @@ def replay(row, study, env, stopping):
         else:
             kw = dict(wait_ticks=cfg["wait_ticks"][act - p.actions])
             successive += 1
+        current = current_type(ob, p) if act < p.actions else None
         ob, reward, term, trunc, info = env.step_classic_interval(**kw)
         terminal = term or trunc
         ledger.step(info, i)
@@ -256,6 +264,7 @@ def replay(row, study, env, stopping):
         ):
             raise ValueError("interval replay drift")
         board = world_objects(ob, p)
+        inventory.step(current, info, board)
         track.step(info, board)
         counts = relations(board, p, study["model"]["contact_gap"], e["small_radius"])
         g = geometry(board, p, cfg)
@@ -301,6 +310,9 @@ def replay(row, study, env, stopping):
     ledger.finish(ticks, drops, row["decisions"], "gameover" if term else "censored")
     if ledger.rows != row["cycles"]:
         raise ValueError("cycle event drift")
+    fruits = inventory.report(won)
+    if "inventory" in row and fruits != row["inventory"]:
+        raise ValueError("recorded inventory drift")
     return dict(
         episode=idx,
         seed=seed,
@@ -312,6 +324,7 @@ def replay(row, study, env, stopping):
         first_xy=ledger.rows[0]["first_watermelon"],
         totals=dict(events),
         removals=won,
+        inventory=fruits,
         **(dict(choices=audit.summary(drops, score)) if audit else {}),
     )
 

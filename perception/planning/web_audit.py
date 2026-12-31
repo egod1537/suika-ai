@@ -9,7 +9,8 @@ from experiment_runtime.worker import read
 from perception.adapters.web import CLASSIC
 from perception.data.schemas import digest, write_json
 
-from .cycles import Cycles
+from .cycles import Cycles, world_objects
+from .fruit_ledger import FruitLedger, current_type
 from .state import Profile, seed_for
 
 
@@ -49,8 +50,9 @@ def replay(index, row, bundle, cfg, env, witness, p, stopping):
         or (not n and (end or not row["error"]))
     ):
         raise ValueError("invalid browser bounds")
-    for sim in (env, witness):
-        sim.reset(row["seed"])
+    ob, _ = env.reset(row["seed"])
+    witness.reset(row["seed"])
+    inventory = FruitLedger(p)
     ledger = Cycles(index, bundle, p, cfg)
     tick = 0
     trunc = False
@@ -86,7 +88,9 @@ def replay(index, row, bundle, cfg, env, witness, p, stopping):
             witness.tick()
         # The recorded float can differ from a recomputed bin by a few ULPs.
         # Replay accepts only the calibrated web or native rounding for this bin.
-        _, _, term, trunc, info = env.replay_classic_drop(a, x)
+        current = current_type(ob, p)
+        ob, _, term, trunc, info = env.replay_classic_drop(a, x)
+        inventory.step(current, info, world_objects(ob, p))
         ledger.step(info, i)
         release = tick = info["total_physics_ticks"]
         if tick > goal:
@@ -99,7 +103,8 @@ def replay(index, row, bundle, cfg, env, witness, p, stopping):
                 raise ValueError("invalid release window")
             normal = release + after - tick
             step = min(goal - tick, normal if normal > 0 else p.hz, p.hz)
-            _, points, term, trunc, info = env.step_classic_interval(wait_ticks=step)
+            ob, points, term, trunc, info = env.step_classic_interval(wait_ticks=step)
+            inventory.step(None, info, world_objects(ob, p))
             ledger.step(info, i)
             bucket = "extra" if normal <= 0 else "nominal"
             totals[bucket + "_ticks"] += info["physics_ticks"]
@@ -140,6 +145,7 @@ def replay(index, row, bundle, cfg, env, witness, p, stopping):
         status=reason,
         first_xy=ledger.rows[0]["first_watermelon"],
         removed=removed,
+        inventory=inventory.report(removed),
         merges=ledger.merges,
         intervals=hold,
         timing=dict(totals),
