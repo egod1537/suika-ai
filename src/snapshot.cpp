@@ -14,6 +14,7 @@ using detail::CommandKind;
 using detail::HasPosition;
 
 constexpr uint32_t snapshot_version = 1;
+constexpr uint32_t timed_version = 2;
 
 uint64_t ReadUnsigned(const Json& value) {
     if (!value.is_number_unsigned()) throw std::invalid_argument("invalid snapshot integer");
@@ -108,12 +109,14 @@ SnapshotMode Snapshot::Mode() const {
 
 std::string Snapshot::Serialize() const {
     Json commands = Json::array();
+    auto version = snapshot_version;
     for (const auto& command : data_->history.commands) {
+        if (command.kind == CommandKind::TimedDrop || command.kind == CommandKind::Wait) version = timed_version;
         Json row = {static_cast<uint64_t>(command.kind), command.tick, command.value};
         if (HasPosition(command.kind)) row.push_back(command.position);
         commands.push_back(std::move(row));
     }
-    return Json{{"snapshot_version", snapshot_version}, {"engine", data_->engine}, {"build", data_->build},
+    return Json{{"snapshot_version", version}, {"engine", data_->engine}, {"build", data_->build},
                 {"config_hash", data_->config_hash}, {"state_hash", data_->state_hash},
                 {"seed", data_->history.seed}, {"tick", data_->tick}, {"commands", std::move(commands)}}.dump();
 }
@@ -122,7 +125,8 @@ Snapshot Snapshot::Deserialize(std::string_view bytes) {
     try {
         const auto data = std::make_shared<Data>();
         const auto json = Json::parse(bytes);
-        if (ReadUnsigned(json.at("snapshot_version")) != snapshot_version) {
+        const auto version = ReadUnsigned(json.at("snapshot_version"));
+        if (version != snapshot_version && version != timed_version) {
             throw std::invalid_argument("incompatible snapshot format version");
         }
         data->config_hash = json.at("config_hash").get<std::string>();
@@ -133,13 +137,16 @@ Snapshot Snapshot::Deserialize(std::string_view bytes) {
         data->tick = ReadUnsigned(json.at("tick"));
         const auto& commands = json.at("commands");
         if (!commands.is_array()) throw std::invalid_argument("invalid snapshot commands");
+        bool has_timed_drop = false;
         uint64_t previous_tick = 0;
         for (const auto& row : commands) {
             if (!row.is_array() || row.size() < 3) throw std::invalid_argument("invalid snapshot command");
             const auto code = ReadUnsigned(row[0]);
-            if (code > static_cast<uint64_t>(CommandKind::Frame))
+            if (code > static_cast<uint64_t>(version == timed_version ? CommandKind::Wait : CommandKind::Frame))
                 throw std::invalid_argument("invalid snapshot command kind");
             const auto kind = static_cast<CommandKind>(code);
+            if (kind == CommandKind::TimedDrop) has_timed_drop = true;
+            if (kind == CommandKind::Wait && !has_timed_drop) throw std::invalid_argument("wait without a drop");
             const auto tick = ReadUnsigned(row[1]);
             const auto value = ReadUnsigned(row[2]);
             if (row.size() != (HasPosition(kind) ? 4u : 3u) || tick > data->tick ||
@@ -150,6 +157,7 @@ Snapshot Snapshot::Deserialize(std::string_view bytes) {
             data->history.Record(tick, kind, value, position);
             previous_tick = tick;
         }
+        if (version == timed_version && !has_timed_drop) throw std::invalid_argument("missing timed command");
         return Snapshot(data);
     } catch (const Json::exception& e) {
         throw std::invalid_argument(std::string("invalid snapshot: ") + e.what());
@@ -203,6 +211,8 @@ void Simulator::RestoreSnapshot(const Snapshot& snapshot) {
                 case CommandKind::PositionedDrop: restored.BeginDecisionAtPosition(action, command.position); break;
                 case CommandKind::LiveDrop: restored.BeginDesktopDecisionAtPosition(action, command.position); break;
                 case CommandKind::Frame: restored.AdvanceFrame(action); break;
+                case CommandKind::TimedDrop: restored.BeginTimed(DropAction{action}); break;
+                case CommandKind::Wait: restored.BeginTimed(WaitAction{action}); break;
             }
         }
         advance_to(data.tick);

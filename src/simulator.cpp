@@ -75,6 +75,41 @@ float Simulator::PlayerPosition(float position, float axis, float seconds) const
                       config_.board_width / 2 + classic::player_min, config_.board_width / 2 + classic::player_max);
 }
 
+bool Simulator::CanWait() const {
+    const auto& game = run_->game;
+    return game.timed && !game.active && !IsFinished() && game.consecutive_waits < 2;
+}
+
+void Simulator::ValidateTimed(const TimedAction& action) const {
+    if (config_.IsClassic() || config_.public_opening_sequence || !config_.public_opening_tokens.empty())
+        throw std::logic_error("timed actions require the independent stochastic environment");
+    if (DecisionActive()) throw std::logic_error("an interval is still active");
+    if (const auto* drop = std::get_if<DropAction>(&action)) {
+        ValidateAction(drop->bin);
+    } else {
+        const auto ticks = std::get<WaitAction>(action).ticks;
+        if (!ticks || ticks > config_.physics_hz) throw std::invalid_argument("wait requires 1 tick to 1 second");
+        if (!CanWait()) throw std::logic_error("wait requires a timed drop and at most two consecutive waits");
+    }
+}
+
+void Simulator::BeginTimed(const TimedAction& action) {
+    ValidateTimed(action);
+    if (const auto* drop = std::get_if<DropAction>(&action)) {
+        StartDrop(drop->bin, ActionPosition(drop->bin), DropMode::Timed);
+    } else {
+        const auto ticks = std::get<WaitAction>(action).ticks;
+        run_->journal.Record(Info().total_physics_ticks, CommandKind::Wait, ticks);
+        run_->game.BeginWait(ticks);
+    }
+}
+
+StepResult Simulator::StepTimed(const TimedAction& action) {
+    BeginTimed(action);
+    while (DecisionActive()) AdvanceTick();
+    return LastResult();
+}
+
 void Simulator::BeginDecision(uint32_t action) {
     StartDrop(action, ActionPosition(action), DropMode::Discrete);
 }
@@ -93,7 +128,8 @@ void Simulator::StartDrop(uint32_t action, float position, DropMode mode) {
     if (!std::isfinite(position) || position < ActionPosition(0) || position > ActionPosition(config_.action_bins - 1)) {
         throw std::out_of_range("drop position is outside the configured board");
     }
-    const auto kind = mode == DropMode::Discrete ? CommandKind::Drop :
+    const auto kind = mode == DropMode::Timed ? CommandKind::TimedDrop :
+                      mode == DropMode::Discrete ? CommandKind::Drop :
                       mode == DropMode::Live ? CommandKind::LiveDrop : CommandKind::PositionedDrop;
     run_->journal.Record(game.info.total_physics_ticks, kind, action, position);
     const auto drop = game.BeginDrop(config_, kind, position, run_->ObjectCount());

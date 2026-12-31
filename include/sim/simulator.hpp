@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace sim {
@@ -37,6 +38,12 @@ struct DebugEvent {
     uint64_t tick{}, entity{};
     std::string kind;
 };
+
+// Independent timing protocol. A timed drop returns at the next release
+// opportunity. A wait advances the same world without consuming a token.
+struct DropAction { uint32_t bin; };
+struct WaitAction { uint32_t ticks; };
+using TimedAction = std::variant<DropAction, WaitAction>;
 
 struct StepInfo {
     int64_t score{};
@@ -136,6 +143,10 @@ public:
 
     Observation Reset(uint64_t seed);
     StepResult Step(uint32_t action);
+    void ValidateTimed(const TimedAction& action) const;
+    void BeginTimed(const TimedAction& action);
+    StepResult StepTimed(const TimedAction& action);
+    bool CanWait() const;
     Observation Observe() const;
     Snapshot CreateSnapshot(SnapshotMode mode = SnapshotMode::Exact) const;
     void RestoreSnapshot(const Snapshot& snapshot);
@@ -179,7 +190,7 @@ public:
 private:
     struct Runtime;
     Simulator(const SimulatorConfig& config, bool initialize);
-    enum class DropMode { Discrete, Positioned, Live };
+    enum class DropMode { Discrete, Positioned, Live, Timed };
     void StartDrop(uint32_t action, float position, DropMode mode);
     SimulatorConfig config_;
     std::string config_hash_;

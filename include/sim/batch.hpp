@@ -27,6 +27,7 @@ public:
     std::vector<ResetResult> ResetAt(const std::vector<size_t>& indices,
                                      const std::vector<uint64_t>& seeds);
     std::vector<BatchStepResult> Step(const std::vector<uint32_t>& actions);
+    std::vector<BatchStepResult> StepTimed(const std::vector<TimedAction>& actions);
     std::vector<std::string> StateHashes() const;
     ObservationSchema GetSchema() const;
     size_t Size() const;
@@ -35,6 +36,8 @@ public:
     const std::string& ConfigHash() const;
 
 private:
+    template <class Action>
+    std::vector<BatchStepResult> StepImpl(const std::vector<Action>& actions);
     struct Data;
     std::unique_ptr<Data> data_;
 };

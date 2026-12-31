@@ -94,19 +94,32 @@ uint16_t TokenQueue::Draw(const SimulatorConfig& config) {
 Episode::Episode(const SimulatorConfig& config, uint64_t seed)
     : tokens(config, seed), drop_x(config.board_width / 2) {}
 
-std::optional<ObjectState> Episode::BeginDrop(const SimulatorConfig& config, CommandKind kind,
-                                              float position, size_t object_count) {
-    live = kind == CommandKind::LiveDrop;
+void Episode::BeginInterval() {
     active = true;
-    drop_x = position;
     score_before = info.score;
-    ++info.turn;
     info.physics_ticks = 0;
     info.decision_timeout = false;
     info.merges.clear();
     info.frame_steps.clear();
     info.contacts.clear();
     info.debug_events.clear();
+}
+
+void Episode::BeginWait(uint32_t ticks) {
+    BeginInterval();
+    wait_ticks = ticks;
+    ++consecutive_waits;
+}
+
+std::optional<ObjectState> Episode::BeginDrop(const SimulatorConfig& config, CommandKind kind,
+                                              float position, size_t object_count) {
+    BeginInterval();
+    live = kind == CommandKind::LiveDrop;
+    timed = kind == CommandKind::TimedDrop;
+    wait_ticks = 0;
+    consecutive_waits = 0;
+    drop_x = position;
+    ++info.turn;
     if (object_count == config.max_observed_objects) {
         Fail(TerminationReason::InvalidPhysicsState, 0, "object_capacity");
         return std::nullopt;

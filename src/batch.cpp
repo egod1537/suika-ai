@@ -8,6 +8,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <thread>
+#include <type_traits>
 
 namespace sim {
 namespace {
@@ -141,14 +142,28 @@ std::vector<ResetResult> BatchSimulator::ResetAt(const std::vector<size_t>& indi
 }
 
 std::vector<BatchStepResult> BatchSimulator::Step(const std::vector<uint32_t>& actions) {
+    return StepImpl(actions);
+}
+
+std::vector<BatchStepResult> BatchSimulator::StepTimed(const std::vector<TimedAction>& actions) {
+    return StepImpl(actions);
+}
+
+template <class Action>
+std::vector<BatchStepResult> BatchSimulator::StepImpl(const std::vector<Action>& actions) {
     const std::lock_guard<std::mutex> lock(data_->api_mutex);
     if (actions.size() != Size()) throw std::invalid_argument("one action per environment is required");
-    for (size_t i = 0; i < Size(); ++i) data_->envs[i]->ValidateAction(actions[i]);
+    // Validate the entire vector before dispatch to avoid a partially advanced batch.
+    for (size_t i = 0; i < Size(); ++i) {
+        if constexpr (std::is_same_v<Action, TimedAction>) data_->envs[i]->ValidateTimed(actions[i]);
+        else data_->envs[i]->ValidateAction(actions[i]);
+    }
     std::vector<BatchStepResult> results(Size());
     data_->pool.Run(Size(), [&](size_t i) {
         auto& env = *data_->envs[i];
         auto& result = results[i];
-        result.step = env.Step(actions[i]);
+        if constexpr (std::is_same_v<Action, TimedAction>) result.step = env.StepTimed(actions[i]);
+        else result.step = env.Step(actions[i]);
         if (data_->auto_reset && env.IsFinished()) {
             // Use a deterministic per-slot seed sequence. Return the terminal observation as well.
             result.reset_seed = data_->seeds[i] + 0x9e3779b97f4a7c15ULL;

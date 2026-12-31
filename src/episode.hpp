@@ -8,7 +8,7 @@
 namespace sim::detail {
 
 // The numeric values are part of the snapshot format.
-enum class CommandKind { Drop, Reseed, PositionedDrop, LiveDrop, Frame };
+enum class CommandKind { Drop, Reseed, PositionedDrop, LiveDrop, Frame, TimedDrop, Wait };
 struct Command {
     CommandKind kind;
     uint64_t tick, value;
@@ -46,6 +46,7 @@ struct Episode {
     Episode(const SimulatorConfig& config, uint64_t seed);
     std::optional<ObjectState> BeginDrop(const SimulatorConfig& config, CommandKind kind,
                                          float position, size_t object_count);
+    void BeginWait(uint32_t ticks);
     ObjectState NewObject(uint16_t type);
     uint64_t NextTick();
     void AddMerge(const MergeEvent& event);
@@ -60,7 +61,11 @@ struct Episode {
     uint64_t next_entity{1}, active_entity{};
     int64_t score_before{};
     float drop_x{};
-    bool active{}, live{};
+    bool active{}, live{}, timed{};
+    uint32_t wait_ticks{}, consecutive_waits{};
+
+private:
+    void BeginInterval();
 };
 
 struct BoardTimers {

@@ -141,6 +141,37 @@ uint32_t Action(int64_t action) {
     return static_cast<uint32_t>(action);
 }
 
+using Choice = std::pair<std::optional<int64_t>, std::optional<int64_t>>;
+
+sim::TimedAction Timed(std::optional<int64_t> drop, std::optional<int64_t> wait) {
+    if (drop.has_value() == wait.has_value()) throw std::invalid_argument("specify exactly one of drop_bin or wait_ticks");
+    if (drop) return sim::DropAction{Action(*drop)};
+    return sim::WaitAction{Action(*wait)};
+}
+
+py::tuple StepBatch(std::vector<sim::BatchStepResult>& rows, const sim::BatchSimulator& batch) {
+    auto obs = BatchObservation(rows.size(), batch.GetSchema(),
+        [&rows](size_t i) -> const sim::Observation& { return rows[i].step.observation; });
+    const auto count = static_cast<py::ssize_t>(rows.size());
+    py::array_t<int64_t> rewards(count);
+    py::array_t<bool> terminated(count), truncated(count);
+    py::list info;
+    for (py::ssize_t i = 0; i < count; ++i) {
+        auto& row = rows[static_cast<size_t>(i)];
+        rewards.mutable_at(i) = row.step.reward;
+        terminated.mutable_at(i) = row.step.terminated;
+        truncated.mutable_at(i) = row.step.truncated;
+        auto item = Info(row.step.info, batch.DebugEvents());
+        if (row.reset_seed) {
+            item["reset_seed"] = *row.reset_seed;
+            item["final_observation"] = Observation(std::move(*row.final_observation), batch.GetSchema());
+        }
+        info.append(std::move(item));
+    }
+    return py::make_tuple(std::move(obs), std::move(rewards), std::move(terminated),
+                          std::move(truncated), std::move(info));
+}
+
 py::dict RenderBody(const sim::RenderObject& object, bool classic) {
     py::dict body("id"_a=object.id, "type"_a=object.type, "x"_a=object.x, "y"_a=object.y,
                   "vx"_a=object.vx, "vy"_a=object.vy, "angle"_a=object.angle);
@@ -219,6 +250,13 @@ PYBIND11_MODULE(_core, module) {
         .def("step", [](sim::Simulator& env, int64_t action) {
             return Result(env.Step(Action(action)), env);
         }, "action"_a)
+        .def("step_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
+            return Result(env.StepTimed(Timed(drop, wait)), env);
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
+        .def("begin_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
+            env.BeginTimed(Timed(drop, wait));
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
+        .def("can_wait", &sim::Simulator::CanWait)
         .def("observe", [](const sim::Simulator& env) { return Observation(env.Observe(), env.GetSchema()); })
         .def("legal_actions", [](const sim::Simulator& env) {
             return OwnedArray(env.GetLegalActions(), py::dtype("bool"),
@@ -294,26 +332,18 @@ PYBIND11_MODULE(_core, module) {
                 py::gil_scoped_release release;
                 rows = batch.Step(actions);
             }
-            auto obs = BatchObservation(rows.size(), batch.GetSchema(),
-                [&rows](size_t i) -> const sim::Observation& { return rows[i].step.observation; });
-            const auto count = static_cast<py::ssize_t>(rows.size());
-            py::array_t<int64_t> rewards(count);
-            py::array_t<bool> terminated(count), truncated(count);
-            py::list info;
-            for (py::ssize_t i = 0; i < count; ++i) {
-                auto& row = rows[static_cast<size_t>(i)];
-                rewards.mutable_at(i) = row.step.reward;
-                terminated.mutable_at(i) = row.step.terminated;
-                truncated.mutable_at(i) = row.step.truncated;
-                auto item = Info(row.step.info, batch.DebugEvents());
-                if (row.reset_seed) {
-                    item["reset_seed"] = *row.reset_seed;
-                    item["final_observation"] = Observation(std::move(*row.final_observation), batch.GetSchema());
-                }
-                info.append(std::move(item));
+            return StepBatch(rows, batch);
+        }, "actions"_a)
+        .def("step_timed", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices) {
+            std::vector<sim::TimedAction> actions;
+            actions.reserve(choices.size());
+            for (const auto& choice : choices) actions.push_back(Timed(choice.first, choice.second));
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepTimed(actions);
             }
-            return py::make_tuple(std::move(obs), std::move(rewards), std::move(terminated),
-                                  std::move(truncated), std::move(info));
+            return StepBatch(rows, batch);
         }, "actions"_a)
         .def("state_hashes", &sim::BatchSimulator::StateHashes, py::call_guard<py::gil_scoped_release>())
         .def("schema", [](const sim::BatchSimulator& batch) { return Schema(batch.GetSchema()); })
