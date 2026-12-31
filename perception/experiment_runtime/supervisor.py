@@ -38,9 +38,12 @@ SAFETY = {
 
 def host():
     try:
-        sample = host_sample(ROOT)
+        sample = host_sample(ROOT if ROOT.is_dir() else PROJECT)
         m = psutil.virtual_memory()
-        io = psutil.disk_io_counters()
+        try:
+            io = psutil.disk_io_counters()
+        except (psutil.AccessDenied, OSError, NotImplementedError):
+            io = None
         sample.update(
             cpu=psutil.cpu_percent(),
             ram_total=m.total,

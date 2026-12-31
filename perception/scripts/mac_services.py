@@ -5,6 +5,7 @@ import os
 import plistlib
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from experiment_runtime.paths import PROJECT, ROOT, init
@@ -63,7 +64,17 @@ def service(role, action):
     tmp = ROOT / (role + ".plist.tmp")
     tmp.write_bytes(plistlib.dumps(values))
     tmp.replace(path)
-    subprocess.run(["launchctl", "bootstrap", domain, str(path)], check=True)
+    # bootout returns before launchd has fully retired the previous label.
+    for delay in (0.15, 0.4, 1, 2, 3):
+        time.sleep(delay)
+        proc = subprocess.run(
+            ["launchctl", "bootstrap", domain, str(path)], capture_output=True
+        )
+        if proc.returncode == 0:
+            return
+        if proc.returncode != 5:
+            break
+    raise RuntimeError(f"launchd bootstrap failed ({proc.returncode})")
 
 
 if __name__ == "__main__":
