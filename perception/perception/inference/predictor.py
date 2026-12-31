@@ -33,6 +33,7 @@ class Predictor:
         source_size=(384, 576),
         refine=False,
         confidence_map=None,
+        digit_weights=None,
     ):
         self.model, self.device = model.to(device).eval(), device
         self.geometry = Geometry(profile, tuple(size))
@@ -53,6 +54,13 @@ class Predictor:
             and profile.schema == SIM_SCHEMA
             and profile.profile_id.startswith("instrument-1-")
         )
+        self.score_reader = None
+        if digit_weights is not None:
+            from .web_score import ScoreReader
+
+            if not self.web:
+                raise ValueError("digit classifier requires its web profile")
+            self.score_reader = ScoreReader(digit_weights)
         self.stream = Stream(profile)
         self.threshold, self.ui_threshold, self.calibrated = (
             threshold,
@@ -168,6 +176,8 @@ class Predictor:
         self.cnn_ui = dict(estimates)
         if self.web:
             web_panel.check_panel(regions.ui, estimates, conf, view.rgb)
+        if self.score_reader is not None:
+            estimates["score"], conf["score"] = self.score_reader(regions.ui[2])
         if self.templates:
             estimates, conf = recognize(regions.ui, p)
         for index, (key, roi) in enumerate(zip(UI_KEYS, p.ui)):

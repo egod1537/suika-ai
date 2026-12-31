@@ -188,6 +188,12 @@ def evaluate(c):
         raise ValueError("lock validation settings first")
     kind = c.options.get("distortion", "clean")
     calibrating = split == "val" and kind == "clean"
+    digit_weights = settings.get("digit_weights")
+    digit_fit = None
+    if web and calibrating:
+        from .score_fit import fit
+
+        digit_weights, digit_fit = fit(c, base)
     gate = min(THRESHOLDS) if calibrating else settings["threshold"]
     predictor = Predictor(
         model,
@@ -200,6 +206,7 @@ def evaluate(c):
         source_size=ds.manifest["board_size"],
         refine=not web,
         panel="web" if web else "template",
+        digit_weights=digit_weights,
         confidence_map=settings.get("confidence_map"),
     )
     limit = min(len(ds), c.options.get("limit", len(ds)))
@@ -210,6 +217,7 @@ def evaluate(c):
     total = Counter()
     panel = Counter()
     cnn = Counter()
+    score_errors = []
     for meta, data in records:
         gt = [o for o in meta["objects"] if o["visible_fraction"] > 0]
         for threshold in THRESHOLDS if calibrating else [gate]:
@@ -225,6 +233,8 @@ def evaluate(c):
             expected = meta["ui"].get(k)
             if expected is not None:
                 total[k] += 1
+                if k == "score" and data["obs"]["global"].get("score") is not None:
+                    score_errors.append(abs(expected - data["obs"]["global"]["score"]))
                 panel[k] += data["obs"]["global"].get(k) == expected
                 cnn[k] += data["cnn_ui"].get(k) == expected
     scores = {q: 2 * v["tp"] / max(1, v["gt"] + v["pred"]) for q, v in counts.items()}
@@ -338,6 +348,8 @@ def evaluate(c):
             source_size=ds.manifest["board_size"],
             confidence_map=monotone(middle["calibration_bins"]),
         )
+        if web and digit_weights is not None:
+            settings["digit_weights"] = digit_weights
         save(c.path / "selected.weights.pt", state | dict(inference=settings))
         c.output("vision-model", "selected.weights.pt")
         write_json(
@@ -385,7 +397,8 @@ def evaluate(c):
         raw=raw.report(),
         distortion=kind,
         threshold_curve=scores,
-        settings=settings,
+        settings={k: v for k, v in settings.items() if k != "digit_weights"},
+        digit_fit=digit_fit,
         panel={k: panel[k] / total[k] for k in total},
         template={} if web else {k: panel[k] / total[k] for k in total},
         cnn={k: cnn[k] / total[k] for k in total},
@@ -415,6 +428,8 @@ def evaluate(c):
         seconds=time.perf_counter() - start,
         **{k + "_accuracy": v for k, v in details["panel"].items()},
         raw_f1=details["raw"]["f1"],
+        score_mae=float(np.mean(score_errors)) if score_errors else None,
+        score_coverage=len(score_errors) / max(1, total["score"]),
         small_recall=middle["group_recall"]["small"],
         split=split,
         distortion=kind,

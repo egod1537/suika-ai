@@ -36,6 +36,7 @@ SOURCES = (
     "perception/inference/stream",
     "perception/inference/panel",
     "perception/inference/web_panel",
+    "perception/inference/web_score",
     "perception/inference/refine",
     "perception/models/__init__",
     "perception/models/model",
