@@ -327,6 +327,10 @@ def games(c):
 
 
 def execute(c):
+    if c.req.job_type == "policy_closed_loop_eval":
+        from .closed import evaluate
+
+        return evaluate(c)
     if c.req.job_type == "policy_export":
         from .export import export
 

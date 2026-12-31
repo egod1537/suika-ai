@@ -360,6 +360,32 @@ register(
 )
 
 
+for device in ("cpu", "mps"):
+    for stage, suite, n in (
+        ("smoke", "validation", 3),
+        ("pilot", "validation", 20),
+        ("validation", "validation", 100),
+        ("test", "test", 100),
+    ):
+        register(
+            f"rgb-{device}-{stage}",
+            "policy_closed_loop_eval",
+            profile="display-v2",
+            workers=1,
+            threads=2,
+            rss=1220,
+            driver=540,
+            gpu=device == "mps",
+            disk=112,
+            episodes=n,
+            seconds=300 if n == 3 else 1200 if n == 20 else 3600,
+            requires="bundle-model",
+            resumable=True,
+            suite=suite,
+            device=device,
+        )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {
