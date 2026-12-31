@@ -50,7 +50,7 @@ def distribution(values):
 
 
 def slice_names(o, m, p):
-    x, y, r = o["x"], o["y"], o["radius"]
+    x, r = o["x"], o["radius"]
     names = ["all"]
     if r / p.width <= 0.05:
         names.append("small")

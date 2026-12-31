@@ -234,10 +234,12 @@ def evaluate(c, s, ds, detector, head, pulse, study, training, stream):
     by_distance = [Metrics(p, x) for x in (0.01, 0.025, 0.05)]
     total = MotionScores(p)
     episode = None
+    one = dynamics = None
     summary = []
     timing = defaultdict(list)
     warmup = []
     worst = []
+    method = "direct" if s["train"] else study["experiment"].get("method", "cnn")
     ui = Counter()
     eligible = Counter()
     coverage = Counter()
@@ -277,9 +279,13 @@ def evaluate(c, s, ds, detector, head, pulse, study, training, stream):
         )
         severity = len(records) + len(observed) - 2 * sum(q["matched"] for q in records)
         if len(worst) < s["examples"] or severity > worst[-1][0]:
-            worst = sorted(worst + [(severity, region, m, obs)], key=lambda x: -x[0])[
-                : s["examples"]
-            ]
+            by_id = {r["id"]: r["gt"] for r in records}
+            labels = [by_id.get(o["entity_id"], {}) for o in m["objects"]]
+            estimates = [a.estimates.get(method, {}) for a in observed]
+            worst = sorted(
+                worst + [(severity, region, m, obs, (labels, estimates))],
+                key=lambda x: -x[0],
+            )[: s["examples"]]
         raw = dict(
             episode=episode,
             frame=m["frame_index"],
@@ -294,9 +300,9 @@ def evaluate(c, s, ds, detector, head, pulse, study, training, stream):
     if not episode:
         raise ValueError("empty validation")
     summary.append(summarize_episode(episode, one, dynamics))
-    for i, (_, region, m, obs) in enumerate(worst):
+    for i, (_, region, m, obs, marks) in enumerate(worst):
         path = c.path / f"motion-{i}"
-        preview(path, region, m, obs, p)
+        preview(path, region, m, obs, p, kinematics=marks)
         for kind, ext in (("board", ".png"), ("labels", ".json")):
             c.output(kind, path.name + ext, shared=True)
     metrics = [a.report() for a in by_distance]
@@ -334,7 +340,6 @@ def evaluate(c, s, ds, detector, head, pulse, study, training, stream):
     )
     write_json(c.path / "vision.json", full)
     c.output("vision-report", "vision.json", shared=True)
-    method = "direct" if s["train"] else exp.get("method", "cnn")
     fields = motion["fields"].get(method, {})
     measure = {k + "_mae": v["mae"] for k, v in fields.items()}
     center = point["errors"]["center_distance_px"]["mae"]

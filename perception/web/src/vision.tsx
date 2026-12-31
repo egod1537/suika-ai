@@ -11,6 +11,11 @@ type Mark = {
   vx?: number
   vy?: number
   confidence?: number
+  theta?: number
+  omega?: number
+  ax?: number
+  ay?: number
+  alpha?: number
 }
 type Overlay = {
   gt: Mark[]
@@ -31,6 +36,14 @@ type Evaluation = {
   input_size: number[]
   split: string
   distortion: string
+  motion?: {
+    fields: Record<string, Record<string, Values>>
+    coverage: Record<string, Values>
+    common_windows: number
+  }
+  timing_ms?: Record<string, Values>
+  episodes?: Values[]
+  motion_settings?: Values
 }
 function Frame({
   labels: l,
@@ -72,9 +85,17 @@ function Frame({
           return (
             <g key={i}>
               <title>
-                {[o.type, "p " + fmt(o.confidence, 4), "vx " + fmt(o.vx), "vy " + fmt(o.vy)].join(
-                  " · ",
-                )}
+                {[
+                  o.type,
+                  "p " + fmt(o.confidence, 4),
+                  "vx " + fmt(o.vx),
+                  "vy " + fmt(o.vy),
+                  "θ " + fmt(o.theta),
+                  "ω " + fmt(o.omega),
+                  "ax " + fmt(o.ax),
+                  "ay " + fmt(o.ay),
+                  "α " + fmt(o.alpha),
+                ].join(" · ")}
               </title>
               <circle
                 cx={x}
@@ -84,6 +105,16 @@ function Frame({
                 stroke={c}
                 strokeDasharray="3 2"
               />
+              {o.theta != null && (
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={x + w * o.r * Math.cos(o.theta)}
+                  y2={y - w * o.r * Math.sin(o.theta)}
+                  stroke={c}
+                  strokeWidth={2}
+                />
+              )}
               <circle cx={x} cy={y} r={2.2} fill={c} stroke="#111c27" strokeWidth={1} />
               {o.vx != null && o.vy != null && Math.hypot(o.vx, o.vy) > 0.1 && (
                 <line
@@ -215,6 +246,101 @@ function Confusion({ matrix: m }: { matrix: Matrix }) {
   )
 }
 
+function Motion({ report: r }: { report: Evaluation }) {
+  const [method, choose] = useState("")
+  if (!r.motion) return null
+  const methods = Object.keys(r.motion.fields)
+  const key = methods.includes(method) ? method : methods.includes("direct") ? "direct" : methods[0]
+  const unit: Record<string, string> = {
+    vx: "m/s",
+    vy: "m/s",
+    theta: "rad",
+    omega: "rad/s",
+    ax: "m/s²",
+    ay: "m/s²",
+    alpha: "rad/s²",
+  }
+  return (
+    <>
+      <Panel
+        title="운동 상태 · 유효 표본"
+        action={
+          <select aria-label="추정 방식" value={key} onChange={(e) => choose(e.target.value)}>
+            {methods.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        }
+      >
+        <p className="hint">
+          {r.split} · {fmt(r.episodes?.length)}경기 · 8프레임 공통 {fmt(r.motion.common_windows)}
+          구간 · 기준 오차는 같은 표본에 0을 예측한 값입니다. 각도는 원형 오차로 계산합니다.
+        </p>
+        <Table
+          headers={[
+            "필드",
+            "유효 / 정답",
+            "비율",
+            "MAE",
+            "정지 기준 MAE",
+            "RMSE",
+            "p50",
+            "p95",
+            "단위",
+          ]}
+        >
+          {Object.entries(r.motion.fields[key] ?? {}).map(([k, v]) => (
+            <tr key={k}>
+              <td>{k}</td>
+              <td>
+                {fmt(v.n)} / {fmt(v.valid_gt)}
+              </td>
+              {["coverage", "mae", "zero_mae", "rmse", "p50", "p95"].map((field) => (
+                <td key={field}>{fmt(v[field], 4)}</td>
+              ))}
+              <td>{unit[k]}</td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+      <div className="two">
+        <Panel title="상황별 탐지">
+          <Table headers={["분류", "검출", "전체", "재현율"]}>
+            {Object.entries(r.motion.coverage).map(([k, v]) => (
+              <tr key={k}>
+                <td>{k}</td>
+                <td>{fmt(v.matched)}</td>
+                <td>{fmt(v.n)}</td>
+                <td>{fmt(v.recall, 4)}</td>
+              </tr>
+            ))}
+          </Table>
+        </Panel>
+        <Panel title="프레임 지연 · ms">
+          <p className="hint">
+            저장된 웹 화면 · {fmt(r.motion_settings?.inference_device)} · 배치 1 · 초기 준비 구간
+            제외
+          </p>
+          <Table headers={["단계", "n", "p50", "p95", "p99"]}>
+            {Object.entries(r.timing_ms ?? {}).map(([k, v]) => (
+              <tr key={k}>
+                <td>{k}</td>
+                {["n", "p50", "p95", "p99"].map((field) => (
+                  <td key={field}>{fmt(v[field], 3)}</td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <td>카메라 · 대기열</td>
+              <td colSpan={4}>오프라인 입력 · 측정 불가</td>
+            </tr>
+          </Table>
+        </Panel>
+      </div>
+    </>
+  )
+}
+
 export function Vision({ j, recipe, events }: { j: Job; recipe?: Recipe; events: Sample[] }) {
   const [expanded, toggle] = useState(false)
   const art = j.artifacts ?? [],
@@ -272,6 +398,7 @@ export function Vision({ j, recipe, events }: { j: Job; recipe?: Recipe; events:
       {m && report && (
         <>
           <Inspector items={art} />
+          {report.motion && <Motion report={report} />}
           <div className="two">
             <Panel
               title="위치 · 반지름 · 속도"

@@ -65,7 +65,7 @@ def monotone(bins):
     return [s / n for i, j, s, n in pooled for _ in range(i, j + 1)]
 
 
-def preview(path, frame, meta, obs, p):
+def preview(path, frame, meta, obs, p, *, kinematics=None):
     # A bounded analytic SVG-equivalent raster with two independently toggleable layers.
     h, w = frame.board.shape[:2]
     scale = min(1.0, 448 / h, 312 / w)
@@ -97,6 +97,11 @@ def preview(path, frame, meta, obs, p):
         )
         for o in obs["objects"]
     ]
+    if kinematics is not None:
+        for marks, values in zip((truth, pred), kinematics, strict=True):
+            for marker, fields in zip(marks, values, strict=True):
+                for key in ("vx", "vy", "theta", "omega", "ax", "ay", "alpha"):
+                    marker[key] = fields.get(key)
     write_json(
         path.with_suffix(".json"),
         dict(
