@@ -3,6 +3,7 @@
 import hashlib
 import math
 import time
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal
@@ -64,7 +65,7 @@ def compatible(p, spec):
 
 
 def load_bundle(path, sha256, device="cpu"):
-    with Path(path).open("rb") as f:
+    with nullcontext(path) if hasattr(path, "read") else Path(path).open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != sha256:
             raise ValueError("bundle checksum")
         f.seek(0)
