@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+from .highlights import TrainingGames
 from .learning import gae, normalize
 from .policy import WEB_VERSION, PolicySpec, distribution, pack, tensor_inputs
 from .state import CONFIG, Profile, environment, seed_for
@@ -86,6 +87,7 @@ class Worlds:
         self.history = [[] for _ in range(count)]
         self.scores = [0] * count
         self.episodes = [0] * count
+        self.games = TrainingGames() if self.web else None
         self.reached_top = [False] * count
         self.obs, _ = self.env.reset(self.seeds)
         if previous:
@@ -103,6 +105,7 @@ class Worlds:
             scores=self.scores.copy(),
             episodes=self.episodes.copy(),
             reached_top=self.reached_top.copy(),
+            games=self.games.state() if self.web else None,
             hashes=self.env.state_hashes(),
         )
 
@@ -134,11 +137,15 @@ class Worlds:
         ):
             raise ValueError("invalid tier history")
         self.reached_top = state["reached_top"].copy()
+        if self.web:
+            self.games.restore(state["games"])
 
     def advance(self, actions):
         if not self.obs["action_mask"][np.arange(self.count), actions].all():
             raise ValueError("illegal command")
         ob, r, term, trunc, details = self.step(actions.tolist())
+        if self.web:
+            self.games.turn += 1
         valid = np.array([not x["error"] for x in details], bool)
         ended = []
         for i, info in enumerate(details):
@@ -160,6 +167,15 @@ class Worlds:
                     raise ValueError("final state missing")
                 if term[i] and valid[i]:
                     ended.append((self.scores[i], info["turn"], self.reached_top[i]))
+                    if self.web:
+                        self.games.finish(
+                            i,
+                            self.episodes[i],
+                            self.seeds[i],
+                            self.history[i],
+                            self.scores[i],
+                            self.reached_top[i],
+                        )
                 self.reached_top[i] = False
                 self.seeds[i] = int(info["reset_seed"])
                 self.episodes[i] += 1

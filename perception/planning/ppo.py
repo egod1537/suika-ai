@@ -300,6 +300,8 @@ def train(c):
     delta = float((next(t.model.parameters()).detach().cpu() - starting).abs().max())
     if not c.resume and not delta > 0:
         raise FloatingPointError("unchanged PPO parameters")
+    if worlds.web:
+        worlds.games.export(c, t.identity, cfg["horizon"], counters)
     sha = t.export(use_best=math.isfinite(t.best))
     return dict(
         **counters,
