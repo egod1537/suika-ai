@@ -201,6 +201,7 @@ public:
     void RunDecision(uint32_t action);
 
 private:
+    friend class BatchSimulator;
     struct Runtime;
     Simulator(const SimulatorConfig& config, bool initialize);
     enum class DropMode { Discrete, Positioned, Live, Timed };

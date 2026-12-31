@@ -349,6 +349,15 @@ PYBIND11_MODULE(_core, module) {
             }
             return ResetBatch(rows, batch);
         }, "indices"_a, "seeds"_a)
+        .def("restore_at", [](sim::BatchSimulator& batch, const std::vector<size_t>& indices,
+                              const std::vector<sim::Snapshot>& snapshots) {
+            std::vector<sim::ResetResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.RestoreAt(indices, snapshots);
+            }
+            return ResetBatch(rows, batch);
+        }, "indices"_a, "snapshots"_a)
         .def("step", [](sim::BatchSimulator& batch, const std::vector<int64_t>& requested) {
             std::vector<uint32_t> actions;
             actions.reserve(requested.size());

@@ -26,6 +26,8 @@ public:
     std::vector<ResetResult> Reset(const std::vector<uint64_t>& seeds);
     std::vector<ResetResult> ResetAt(const std::vector<size_t>& indices,
                                      const std::vector<uint64_t>& seeds);
+    std::vector<ResetResult> RestoreAt(const std::vector<size_t>& indices,
+                                       const std::vector<Snapshot>& snapshots);
     std::vector<BatchStepResult> Step(const std::vector<uint32_t>& actions);
     std::vector<BatchStepResult> StepClassic(const std::vector<ClassicDrop>& actions);
     std::vector<BatchStepResult> StepClassicInterval(const std::vector<ClassicInterval>& actions);

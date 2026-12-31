@@ -141,6 +141,35 @@ std::vector<ResetResult> BatchSimulator::ResetAt(const std::vector<size_t>& indi
     return results;
 }
 
+std::vector<ResetResult> BatchSimulator::RestoreAt(const std::vector<size_t>& indices,
+                                                   const std::vector<Snapshot>& snapshots) {
+    const std::lock_guard<std::mutex> lock(data_->api_mutex);
+    if (indices.size() != snapshots.size()) throw std::invalid_argument("one snapshot per index is required");
+    std::vector<uint8_t> seen(Size(), 0);
+    for (const auto index : indices) {
+        if (index >= Size()) throw std::out_of_range("batch index is out of range");
+        if (seen[index]++) throw std::invalid_argument("duplicate index in restore_at");
+    }
+    // Validate build, configuration, replay hash and readiness on private worlds.
+    // Never mutate any live slot on a partially valid request.
+    std::vector<std::unique_ptr<Simulator>> staged(indices.size());
+    std::vector<uint64_t> seeds(indices.size());
+    std::vector<ResetResult> result(indices.size());
+    data_->pool.Run(indices.size(), [&](size_t i) {
+        auto& env = staged[i];
+        env = std::make_unique<Simulator>(data_->envs[indices[i]]->Config());
+        env->RestoreSnapshot(snapshots[i]);
+        if (env->IsFinished() || !env->CanDrop()) throw std::invalid_argument("not a live decision snapshot");
+        seeds[i] = env->InspectState().seed;
+        result[i] = {env->Observe(), env->Info()};
+    });
+    for (size_t i = 0; i < indices.size(); ++i) {
+        data_->envs[indices[i]]->run_.swap(staged[i]->run_);
+        data_->seeds[indices[i]] = seeds[i];
+    }
+    return result;
+}
+
 std::vector<BatchStepResult> BatchSimulator::Step(const std::vector<uint32_t>& actions) {
     return StepImpl(actions);
 }

@@ -132,3 +132,32 @@ def test_search_reseed_never_changes_visible_pair_or_live_environment():
     assert clone.clone().state_hash() == clone.state_hash()
     clone.step_classic(225, 16)
     assert env.state_hash() == source
+
+
+def test_atomic_curriculum_restore_and_first_reward():
+    live = Simulator(CFG)
+    live.reset(41)
+    for a in [300, 401, 2, 410, 382, 0, 55, 19, 135]:
+        *_, info = live.step_classic_interval(drop_bin=a, hold_ticks=16)
+    assert info["score"] >= 0
+    snap = Snapshot.from_bytes(live.snapshot().to_bytes())
+    batch = BatchSimulator(3, str(CFG), workers=2, auto_reset=True)
+    batch.reset([987, 988, 989])
+    hashes = batch.state_hashes()
+    invalid = Simulator()
+    invalid.reset(4303)
+    with pytest.raises((ValueError, RuntimeError)):
+        batch.restore_at([0, 2], [snap, invalid.snapshot()])
+    with pytest.raises(ValueError):
+        batch.restore_at([0, 0], [snap, snap])
+    assert batch.state_hashes() == hashes
+    obs, restored = batch.restore_at([0, 2], [snap, snap])
+    assert batch.state_hashes() == [live.state_hash(), hashes[1], live.state_hash()]
+    assert restored[0]["score"] == info["score"]
+    np.testing.assert_array_equal(obs["objects"][0], live.observe()["objects"])
+    _, r, *_, actual = live.step_classic_interval(drop_bin=99, hold_ticks=16)
+    _, rewards, *_ = batch.step_classic_interval(
+        [(99, None), (511, None), (99, None)], hold_ticks=16
+    )
+    assert rewards[0] == rewards[2] == r == actual["score"] - info["score"]
+    assert batch.state_hashes()[0] == batch.state_hashes()[2] == live.state_hash()
