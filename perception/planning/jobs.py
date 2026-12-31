@@ -380,6 +380,10 @@ def games(c):
 
 
 def execute(c):
+    if "study" in c.options and c.req.job_type in ("mcts_benchmark", "rl_eval"):
+        from .study_eval import measure
+
+        return measure(c)
     if c.req.job_type == "policy_eval":
         from .comparison import compare
 

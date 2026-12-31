@@ -237,9 +237,15 @@ def search(
     infer=None,
     trace=False,
     stop=None,
+    transition=step,
+    estimate=leaf,
 ):
     start = time.perf_counter()
-    if env.decision_active() or env.is_finished() or not env.can_drop():
+    if (
+        (env.decision_active() and not env.is_classic)
+        or env.is_finished()
+        or not env.can_drop()
+    ):
         raise ValueError("not a legal decision")
     before = env.state_hash()
     public = validate_observation(env.observe(), p)
@@ -346,7 +352,7 @@ def search(
             branch.reseed_future(seed_for("chance", search_seed, index, depth))
             t = time.perf_counter()
             try:
-                ob, r, term, trunc, info = step(branch, a)
+                ob, r, term, trunc, info = transition(branch, a)
             except InvalidPhysics:
                 stats["invalid"] += 1
                 valid = False
@@ -384,7 +390,7 @@ def search(
             if opt.value:
                 leaf_reward += predict(ob)[1]
             elif opt.heuristic:
-                leaf_reward += leaf(ob, p)
+                leaf_reward += estimate(ob, p)
         if interrupted() or stats["ticks"] > opt.tick_limit:
             break
         backup(path, leaf_reward)

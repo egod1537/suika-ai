@@ -1,0 +1,118 @@
+import json
+import time
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from experiment_runtime.paths import REPO
+from experiment_runtime.studies import CLASSIC, matrix, resolve
+from planning.cycles import Cycles, geometry, quality
+from planning.study_stats import paired, summarize
+
+
+def test_only_external_drop_cap_changes():
+    actual = json.loads(CLASSIC.read_bytes())
+    base = json.loads((REPO / "configs/steam-classic-512.json").read_bytes())
+    assert actual == base | dict(max_episode_turns=200000)
+
+
+def test_cycle_ticks_dedupe_and_continuity():
+    p = SimpleNamespace(width=6.0, height=9.0, K=3, radii=(0.4, 0.8, 1.0))
+    env = matrix()["env"]
+    log = Cycles(2, "model", p, env)
+    first = dict(
+        tick=13,
+        first=2,
+        second=3,
+        input_type=1,
+        result_type=2,
+        result_id=11,
+        x=1.5,
+        y=1.0,
+        points=20,
+    )
+    pair = dict(
+        tick=17,
+        first=11,
+        second=10,
+        input_type=2,
+        result_type=None,
+        result_id=None,
+        x=2.0,
+        y=1.0,
+        points=40,
+    )
+    later = first | dict(tick=22, first=14, second=15, result_id=16)
+    info = dict(
+        merge_events=[first, pair, pair, later],
+        turn=15,
+        score=80,
+        removal_boards=[dict(tick=17, objects=[[2.0, 0.4, 0]])],
+    )
+    log.step(info, 17, value=1.0)
+    assert len(log.rows) == 1
+    c = log.rows[0]
+    assert (
+        c["end_tick"] == 17
+        and c["score_delta"] == 60
+        and c["first_watermelon"][0] == 0.25
+    )
+    assert c["residual"]["height"] == 0.8 and c["value_before_action"] == 1.0
+    log.finish(29, 16, 18, "censored")
+    assert log.rows[1]["ticks"] == 12 and log.rows[1]["score_delta"] == 20
+    assert (
+        log.rows[1]["start_drop"] == 15 and log.rows[1]["first_watermelon"] is not None
+    )
+    assert log.rows[1]["status"] == "censored"
+    for items in ([], [[1.1, 0.8, 1], [5.7, 0.5, 0]]):
+        a = geometry(items, p, env)
+        assert a == geometry([[p.width - x, y, k] for x, y, k in items[::-1]], p, env)
+        assert 0 <= quality(a, p, env, [0.5, 0.25, 0.25]) <= 1
+
+
+def test_bootstrap_pairs_and_exclusions():
+    rows = [
+        dict(
+            seed=s,
+            termination_reason="gameover",
+            illegal=0,
+            score=s,
+            number_removed=0,
+            runtime_s=1,
+            drops=10,
+            ticks=50,
+        )
+        for s in range(10)
+    ]
+    other = [x | dict(score=x["score"] + 10) for x in rows[::-1]]
+    rule = matrix()["selection"]
+    r = paired(rows, other, rule, 42)
+    assert r["n"] == 10 and r["ci_mean"] == [10, 10] and r["decision"] == "candidate"
+    other[1]["ticks"] = 49
+    assert paired(rows, other, rule, 42)["decision"] == "hold"
+    other[1]["termination_reason"] = "observation_failure"
+    assert paired(rows, other, rule, 42)["excluded"] == 1
+    with pytest.raises(ValueError):
+        paired(rows, other[:-1], rule, 42)
+    with pytest.raises(ValueError):
+        paired(rows, rows + rows, rule, 42)
+
+
+def test_short_classic_mcts_with_live_decision():
+    pytest.importorskip("merge_sim")
+    from planning.study_eval import play
+
+    for name in ("m00", "m01"):
+        study = resolve(matrix(), name, "benchmark")
+        study["env"]["decision_limit_eval"] = 4
+        study["search"]["simulations"] = 3
+        row = play((study, 3, name, time.monotonic() + 10))
+        assert row["termination_reason"] == "decision_limit"
+        assert row["decisions"] == 4 == row["drops"] and row["simulations"] == 12
+        assert row["ticks"] == sum(row["durations"])
+        assert row["cycles"][0]["status"] == "censored"
+        result = summarize([row], 0.5, "val")
+        assert result["natural_n"] == 0 and result["mean_final_score"] is None
+        assert result["median_score"] == row["score"]
+        assert np.isfinite(result["p95_ms"]) and result["success_rate"] == 0
