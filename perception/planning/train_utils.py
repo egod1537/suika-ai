@@ -171,7 +171,11 @@ class Training:
         model = ActorCritic(self.spec)
         model.load_state_dict(s["model"])
         actor = Actor(self.spec)
-        weights = {k: v for k, v in s["model"].items() if not k.startswith("critic.")}
+        weights = {
+            k: v
+            for k, v in s["model"].items()
+            if not k.startswith(("critic.", "auxiliary."))
+        }
         actor.load_state_dict(weights)
         meta = dict(
             identity=self.identity,

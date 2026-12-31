@@ -124,7 +124,11 @@ def actor_scores(
 def actor_copy(model):
     actor = Actor(model.spec)
     actor.load_state_dict(
-        {k: v for k, v in model.state_dict().items() if not k.startswith("critic.")}
+        {
+            k: v
+            for k, v in model.state_dict().items()
+            if not k.startswith(("critic.", "auxiliary."))
+        }
     )
     return actor.eval()
 

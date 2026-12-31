@@ -93,6 +93,85 @@ class PolicySpec:
         return low + (self.width - 2 * low) * (action / (self.actions - 1))
 
 
+V2 = "classic-visible-v2"
+
+
+@dataclass(frozen=True)
+class StudySpec(PolicySpec):
+    """V1 dictionaries stay unmodified. Only V2 stores these extra fields."""
+
+    wait_ticks: tuple = ()
+    max_waits: int = 2
+    encoder: str = "existing"
+    feature_set: str = "F1"
+    strategy: str = "S0"
+    heads: int = 4
+    layers: int = 2
+    ffn: int = 128
+    knn: int = 8
+    query_chunk: int = 128
+    contact_gap: float = 0.06
+    danger_line: float = 7.979
+    auxiliary: str = "H0"
+
+    def __post_init__(self):
+        for k in ("radii", "x_bounds", "wait_ticks"):
+            object.__setattr__(self, k, tuple(getattr(self, k)))
+        if (
+            self.version != V2
+            or self.actions != 512 + len(self.wait_ticks)
+            or self.wait_ticks not in ((), (3, 5, 13, 25, 50))
+            or self.hold_ticks != (0 if self.wait_ticks else 16)
+            or self.hz != 50
+            or self.max_waits != 2
+        ):
+            raise ValueError("invalid interval decoder")
+        if (
+            self.encoder not in ("existing", "deepsets", "transformer", "gnn")
+            or self.feature_set not in ("F0", "F1", "F2", "F3", "F4")
+            or self.strategy not in ("S0", "S1", "S2", "S3", "S4")
+            or self.auxiliary not in ("H0", "H1", "H2", "H3")
+        ):
+            raise ValueError("unrecognized public features")
+        if (
+            (self.encoder == "existing" and self.head not in WEB_FEATURES)
+            or (
+                self.encoder != "existing"
+                and self.head not in ("pooled", "action_query")
+            )
+            or (self.head == "action_query" and self.encoder != "transformer")
+        ):
+            raise ValueError("incompatible policy head")
+        if (
+            self.heads not in (1, 2, 4, 8)
+            or self.hidden % self.heads
+            or not 1 <= self.layers <= 4
+            or not 1 <= self.knn <= 128
+            or not 1 <= self.query_chunk <= self.actions
+            or not 32 <= self.ffn <= 512
+            or not 0 < self.danger_line <= self.height
+            or not 0 <= self.contact_gap < 1
+        ):
+            raise ValueError("invalid study dimensions")
+        # Reuse the original strict public geometry and model validation.
+        self.original()
+
+    def original(self):
+        args = {k: getattr(self, k) for k in PolicySpec.__dataclass_fields__}
+        args.update(version=WEB_VERSION, head="surface", actions=512, hold_ticks=16)
+        return PolicySpec(**args)
+
+    def x(self, kind, action):
+        if kind not in range(self.spawnable) or action not in range(512):
+            raise ValueError("drop bin required")
+        low, high = self.x_bounds
+        return low + (high - low) * (action / 511)
+
+
+def spec_from_dict(data):
+    return (StudySpec if data.get("version") == V2 else PolicySpec)(**data)
+
+
 def pack(ob, *, estimated=False, observable=False):
     """Convert public GT or calibrated perception tensors to the identical actor inputs."""
     mask = np.asarray(ob["object_mask"], bool)
@@ -139,7 +218,15 @@ def tensor_inputs(batch, device="cpu", trim=True):
         x = {
             k: (
                 v[:, :cap]
-                if k in ("objects", "object_mask", "feature_valid", "confidence")
+                if k
+                in (
+                    "objects",
+                    "object_mask",
+                    "feature_valid",
+                    "confidence",
+                    "motion",
+                    "motion_valid",
+                )
                 else v
             )
             for k, v in batch.items()
@@ -168,8 +255,21 @@ class Actor(nn.Module):
         super().__init__()
         self.spec = spec
         h = spec.hidden
+        if isinstance(spec, StudySpec) and spec.encoder != "existing":
+            from .set_network import SetController
+
+            self.controller = SetController(spec)
+            return
+        extra = 0
+        if isinstance(spec, StudySpec):
+            from .token_features import feature_width
+
+            extra = feature_width(spec)
         self.object_encoder = nn.Sequential(
-            nn.Linear(spec.features * 2 + 1, h), nn.GELU(), nn.Linear(h, h), nn.GELU()
+            nn.Linear(spec.features * 2 + 1 + extra, h),
+            nn.GELU(),
+            nn.Linear(h, h),
+            nn.GELU(),
         )
         self.global_encoder = nn.Sequential(
             nn.Linear(spec.globals * 2 + 2, h), nn.GELU()
@@ -190,7 +290,12 @@ class Actor(nn.Module):
                 "points",
                 torch.tensor(
                     [
-                        [spec.x(k, a) / spec.width for a in range(spec.actions)]
+                        [
+                            spec.x(k, a) / spec.width
+                            for a in range(
+                                512 if isinstance(spec, StudySpec) else spec.actions
+                            )
+                        ]
                         for k in range(spec.spawnable)
                     ]
                 ),
@@ -209,20 +314,29 @@ class Actor(nn.Module):
         last = self.actor if spec.head == "flat" else self.actor[-1]
         nn.init.normal_(last.weight, std=0.01)
         nn.init.zeros_(last.bias)
+        if getattr(spec, "wait_ticks", ()):
+            self.wait = nn.Linear(h, len(spec.wait_ticks))
+            nn.init.normal_(self.wait.weight, std=0.01)
+            nn.init.zeros_(self.wait.bias)
 
     def encode(self, b):
         m = b["object_mask"]
         v = b["feature_valid"] & m.unsqueeze(-1)
         x = torch.where(v, b["objects"], 0.0)
         conf = torch.where(m, b["confidence"], 0.0)
-        emb = self.object_encoder(torch.cat((x, v.float(), conf.unsqueeze(-1)), dim=-1))
+        fields = [x, v.float(), conf.unsqueeze(-1)]
+        if isinstance(self.spec, StudySpec):
+            from .token_features import features
+
+            fields.extend(features(b, x, v, self.spec, self.radii))
+        emb = self.object_encoder(torch.cat(fields, dim=-1))
         count = m.float().sum(1, keepdim=True)
         total = (emb * m.unsqueeze(-1)).sum(1)
         avg = total / count.clamp_min(1.0)
         peak = emb.masked_fill(~m.unsqueeze(-1), -1.0e6).amax(1)
         peak = torch.where(count > 0, peak, 0.0)
         gv = b["global_valid"]
-        if self.spec.version == WEB_VERSION:
+        if self.spec.version in (WEB_VERSION, V2):
             # Training uses the previous drop coordinate. The browser recentres
             # the pointer between drops. Neither should inform the web actor.
             gv = gv.clone()
@@ -358,7 +472,12 @@ class Actor(nn.Module):
         return torch.stack(neighbors, dim=-1)
 
     def surface_scores(self, query, h):
-        return self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(-1)
+        logits = self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(
+            -1
+        )
+        if getattr(self.spec, "wait_ticks", ()):
+            logits = torch.cat((logits, self.wait(h)), -1)
+        return logits
 
     def logits(self, b, h):
         if self.spec.head == "flat":
@@ -412,6 +531,8 @@ class Actor(nn.Module):
         ).squeeze(-1)
 
     def forward(self, b):
+        if hasattr(self, "controller"):
+            return self.controller(b)[0]
         return self.logits(b, self.encode(b))
 
 
@@ -419,22 +540,29 @@ class ActorCritic(Actor):
     def __init__(self, spec):
         super().__init__(spec)
         self.critic = nn.Linear(spec.hidden, 1)
+        if getattr(spec, "auxiliary", "H0") != "H0":
+            self.auxiliary = nn.Linear(spec.hidden, 2)
 
-    def forward(self, b, *, queries=None):
-        h = self.encode(b)
+    def forward(self, b, *, queries=None, labels=False):
+        h = None if hasattr(self, "controller") else self.encode(b)
         # Only a learner can reuse geometry. A deployed actor always recomputes
         # it from the current observation, even for untrusted input dictionaries.
-        if queries is None:
+        if h is None:
+            if queries is not None:
+                raise ValueError("unexpected geometry cache")
+            logits, h = self.controller(b)
+        elif queries is None:
             logits = self.logits(b, h)
         else:
             if not self.spec.x_bounds or queries.shape != (
                 len(h),
-                self.spec.actions,
+                self.points.shape[-1],
                 self.spatial.in_features,
             ):
                 raise ValueError("cached spatial feature shape")
             logits = self.surface_scores(queries, h)
-        return logits, self.critic(h).squeeze(-1)
+        result = (logits, self.critic(h).squeeze(-1))
+        return (*result, self.auxiliary(h)) if labels else result
 
 
 def load_actor(path, expected_sha256, device="cpu"):
@@ -445,7 +573,7 @@ def load_actor(path, expected_sha256, device="cpu"):
         state = torch.load(stream, map_location="cpu", weights_only=True)
     if state["format"] != "actor-only-v1":
         raise ValueError("actor format")
-    net = Actor(PolicySpec(**state["spec"]))
+    net = Actor(spec_from_dict(state["spec"]))
     net.load_state_dict(state["model"], strict=True)
     if not all(torch.isfinite(a).all() for a in net.parameters()):
         raise ValueError("nonfinite weights")

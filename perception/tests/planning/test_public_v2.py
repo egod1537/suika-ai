@@ -1,0 +1,157 @@
+import os
+from dataclasses import asdict, replace
+
+import numpy as np
+import pytest
+import torch
+
+from experiment_runtime.studies import matrix, resolve
+from perception.data.schemas import digest
+from planning.policy import (
+    Actor,
+    ActorCritic,
+    distribution,
+    load_actor,
+    pack,
+    spec_from_dict,
+    tensor_inputs,
+)
+from planning.public_state import preprocessing_hash, visible
+from planning.study_policy import policy_for
+
+
+def sample(name, rows=(0, 1, 9), motion=None):
+    spec = policy_for(resolve(matrix(), name, "pilot"))
+    n = len(rows)
+    g = np.zeros((n, spec.globals), np.float32)
+    g[:, [1, 6, -2]] = 1.0
+    rng = np.random.default_rng(30)
+    mask = np.arange(spec.cap)[None] < np.asarray(rows)[:, None]
+    x = rng.random((*mask.shape, 4 + spec.types), dtype=np.float32)
+    x[:, :, 4:] = np.eye(spec.types, dtype=np.float32)[
+        rng.integers(spec.types, size=mask.shape)
+    ]
+    b = pack(
+        {
+            "objects": x,
+            "object_mask": mask,
+            "global": g,
+            "action_mask": np.ones((n, 512), bool),
+        },
+        observable=True,
+    )
+    b["objects"][~mask] = np.nan
+    b["globals"][:, [-1, -3]] = np.nan
+    b["secret_seed"] = 17
+    return spec, b, visible(b, spec, armed=np.asarray(rows) > 0, motion=motion)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "a01",
+        "a02",
+        "a03",
+        "a04",
+        "t01",
+        "f00",
+        "f02",
+        "f03",
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "h03",
+    ],
+)
+def test_network_public_contract(tmp_path, name):
+    torch.manual_seed(42)
+    spec, _, batch = sample(name)
+    assert spec == spec_from_dict(asdict(spec))
+    assert "secret_seed" not in batch
+    assert np.isfinite(batch["globals"]).all()
+    assert not batch["global_valid"][:, [-1, -3]].any()
+    x = tensor_inputs(batch)
+    net = ActorCritic(spec)
+    logits, value = net(x)
+    assert logits.shape == (3, spec.actions) and value.shape == (3,)
+    prob, _, _ = distribution(logits, x["action_mask"])
+    assert value.isfinite().all() and not prob[0, 512:].any()
+    torch.testing.assert_close(prob.sum(1), torch.ones(3))
+    if name == "t01":
+        assert prob.shape[1] == 517 and prob[-1, -5:].min() > 0
+        assert all(spec.x(0, a) == spec.original().x(0, a) for a in (0, 1, 255, 511))
+        with pytest.raises(ValueError):
+            spec.x(0, 512)
+    if name == "f00":
+        assert not x["feature_valid"][..., 2:4].any()
+    (value.mean() + logits.square().mean()).backward()
+    assert any(w.grad is not None for w in net.parameters())
+    assert all(w.grad is None or w.grad.isfinite().all() for w in net.parameters())
+    for k in (
+        "objects",
+        "feature_valid",
+        "object_mask",
+        "confidence",
+        "motion",
+        "motion_valid",
+    ):
+        if k in x:
+            x[k] = x[k].flip(1)
+    mirrored, estimate = net(x)
+    torch.testing.assert_close(logits, mirrored, atol=1e-6, rtol=2e-5)
+    torch.testing.assert_close(value, estimate, atol=1e-6, rtol=2e-5)
+    if name == "a03":
+        direct, ctx = net.controller(x, chunk=512)
+        torch.testing.assert_close(mirrored, direct, atol=1e-6, rtol=1e-5)
+        maps, _ = net.controller(x, explain=True)
+        assert maps.shape == (3, 512, 10) and not maps[0, :, 1:].any()
+        torch.testing.assert_close(maps.sum(-1), torch.ones(3, 512))
+    if name == "h03":
+        assert net(x, labels=True)[2].shape == (3, 2)
+    from planning.evaluation import actor_copy
+
+    actor = actor_copy(net)
+    assert not any(k.startswith(("auxiliary.", "critic.")) for k in actor.state_dict())
+    path = tmp_path / "actor.pt"
+    torch.save(
+        dict(format="actor-only-v1", model=actor.state_dict(), spec=asdict(spec)), path
+    )
+    torch.testing.assert_close(mirrored, load_actor(path, digest(path))(x))
+    if os.environ.get("SUIKA_STUDY_DEVICE") == "mps":
+        xa = {k: v.to("mps") for k, v in x.items()}
+        other = net.to("mps")
+        other.zero_grad()
+        pred, values = other(xa)
+        (values.mean() + pred.mean()).backward()
+        torch.testing.assert_close(pred.cpu(), mirrored, rtol=1.0e-3, atol=5.0e-5)
+        torch.testing.assert_close(values.cpu(), estimate, rtol=2.0e-3, atol=2.0e-4)
+
+
+@pytest.mark.parametrize("name", ["a01", "a02", "a03", "a04"])
+def test_full_capacity(name):
+    spec, batch, x = sample(name, [128])
+    with torch.no_grad():
+        logits = Actor(spec)(tensor_inputs(x))
+        assert logits.isfinite().all()
+        spec = replace(spec, wait_ticks=(3, 5, 13, 25, 50), hold_ticks=0, actions=517)
+        y = visible(batch, spec, armed=True, successive=2)
+        full = Actor(spec)(tensor_inputs(y))
+        assert full.shape == (1, 517) and not y["action_mask"][:, 512:].any()
+    with pytest.raises(ValueError):
+        visible(batch | dict(object_mask=np.ones((1, 129), bool)), spec)
+
+
+def test_invalid_and_unknown_are_not_zero_velocity():
+    spec, b, x = sample("f03", [3])
+    assert not x["motion_valid"].any()
+    v = visible(
+        b, spec, motion=(np.zeros((1, 128, 6), np.float32), np.ones((1, 128, 6), bool))
+    )
+    assert v["motion_valid"][:, :3].all() and not v["motion_valid"][:, 3:].any()
+    assert preprocessing_hash(spec) != preprocessing_hash(
+        replace(spec, feature_set="F1")
+    )
+    b["objects"][0, 0, 0] = np.nan
+    with pytest.raises(ValueError):
+        visible(b, spec)

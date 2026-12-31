@@ -305,7 +305,12 @@ def tests(c):
                 beat.send(phase="testing")
 
         code = pytest.main(
-            [*p[3:], "tests/planning/test_intervals.py"], plugins=[Pulse()]
+            [
+                *p[3:],
+                "tests/planning/test_intervals.py",
+                "tests/planning/test_public_v2.py",
+            ],
+            plugins=[Pulse()],
         )
         torch.mps.synchronize()
         beat.send(force=True, phase="checked")
