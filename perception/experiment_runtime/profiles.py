@@ -410,6 +410,29 @@ for device in ("cpu", "mps"):
     )
 
 
+for name, n, w in (("smoke", 10, 2), ("pilot", 100, 3), ("scale", 1000, 4)):
+    register(
+        "teacher-" + name,
+        "mcts_rollout",
+        workers=w,
+        rss=180 + w * 120,
+        disk=128 + n // 2,
+        seconds=180 if n <= 10 else 600 if n <= 100 else 3600,
+        episodes=n,
+        resumable=True,
+        seed=75119,
+        suite="teacher-v1",
+        agent="mcts",
+        collect=True,
+        budget=16,
+        width=8,
+        horizon=2,
+        c=12.0,
+        common_random=True,
+        tau=0.6,
+    )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {
@@ -460,6 +483,8 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
                 continue
             if limits[k] is None or v > limits[k]:
                 raise ValueError("limit exceeds profile")
+            if k == "max_episodes" and item["options"].get("collect") and v < 10:
+                raise ValueError("teacher needs all three episode partitions")
             if k not in (
                 "max_wall_seconds",
                 "max_steps",

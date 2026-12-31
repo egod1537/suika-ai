@@ -194,7 +194,15 @@ def play(task):
         horizon=opt["horizon"],
         rollout=1,
         c=opt.get("c", 12.0),
+        common_random=opt.get("common_random", False),
     )
+    writer = None
+    if opt.get("collect"):
+        from .teacher_data import Episode
+
+        writer = Episode(profile, opt)
+        if method != "mcts":
+            raise ValueError("MCTS teacher required")
     roots = []
     for turn in range(profile.max_turns):
         if (directory / "drain").exists() or (directory / "stop").exists():
@@ -237,7 +245,10 @@ def play(task):
                 row[key] += result.get(key, 0)
             if not ob["action_mask"][a]:
                 raise AssertionError("illegal selection")
+            before = ob
             ob, r, term, trunc, info = step(env, a)
+            if writer is not None:
+                writer.append(before, result, a, row["score"], r, term, trunc)
             if info["score"] - row["score"] != r:
                 raise AssertionError("reward differs")
         except InvalidPhysics as e:
@@ -256,6 +267,8 @@ def play(task):
         )
         if term or trunc:
             break
+    if writer is not None:
+        row["shard"] = writer.seal(directory, row)
     if roots:
         write_json(directory / f"roots-{idx}.json", roots)
     write_json(directory / "episodes" / f"{idx}.json", row)
@@ -266,6 +279,8 @@ def games(c):
     planned = c.req.limits.max_episodes
     ep = c.path / "episodes"
     ep.mkdir(exist_ok=True)
+    if c.options.get("collect"):
+        (c.path / "shards").mkdir(exist_ok=True)
     rows = {i: r for i in range(planned) if (r := read(ep / f"{i}.json"))}
     start = time.perf_counter()
     previous = c.resume.get("data", {}).get("wall", 0)
@@ -313,7 +328,12 @@ def games(c):
         raise InterruptedError
     ordered = [rows[i] for i in range(planned)]
     totals = summary(ordered, elapsed())
+    if c.options.get("collect"):
+        from .teacher_data import seal
+
+        totals.update(seal(c, Profile.of(environment()), ordered))
     for r in ordered:
+        r.pop("shard", None)
         r.pop("latency")
     write_json(c.path / "scores.json", ordered)
     c.output("scores", "scores.json", True)
@@ -321,7 +341,7 @@ def games(c):
         agent=c.options["agent"],
         budget=c.options["budget"] if c.options["agent"] == "mcts" else None,
         width=c.options["width"],
-        suite="validation",
+        suite=c.options.get("suite", "validation"),
         observation="GT public",
     )
 
@@ -343,6 +363,8 @@ def execute(c):
         from .evaluation import evaluate
 
         return evaluate(c)
+    if c.req.job_type == "mcts_rollout":
+        return games(c)
     if c.req.job_type == "mcts_benchmark":
         mode = c.options["mode"]
         if mode == "verify":
