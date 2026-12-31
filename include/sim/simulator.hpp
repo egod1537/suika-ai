@@ -45,6 +45,12 @@ struct DropAction { uint32_t bin; };
 struct WaitAction { uint32_t ticks; };
 struct ClassicDrop { uint32_t bin, hold_ticks; };
 using TimedAction = std::variant<DropAction, WaitAction>;
+using ClassicInterval = std::variant<ClassicDrop, WaitAction>;
+
+struct RemovalBoard {
+    uint64_t tick{};
+    std::vector<std::array<float, 3>> objects;  // World x, y and visible tier, after resolution.
+};
 
 struct StepInfo {
     int64_t score{};
@@ -58,6 +64,8 @@ struct StepInfo {
     std::vector<std::array<uint32_t, 2>> frame_steps;
     std::vector<ContactEvent> contacts;
     std::vector<DebugEvent> debug_events;
+    bool classic_interval{};
+    std::vector<RemovalBoard> removals;
 };
 
 struct ObservationSchema {
@@ -146,6 +154,8 @@ public:
     StepResult Step(uint32_t action);
     void ValidateClassic(const ClassicDrop& action) const;
     StepResult StepClassic(const ClassicDrop& action);
+    void ValidateClassicInterval(const ClassicInterval& action) const;
+    StepResult StepClassicInterval(const ClassicInterval& action);
     void ValidateTimed(const TimedAction& action) const;
     void BeginTimed(const TimedAction& action);
     StepResult StepTimed(const TimedAction& action);

@@ -91,6 +91,66 @@ StepResult Simulator::StepClassic(const ClassicDrop& action) {
     return LastResult();
 }
 
+void Simulator::ValidateClassicInterval(const ClassicInterval& action) const {
+    if (const auto* drop = std::get_if<ClassicDrop>(&action)) {
+        ValidateClassic(*drop);
+        return;
+    }
+    if (!config_.IsClassic() || !DecisionActive() || !CanDrop())
+        throw std::logic_error("waiting requires a live Classic board after release");
+    const auto ticks = std::get<WaitAction>(action).ticks;
+    if (!ticks || ticks > config_.physics_hz)
+        throw std::invalid_argument("wait requires 1 tick to 1 second");
+}
+
+StepResult Simulator::StepClassicInterval(const ClassicInterval& action) {
+    // A wait just lets the open aiming interval run. The existing command
+    // journal already represents such a pause by the exact number of ticks.
+    ValidateClassicInterval(action);
+    const auto score = Info().score;
+    const auto tick = Info().total_physics_ticks;
+    const auto* drop = std::get_if<ClassicDrop>(&action);
+    if (drop) BeginDesktopDecisionAtPosition(drop->bin, ActionPosition(drop->bin));
+    const auto merges = Info().merges.size();
+    const auto contacts = Info().contacts.size();
+    const auto debug = Info().debug_events.size();
+    std::vector<RemovalBoard> residual;
+    const auto advance = [&] {
+        const auto before = Info().merges.size();
+        AdvanceTick();
+        const auto& events = Info().merges;
+        for (size_t i = before; i < events.size(); ++i) {
+            if (events[i].result_type >= 0 ||
+                    size_t(events[i].input_type) + 1 != config_.tokens.size()) continue;
+            // Record the residual at the end of this physics tick, even when
+            // the interval continues. Only observed geometry leaves the core.
+            RemovalBoard board;
+            board.tick = events[i].tick;
+            for (size_t k = 0; k < run_->ObjectCount(); ++k) {
+                const auto& o = run_->ObjectAt(k);
+                board.objects.push_back({o.x, o.y, static_cast<float>(o.type)});
+            }
+            residual.push_back(std::move(board));
+        }
+    };
+    if (drop) while (!CanDrop() && !IsFinished()) advance();
+    const auto ticks = drop ? drop->hold_ticks : std::get<WaitAction>(action).ticks;
+    for (uint32_t i = 0; i < ticks && !IsFinished(); ++i) advance();
+
+    // Slice a copy, never reset the open turn's score, timeout or event log.
+    auto result = LastResult();
+    auto& info = result.info;
+    info.merges.erase(info.merges.begin(), info.merges.begin() + merges);
+    info.contacts.erase(info.contacts.begin(), info.contacts.begin() + contacts);
+    info.debug_events.erase(info.debug_events.begin(), info.debug_events.begin() + debug);
+    info.frame_steps.clear();
+    info.physics_ticks = static_cast<uint32_t>(info.total_physics_ticks - tick);
+    info.classic_interval = true;
+    info.removals = std::move(residual);
+    result.reward = info.score - score;
+    return result;
+}
+
 bool Simulator::CanWait() const {
     const auto& game = run_->game;
     return game.timed && !game.active && !IsFinished() && game.consecutive_waits < 2;
@@ -213,7 +273,10 @@ bool Simulator::CanDrop() const {
 }
 
 void Simulator::ReseedFuture(uint64_t seed) {
-    if (DecisionActive()) throw std::logic_error("reseed between decisions");
+    // A released Classic live drop is still active while the player aims.
+    // Permit independent chance samples only at a new decision boundary.
+    if (DecisionActive() && !(config_.IsClassic() && CanDrop()))
+        throw std::logic_error("reseed between decisions");
     run_->journal.Record(Info().total_physics_ticks, CommandKind::Reseed, seed);
     run_->game.tokens.Reseed(config_, seed);
 }

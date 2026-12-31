@@ -1,0 +1,134 @@
+"""Opt-in interval accounting must reproduce the existing live Classic trajectory."""
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+from merge_sim import BatchSimulator, Simulator, Snapshot
+
+CFG = Path(__file__).resolve().parents[2] / "configs/steam-classic-512.json"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def require_classic():
+    try:
+        Simulator(CFG)
+    except RuntimeError as exc:
+        if "MERGE_SIM_PHYSX=ON" in str(exc):
+            pytest.skip("Classic not built")
+        raise
+
+
+def test_live_fixed_hold_matches_separate_wait_and_exact_restore():
+    fixed, split = Simulator(CFG), Simulator(CFG)
+    for seed in [101, 204, 1056]:
+        fixed.reset(seed)
+        split.reset(seed)
+        for i in range(90):
+            a = [0, 511, 311, 25, 250, 402, 165][i % 7]
+            _, reward, term, trunc, details = fixed.step_classic(a, 16)
+            _, r, done, cut, drop = split.step_classic_interval(drop_bin=a)
+            merged = list(drop["merge_events"])
+            ticks = drop["physics_ticks"]
+            if not done and not cut:
+                before = split.observe()["global"][:10].copy()
+                _, extra, done, cut, wait = split.step_classic_interval(wait_ticks=16)
+                r += extra
+                assert wait["turn"] == drop["turn"]
+                assert wait["physics_ticks"] <= 16
+                assert all(
+                    m["tick"] > drop["total_physics_ticks"]
+                    for m in wait["merge_events"]
+                )
+                np.testing.assert_array_equal(split.observe()["global"][:10], before)
+                ticks += wait["physics_ticks"]
+                merged.extend(wait["merge_events"])
+            assert (done, cut, r, ticks) == (
+                term,
+                trunc,
+                reward,
+                details["physics_ticks"],
+            )
+            assert [
+                {k: v for k, v in m.items() if k not in ("x", "y")} for m in merged
+            ] == details["merge_events"]
+            assert fixed.state_hash() == split.state_hash()
+            if term or trunc:
+                break
+        restored = Simulator(CFG)
+        restored.restore(Snapshot.from_bytes(split.snapshot().to_bytes()))
+        assert restored.state_hash() == fixed.state_hash()
+
+
+def test_interval_validation_and_batch_atomicity():
+    batch = BatchSimulator(2, str(CFG), workers=2)
+    batch.reset([15, 17])
+    before = batch.state_hashes()
+    with pytest.raises(RuntimeError):
+        batch.step_classic_interval([(30, None), (None, 3)])
+    assert batch.state_hashes() == before
+    batch.step_classic_interval([(511, None), (0, None)])
+    before = batch.state_hashes()
+    for choice in [(None, 0), (None, 51), (512, None), (0, 1), (None, None)]:
+        with pytest.raises((ValueError, IndexError)):
+            batch.step_classic_interval([(None, 3), choice])
+        assert batch.state_hashes() == before
+    r = batch.step_classic_interval([(None, 3), (None, 50)])
+    assert [x["physics_ticks"] for x in r[-1]] == [3, 50]
+    r = batch.step_classic_interval([(None, 13), (125, None)])
+    assert [x["turn"] for x in r[-1]] == [1, 2]
+
+
+def test_wait_reward_and_terminal_boundaries_at_real_ticks():
+    found_reward = found_over = False
+    for seed in range(16):
+        env = Simulator(CFG)
+        env.reset(seed)
+        previous = 0
+        for i in range(200):
+            _, r, term, trunc, d = env.step_classic_interval(
+                drop_bin=254 if seed < 8 else (31 * i) % 512
+            )
+            assert r == d["score"] - previous
+            previous = d["score"]
+            if term or trunc:
+                break
+            _, r, term, trunc, w = env.step_classic_interval(wait_ticks=50)
+            assert (
+                w["physics_ticks"]
+                == w["total_physics_ticks"] - d["total_physics_ticks"]
+            )
+            assert (
+                r
+                == w["score"] - previous
+                == sum(x["points"] for x in w["merge_events"])
+            )
+            found_reward |= r > 0
+            previous = w["score"]
+            if term or trunc:
+                found_over |= term
+                with pytest.raises(RuntimeError):
+                    env.step_classic_interval(wait_ticks=3)
+                break
+        if found_reward and found_over:
+            break
+    assert found_reward and found_over
+
+
+def test_search_reseed_never_changes_visible_pair_or_live_environment():
+    env = Simulator(CFG)
+    env.reset(71)
+    env.begin_desktop_decision_at_position(0, env.action_position(0))
+    with pytest.raises(RuntimeError):
+        env.reseed_future(601)
+    while not env.can_drop():
+        env.tick()
+    source = env.state_hash()
+    before = env.observe()
+    clone = env.clone()
+    clone.reseed_future(6001)
+    for name, array in before.items():
+        np.testing.assert_array_equal(array, clone.observe()[name])
+    assert clone.clone().state_hash() == clone.state_hash()
+    clone.step_classic(225, 16)
+    assert env.state_hash() == source

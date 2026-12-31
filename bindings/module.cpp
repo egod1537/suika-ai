@@ -43,9 +43,14 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
             result_type = py::int_(m.result_type);
             result_id = py::int_(m.result_id);
         }
-        merges.append(py::dict("tick"_a=m.tick, "first"_a=m.first, "second"_a=m.second,
+        py::dict item("tick"_a=m.tick, "first"_a=m.first, "second"_a=m.second,
             "result_id"_a=result_id, "input_type"_a=m.input_type, "result_type"_a=result_type,
-            "points"_a=m.points, "position_corrected"_a=m.position_corrected));
+            "points"_a=m.points, "position_corrected"_a=m.position_corrected);
+        if (data.classic_interval) {
+            item["x"] = m.x;
+            item["y"] = m.y;
+        }
+        merges.append(std::move(item));
     }
     const bool error = data.termination_reason == sim::TerminationReason::InvalidPhysicsState ||
                        data.termination_reason == sim::TerminationReason::ObjectOutOfBounds;
@@ -53,6 +58,13 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
                   "total_physics_ticks"_a=data.total_physics_ticks, "merge_count"_a=data.merges.size(),
                   "decision_timeout"_a=data.decision_timeout, "termination_reason"_a=Reason(data.termination_reason),
                   "merge_events"_a=merges, "error"_a=error);
+    if (data.classic_interval) {
+        py::list boards;
+        for (const auto& r : data.removals) {
+            boards.append(py::dict("tick"_a=r.tick, "objects"_a=r.objects));
+        }
+        info["removal_boards"] = std::move(boards);
+    }
     if (data.cancelled_drops) info["cancelled_drops"] = data.cancelled_drops;
     if (!data.frame_steps.empty()) info["frame_steps"] = data.frame_steps;
     if (debug || !data.debug_events.empty()) {
@@ -146,6 +158,13 @@ using Choice = std::pair<std::optional<int64_t>, std::optional<int64_t>>;
 sim::TimedAction Timed(std::optional<int64_t> drop, std::optional<int64_t> wait) {
     if (drop.has_value() == wait.has_value()) throw std::invalid_argument("specify exactly one of drop_bin or wait_ticks");
     if (drop) return sim::DropAction{Action(*drop)};
+    return sim::WaitAction{Action(*wait)};
+}
+
+sim::ClassicInterval Classic(std::optional<int64_t> drop, std::optional<int64_t> wait, int64_t hold) {
+    if (drop.has_value() == wait.has_value() || (wait && hold))
+        throw std::invalid_argument("specify a Classic drop or a standalone wait");
+    if (drop) return sim::ClassicDrop{Action(*drop), Action(hold)};
     return sim::WaitAction{Action(*wait)};
 }
 
@@ -253,6 +272,10 @@ PYBIND11_MODULE(_core, module) {
         .def("step_classic", [](sim::Simulator& env, int64_t bin, int64_t hold) {
             return Result(env.StepClassic({Action(bin), Action(hold)}), env);
         }, "action"_a, "hold_ticks"_a)
+        .def("step_classic_interval", [](sim::Simulator& env, std::optional<int64_t> drop,
+                                         std::optional<int64_t> wait, int64_t hold) {
+            return Result(env.StepClassicInterval(Classic(drop, wait, hold)), env);
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none(), "hold_ticks"_a=0)
         .def("step_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
             return Result(env.StepTimed(Timed(drop, wait)), env);
         }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
@@ -348,6 +371,17 @@ PYBIND11_MODULE(_core, module) {
             }
             return StepBatch(rows, batch);
         }, "actions"_a, "hold_ticks"_a)
+        .def("step_classic_interval", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices, int64_t hold) {
+            std::vector<sim::ClassicInterval> actions;
+            actions.reserve(choices.size());
+            for (const auto& choice : choices) actions.push_back(Classic(choice.first, choice.second, hold));
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepClassicInterval(actions);
+            }
+            return StepBatch(rows, batch);
+        }, "actions"_a, "hold_ticks"_a=0)
         .def("step_timed", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices) {
             std::vector<sim::TimedAction> actions;
             actions.reserve(choices.size());
