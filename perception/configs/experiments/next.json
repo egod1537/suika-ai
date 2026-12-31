@@ -342,7 +342,8 @@
     "neighbors",
     "c01",
     "f02",
-    "f03"
+    "f03",
+    "noise"
   ],
   "measurements": {
     "b01": {
@@ -535,6 +536,100 @@
         "model.observation": "estimated",
         "motion.history": 4,
         "motion.acceleration": true
+      }
+    },
+    "m00x": {
+      "kind": "search",
+      "n": 12,
+      "seconds": 1800,
+      "workers": 4,
+      "changes": {
+        "env.max_time_per_episode_s": 360
+      }
+    },
+    "m01x": {
+      "kind": "search",
+      "n": 12,
+      "seconds": 1800,
+      "workers": 4,
+      "criterion": "strategy",
+      "changes": {
+        "env.max_time_per_episode_s": 360
+      }
+    },
+    "val100-a00": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {}
+    },
+    "noisy100-a00": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.observation": "noisy_oracle"
+      }
+    },
+    "val100-t01": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "env.hold_mode": "drop_wait",
+        "ppo.discount": "time"
+      }
+    },
+    "noisy100-t01": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "env.hold_mode": "drop_wait",
+        "ppo.discount": "time",
+        "model.observation": "noisy_oracle"
+      }
+    },
+    "val100-s02": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.strategy": "S2"
+      }
+    },
+    "noisy100-s02": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.strategy": "S2",
+        "model.observation": "noisy_oracle"
+      }
+    },
+    "val100-h03": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.auxiliary": "H3"
+      }
+    },
+    "noisy100-h03": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.auxiliary": "H3",
+        "model.observation": "noisy_oracle"
       }
     }
   },

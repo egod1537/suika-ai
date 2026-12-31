@@ -196,6 +196,8 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
             reason = "tick_limit"
         elif row["decisions"] >= config["decision_limit_eval"]:
             reason = "decision_limit"
+    if noise is not None:
+        row["sensor"] = noise.counts.copy()
     if searcher:
         row.update(
             simulations=searcher.sims,
@@ -222,7 +224,7 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
     return row
 
 
-def evaluate(c, study, model, n, actor=None):
+def evaluate(c, study, model, n, actor=None, noise=None):
     start = time.monotonic()
     deadline = (
         c.started + c.req.limits.max_wall_seconds - study["env"]["eval_grace_seconds"]
@@ -251,7 +253,7 @@ def evaluate(c, study, model, n, actor=None):
 
     if actor is not None:
         for task in tasks:
-            save(play(task, actor=actor, pulse=pulse))
+            save(play(task, actor=actor, pulse=pulse, noise=noise))
     else:
         size = c.req.resources.cpu_workers
         with workers(size, force=True) as pool:
@@ -265,8 +267,14 @@ def evaluate(c, study, model, n, actor=None):
         raise ValueError("partial batch")
     c.output("scores", "scores.json")
     summary = summarize(rows, time.monotonic() - start, study["experiment"]["split"])
+    if noise is not None:
+        summary["sensor"] = {k: sum(r["sensor"][k] for r in rows) for k in noise.counts}
+        summary["unsupported_noise_types"] = noise.unseen
+        summary["noise_sha256"] = digest(c.input("dataset"))
     return summary | dict(
-        model=model, observation="oracle", action_mode=study["env"]["hold_mode"]
+        model=model,
+        observation="noisy_oracle" if noise is not None else "oracle",
+        action_mode=study["env"]["hold_mode"],
     )
 
 
@@ -378,7 +386,20 @@ def measure(c):
         raise ValueError("actor incompatible with Classic 512")
     if kind == "speed":
         return speed(c, actor)
-    return evaluate(c, study, c.req.checkpoint_id, c.req.limits.max_episodes, actor)
+    from .study_policy import policy_for
+
+    if policy_for(study) != actor.spec:
+        raise ValueError("actor does not match configured study")
+    sensor = None
+    if study["model"]["observation"] == "noisy_oracle":
+        from .noise import MeasuredNoise
+
+        sensor = MeasuredNoise(c.input("dataset"), actor.spec)
+    elif study["model"]["observation"] != "oracle":
+        raise ValueError("invalid simulator measurement")
+    return evaluate(
+        c, study, c.req.checkpoint_id, c.req.limits.max_episodes, actor, sensor
+    )
 
 
 def validation(c, study, actor, version, pulse):

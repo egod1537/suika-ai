@@ -222,6 +222,9 @@ def compare_runs(db, ids, split):
             e.get("budget"),
             e.get("val_games", e.get("n")),
             study["model"]["observation"],
+            m["inputs"]["dataset"]["hash"]
+            if study["model"]["observation"] == "noisy_oracle"
+            else None,
             m["environment_sha256"],
             study["seeds"][split],
             study["selection"],

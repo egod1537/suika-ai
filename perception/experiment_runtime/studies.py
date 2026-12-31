@@ -214,7 +214,13 @@ def register_studies(register):
             seconds=e["seconds"],
             episodes=e["n"],
             seed=m["seeds"][e["split"]],
-            requires=None if kind == "search" else "actor-model",
+            requires=None
+            if kind == "search"
+            else (
+                "noise-actor"
+                if study["model"]["observation"] == "noisy_oracle"
+                else "actor-model"
+            ),
             study=study,
         )
     for name in m["enabled"]:
