@@ -217,6 +217,7 @@ def experiments(db, since, limit):
         f"""
         select j.id from jobs j join requests r on r.id=j.id
         where j.seq>? and json_extract(r.body,'$.config_id') like 'nm-%'
+          and json_extract(r.body,'$.config_id') <> 'nm-mps-check'
         order by j.seq {order} limit ?""",
         (since, limit + 1),
     ).fetchall()
