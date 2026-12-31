@@ -53,10 +53,13 @@ rt artifacts "$JOB_ID"
 rt experiments plan --matrix nm-a00-confirm nm-s02-confirm --train-seeds 41 73 97 --dry-run
 rt experiments run --matrix nm-a00-confirm nm-s02-confirm --train-seeds 41 73 97 --after "$MPS_CHECK_ID"
 rt experiments compare --runs "$A00_41" "$S02_41" --split val
+rt experiments sensitivity --runs "$CLEAN_VALIDATION" "$NOISY_VALIDATION"
 rt experiments select --runs "$A00_41" "$A00_73" "$A00_97" "$S02_41" "$S02_73" "$S02_97"
 ```
 
 위 대문자 변수는 앞 단계가 반환한 실행 ID다. `compare`의 첫 실행이 기준이다. `select`는 학습 시드, 검증 경기, 완료 여부, 정책 버전, 체크섬 및 결정 예산을 검사하고 대응 구간과 동일 시간 기준 표를 만든다. 동결한 시험 자료는 `select`에서 제외한다. 최대 32개씩 계획하고 현재 큐의 빈자리와 안전 여유를 확인한다.
+
+관측 오차의 영향은 `sensitivity`에 깨끗한 입력의 검증 ID와 오차를 넣은 검증 ID 순으로 넘겨 구한다. 같은 정책 가중치와 평가 코드, 시드, 한도 및 설정을 사용한 검증 2개가 필요하다. 오차 자료의 SHA-256을 기록하며 이 비교에는 승격 판정을 하지 않는다. `compare`는 동일한 관측 조건을 계속 요구한다. 결과의 `train_seed`는 행동 모델을 만든 훈련의 시드이고 `cohort_seed`는 평가 게임 집합의 시드다.
 
 ## 입력 연결
 

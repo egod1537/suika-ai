@@ -191,7 +191,35 @@ def paired(baseline, other, rule, seed):
     )
 
 
-def compare_runs(db, ids, split):
+def sensitivity_key(m, index):
+    """Match the same frozen actor and evaluator, changing only sensor noise."""
+    s = m["resolved"]
+    e = s["experiment"]
+    mode = s["model"]["observation"]
+    inputs = m["inputs"]
+    if (
+        e["kind"] != "actor"
+        or e["split"] != "val"
+        or inputs.get("checkpoint", {}).get("kind") != "actor"
+        or mode != ("oracle", "noisy_oracle")[index]
+        or (index == 0 and "dataset" in inputs)
+        or (index == 1 and inputs.get("dataset", {}).get("kind") != "noise-profile")
+    ):
+        raise ValueError("expected clean then perturbed validation of one actor")
+    settings = {k: v for k, v in e.items() if k not in ("id", "changes")}
+    return (
+        inputs["checkpoint"],
+        m["git"],
+        m["lock_sha256"],
+        m["request"]["limits"],
+        m["request"]["seed"],
+        s | dict(experiment=settings, model=s["model"] | {"observation": "paired"}),
+    )
+
+
+def compare_runs(db, ids, split, *, sensitivity=False):
+    if sensitivity and (len(ids) != 2 or split != "val"):
+        raise ValueError("sensitivity needs two validation runs")
     if not 2 <= len(ids) <= 32 or len(ids) != len(set(ids)):
         raise ValueError("choose distinct completed runs")
     rows = []
@@ -228,9 +256,9 @@ def compare_runs(db, ids, split):
             e.get("initialization"),
             e.get("budget"),
             e.get("val_games", e.get("n")),
-            evaluation_mode,
+            sensitivity_key(m, len(rows)) if sensitivity else evaluation_mode,
             m["inputs"]["dataset"]["hash"]
-            if evaluation_mode == "noisy_oracle"
+            if not sensitivity and evaluation_mode == "noisy_oracle"
             else None,
             m["environment_sha256"],
             study["seeds"][split],
@@ -252,6 +280,11 @@ def compare_runs(db, ids, split):
         r = load("scores.json")
         if any(x["split"] != split for x in r):
             raise ValueError("score split mismatch")
+        if sensitivity and (
+            len(r) != e["n"]
+            or any(x["model_version"] != m["inputs"]["checkpoint"]["id"] for x in r)
+        ):
+            raise ValueError("incomplete or inconsistent actor validation")
         rows.append(r)
         origin = (
             m["inputs"]["checkpoint"]["job"]
@@ -268,11 +301,21 @@ def compare_runs(db, ids, split):
             train_seed=db.request(origin).seed if origin is not None else None,
             summary=summarize(r, max(sum(x["runtime_s"] for x in r), 1e-9), split),
         )
+        if sensitivity:
+            item.update(
+                observation=evaluation_mode,
+                actor=m["inputs"]["checkpoint"]["id"],
+                noise_sha256=m["inputs"].get("dataset", {}).get("hash"),
+            )
         if len(rows) > 1:
             item["paired"] = paired(
                 rows[0], r, study["selection"], study["seeds"]["audit"]
             )
-            if split != "val":
+            if sensitivity:
+                item["paired"].update(
+                    decision="diagnostic", reason="matched sensor sensitivity only"
+                )
+            elif split != "val":
                 item["paired"].update(
                     decision="frozen", reason="no post-selection tuning"
                 )

@@ -181,3 +181,103 @@ def test_decision_wall_budget_and_multi_seed_screen():
     del b[3]
     with pytest.raises(ValueError):
         crossed(a, b, rule, 52)
+
+
+def test_noise_sensitivity_requires_same_frozen_policy_and_games(tmp_path):
+    from experiment_runtime.paths import run_dir
+    from perception.data.schemas import digest, write_json
+    from planning.study_stats import compare_runs
+
+    hashes = {}
+    db = SimpleNamespace(
+        root=tmp_path,
+        job=lambda j: {"state": "succeeded"},
+        request=lambda j: SimpleNamespace(seed={"trainer": 73}[j]),
+        artifacts=lambda j: [
+            dict(id=(j, f), hash=h) for (source, f), h in hashes.items() if source == j
+        ],
+        artifact=lambda a: dict(path=a[1]),
+    )
+    ids = ["clean", "sensor"]
+
+    def seal(job, name, value):
+        path = run_dir(job, tmp_path) / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        write_json(path, value)
+        hashes[job, name] = digest(path)
+
+    def sample(job, variant, actor="a1", rev="same", offset=0):
+        study = resolve(matrix(), variant, "benchmark")
+        e = study["experiment"]
+        e["n"] = 4
+        inputs = dict(
+            checkpoint=dict(kind="actor", job="trainer", id=actor, hash="fixed")
+        )
+        if job == "sensor":
+            inputs["dataset"] = dict(kind="noise-profile", hash="measured")
+        seal(
+            job,
+            "manifest.json",
+            dict(
+                resolved=study,
+                inputs=inputs,
+                git=rev,
+                lock_sha256="lock",
+                request=dict(seed=study["seeds"]["val"], limits={"max_episodes": 4}),
+                environment_sha256="env",
+            ),
+        )
+        rows = [
+            dict(
+                seed=i + offset,
+                score=20 + i + (20 if job == "sensor" else 0),
+                decisions=3,
+                drops=3,
+                ticks=9,
+                illegal=0,
+                split="val",
+                waits=[],
+                latency_ms=[1],
+                durations=[3],
+                runtime_s=0.5,
+                number_removed=0,
+                termination_reason="gameover",
+                cycles=[],
+                max_tier=3,
+                watermelon=False,
+                model_version=actor,
+            )
+            for i in range(e["n"])
+        ]
+        seal(job, "scores.json", rows)
+
+    sample("clean", "val100-a00")
+    sample("sensor", "noisy100-a00")
+    with pytest.raises(ValueError, match="incomparable"):
+        compare_runs(db, ids, "val")
+
+    def compare(jobs=ids, split="val"):
+        return compare_runs(db, jobs, split, sensitivity=True)
+
+    first, second = compare()
+    assert (
+        first["train_seed"] == 73 and first["cohort_seed"] == matrix()["seeds"]["val"]
+    )
+    assert second["noise_sha256"] == "measured"
+    assert second["paired"]["decision"] == "diagnostic"
+    assert second["paired"]["mean_diff"] == 20
+    for split in ("test_locked", "stress"):
+        with pytest.raises(ValueError):
+            compare(split=split)
+    with pytest.raises(ValueError):
+        compare(ids[::-1])
+    for change in (dict(actor="different"), dict(rev="different"), dict(offset=1)):
+        sample("sensor", "noisy100-a00", **change)
+        with pytest.raises(ValueError):
+            compare()
+    sample("sensor", "noisy100-s02")
+    with pytest.raises(ValueError):
+        compare()
+    (run_dir("sensor", tmp_path) / "manifest.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="unsealed"):
+        compare()

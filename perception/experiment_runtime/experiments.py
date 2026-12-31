@@ -166,6 +166,9 @@ def main(argv):
         nargs="+",
         choices=("cnn", "track", "difference", "fit4", "fit8", "direct"),
     )
+    q = commands.add_parser("sensitivity")
+    q.add_argument("--runs", required=True, nargs=2, metavar=("CLEAN", "NOISY"))
+    q.set_defaults(split="val")
     q = commands.add_parser("compare")
     q.add_argument("--runs", required=True, nargs="+")
     q.add_argument("--split", choices=("val", "test_locked", "stress"), default="val")
@@ -173,6 +176,7 @@ def main(argv):
     if opts.action in (
         "report",
         "compare",
+        "sensitivity",
         "select",
         "motion-compare",
         "freeze",
@@ -203,7 +207,9 @@ def main(argv):
             else:
                 from planning.study_stats import compare_runs
 
-                result = compare_runs(db, opts.runs, opts.split)
+                result = compare_runs(
+                    db, opts.runs, opts.split, sensitivity=opts.action == "sensitivity"
+                )
         finally:
             db.close()
     else:
