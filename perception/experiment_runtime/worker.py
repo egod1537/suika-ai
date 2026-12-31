@@ -434,6 +434,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.options.get("trace_diagnostics"):
+        from planning.strategy_audit import run
+
+        return run(c)
     if c.options.get("paired_screen"):
         from .screen import run
 

@@ -199,6 +199,29 @@ def register_studies(register):
         study = resolve(m, name, "benchmark")
         e = study["experiment"]
         kind = e["kind"]
+        if kind == "diagnostics":
+            if (
+                e["split"] != "val"
+                or e["workers"] != 1
+                or not 1 <= e["max_games"] <= 100
+            ):
+                raise ValueError("diagnostic cohort")
+            register(
+                "nm-" + name,
+                "rl_eval",
+                profile=m["profile"],
+                workers=1,
+                threads=1,
+                rss=820,
+                disk=56,
+                seconds=e["seconds"],
+                episodes=e["max_games"],
+                seed=m["seeds"][e["split"]],
+                study=study,
+                requires="study-trace",
+                trace_diagnostics=True,
+            )
+            continue
         if kind == "teacher":
             register(
                 "nm-" + name,

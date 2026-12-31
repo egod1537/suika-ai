@@ -751,6 +751,29 @@
       },
       "seconds": 240,
       "within_world": 0.15
+    },
+    "audit-fixed": {
+      "kind": "diagnostics",
+      "split": "val",
+      "workers": 1,
+      "seconds": 360,
+      "max_games": 100,
+      "minimum_clearance": 0.6,
+      "small_radius": 0.32,
+      "changes": {}
+    },
+    "audit-wait": {
+      "kind": "diagnostics",
+      "split": "val",
+      "workers": 1,
+      "seconds": 360,
+      "max_games": 100,
+      "minimum_clearance": 0.6,
+      "small_radius": 0.32,
+      "changes": {
+        "env.hold_mode": "drop_wait",
+        "ppo.discount": "time"
+      }
     }
   },
   "motion": {

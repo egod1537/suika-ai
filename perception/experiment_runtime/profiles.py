@@ -712,6 +712,7 @@ def input_kinds(item):
         "bundle-model": {"checkpoint": "policy-bundle"},
         "web-record": {"checkpoint": "web-traces"},
         "study-film": {"checkpoint": "actor", "dataset": "scores"},
+        "study-trace": {"dataset": "scores"},
         "web-recheck": {"dataset": "web-traces", "checkpoint": "policy-bundle"},
     }[item["requires"]]
 
