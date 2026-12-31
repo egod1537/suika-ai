@@ -191,6 +191,15 @@ py::tuple StepBatch(std::vector<sim::BatchStepResult>& rows, const sim::BatchSim
                           std::move(truncated), std::move(info));
 }
 
+// Training-only labels in the same row order as Observe(). Do not expose InternalState.
+py::list MotionLabels(const std::vector<sim::ObjectState>& objects) {
+    py::list result;
+    for (const auto& o : objects) {
+        result.append(py::make_tuple(o.id, o.angle, o.angular_velocity, o.birth_tick));
+    }
+    return result;
+}
+
 py::dict RenderBody(const sim::RenderObject& object, bool classic) {
     py::dict body("id"_a=object.id, "type"_a=object.type, "x"_a=object.x, "y"_a=object.y,
                   "vx"_a=object.vx, "vy"_a=object.vy, "angle"_a=object.angle);
@@ -283,6 +292,7 @@ PYBIND11_MODULE(_core, module) {
             env.BeginTimed(Timed(drop, wait));
         }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
         .def("can_wait", &sim::Simulator::CanWait)
+        .def("training_motion", [](const sim::Simulator& env) { return MotionLabels(env.InspectState().objects); })
         .def("observe", [](const sim::Simulator& env) { return Observation(env.Observe(), env.GetSchema()); })
         .def("legal_actions", [](const sim::Simulator& env) {
             return OwnedArray(env.GetLegalActions(), py::dtype("bool"),
@@ -349,6 +359,11 @@ PYBIND11_MODULE(_core, module) {
             }
             return ResetBatch(rows, batch);
         }, "indices"_a, "seeds"_a)
+        .def("training_motion", [](const sim::BatchSimulator& batch) {
+            py::list labels;
+            for (const auto& objects : batch.TrainingObjects()) labels.append(MotionLabels(objects));
+            return labels;
+        })
         .def("restore_at", [](sim::BatchSimulator& batch, const std::vector<size_t>& indices,
                               const std::vector<sim::Snapshot>& snapshots) {
             std::vector<sim::ResetResult> rows;

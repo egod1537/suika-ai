@@ -216,6 +216,14 @@ std::vector<BatchStepResult> BatchSimulator::StepImpl(const std::vector<Action>&
     return results;
 }
 
+std::vector<std::vector<ObjectState>> BatchSimulator::TrainingObjects() const {
+    const std::lock_guard<std::mutex> lock(data_->api_mutex);
+    std::vector<std::vector<ObjectState>> objects;
+    objects.reserve(Size());
+    for (const auto& env : data_->envs) objects.push_back(env->InspectState().objects);
+    return objects;
+}
+
 std::vector<std::string> BatchSimulator::StateHashes() const {
     const std::lock_guard<std::mutex> lock(data_->api_mutex);
     std::vector<std::string> hashes;

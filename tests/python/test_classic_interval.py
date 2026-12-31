@@ -161,3 +161,22 @@ def test_atomic_curriculum_restore_and_first_reward():
     )
     assert rewards[0] == rewards[2] == r == actual["score"] - info["score"]
     assert batch.state_hashes()[0] == batch.state_hashes()[2] == live.state_hash()
+
+
+def test_motion_labels_align_with_current_visible_pose_and_leave_hash_unchanged():
+    env = Simulator(CFG)
+    env.reset(2006)
+    batch = BatchSimulator(1, str(CFG))
+    batch.reset([2006])
+    for action in (11, 122, 302, 310, 309, 99):
+        env.step_classic(action, 16)
+        batch.step_classic([action], 16)
+        h = env.state_hash()
+        labels = env.training_motion()
+        frame = env.frame_state()
+        assert h == env.state_hash() == batch.state_hashes()[0]
+        assert labels == batch.training_motion()[0]
+        assert len(labels) == env.observe()["object_mask"].sum()
+        for (i, theta, omega, birth), obj in zip(labels, frame["objects"], strict=True):
+            assert i == obj["id"] and theta == obj["angle"] and np.isfinite(omega)
+            assert birth <= frame["total_ticks"]
