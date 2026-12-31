@@ -10,6 +10,18 @@ from perception.data.transforms import Geometry, inputs, reflect
 from perception.models.decoder import decode
 from perception.models.loss import losses, targets
 from perception.models.model import PerceptionModel
+from perception.models.ui_heads import PanelPool
+
+
+def test_exact_mps_pool_bins_and_gradients():
+    x = torch.randn(3, 48, 4, 12, requires_grad=True)
+    ref = torch.nn.functional.adaptive_avg_pool2d(x, (2, 8))
+    result = PanelPool()(x)
+    weights = torch.randn_like(result)
+    g1 = torch.autograd.grad(ref, x, weights)[0]
+    g2 = torch.autograd.grad(result, x, weights)[0]
+    torch.testing.assert_close(result, ref, rtol=1e-6, atol=1e-6)
+    torch.testing.assert_close(g2, g1, rtol=1e-6, atol=1e-6)
 
 
 def test_transform_and_reflection(profile):
