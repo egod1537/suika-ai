@@ -1,0 +1,344 @@
+{
+  "schema": "next-experiment-v1",
+  "profile": "classic512",
+  "seeds": {
+    "train": [
+      41,
+      73,
+      97
+    ],
+    "val": 58241,
+    "teacher": 112973,
+    "stress": 291007,
+    "test_locked": 914377,
+    "perception": 949339,
+    "audit": 870113
+  },
+  "selection": {
+    "median_margin": 0.05,
+    "confidence": 0.95,
+    "bootstrap": 3000,
+    "require_survival": true,
+    "minimum_f1": 0.95,
+    "small_recall": 0.9,
+    "center_px": 2,
+    "latency_ms": 40,
+    "monitor_min_episodes": 3
+  },
+  "resources": {
+    "workers": 2,
+    "threads": 1,
+    "trainer_slots": 1,
+    "device": "mps",
+    "min_disk_gib": 30,
+    "estimated_decisions_s": 780,
+    "trainer_rss_mib": 1540,
+    "driver_mib": 1900,
+    "disk_mib": 140,
+    "poll_s": 5,
+    "speed_workers": [
+      1,
+      2,
+      4
+    ],
+    "speed_batches": [
+      8,
+      16,
+      32
+    ],
+    "speed_steps": 64,
+    "speed_repeats": 2,
+    "speed_warmup": 8
+  },
+  "env": {
+    "drop_positions": 512,
+    "fixed_hold_ticks": 16,
+    "hz": 50,
+    "nominal_wait_ms": [
+      50,
+      100,
+      250,
+      500,
+      1000
+    ],
+    "wait_ticks": [
+      3,
+      5,
+      13,
+      25,
+      50
+    ],
+    "max_consecutive_waits": 2,
+    "max_drops": 200000,
+    "max_decisions": 400000,
+    "max_ticks": 20000000,
+    "hold_mode": "fixed_drop",
+    "decision_limit_eval": 1800,
+    "tick_limit_eval": 100000,
+    "train_ticks": 80000000,
+    "eval_budget": 30000,
+    "max_time_per_episode_s": 180,
+    "arm_after_drop": true,
+    "danger_line": 7.979,
+    "profile_columns": 64,
+    "reserve_open": 1.2,
+    "eval_grace_seconds": 12
+  },
+  "ppo": {
+    "envs": 16,
+    "horizon": 128,
+    "updates": 4,
+    "minibatch": 128,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "lr": 0.0003,
+    "value_coef": 0.5,
+    "entropy": 0.01,
+    "grad_clip": 0.5,
+    "target_kl": 0.02,
+    "reward_scale": 48,
+    "discount": "decision",
+    "reference_ticks": null,
+    "cycle_tail": 64,
+    "interval_recheck": 32,
+    "cycle_aware": false
+  },
+  "model": {
+    "head": "surface",
+    "encoder": "existing",
+    "d_model": 64,
+    "heads": 4,
+    "layers": 2,
+    "ffn": 128,
+    "knn": 8,
+    "query_chunk": 128,
+    "cache_spatial": true,
+    "feature_set": "F1",
+    "strategy": "S0",
+    "observation": "oracle",
+    "auxiliary": "H0",
+    "survival_h": 100,
+    "aux_weight": 0.05,
+    "curriculum": "C0",
+    "mixture": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "contact_gap": 0.06,
+    "confidence_floor": 0,
+    "imitation": false
+  },
+  "reward": {
+    "name": "R0",
+    "double_bonus": 0,
+    "residual_weight": 0,
+    "potential": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "bonus_status": "provisional_until_first_observed_cycle"
+  },
+  "search": {
+    "width": 6,
+    "simulations": 12,
+    "horizon": 2,
+    "rollout": 1,
+    "c": 12,
+    "kind": "score",
+    "risk": 18,
+    "space": 6,
+    "corner": 12,
+    "access": 5,
+    "double": 140,
+    "common_random": true,
+    "tick_limit": 200000,
+    "strategy_terminal": -120,
+    "rank_gap": 0.8,
+    "residual": 18
+  },
+  "stages": {
+    "smoke": {
+      "budget": 4096,
+      "val_games": 3,
+      "seconds": 360,
+      "measurements": 4
+    },
+    "pilot": {
+      "budget": 51200,
+      "val_games": 12,
+      "seconds": 1800,
+      "measurements": 4
+    },
+    "confirm": {
+      "budget": 204800,
+      "val_games": 20,
+      "seconds": 2700,
+      "measurements": 5
+    },
+    "long": {
+      "budget": 999424,
+      "val_games": 24,
+      "seconds": 3600,
+      "measurements": 5
+    }
+  },
+  "variants": {
+    "a00": {},
+    "a01": {
+      "model.encoder": "deepsets",
+      "model.head": "pooled",
+      "model.cache_spatial": false
+    },
+    "a02": {
+      "model.encoder": "transformer",
+      "model.head": "pooled",
+      "model.cache_spatial": false
+    },
+    "a03": {
+      "model.encoder": "transformer",
+      "model.head": "action_query",
+      "model.cache_spatial": false
+    },
+    "a04": {
+      "model.encoder": "gnn",
+      "model.head": "pooled",
+      "model.cache_spatial": false
+    },
+    "f00": {
+      "model.feature_set": "F0"
+    },
+    "f01": {},
+    "f02": {
+      "model.feature_set": "F2"
+    },
+    "f03": {
+      "model.feature_set": "F3"
+    },
+    "f04": {
+      "model.feature_set": "F4",
+      "model.strategy": "S1"
+    },
+    "t00": {},
+    "t01": {
+      "env.hold_mode": "drop_wait",
+      "ppo.discount": "time"
+    },
+    "w00": {},
+    "w01a": {
+      "ppo.horizon": 256,
+      "ppo.envs": 8
+    },
+    "w01b": {
+      "ppo.horizon": 512,
+      "ppo.envs": 4
+    },
+    "w01c": {
+      "ppo.horizon": 1024,
+      "ppo.envs": 2
+    },
+    "w02a": {
+      "ppo.gamma": 0.99
+    },
+    "w02b": {
+      "ppo.gamma": 0.999
+    },
+    "w03a": {
+      "ppo.gae_lambda": 0.98
+    },
+    "w03b": {
+      "ppo.gae_lambda": 0.99
+    },
+    "w04": {
+      "ppo.cycle_aware": true
+    },
+    "r00": {},
+    "r01": {
+      "reward.name": "R1",
+      "reward.double_bonus": 240
+    },
+    "r02": {
+      "reward.name": "R2",
+      "reward.residual_weight": 48
+    },
+    "r03": {
+      "reward.name": "R3",
+      "reward.residual_weight": 48,
+      "reward.double_bonus": 240
+    },
+    "h00": {},
+    "h01": {
+      "model.auxiliary": "H1"
+    },
+    "h02": {
+      "model.auxiliary": "H2"
+    },
+    "h03": {
+      "model.auxiliary": "H3"
+    },
+    "c00": {},
+    "c01": {
+      "model.curriculum": "C1"
+    },
+    "s00": {},
+    "s01": {
+      "model.strategy": "S1"
+    },
+    "s02": {
+      "model.strategy": "S2"
+    },
+    "s03": {
+      "model.strategy": "S3"
+    },
+    "s04": {
+      "model.strategy": "S4"
+    },
+    "neighbors": {
+      "model.head": "neighbors"
+    },
+    "noise": {
+      "model.observation": "noisy_oracle",
+      "ppo.lr": 0.0001
+    },
+    "i00": {},
+    "i01": {
+      "model.imitation": true
+    }
+  },
+  "enabled": [],
+  "measurements": {
+    "b01": {
+      "kind": "actor",
+      "n": 20,
+      "seconds": 180,
+      "workers": 1
+    },
+    "b02": {
+      "kind": "search",
+      "n": 3,
+      "seconds": 540,
+      "workers": 2
+    },
+    "m00": {
+      "kind": "search",
+      "n": 12,
+      "seconds": 1800,
+      "workers": 2
+    },
+    "m01": {
+      "kind": "search",
+      "n": 12,
+      "seconds": 1800,
+      "workers": 2,
+      "criterion": "strategy"
+    },
+    "b03": {
+      "kind": "speed",
+      "n": 18,
+      "seconds": 240,
+      "workers": 4
+    }
+  }
+}

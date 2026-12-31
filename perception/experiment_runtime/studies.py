@@ -1,0 +1,239 @@
+"""Config-driven experiment profiles for the existing single-writer runtime."""
+
+import copy
+import json
+import platform
+import sys
+from importlib.metadata import version
+
+from perception.data.schemas import digest, write_json
+
+from .contracts import digest_obj, safe_id
+from .paths import PROJECT, ROOT
+
+FOLDER = PROJECT / "configs" / "experiments"
+CLASSIC = FOLDER / "classic.json"
+MATRIX = FOLDER / "next.json"
+
+
+def matrix():
+    return json.loads(MATRIX.read_bytes())
+
+
+def resolve(m, name, stage):
+    safe_id(name)
+    data = copy.deepcopy(
+        {
+            k: m[k]
+            for k in (
+                "schema",
+                "seeds",
+                "env",
+                "model",
+                "ppo",
+                "reward",
+                "resources",
+                "search",
+                "selection",
+            )
+        }
+    )
+    if stage == "benchmark":
+        spec = m["measurements"][name]
+        changes = spec.get("changes", {})
+        data["experiment"] = dict(
+            id=name,
+            stage=stage,
+            split=spec.get("split", "val"),
+            **{k: v for k, v in spec.items() if k not in ("changes", "split")},
+        )
+    else:
+        changes = m["variants"][name]
+        data["experiment"] = dict(
+            id=name, stage=stage, kind="ppo", split="val", **m["stages"][stage]
+        )
+    for key, value in changes.items():
+        group, attr = key.split(".")
+        if (
+            group not in ("env", "model", "ppo", "reward", "search", "resources")
+            or attr not in data[group]
+        ):
+            raise ValueError(f"unknown dimension {key}")
+        data[group][attr] = copy.deepcopy(value)
+    exp = data["experiment"]
+    exp["changes"] = copy.deepcopy(changes)
+    env, ppo, resources = data["env"], data["ppo"], data["resources"]
+    if (
+        env["hz"] != 50
+        or env["drop_positions"] != 512
+        or env["max_drops"] != 200000
+        or env["wait_ticks"]
+        != [(ms * env["hz"] + 500) // 1000 for ms in env["nominal_wait_ms"]]
+    ):
+        raise ValueError("fixed action mapping")
+    if (
+        env["hold_mode"] not in ("fixed_drop", "drop_wait")
+        or min(env["max_consecutive_waits"], env["max_decisions"], env["max_ticks"]) < 1
+    ):
+        raise ValueError("invalid horizon")
+    if env["hold_mode"] == "drop_wait" and (
+        ppo["discount"] != "time" or not ppo["reference_ticks"]
+    ):
+        raise ValueError("time-aware GAE requires measured duration")
+    if (
+        resources["min_disk_gib"] != 30
+        or resources["trainer_slots"] != 1
+        or not 1 <= resources["workers"] <= 4
+        or resources["threads"] != 1
+        or resources["device"] not in ("mps", "cpu")
+    ):
+        raise ValueError("study safety profile")
+    if exp["kind"] == "ppo":
+        batch = ppo["envs"] * ppo["horizon"]
+        if exp["budget"] % batch or batch % ppo["minibatch"]:
+            raise ValueError("budget must contain complete rollouts and minibatches")
+        exp["rollouts"] = exp["budget"] // batch
+    return data
+
+
+def register_studies(register):
+    m = matrix()
+    for name in m["measurements"]:
+        study = resolve(m, name, "benchmark")
+        e = study["experiment"]
+        kind = e["kind"]
+        if kind not in ("search", "speed", "actor"):
+            raise ValueError("benchmark kind")
+        register(
+            "nm-" + name,
+            "mcts_benchmark" if kind == "search" else "rl_eval",
+            profile=m["profile"],
+            workers=e["workers"],
+            threads=1,
+            rss=1400,
+            disk=64,
+            seconds=e["seconds"],
+            episodes=e["n"],
+            seed=m["seeds"][e["split"]],
+            requires=None if kind == "search" else "actor-model",
+            study=study,
+        )
+    for name in m["enabled"]:
+        for stage in m["stages"]:
+            study = resolve(m, name, stage)
+            r, p, model, e = [
+                study[k] for k in ("resources", "ppo", "model", "experiment")
+            ]
+            measured = model["observation"] == "noisy_oracle"
+            register(
+                "nm-" + name + "-" + stage,
+                "rl_train",
+                profile=m["profile"],
+                gpu=r["device"] == "mps",
+                workers=r["workers"],
+                threads=r["threads"],
+                rss=r["trainer_rss_mib"],
+                driver=r["driver_mib"],
+                disk=r["disk_mib"],
+                seconds=e["seconds"],
+                steps=e["rollouts"],
+                seed=m["seeds"]["train"][0],
+                resumable=True,
+                requires="noise-both" if measured else None,
+                study=study,
+                device=r["device"],
+                head=model["head"],
+                stage=stage,
+                measured=measured,
+                cache_spatial=model["cache_spatial"],
+                val_games=e["val_games"],
+                **{
+                    k: p[k]
+                    for k in (
+                        "envs",
+                        "horizon",
+                        "updates",
+                        "minibatch",
+                        "gamma",
+                        "entropy",
+                        "lr",
+                        "reward_scale",
+                    )
+                },
+            )
+
+
+def fingerprint(req):
+    # A fresh UI request ID, submission time or control identity is not a new trial.
+    record = req.model_dump(
+        exclude={"idempotency_key", "job_id", "created_at_utc", "requested_by"}
+    )
+    record["depends_on"] = sorted(record["depends_on"])
+    return digest_obj(record)
+
+
+def manifest(c):
+    from .worker import read
+
+    inputs = read(c.path / "inputs.json")
+    details = c.options["study"]
+    path = c.path / "manifest.json"
+    meta = dict(
+        schema="experiment-manifest-v1",
+        config_hash=c.req.config_hash,
+        resolved=details,
+        request=c.req.model_dump(),
+        fingerprint=fingerprint(c.req),
+        git=c.req.git_commit,
+        native=read(ROOT / "build/complete/built.json"),
+        environment_sha256=digest(CLASSIC),
+        lock_sha256=digest(PROJECT / "uv.lock"),
+        versions=dict(
+            python=sys.version.split()[0],
+            macos=platform.mac_ver()[0],
+            arch=platform.machine(),
+            torch=version("torch"),
+            numpy=version("numpy"),
+        ),
+        seeds=dict(**details["seeds"], run=c.req.seed),
+        inputs={
+            k: {a: v[a] for a in ("job", "kind", "id", "hash")}
+            for k, v in inputs.items()
+        },
+        artifacts=dict(
+            events="jobs.sqlite3/events",
+            metrics="epochs.jsonl",
+            telemetry="resource.jsonl",
+            summary="result.json",
+        ),
+        observation=details["model"]["observation"],
+        actions="classic-512-v1"
+        + ("-wait5" if details["env"]["hold_mode"] == "drop_wait" else ""),
+    )
+    if path.exists():
+        if read(path) != meta:
+            raise ValueError("provenance changed during resume")
+    else:
+        write_json(path, meta)
+    c.output("manifest", "manifest.json")
+
+
+def report(c, result, elapsed):
+    exp = c.options["study"]["experiment"]
+    lines = [
+        f"# {c.req.config_id} · {c.req.job_id}",
+        "",
+        f"Revision `{c.req.git_commit}`  ",
+        f"Run fingerprint `{fingerprint(c.req)}`  ",
+        f"Stage {exp['stage']} · split {exp['split']} · seed {c.req.seed} · {elapsed:.2f} s",
+        "",
+        "See manifest.json for resolved parameters and input hashes. The runtime ledger contains guard events and final status.",
+        "",
+        "| Measure | Result |",
+        "|---|---:|",
+    ]
+    for k, v in sorted(result.items()):
+        if isinstance(v, (bool, str, int, float)) or v is None:
+            lines.append(f"| {k} | {v if v is not None else '—'} |")
+    (c.path / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    c.output("report", "report.md")

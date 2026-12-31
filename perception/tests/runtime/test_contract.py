@@ -321,3 +321,44 @@ def test_study_reserve(db):
         reserve_for(db.request(submit(db)))
         == db.request(submit(db)).resources.estimated_disk_bytes
     )
+
+
+def test_study_registry_and_duplicate_run(db):
+    from experiment_runtime.studies import fingerprint, matrix, resolve
+
+    m = matrix()
+    a = resolve(m, "a02", "pilot")
+    assert (
+        a["model"]["encoder"] == "transformer" and m["model"]["encoder"] == "existing"
+    )
+    assert a["experiment"]["rollouts"] == 25
+    m["variants"]["typo"] = {"ppo.invalid": 1}
+    with pytest.raises(ValueError):
+        resolve(m, "typo", "pilot")
+
+    def create(key):
+        return db.submit(
+            Selection(config_id="nm-b02", idempotency_key=key), "cli", "a" * 40
+        )["job_id"]
+
+    with db.atomic():
+        j = create("a")
+        assert j == create("a")
+        with pytest.raises(Conflict):
+            create("b")
+        for stage in ("preflight", "running", "succeeded"):
+            db.transition(j, stage)
+        with pytest.raises(Conflict):
+            create("c")
+    req = db.request(j)
+    assert fingerprint(req) == fingerprint(req.model_copy(update=dict(job_id="other")))
+    assert fingerprint(req) != fingerprint(
+        req.model_copy(update=dict(git_commit="b" * 40))
+    )
+    with pytest.raises(ValueError):
+        plan(
+            Selection(config_id="nm-b02", seed=100, idempotency_key="nok"),
+            "cli",
+            "a" * 40,
+            "wrong",
+        )

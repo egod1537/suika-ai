@@ -4,6 +4,7 @@ from perception.data.schemas import digest
 
 from .contracts import MIB, Limits, Request, Resources, Selection, digest_obj, utc
 from .paths import PROJECT, REPO
+from .studies import CLASSIC, register_studies
 
 RECIPES = {}
 
@@ -1058,12 +1059,17 @@ register(
 )
 
 
+register_studies(register)
+
+
 def recipes():
     return list(RECIPES.values())
 
 
 def recipe_digest(item):
     files = [REPO / "configs/default.json"]
+    if "study" in item["options"]:
+        files.append(CLASSIC)
     if item["profile_id"] == "classic512":
         files += [
             REPO / "configs/steam-classic-512.json",
@@ -1095,6 +1101,17 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
         raise ValueError("choose two to eight 100-game evaluations")
     if item["options"].get("aggregate") and len(form.depends_on) != 5:
         raise ValueError("choose five matching web batches")
+    study = item["options"].get("study")
+    if study:
+        if study["experiment"]["kind"] == "ppo":
+            if form.seed is not None and form.seed not in study["seeds"]["train"]:
+                raise ValueError("unregistered training seed")
+        elif form.seed not in (None, item["seed"]):
+            raise ValueError("seed manifest is fixed")
+        if form.limits and (
+            form.limits.max_steps or form.limits.max_episodes or form.limits.max_epochs
+        ):
+            raise ValueError("use an approved experiment budget")
     limits = item["limits"].copy()
     if form.limits:
         for k, v in form.limits.model_dump(exclude_none=True).items():

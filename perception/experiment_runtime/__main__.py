@@ -23,6 +23,10 @@ def submit(config_id, *, key=None, **params):
 
 
 def main():
+    if sys.argv[1:2] == ["experiments"]:
+        from .experiments import main as studies
+
+        return studies(sys.argv[2:])
     a = argparse.ArgumentParser(prog="experiment_runtime")
     cmds = a.add_subparsers(dest="cmd", required=True)
     for k in ("doctor", "serve", "ping", "backup", "list", "profiles"):

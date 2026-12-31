@@ -413,7 +413,13 @@ def main():
     c = Context(sys.argv[1])
     signal.signal(signal.SIGTERM, lambda *_: setattr(c, "requested", True))
     try:
+        if "study" in c.options:
+            from .studies import manifest, report
+
+            manifest(c)
         result = execute(c)
+        if "study" in c.options:
+            report(c, result, time.monotonic() - c.started)
         record = dict(
             job_id=c.req.job_id,
             config_id=c.req.config_id,

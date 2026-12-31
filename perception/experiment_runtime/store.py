@@ -20,6 +20,7 @@ from .contracts import (
 )
 from .paths import ROOT, confined, run_dir
 from .profiles import RECIPES, input_kinds, plan
+from .studies import fingerprint
 
 DDL = """
 CREATE TABLE IF NOT EXISTS requests(
@@ -248,6 +249,15 @@ class Store:
                     dh = a["hash"]
         j = "j" + uuid.uuid4().hex[:16]
         req = plan(form, actor, sha, j, dh)
+        if "study" in recipe["options"]:
+            identity = fingerprint(req)
+            for row in self.db.execute(
+                "select body from requests join jobs using(id) where jobs.state not in ('failed','stopped') and json_extract(body,'$.config_hash')=?",
+                (req.config_hash,),
+            ):
+                prior = Request.model_validate_json(row[0])
+                if fingerprint(prior) == identity:
+                    raise Conflict(f"existing run {prior.job_id}")
         self.db.execute(
             "insert into requests values(?,?,?,?,?)",
             (j, req.idempotency_key, h, req.model_dump_json(), time.time()),
