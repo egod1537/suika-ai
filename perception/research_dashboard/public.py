@@ -23,7 +23,8 @@ RECIPES = {
     "training": r"web-cnn-(?:train|256|pilot|batch|100)",
     "val": r"web-cnn-val",
     "test": r"web-cnn-test",
-    "learning": r"web-ppo-(?:cpu|mps)-(?:batch|100|pilot|long)",
+    "learning": r"web-ppo-(?:cpu|mps)-(?:noise-)?(?:batch|100|smoke|pilot|long)",
+    "recheck": r"web-recheck",
     "random": r"web-random-(?:smoke|validation|promotion|test)",
     "actor": r"web-actor-(?:smoke|validation|promotion|test)",
     "rgb": r"web-rgb-(?:cpu|mps)-(?:smoke|pilot|validation|promotion|test|(?:validation|promotion|test)-[1-5])",
@@ -142,7 +143,7 @@ def snapshot(db):
                 j,
                 "progress",
                 stage,
-                "score decisions end_to_end_ms no_action score_mean errors",
+                "score decisions end_to_end_ms no_action score_mean errors terminal",
             )
             active.append(
                 dict(
@@ -170,6 +171,8 @@ def snapshot(db):
         v = last(db, j, "metric", "result", SUMMARY[category])
         if not v:
             continue
+        if category == "rgb" and len(history) < 8 and v.get("episodes", 0) >= 20:
+            history.append(dict(at=num(at), **v))
         if category in ("actor", "random", "rgb"):
             if (
                 v.get("errors") != 0
@@ -179,8 +182,6 @@ def snapshot(db):
                 or "score_mean" not in v
             ):
                 continue
-            if category == "rgb" and len(history) < 8:
-                history.append(dict(at=num(at), **v))
         if category == "learning" and v.get("decisions", 0) > chart_steps:
             chart, chart_steps = j, v["decisions"]
         if category in results:

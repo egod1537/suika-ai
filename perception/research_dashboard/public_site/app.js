@@ -17,6 +17,7 @@ const clock = (x) =>
 const labels = {
   data: "웹 화면 수집",
   camera: "브라우저 검증",
+  recheck: "멈춘 장면 재검증",
   training: "화면 인식 학습",
   val: "화면 인식 검증",
   test: "화면 인식 시험",
@@ -81,6 +82,7 @@ function jobs(d) {
     } else if (a.kind === "film" && Number.isFinite(a.score)) {
       item.append(node("small", "재생 중인 구간 " + fmt(a.score) + "점"))
     } else if (a.at) item.append(node("small", "최근 작업 신호 " + clock(a.at)))
+    if (a.kind === "rgb" && a.errors > 0) item.append(node("small", "중단 " + fmt(a.errors) + "판"))
     list.push(item)
   }
   el("jobs").replaceChildren(...list)
@@ -175,6 +177,34 @@ function plot() {
     circle.append(title)
   }
 }
+function recent(history) {
+  const list = []
+  for (const item of history) {
+    const row = node("tr")
+    const stamp = new Date(item.at * 1000).toLocaleString("ko-KR", {
+      timeZone: "Asia/Seoul",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+    for (const [i, text] of [
+      stamp,
+      fmt(item.terminal) + " / " + fmt(item.episodes),
+      fmt(item.score_mean),
+      fmt(item.episodes - item.terminal),
+      fmt(item.illegal),
+    ].entries()) {
+      const cell = node("td", text)
+      cell.dataset.column = ["완료 시각", "완주 / 시도", "평균 점수", "중단", "잘못된 투하"][i]
+      row.append(cell)
+    }
+    list.push(row)
+  }
+  el("history").hidden = !list.length
+  el("rows").replaceChildren(...list)
+}
 function render(d) {
   const r = d.results,
     w = r.rgb
@@ -192,6 +222,7 @@ function render(d) {
       : "웹 화면 평가를 기다리는 중입니다.",
   )
   jobs(d)
+  recent(d.recent)
   compare(r)
   if (JSON.stringify(samples) !== JSON.stringify(d.curve)) {
     samples = d.curve

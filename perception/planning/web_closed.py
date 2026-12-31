@@ -108,7 +108,7 @@ def score(row, view):
     return state
 
 
-def play(c, client, view, idx, n, suite):
+def play(c, client, view, idx, n, suite, prior_errors=0):
     begin = time.perf_counter()
     seed = seed_for("game", suite, c.req.seed, c.options.get("offset", 0) + idx)
     view.reset(seed)
@@ -257,6 +257,7 @@ def play(c, client, view, idx, n, suite):
             end_to_end_ms=timing["end_to_end_ms"],
             actor_ms=timing.get("actor_ms"),
             no_action=row["no_action"],
+            errors=prior_errors,
         )
     row["final_hash"] = view.env.state_hash()
     row["wall_seconds"] = time.perf_counter() - begin
@@ -299,11 +300,15 @@ def evaluate(c):
         for i in range(n):
             path = c.path / f"rgb-{i:04}.json"
             if not path.exists():
-                write_json(path, play(c, client, view, i, n, suite))
+                write_json(
+                    path,
+                    play(c, client, view, i, n, suite, sum(r["error"] for r in rows)),
+                )
             row = read(path)
             if row["seed"] != gt[i]["seed"] or row["episode"] != i:
                 raise ValueError("unpaired evaluation")
             rows.append(row)
+            valid = [r["score"] for r in rows if r["terminal"] and not r["error"]]
             c.checkpoint("web_rgb", dict(next=i + 1))
             c.progress(
                 "web_rgb",
@@ -311,7 +316,7 @@ def evaluate(c):
                 n,
                 "episodes",
                 force=True,
-                score_mean=float(np.mean([r["score"] for r in rows])),
+                score_mean=float(np.mean(valid)) if valid else None,
                 errors=sum(r["error"] for r in rows),
                 terminal=sum(r["terminal"] and not r["error"] for r in rows),
             )
