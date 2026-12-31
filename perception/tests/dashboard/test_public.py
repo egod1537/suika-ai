@@ -132,7 +132,24 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
             "update jobs set state='failed',reason='warning_pressure',updated=150 where id='private-job-4'"
         )
         revised = json.loads(collect(tmp_path / "jobs.sqlite3"))
-        assert revised["suspended"] == {"at": 150}
+        assert revised["suspended"] == {
+            "at": 150,
+            "completed": 1,
+            "completed_mean": 950,
+            "total": 20,
+        }
+        insert(9, "web-ppo-mps-long", "failed", dict())
+        db.db.execute(
+            "update jobs set reason='warning_pressure',updated=151,progress=? where id='private-job-9'",
+            (json.dumps(dict(done=2048, total=1001472, unit="decisions")),),
+        )
+        paired = json.loads(collect(tmp_path / "jobs.sqlite3"))["suspended"]
+        assert paired["completed"] == 1 and paired["decisions"] == 2048
+        db.db.execute("update jobs set updated=290 where id='private-job-9'")
+        assert (
+            "completed"
+            not in json.loads(collect(tmp_path / "jobs.sqlite3"))["suspended"]
+        )
         assert revised["results"]["film"]["score"] == 1802
         assert "seed" not in revised["results"]["film"]
 

@@ -55,11 +55,26 @@ function jobs(d) {
     if (d.suspended) {
       item.append(
         node("strong", "안전 점검 중", "empty"),
-        node(
-          "small",
-          clock(d.suspended.at) + "에 작업을 중단했습니다. 기기의 자원 상태를 확인하고 있습니다.",
-        ),
+        node("small", clock(d.suspended.at) + "에 자원 보호를 위해 작업을 중단했습니다."),
       )
+      const stop = d.suspended
+      if (stop.completed)
+        item.append(
+          node(
+            "small",
+            "웹 평가 " +
+              fmt(stop.total) +
+              "판 중 " +
+              fmt(stop.completed) +
+              "판 완주 · 평균 " +
+              fmt(stop.completed_mean) +
+              "점",
+          ),
+        )
+      if (stop.decisions)
+        item.append(
+          node("small", "위치 선택 학습 " + fmt(stop.decisions) + " / " + fmt(stop.target) + "회"),
+        )
     } else {
       item.append(
         node("strong", "다음 실험 대기 중", "empty"),
@@ -316,7 +331,7 @@ function render(d) {
   put(
     "scoreInfo",
     w
-      ? (w.episodes === 1 ? "첫 완주 1판" : "최근 " + fmt(w.episodes) + "판 평가") +
+      ? (w.episodes === 1 ? "단일 게임 평가" : "최근 " + fmt(w.episodes) + "판 전체 완주") +
           " · 판단 지연 p95 " +
           fmt(w.decision_p95_ms) +
           " ms"

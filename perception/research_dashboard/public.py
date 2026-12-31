@@ -176,6 +176,25 @@ def snapshot(db):
                 "oom",
             ):
                 suspended = {"at": num(at)}
+        if (
+            suspended
+            and state == "failed"
+            and reason == "warning_pressure"
+            and abs(at - suspended["at"]) <= 15
+        ):
+            info = json.loads(progress or "{}")
+            if category == "rgb" and info.get("unit") == "episodes":
+                partial = completed_progress(db, j)
+                if (
+                    partial
+                    and (total := num(info.get("total")))
+                    and partial["completed"] <= total
+                ):
+                    suspended.update(partial, total=total)
+            if category == "learning" and info.get("unit") == "decisions":
+                done, total = num(info.get("done")), num(info.get("total"))
+                if done and total and 0 < done <= total:
+                    suspended.update(decisions=done, target=total)
         if state in ACTIVE and len(active) < 2:
             info = json.loads(progress or "{}")
             unit = info.get("unit")
