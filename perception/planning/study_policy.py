@@ -29,6 +29,7 @@ def policy_for(study):
     )
     if model["encoder"] != "existing":
         base["hidden"] = model["d_model"]
+    base.pop("head")
     return StudySpec(
         **base,
         **{
