@@ -156,6 +156,7 @@ def preflight(req, active, previous):
         "mcts_rollout",
         "policy_eval",
         "rl_train",
+        "imitation_train",
         "rl_eval",
         "policy_closed_loop_eval",
         "expert_iteration",

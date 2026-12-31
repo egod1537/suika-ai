@@ -433,6 +433,35 @@ for name, n, w in (("smoke", 10, 2), ("pilot", 100, 3), ("scale", 1000, 4)):
     )
 
 
+for device in ("cpu", "mps"):
+    for stage, epochs in (
+        ("smoke", 2),
+        ("pilot", 16),
+        ("rank", 16),
+        ("flat", 16),
+        ("scale", 10),
+    ):
+        register(
+            f"imitation-{device}-{stage}",
+            "imitation_train",
+            epochs=epochs,
+            seed=41,
+            device=device,
+            gpu=device == "mps",
+            resumable=True,
+            requires="search-data",
+            head="flat" if stage == "flat" else "query",
+            rank_coef=0.3 if stage == "rank" else 0.0,
+            lr=3e-4,
+            patience=4,
+            batch=128,
+            rss=940,
+            driver=650,
+            disk=150,
+            seconds=300 if stage == "smoke" else 3600,
+        )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

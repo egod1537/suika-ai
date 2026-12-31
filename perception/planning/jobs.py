@@ -355,6 +355,10 @@ def execute(c):
         from .export import export
 
         return export(c)
+    if c.req.job_type == "imitation_train":
+        from .imitation import train
+
+        return train(c)
     if c.req.job_type == "rl_train":
         from .ppo import train
 
