@@ -23,7 +23,10 @@ RECIPES = {
     "training": r"web-cnn-(?:train|256|pilot|batch|100)",
     "val": r"web-cnn-val",
     "test": r"web-cnn-test",
-    "learning": r"web-ppo-(?:cpu|mps)-(?:noise-|cache-|neighbors-(?:noise-)?)?(?:batch|100|smoke|pilot|long)",
+    "learning": (
+        r"web-ppo-(?:cpu|mps)-(?:noise-|cache-|neighbors-(?:noise-)?)?(?:batch|100|smoke|pilot|long)"
+        r"|nm-(?:a0[0-4]|t01|f0[0-4]|w0[1-4][abc]?|r0[1-3]|s0[1-4]|h0[1-3]|c01|i01|z0[0-2]|noise|neighbors)-(?:smoke|pilot|confirm|long)"
+    ),
     "recheck": r"web-recheck",
     "random": r"web-random-(?:smoke|validation|promotion|test)",
     "actor": r"web-actor-(?:smoke|validation|promotion|test)",
@@ -113,6 +116,30 @@ def curve(db, j):
 
 def learning_mode(key):
     # This is a closed label set. Never return an operator-provided config ID.
+    if key.startswith("nm-"):
+        variant = key.split("-")[1]
+        return {
+            "a00": "surface",
+            "a01": "set",
+            "a02": "attention",
+            "a03": "query",
+            "a04": "graph",
+            "t01": "wait",
+            "noise": "noise",
+            "neighbors": "neighbors",
+        }.get(
+            variant,
+            {
+                "c": "curriculum",
+                "h": "aux",
+                "s": "geometry",
+                "w": "horizon",
+                "r": "cycles",
+                "f": "features",
+                "i": "imitation",
+                "z": "combined",
+            }.get(variant[0], "surface"),
+        )
     if "-neighbors-" in key:
         return "neighbors_noise" if "-noise-" in key else "neighbors"
     return "noise" if "-noise-" in key else "surface"
@@ -209,7 +236,6 @@ def snapshot(db):
     queue = 0
     chart = None
     chart_mode = None
-    chart_steps = 0
     completed_training = []
     observed = False
     suspended = None
@@ -289,7 +315,6 @@ def snapshot(db):
             if category == "learning":
                 chart = j
                 chart_mode = learning_mode(key)
-                chart_steps = 1e10
         if state != "succeeded" or category not in SUMMARY:
             continue
         # Keep an actual multi-episode measurement in preference to smoke tests.
@@ -346,8 +371,8 @@ def snapshot(db):
                 or "score_mean" not in v
             ):
                 continue
-        if category == "learning" and v.get("decisions", 0) > chart_steps:
-            chart, chart_steps = j, v["decisions"]
+        if category == "learning" and chart is None and v.get("decisions", 0) > 0:
+            chart = j
             chart_mode = learning_mode(key)
         if category in results:
             if category in ("actor", "random", "rgb"):

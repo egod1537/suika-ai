@@ -195,6 +195,14 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
             records[0]["mode"] == "neighbors_noise" and records[1]["mode"] == "surface"
         )
         assert all("training_peak" not in x for x in records)
+        db.db.execute("update jobs set state='stopped' where state='running'")
+        insert(21, "nm-t01-pilot", "running", dict(seed=987654))
+        insert(22, "nm-untrusted-pilot", "queued", dict())
+        insert(23, "nm-a03-confirm", "queued", dict())
+        data = collect(tmp_path / "jobs.sqlite3")
+        public = json.loads(data)
+        assert public["training_mode"] == "wait" and public["queued"] == 1
+        assert b"nm-" not in data and b"private" not in data and b"987654" not in data
 
 
 def test_only_four_get_resources(tmp_path):

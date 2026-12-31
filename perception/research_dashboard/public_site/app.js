@@ -21,7 +21,7 @@ const labels = {
   training: "화면 인식 학습",
   val: "화면 인식 검증",
   test: "화면 인식 시험",
-  learning: "위치 선택 학습",
+  learning: "정책 학습",
   random: "무작위 플레이",
   actor: "상태 입력 평가",
   rgb: "웹 화면 플레이",
@@ -30,6 +30,19 @@ const labels = {
 }
 const policyNames = {
   surface: "표면 높이",
+  set: "Deep Sets",
+  attention: "Set Transformer",
+  query: "행동별 어텐션",
+  graph: "그래프 신경망",
+  wait: "투하와 대기",
+  curriculum: "중간 보드 혼합",
+  aux: "보조 예측",
+  geometry: "공간 관계",
+  horizon: "장기 보상",
+  cycles: "사이클 보상",
+  features: "관측 특징",
+  imitation: "모방 사전학습",
+  combined: "결합 정책",
   neighbors: "주변 과일",
   noise: "표면 높이 · 인식 오차",
   neighbors_noise: "주변 과일 · 인식 오차",
@@ -375,7 +388,7 @@ function render(d) {
       : "시뮬레이터가 제공한 과일 위치와 종류를 사용한 학습 기록입니다.",
   )
   put("scoreLabel", highlight ? trainingLabel : "웹 화면 플레이 평균 점수")
-  put("peakLabel", highlight ? "누적 투하" : "해당 평가 최고점")
+  put("peakLabel", highlight ? "누적 결정" : "해당 평가 최고점")
   put("peakUnit", highlight ? "회" : "점")
   put("completedLabel", highlight ? "누적 완주" : "완주")
   put("errorLabel", highlight ? "물리 오류" : "잘못된 투하")
