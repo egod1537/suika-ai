@@ -11,6 +11,7 @@ from torch import nn
 SCHEMA = "public-drop-bins-v1"
 WEB_VERSION = "classic-public-512-v1"
 WEB_FEATURES = {"surface": 17, "neighbors": 32}
+STUDY_FEATURES = WEB_FEATURES | {"flanks": 32, "profile": 17}
 
 
 @dataclass(frozen=True)
@@ -134,7 +135,7 @@ class StudySpec(PolicySpec):
         ):
             raise ValueError("unrecognized public features")
         if (
-            (self.encoder == "existing" and self.head not in WEB_FEATURES)
+            (self.encoder == "existing" and self.head not in STUDY_FEATURES)
             or (
                 self.encoder != "existing"
                 and self.head not in ("pooled", "action_query")
@@ -301,9 +302,13 @@ class Actor(nn.Module):
                 ),
             )
             self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
-            if spec.head in WEB_FEATURES:
+            if spec.head in STUDY_FEATURES:
                 self.context = nn.Linear(h, 32)
-                self.spatial = nn.Linear(WEB_FEATURES[spec.head], 32)
+                self.spatial = nn.Linear(STUDY_FEATURES[spec.head], 32)
+                if spec.head == "profile":
+                    from .contours import ProfileLayer
+
+                    self.comparison = ProfileLayer(spec)
                 self.actor = nn.Sequential(
                     nn.SiLU(), nn.Linear(32, 24), nn.SiLU(), nn.Linear(24, 1)
                 )
@@ -405,8 +410,20 @@ class Actor(nn.Module):
             dim=-1,
         )
 
-        if self.spec.head == "surface":
+        if self.spec.head in ("surface", "profile"):
             return basic
+        if self.spec.head == "flanks":
+            from .contours import flank_features
+
+            return torch.cat(
+                (
+                    basic,
+                    flank_features(
+                        self.spec, basic, x, curr, size, active, dx, contour, exposed
+                    ),
+                ),
+                -1,
+            )
         extra = self.neighbor_features(
             b, x, curr, valid, scale, dx, radius, same, nxt, peak, exposed
         )
@@ -472,9 +489,10 @@ class Actor(nn.Module):
         return torch.stack(neighbors, dim=-1)
 
     def surface_scores(self, query, h):
-        logits = self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(
-            -1
-        )
+        z = self.spatial(query) + self.context(h)[:, None, :]
+        if self.spec.head == "profile":
+            z = self.comparison(z)
+        logits = self.actor(z).squeeze(-1)
         if getattr(self.spec, "wait_ticks", ()):
             logits = torch.cat((logits, self.wait(h)), -1)
         return logits
@@ -482,7 +500,7 @@ class Actor(nn.Module):
     def logits(self, b, h):
         if self.spec.head == "flat":
             return self.actor(h)
-        if self.spec.head in WEB_FEATURES:
+        if self.spec.head in STUDY_FEATURES:
             return self.surface_scores(self.surface_features(b), h)
         s = self.spec.spawnable
         g = torch.where(b["global_valid"], b["globals"], 0.0)

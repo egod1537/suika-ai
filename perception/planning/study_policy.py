@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 
-from .policy import V2, StudySpec
+from .policy import V2, WEB_FEATURES, StudySpec
 from .rollout import spec_for
 
 
@@ -11,6 +11,7 @@ def policy_for(study):
     env = study["env"]
     if (
         model["encoder"] == "existing"
+        and model["head"] in WEB_FEATURES
         and model["feature_set"] == "F1"
         and model["strategy"] == "S0"
         and model["auxiliary"] == "H0"

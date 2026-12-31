@@ -62,6 +62,8 @@ def sample(name, rows=(0, 1, 9), motion=None):
         "s03",
         "s04",
         "h03",
+        "l01",
+        "l02",
     ],
 )
 def test_network_public_contract(tmp_path, name):
@@ -128,7 +130,7 @@ def test_network_public_contract(tmp_path, name):
         torch.testing.assert_close(values.cpu(), estimate, rtol=2.0e-3, atol=2.0e-4)
 
 
-@pytest.mark.parametrize("name", ["a01", "a02", "a03", "a04"])
+@pytest.mark.parametrize("name", ["a01", "a02", "a03", "a04", "l01", "l02"])
 def test_full_capacity(name):
     spec, batch, x = sample(name, [128])
     with torch.no_grad():

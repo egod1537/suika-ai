@@ -333,6 +333,18 @@
     },
     "o03": {
       "ppo.lr": 0.001
+    },
+    "l01": {
+      "model.head": "flanks"
+    },
+    "l02": {
+      "model.head": "profile"
+    },
+    "w03c": {
+      "ppo.gae_lambda": 0.8
+    },
+    "w03d": {
+      "ppo.gae_lambda": 0.6
     }
   },
   "enabled": [
@@ -371,7 +383,11 @@
     "clean-s02",
     "o01",
     "o02",
-    "o03"
+    "o03",
+    "l01",
+    "l02",
+    "w03c",
+    "w03d"
   ],
   "measurements": {
     "b01": {
@@ -840,6 +856,44 @@
       "collection": "nm-rare-check",
       "changes": {
         "model.observation": "estimated"
+      }
+    },
+    "val100-l01": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.head": "flanks"
+      }
+    },
+    "noisy100-l01": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.head": "flanks",
+        "model.observation": "noisy_oracle"
+      }
+    },
+    "val100-l02": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.head": "profile"
+      }
+    },
+    "noisy100-l02": {
+      "kind": "actor",
+      "n": 100,
+      "seconds": 360,
+      "workers": 1,
+      "changes": {
+        "model.head": "profile",
+        "model.observation": "noisy_oracle"
       }
     }
   },
