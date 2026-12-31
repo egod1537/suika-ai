@@ -277,6 +277,29 @@ def create_app(root=ROOT, web=None, ipc=call):
             ),
         )
 
+    @app.get(prefix + "/highlights")
+    def highlights():
+        out = {}
+        with reader(root) as db:
+            for name, kind, metric in (
+                ("vision", "perception_eval", "f1"),
+                ("planning", "mcts_benchmark", "score_mean"),
+                ("policy", "rl_eval", "score_mean"),
+            ):
+                rows = db.db.execute(
+                    """
+                    select j.id from jobs j join requests r on j.id=r.id
+                    where j.state='succeeded' and json_extract(r.body,'$.job_type')=?
+                    order by r.rowid desc limit 25""",
+                    (kind,),
+                )
+                for row in rows:
+                    v = job_summary(db, row[0])
+                    if metric in v.get("result", {}):
+                        out[name] = v
+                        break
+        return out
+
     @app.get(prefix + "/catalog")
     def catalog():
         with reader(root) as db:
