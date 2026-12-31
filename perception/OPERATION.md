@@ -90,3 +90,37 @@ rt resume "$JOB_ID"
 ## 현황 확인
 
 [읽기 전용 현황판](https://suika.mangagaki.net)은 로그인 없이 열 수 있다. 운영 콘솔은 [SSH 접속 절차](docs/DASHBOARD.md)를 유지한다. `rt submit ui-production`이 성공하면 Mac의 운영 콘솔에서 실험 비교, 화면 관측, PPO, 사이클, MCTS와 수집 상태를 확인한다. 표의 빈 값은 측정되지 않은 항목이다. 갱신 지연 시 마지막 수집 시각과 `rt ping`을 먼저 확인한다. TLS 키를 복사하거나 라우팅을 바꿀 필요가 없다.
+### 원본 점수와 관측 차이 분석
+
+아래 명령은 저장한 결과를 읽거나 기존 스케줄러에 검증 작업을 제출한다. `*_ID`에는 해당 실행의 `rt artifacts`와 `rt result`에서 확인한 식별자를 넣는다. 모든 권한과 작업 한도는 기존 런타임을 따른다.
+
+```sh
+rt experiments resources --runs "$CONTROL_ID" "$TRIAL_ID"
+rt experiments run --matrix nm-audit-fixed --dataset-id "$VAL_SCORES_ID"
+rt experiments run --matrix nm-web-audit --checkpoint-id "$WEB_TRACES_ID"
+rt experiments run --matrix nm-screen-motion --dataset-id "$DECISION_CAMERA_ID" --checkpoint-id "$VISION_MODEL_ID"
+rt experiments run --matrix nm-screen-fields --dataset-id "$MOTION_STATES_ID" --checkpoint-ids "$F02_ACTOR_ID" "$F03_ACTOR_ID"
+```
+
+- `resources`는 종료된 작업별 원자료를 집계한다. 메모리와 디스크 단위는 바이트이며 시간은 초다. CPU는 코어 하나가 100%다. 관측하지 못한 값과 마지막 미완성 줄은 별도로 표시한다. 실행이 끝난 후 계산한 감시 기록 해시와 등록 시 저장한 결과·설정 해시를 구분한다.
+- `nm-audit-fixed`는 고정 투하 검증의 `scores`를 읽는다. 대기 학습에는 `nm-audit-wait`를 사용한다. `nm-web-audit`는 실제 브라우저 검증의 `web-traces`에서 투하 가능 시점, 추가로 흐른 틱, 그 사이의 합성과 소거를 복기한다.
+- `nm-screen-motion`은 등록한 30판의 관측에서 4장의 공개 화면으로 운동을 추정한다. 명시된 데이터와 모델의 SHA가 다르면 거부한다. `nm-screen-fields`는 같은 화면에서 회전·가속도 입력만 가렸을 때의 행동도 남긴다. 이 명령은 화면 정책에 실험용 정답 상태를 전달하지 않는다.
+- 희귀 관측을 다시 만들 때는 `nm-rare-check`, `nm-rare-web`에 일반 웹 학습 데이터의 ID를 준다. 일반 데이터와 후반부 기록의 시드가 겹치지 않아야 한다. `nm-late-smoke`, `nm-late-fit`은 대응하는 수집 결과와 기존 인식 모델을 받는다. `eligible`이 참일 때만 선택된 모델이 등록된다. 재생 입력을 바꾸면 새 실험으로 등록한다.
+
+### 시험 동결
+
+```sh
+rt experiments freeze --validation "$VAL100_ID"
+```
+
+이 명령은 적격한 시드 41의 일반 검증 100판과 체크포인트 무결성을 검사한 뒤 두 JSON 설정을 출력한다. 후보와 기준선 전부에 대해 `test_locked`와 `stress` 블록을 각각 별도의 이름으로 `measurements`에 추가하고 커밋한다. 검증과 동일한 가중치 ID와 기본 예산으로만 실행한다. 결과를 보고 같은 시험군으로 설정을 바꾸지 않는다.
+
+### 콘솔 확인
+
+운영자가 Mac의 개인 런타임으로 접속해 작업이 비어 있을 때 아래 명령으로 실제 화면을 점검할 수 있다. 로컬 SSH 로그인 모드에서만 동작한다. 일회용 로그인과 로그아웃 이외의 변경은 허용하지 않는다. 캡처는 소유자 전용 `$SUIKA_RUNTIME/console-review-*`에 저장한다. 운영 화면을 공개 폴더에 올리지 않는다.
+
+```sh
+PYTHONPATH="$PWD" .venv/bin/python tests/dashboard/local_console.py
+```
+
+별도 브라우저 픽스처의 `tests/dashboard/browser.py`는 비어 있는 상태, 정상 데이터, 오래된 데이터, API 오류를 데스크톱과 모바일의 밝은 테마와 어두운 테마에서 각각 확인한다. 운영 데이터와 픽스처 수치는 구분한다.
