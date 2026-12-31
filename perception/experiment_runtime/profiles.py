@@ -533,6 +533,10 @@ for variant in ("prior", "value", "both"):
         )
 
 
+for mode in ("describe", "search", "policy"):
+    register("compare-" + mode, "policy_eval", rss=230, seconds=90, comparison=mode)
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {
@@ -577,6 +581,8 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
     for name in ("dataset", "checkpoint"):
         if bool(getattr(form, name + "_id")) != (name in input_kinds(item)):
             raise ValueError(name + " selection")
+    if item["options"].get("comparison") and len(form.depends_on) < 2:
+        raise ValueError("choose two to eight 100-game evaluations")
     limits = item["limits"].copy()
     if form.limits:
         for k, v in form.limits.model_dump(exclude_none=True).items():

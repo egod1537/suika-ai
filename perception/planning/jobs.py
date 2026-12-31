@@ -380,6 +380,10 @@ def games(c):
 
 
 def execute(c):
+    if c.req.job_type == "policy_eval":
+        from .comparison import compare
+
+        return compare(c)
     if c.req.job_type == "policy_closed_loop_eval":
         from .closed import evaluate
 
