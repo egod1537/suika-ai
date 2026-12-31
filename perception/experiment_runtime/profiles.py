@@ -330,6 +330,26 @@ for variant in ("test", "blur", "contrast", "jpeg", "occlusion"):
     )
 
 
+register(
+    "profile-loop",
+    "profile_capture",
+    rss=230,
+    seconds=300,
+    batch=192,
+    reps=12,
+    instrument=False,
+)
+register(
+    "profile-cpu",
+    "profile_capture",
+    rss=230,
+    seconds=240,
+    batch=64,
+    reps=6,
+    instrument=True,
+)
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

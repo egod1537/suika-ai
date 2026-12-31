@@ -487,6 +487,36 @@ function Profiling({ ctx, j, events, list }: DetailProps) {
           })}
         </Table>
       </Panel>
+      {trace && (
+        <Panel
+          title="수집한 프로파일"
+          action={<span className="muted">cProfile · 상위 누적 시간</span>}
+        >
+          <Table headers={["함수", "소스", "호출", "자체 시간 (ms)", "누적 (ms)"]}>
+            {trace.functions.slice(0, 16).map((fn, i) => (
+              <tr key={i}>
+                <td>{fmt(fn.function)}</td>
+                <td>
+                  {fmt(fn.source)} · {fmt(fn.line)}
+                </td>
+                <td>{fmt(fn.calls)}</td>
+                <td>{fmt(fn.self_ms)}</td>
+                <td>{fmt(fn.inclusive_ms)}</td>
+              </tr>
+            ))}
+          </Table>
+          <Table headers={["구간", "시작 (s)", "시간 (s)", "틱/s"]}>
+            {trace.phases.map((p, i) => (
+              <tr key={i}>
+                <td>{fmt(p.phase)}</td>
+                <td>{fmt(p.at)}</td>
+                <td>{fmt(p.seconds)}</td>
+                <td>{fmt(p.ticks_s, 1)}</td>
+              </tr>
+            ))}
+          </Table>
+        </Panel>
+      )}
       <Diff left={j} list={list} />
     </>
   )

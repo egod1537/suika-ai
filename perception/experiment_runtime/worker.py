@@ -354,6 +354,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if kind == "profile_capture":
+        from .profiling import trace
+
+        return trace(c)
     if kind == "build":
         return build(c)
     if kind == "test":
