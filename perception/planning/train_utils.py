@@ -106,12 +106,12 @@ class Training:
         checkpoint.save(self.c.path / "latest.pt", state)
         if best:
             checkpoint.save(self.c.path / "best.pt", state)
-        self.c.checkpoint(
-            self.algorithm,
-            dict(
-                step=self.step, epoch=self.epoch, sha=digest(self.c.path / "latest.pt")
-            ),
+        receipt = dict(
+            step=self.step, epoch=self.epoch, sha=digest(self.c.path / "latest.pt")
         )
+        if "journal" in extra:
+            receipt["epochs_end"] = extra["journal"]["epochs.jsonl"]["end"]
+        self.c.checkpoint(self.algorithm, receipt)
 
     def resume(self):
         latest = self.c.path / "latest.pt"

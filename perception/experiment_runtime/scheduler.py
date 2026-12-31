@@ -249,6 +249,9 @@ class Scheduler:
         p = d / "epochs.jsonl"
         if not p.is_file():
             return
+        # An interrupted PPO update can leave an epoch row past the saved
+        # optimizer boundary. Wait for the checkpoint receipt before publishing.
+        boundary = read(d / "resume.json").get("data", {}).get("epochs_end")
         with p.open("rb") as f:
             # Offsets commit atomically with events. A controller restart cannot replay losses.
             row = self.db.db.execute(
@@ -257,7 +260,9 @@ class Scheduler:
             f.seek(row[0] if row else 0)
             for _ in range(30):
                 line = f.readline(1048576)
-                if not line.endswith(b"\n"):
+                if not line.endswith(b"\n") or (
+                    boundary is not None and f.tell() > boundary
+                ):
                     break
                 v = json.loads(line)
                 detail = {**v}
@@ -291,6 +296,9 @@ class Scheduler:
         reason = guard.get("reason", "interrupted")
         state = "failed"
         finish = read(d / "result.json")
+        # The last checkpoint can land after the final worker heartbeat.
+        if reason == "completed" and guard.get("exit_code") == 0:
+            self.epochs(j, d)
         checkpoint = None
         p = d / "resume.json"
         if p.is_file() and read(p).get("request") == digest(d / "request.json"):

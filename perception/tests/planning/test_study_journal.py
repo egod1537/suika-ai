@@ -71,3 +71,50 @@ def test_incomplete_lines_cannot_enter_checkpoint(tmp_path):
     assert marker[log.names[1]]["sha"] == sha256(b"incomplete\n").hexdigest()
     restarted = RolloutJournal(tmp_path, 2, marker)
     assert restarted.marker() == marker
+
+
+def test_scheduler_does_not_publish_beyond_checkpoint(tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from experiment_runtime.scheduler import Scheduler
+    from perception.data.schemas import write_json
+
+    log = RolloutJournal(tmp_path, 1)
+    epochs = tmp_path / log.names[0]
+    events = []
+
+    def receipt():
+        pos = log.marker()
+        write_json(
+            tmp_path / "resume.json",
+            dict(data=dict(epochs_end=pos[epochs.name]["end"])),
+        )
+        return pos
+
+    append(epochs, b'{"epoch":1}\n')
+    first = receipt()
+    append(epochs, b'{"epoch":2,"bad":1}\n')
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("create table streams(job,kind,position,primary key(job,kind))")
+        state = SimpleNamespace(
+            db=SimpleNamespace(
+                db=db, event=lambda j, k, fields, **kwargs: events.append(fields)
+            )
+        )
+
+        def read():
+            Scheduler.epochs(state, "j", tmp_path)
+
+        read()
+        read()
+        assert len(events) == 1 and events[0]["epoch"]["value"] == 1
+        log = RolloutJournal(tmp_path, 2, first)
+        append(epochs, b'{"epoch":2,"good":1}\n')
+        read()
+        assert len(events) == 1
+        receipt()
+        read()
+        read()
+        assert len(events) == 2 and "good" in events[1] and "bad" not in events[1]
