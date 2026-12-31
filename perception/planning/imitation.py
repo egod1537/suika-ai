@@ -211,10 +211,24 @@ def train(c):
     opts = c.options
     device = opts["device"]
     initialize(c.req.seed, device)
-    p = Profile.of(environment())
+    classic = "study" in opts
+    if classic:
+        from merge_sim import Simulator
+
+        from experiment_runtime.studies import CLASSIC
+
+        p = Profile.of(Simulator(CLASSIC), CLASSIC, classic=True)
+    else:
+        p = Profile.of(environment())
     path = c.input("dataset")
-    train = Blocks(SearchDataset(path, p, "train"))
-    validation = Blocks(SearchDataset(path, p, "validation"), cache_mib=16)
+    train = Blocks(SearchDataset(path, p, "train", classic_study=classic))
+    validation = Blocks(
+        SearchDataset(path, p, "validation", classic_study=classic), cache_mib=16
+    )
+    if classic:
+        teacher = train.ds.manifest["search"]["study"]["experiment"]
+        if teacher["id"] != opts["study"]["experiment"]["source"]:
+            raise ValueError("wrong teacher collection")
     epochs = c.req.limits.max_epochs
 
     def pulse(i):
@@ -227,12 +241,21 @@ def train(c):
         head=opts["head"],
         batch=opts["batch"],
         lr=opts["lr"],
-        value_coef=1.0,
+        value_coef=opts.get("value_coef", 1.0),
+        **(
+            dict(teacher_samples=train.count, teacher_config=teacher["id"])
+            if classic
+            else {}
+        ),
         rank_coef=opts["rank_coef"],
         grad_clip=1.0,
         epochs=epochs,
         patience=opts["patience"],
-        **normalization(train, pulse),
+        **(
+            normalization(train, pulse)
+            if opts.get("value_coef", 1.0)
+            else dict(value_mean=0.0, reward_scale=1.0, known_returns=0)
+        ),
     )
     t = Training(c, cfg, spec_for(opts["head"]), "imitation", data_hash=train.ds.hash)
     t.optimizer(epochs * math.ceil(train.count / cfg["batch"]))
@@ -298,6 +321,10 @@ def train(c):
     if not best or (not c.resume and not change > 0):
         raise FloatingPointError("no imitation update")
     sha = t.export()
+    if classic:
+        c.output("metrics", "epochs.jsonl")
+        c.output("latest", "latest.pt")
+        c.output("best", "best.pt")
     return dict(
         algorithm=t.algorithm,
         device=device,
@@ -307,6 +334,7 @@ def train(c):
         epochs=t.epoch,
         step=t.step,
         max_weight_delta=change,
+        teacher_samples=train.count,
         train_decisions=train.count,
         val_decisions=validation.count,
         examples=t.epoch * train.count,

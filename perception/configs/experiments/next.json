@@ -343,7 +343,8 @@
     "c01",
     "f02",
     "f03",
-    "noise"
+    "noise",
+    "i01"
   ],
   "measurements": {
     "b01": {
@@ -631,6 +632,54 @@
         "model.auxiliary": "H3",
         "model.observation": "noisy_oracle"
       }
+    },
+    "teacher-check": {
+      "kind": "teacher",
+      "criterion": "strategy",
+      "split": "teacher",
+      "workers": 2,
+      "n": 10,
+      "seconds": 300,
+      "tau": 0.5,
+      "changes": {
+        "env.decision_limit_eval": 6
+      }
+    },
+    "teacher": {
+      "kind": "teacher",
+      "criterion": "strategy",
+      "split": "teacher",
+      "workers": 4,
+      "n": 20,
+      "seconds": 2700,
+      "tau": 0.5,
+      "changes": {
+        "env.max_time_per_episode_s": 360
+      }
+    },
+    "bc-check": {
+      "kind": "imitation",
+      "split": "teacher",
+      "workers": 1,
+      "seconds": 300,
+      "epochs": 2,
+      "batch": 16,
+      "patience": 2,
+      "lr": 0.001,
+      "value_coef": 0,
+      "source": "teacher-check"
+    },
+    "bc": {
+      "kind": "imitation",
+      "split": "teacher",
+      "workers": 1,
+      "seconds": 1200,
+      "epochs": 16,
+      "batch": 32,
+      "patience": 4,
+      "lr": 0.001,
+      "value_coef": 0,
+      "source": "teacher"
     }
   },
   "motion": {

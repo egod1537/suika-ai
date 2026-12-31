@@ -52,6 +52,11 @@ class Training:
             lock=digest(PROJECT / "uv.lock"),
             spec=asdict(spec),
         )
+        if "teacher_samples" in cfg:
+            self.identity.update(
+                teacher_samples=cfg["teacher_samples"],
+                teacher_config=cfg["teacher_config"],
+            )
         self.model = ActorCritic(spec).to(self.device)
         self.params = sum(a.numel() for a in self.model.parameters())
         self.history = c.path / "epochs.jsonl"

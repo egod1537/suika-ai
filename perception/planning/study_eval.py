@@ -50,7 +50,15 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
     # Spawned search workers create no model and own exactly one environment.
     from merge_sim import Simulator
 
-    study, idx, model, deadline = args
+    study, idx, model, deadline, *dest = args
+    experiment = study["experiment"]
+    teaching = experiment["kind"] == "teacher"
+    if (
+        len(dest) != int(teaching)
+        or teaching
+        and (experiment["split"] != "teacher" or actor is not None)
+    ):
+        raise ValueError("teacher path must be scoped to its own generation")
     config = study["env"]
     split = study["experiment"]["split"]
     env = Simulator(CLASSIC)
@@ -65,6 +73,10 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
         from .study_search import Planner
 
         searcher = Planner(study, idx)
+    if teaching:
+        from .teacher_data import Episode, training_observation
+
+        recorder = Episode(p, experiment)
     row = dict(
         episode=idx,
         split=split,
@@ -139,6 +151,8 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
             reason = "error"
             break
         curr = int(ob["global"][: p.S].argmax())
+        if teaching:
+            public = training_observation(ob)
         if action < p.actions:
             successive = 0
             hold = (
@@ -168,6 +182,16 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
         ledger.step(info, i + 1)
         row["max_tier"] = max(row["max_tier"], curr, ledger.highest)
         row["watermelon"] |= row["max_tier"] == p.K - 1
+        if teaching:
+            recorder.append(
+                public,
+                searcher.root_targets,
+                action,
+                row["score"],
+                int(reward),
+                term,
+                trunc,
+            )
         row["actions"].append(action)
         row["durations"].append(info["physics_ticks"])
         row.update(
@@ -196,6 +220,26 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
             reason = "tick_limit"
         elif row["decisions"] >= config["decision_limit_eval"]:
             reason = "decision_limit"
+    if teaching and reason in (
+        "gameover",
+        "drop_limit",
+        "decision_limit",
+        "tick_limit",
+    ):
+        cut = reason != "gameover"
+        recorder.rows[-1]["truncated"] = cut
+        row["shard"] = recorder.seal(
+            dest[0],
+            dict(
+                error=False,
+                terminal=not cut,
+                truncated=cut,
+                reason=reason,
+                score=row["score"],
+                seed=game_seed,
+                episode=idx,
+            ),
+        )
     if noise is not None:
         row["sensor"] = noise.counts.copy()
     if searcher:
@@ -243,7 +287,12 @@ def evaluate(c, study, model, n, actor=None, noise=None):
             latest_score=rows[-1]["score"] if rows else None,
         )
 
-    tasks = [(study, i, model, deadline) for i in range(n)]
+    teaching = study["experiment"]["kind"] == "teacher"
+    if teaching:
+        (c.path / "shards").mkdir(mode=0o700)
+    tasks = [
+        (study, i, model, deadline, *((c.path,) if teaching else ())) for i in range(n)
+    ]
 
     def save(row):
         rows.append(row)
@@ -267,6 +316,20 @@ def evaluate(c, study, model, n, actor=None, noise=None):
         raise ValueError("partial batch")
     c.output("scores", "scores.json")
     summary = summarize(rows, time.monotonic() - start, study["experiment"]["split"])
+    if teaching:
+        from merge_sim import Simulator
+
+        from .teacher_data import seal
+
+        if any("shard" not in r for r in rows):
+            raise ValueError("incomplete teacher coverage")
+        summary.update(
+            seal(
+                c,
+                check_env(Simulator(CLASSIC), study["env"]),
+                sorted(rows, key=lambda r: r["episode"]),
+            )
+        )
     if noise is not None:
         summary["sensor"] = {k: sum(r["sensor"][k] for r in rows) for k in noise.counts}
         summary["unsupported_noise_types"] = noise.unseen
@@ -369,7 +432,7 @@ def speed(c, actor):
 def measure(c):
     study = c.options["study"]
     kind = study["experiment"]["kind"]
-    if kind == "search":
+    if kind in ("search", "teacher"):
         return evaluate(c, study, c.req.config_id, c.req.limits.max_episodes)
     import torch
 

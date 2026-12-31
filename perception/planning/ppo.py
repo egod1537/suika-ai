@@ -10,7 +10,7 @@ from perception.data.schemas import digest
 
 from .evaluation import actor_copy, actor_scores
 from .learning import loss
-from .policy import ActorCritic, PolicySpec, tensor_inputs
+from .policy import ActorCritic, spec_from_dict, tensor_inputs
 from .rollout import Worlds, collect, spec_for
 from .state import seed_for
 from .train_utils import Training, initialize
@@ -182,8 +182,24 @@ def train(c):
     )
     if teacher:
         raw = torch.load(c.input("checkpoint"), map_location="cpu", weights_only=True)
-        if raw["format"] != "policy-value-v1" or PolicySpec(**raw["spec"]) != spec:
+        if raw["format"] != "policy-value-v1" or spec_from_dict(raw["spec"]) != spec:
             raise ValueError("teacher identity")
+        if (
+            study
+            and study["model"]["imitation"]
+            and (
+                raw["identity"]["algorithm"] != "imitation"
+                or raw["identity"]["seed"] != c.req.seed
+            )
+        ):
+            raise ValueError("require the matched supervised initialization")
+        if study and study["model"]["imitation"]:
+            source = raw["identity"]
+            if not source.get("teacher_samples") or (
+                source.get("teacher_config") != "teacher"
+                and study["experiment"]["stage"] != "smoke"
+            ):
+                raise ValueError("incomplete teacher collection")
         t.model.load_state_dict(raw["model"])
         # A teacher's standardized value is in other units. Keep its actor and
         # shared encoder. Initialize the critic and optimizer afresh.
@@ -443,6 +459,7 @@ def train(c):
         ),
         max_weight_delta=delta,
         teacher=teacher,
+        teacher_samples=raw["identity"].get("teacher_samples") if teacher else None,
         optimizer_reset=not bool(c.resume),
         resumed=bool(c.resume),
         critic_reset=bool(teacher and not perturb and not c.resume),

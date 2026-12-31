@@ -1136,7 +1136,7 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
         raise ValueError("choose five matching web batches")
     study = item["options"].get("study")
     if study:
-        if study["experiment"]["kind"] == "ppo":
+        if study["experiment"]["kind"] in ("ppo", "imitation"):
             if form.seed is not None and form.seed not in study["seeds"]["train"]:
                 raise ValueError("unregistered training seed")
         elif form.seed not in (None, item["seed"]):

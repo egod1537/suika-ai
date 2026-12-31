@@ -130,7 +130,33 @@ def resolve(m, name, stage):
             or exp["method"] not in ("cnn", "track", "direct")
         ):
             raise ValueError("invalid motion experiment")
+    if exp["kind"] in ("teacher", "imitation"):
+        if (
+            exp["split"] != "teacher"
+            or not 1 <= exp["workers"] <= 4
+            or env["hold_mode"] != "fixed_drop"
+        ):
+            raise ValueError("exclusive teacher split required")
+        if exp["kind"] == "teacher" and (
+            not 10 <= exp["n"] <= 50
+            or exp["n"] % 10
+            or not 0.1 <= exp["tau"] <= 1
+            or exp["criterion"] not in ("score", "strategy")
+        ):
+            raise ValueError("invalid teacher settings")
+        if exp["kind"] == "imitation" and (
+            not 1 <= exp["epochs"] <= 32
+            or not 1 <= exp["batch"] <= 64
+            or not 0 <= exp["value_coef"] <= 1
+            or not 0 < exp["lr"] <= 0.01
+        ):
+            raise ValueError("invalid imitation settings")
     if exp["kind"] == "ppo":
+        if data["model"]["imitation"] and (
+            data["model"]["observation"] != "oracle"
+            or data["model"]["curriculum"] != "C0"
+        ):
+            raise ValueError("one pretraining hypothesis per arm")
         batch = ppo["envs"] * ppo["horizon"]
         if exp["budget"] % batch or batch % ppo["minibatch"]:
             raise ValueError("budget must contain complete rollouts and minibatches")
@@ -154,6 +180,49 @@ def register_studies(register):
         study = resolve(m, name, "benchmark")
         e = study["experiment"]
         kind = e["kind"]
+        if kind == "teacher":
+            register(
+                "nm-" + name,
+                "mcts_benchmark",
+                profile=m["profile"],
+                workers=e["workers"],
+                threads=1,
+                rss=1500,
+                disk=160,
+                seconds=e["seconds"],
+                episodes=e["n"],
+                seed=m["seeds"]["teacher"],
+                variant=e["criterion"],
+                study=study,
+            )
+            continue
+        if kind == "imitation":
+            gpu = study["resources"]["device"] == "mps"
+            register(
+                "nm-" + name,
+                "imitation_train",
+                profile=m["profile"],
+                workers=1,
+                threads=1,
+                rss=1650,
+                disk=80,
+                gpu=gpu,
+                driver=1900 if gpu else 0,
+                seconds=e["seconds"],
+                epochs=e["epochs"],
+                seed=m["seeds"]["train"][0],
+                requires="search-data",
+                resumable=True,
+                study=study,
+                device=study["resources"]["device"],
+                head=study["model"]["head"],
+                patience=e["patience"],
+                batch=e["batch"],
+                lr=e["lr"],
+                rank_coef=0.0,
+                value_coef=e["value_coef"],
+            )
+            continue
         if kind == "capture":
             size = e["n"] * e["per"]
             register(
@@ -244,7 +313,9 @@ def register_studies(register):
                 steps=e["rollouts"],
                 seed=m["seeds"]["train"][0],
                 resumable=True,
-                requires="noise-both"
+                requires="search-model"
+                if model["imitation"]
+                else "noise-both"
                 if measured
                 else ("training-games" if model["curriculum"] == "C1" else None),
                 study=study,

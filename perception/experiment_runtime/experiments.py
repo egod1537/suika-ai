@@ -24,7 +24,7 @@ def preview(opts, sha):
         required = input_kinds(recipe)
         seeds = (
             (opts.train_seeds or [recipe["seed"]])
-            if spec["kind"] == "ppo"
+            if spec["kind"] in ("ppo", "imitation")
             else [recipe["seed"]]
         )
         for seed in seeds:

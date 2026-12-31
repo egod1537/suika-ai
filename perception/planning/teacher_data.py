@@ -21,6 +21,16 @@ from .state import CONFIG, FEATURES, SCHEMA, validate_observation
 FORMAT = "search-distributions-v1"
 
 
+def training_observation(ob):
+    """Erase timers and pointer at the source, before any teacher record is saved."""
+    row = {k: np.array(ob[k], copy=True) for k in FEATURES}
+    row["danger_timer"][...] = 0
+    row["global"][[-3, -1]] = 0
+    if not row["action_mask"].all() or not row["global"][-2]:
+        raise ValueError("hidden teacher constraints")
+    return row
+
+
 def partition(i):
     return "train" if i % 10 < 8 else "validation" if i % 10 == 8 else "test"
 
@@ -312,18 +322,34 @@ def seal(c, p, ordered):
 
 
 class SearchDataset:
-    def __init__(self, path, p, split):
+    def __init__(self, path, p, split, *, classic_study=False):
         if split not in ("train", "validation", "test"):
             raise ValueError("unknown partition")
         self.p = p
         self.root = path.parent
         self.hash = digest(path)
         m = self.manifest = json.loads(path.read_bytes())
+        self.classic_study = classic_study
+        config = CONFIG
+        if classic_study:
+            from experiment_runtime.studies import CLASSIC
+
+            from .state import seed_for
+
+            config = CLASSIC
+            study = m["search"]["study"]
+            if (
+                m["profile"] != "classic512"
+                or study["experiment"]["kind"] != "teacher"
+                or study["experiment"]["split"] != "teacher"
+                or m["base_seed"] != study["seeds"]["teacher"]
+            ):
+                raise ValueError("not an independent Classic teacher")
         if (
             m["format"] != FORMAT
             or m["schema"] != SCHEMA
             or m["config_hash"] != p.config_hash
-            or p.config_hash != digest(CONFIG)
+            or p.config_hash != digest(config)
             or m["fields"] != list(FEATURES)
         ):
             raise ValueError("incompatible teacher manifest")
@@ -332,6 +358,11 @@ class SearchDataset:
         for a in m["shards"]:
             if (
                 partition(a["episode"]) != a["split"]
+                or (
+                    classic_study
+                    and a["seed"]
+                    != seed_for("nm-game", "teacher", m["base_seed"], a["episode"])
+                )
                 or a["episode"] in ids
                 or a["seed"] in seeds
                 or a["offset"] != offsets[a["split"]]
@@ -356,6 +387,13 @@ class SearchDataset:
         with np.load(p, allow_pickle=False) as f:
             data = {k: f[k] for k in f.files}
         validate(data, self.p)
+        if self.classic_study and (
+            data["danger_timer"].any()
+            or data["global"][:, [-3, -1]].any()
+            or not data["action_mask"].all()
+            or not data["global"][:, -2].all()
+        ):
+            raise ValueError("unexpected teacher inputs")
         if (
             len(data["step"]) != item["length"]
             or bool(data["terminal"][-1]) != item["terminal"]

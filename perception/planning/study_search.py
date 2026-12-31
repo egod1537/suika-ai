@@ -117,4 +117,9 @@ class Planner:
         if result["completed"] != self.opt.simulations:
             return None
         self.depth += result["depth"]
+        if study["experiment"]["kind"] == "teacher":
+            self.root_targets = {
+                k: result[k]
+                for k in ("visits", "completed", "total", "square", "prior")
+            }
         return choose(result)
