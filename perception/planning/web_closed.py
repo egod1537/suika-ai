@@ -55,6 +55,20 @@ FOLLOW = """async () => {
 }"""
 
 
+def copy_pixels(destination, source):
+    """Transfer the full viewport from a strided RGBA readback into shared RGB."""
+    if (
+        source.shape != destination.shape
+        or source.shape[-1] != 3
+        or source.dtype != np.uint8
+        or destination.dtype != np.uint8
+    ):
+        raise ValueError("unexpected RGB transport")
+    # NumPy's generic three-byte assignment can enter its slow innermost loop.
+    for i in range(3):
+        destination[:, :, i] = source[:, :, i]
+
+
 def window(client, view, t, *, advance):
     values = []
     started = time.perf_counter()
@@ -63,8 +77,11 @@ def window(client, view, t, *, advance):
             view.present(2)
         before = time.perf_counter()
         target = client.pixels[i]
-        target[:] = view.public_rgb()
-        values.append(((t + 2 * i) / 50, target))
+        copy_pixels(target, view.public_rgb())
+        # The initial board is paused. Its four real captures can share one
+        # physics tick, so use elapsed wall time for that short static window.
+        timestamp = (t + 2 * i) / 50 if advance else t / 50 + (before - started)
+        values.append((timestamp, target))
     return values, before, started
 
 
@@ -73,6 +90,8 @@ def predict(client, frames, before, started):
     total = 1000 * (time.perf_counter() - before)
     metrics = data["timing"]
     metrics["window_ms"] = 1000 * (time.perf_counter() - started)
+    metrics["capture_span_ms"] = 1000 * (before - started)
+    metrics["observation_span_ms"] = 1000 * (frames[-1][0] - frames[0][0])
     metrics["readback_ms"] = max(0, total - metrics["end_to_end_ms"])
     metrics["end_to_end_ms"] = total
     return data
@@ -140,6 +159,11 @@ def play(c, client, view, idx, n, suite, prior_errors=0):
         actions=[],
         commands=[],
         verified_ui=0,
+        verified_score=0,
+        score_read=0,
+        early_rejections=0,
+        initial_clock="paused_screen_wall_seconds",
+        playing_clock="presented_ticks_at_50_hz",
     )
     elapsed = 0
     t = 0
@@ -161,6 +185,13 @@ def play(c, client, view, idx, n, suite, prior_errors=0):
             # A guide can disappear during the hold. Wait for pixels of the
             # next preview or the result dialog before scoring this frame.
             if a["rejection_reason"] == "not_ready" and attempt < 2:
+                # Keep all attempts in the timing and abstention denominators.
+                row["early_rejections"] += 1
+                row["inputs"] += 1
+                row["no_action"] += 1
+                row["rejections"].append("not_ready")
+                row["stages"].append(timing)
+                row["latency"].append(timing["end_to_end_ms"])
                 t += view.page.evaluate(FOLLOW)
                 continue
             # Scoring starts after the evaluation of the four public frames.
@@ -232,6 +263,8 @@ def play(c, client, view, idx, n, suite, prior_errors=0):
             row.update(error=True, illegal=1, reason="unconfirmed_drop")
             break
         predicted = result["predicted_ui"]
+        row["score_read"] += int(predicted.get("score") is not None)
+        row["verified_score"] += int(predicted.get("score") == state["score"])
         row["verified_ui"] += int(
             predicted["current_type"] == state["current_token"]
             and predicted["next_type"] == state["next_token"]
@@ -367,6 +400,17 @@ def publish(c, rows, gt, bundle, device, suite, warm, isolation):
         decision_ui_accuracy=sum(r["verified_ui"] for r in rows)
         / max(1, sum(r["length"] for r in rows)),
     )
+    if all("verified_score" in r for r in rows):
+        drops = sum(r["length"] for r in rows)
+        stats.update(
+            score_read_rate=sum(r["score_read"] for r in rows) / drops
+            if drops
+            else None,
+            score_accuracy=sum(r["verified_score"] for r in rows) / drops
+            if drops
+            else None,
+            early_rejections=sum(r["early_rejections"] for r in rows),
+        )
     info.update(warmup_ms=warm, summary=stats, isolation=isolation)
     write_json(c.path / "evaluation.json", info)
     c.output("evaluation", "evaluation.json", True)
