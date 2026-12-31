@@ -9,6 +9,7 @@ import torch
 from torch import nn
 
 SCHEMA = "public-drop-bins-v1"
+WEB_VERSION = "classic-public-512-v1"
 
 
 @dataclass(frozen=True)
@@ -28,16 +29,35 @@ class PolicySpec:
     hidden: int = 128
     head: str = "flat"
     version: str = SCHEMA
+    x_bounds: tuple = ()
+    hold_ticks: int = 0
 
     def __post_init__(self):
         object.__setattr__(self, "radii", tuple(self.radii))
-        if (
+        object.__setattr__(self, "x_bounds", tuple(self.x_bounds))
+        if self.version == WEB_VERSION:
+            if (
+                self.actions != 512
+                or len(self.x_bounds) != 2
+                or not 0 <= self.x_bounds[0] < self.x_bounds[1] <= self.width
+                or type(self.hold_ticks) is not int
+                or not 0 <= self.hold_ticks <= self.hz
+                or self.head != "surface"
+            ):
+                raise ValueError("invalid web action contract")
+        elif (
             self.version != SCHEMA
-            or len(self.radii) != self.types
-            or not 2 <= self.actions <= 256
+            or self.x_bounds
+            or self.hold_ticks
+            or self.head == "surface"
+        ):
+            raise ValueError("unexpected action contract")
+        if (
+            len(self.radii) != self.types
+            or not 2 <= self.actions <= 512
             or not 0 < self.spawnable <= self.types
             or not 1 <= self.cap <= 512
-            or self.head not in ("flat", "query")
+            or self.head not in ("flat", "query", "surface")
             or self.hidden not in (64, 128, 192)
             or not all(
                 np.isfinite(x) and x > 0
@@ -65,6 +85,9 @@ class PolicySpec:
     def x(self, kind, action):
         if kind not in range(self.spawnable) or action not in range(self.actions):
             raise ValueError("out of range")
+        if self.x_bounds:
+            lo, hi = self.x_bounds
+            return lo + (hi - lo) * (action / (self.actions - 1))
         low = self.radii[kind] + self.epsilon
         return low + (self.width - 2 * low) * (action / (self.actions - 1))
 
@@ -172,9 +195,16 @@ class Actor(nn.Module):
                 ),
             )
             self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
-            self.actor = nn.Sequential(
-                nn.Linear(h + 10, 64), nn.GELU(), nn.Linear(64, 1)
-            )
+            if spec.head == "surface":
+                self.context = nn.Linear(h, 32)
+                self.spatial = nn.Linear(17, 32)
+                self.actor = nn.Sequential(
+                    nn.SiLU(), nn.Linear(32, 24), nn.SiLU(), nn.Linear(24, 1)
+                )
+            else:
+                self.actor = nn.Sequential(
+                    nn.Linear(h + 10, 64), nn.GELU(), nn.Linear(64, 1)
+                )
         last = self.actor if spec.head == "flat" else self.actor[-1]
         nn.init.normal_(last.weight, std=0.01)
         nn.init.zeros_(last.bias)
@@ -191,6 +221,11 @@ class Actor(nn.Module):
         peak = emb.masked_fill(~m.unsqueeze(-1), -1.0e6).amax(1)
         peak = torch.where(count > 0, peak, 0.0)
         gv = b["global_valid"]
+        if self.spec.version == WEB_VERSION:
+            # Training uses the previous drop coordinate. The browser recentres
+            # the pointer between drops. Neither should inform the web actor.
+            gv = gv.clone()
+            gv[:, -3] = False
         g = torch.where(gv, b["globals"], 0.0)
         dv = b["danger_valid"]
         d = torch.where(dv, b["danger"], 0.0)
@@ -199,9 +234,66 @@ class Actor(nn.Module):
         )
         return self.fuse(torch.cat((total / 8.0, avg, peak, glob), -1))
 
+    def surface(self, b, h):
+        # Evaluate all 512 coordinates simultaneously with shared weights. The
+        # action queries describe the visible silhouette, never a simulated step.
+        s = self.spec.spawnable
+        g = torch.where(b["global_valid"], b["globals"], 0.0)
+        curr = g[:, :s]
+        x = torch.where(b["feature_valid"], b["objects"], 0.0)
+        ok = b["object_mask"] & b["feature_valid"][:, :, :2].all(-1)
+        pos = self.points[0][None, :].expand(x.shape[0], -1)
+        radius = x[:, :, 4:] @ self.radii
+        valid = ok[:, None, :] & (radius[:, None, :] > 0)
+        size = (curr @ self.radii[:s])[:, None]
+        scale = (size[:, :, None] + radius[:, None, :]).clamp_min(1e-4)
+        dx = (pos[:, :, None] - x[:, None, :, 0]) / scale
+        gap = dx.abs()
+        active = valid & (gap < 1.0)
+        same = (x[:, :, 4 : 4 + s] * curr[:, None, :]).sum(-1)[:, None, :]
+        nxt = (x[:, :, 4 : 4 + s] * g[:, None, s : 2 * s]).sum(-1)[:, None, :]
+        aspect = self.spec.width / self.spec.height
+        contour = (
+            x[:, None, :, 1]
+            + (1.0 - dx.square()).clamp_min(0.0).sqrt() * scale * aspect
+        )
+        contour = torch.where(active, contour, 0.0)
+        peak = contour.amax(-1)
+        exposed = (active & (contour >= peak[:, :, None] - 1e-5)).float()
+        near = torch.where(valid, (1.0 - gap).clamp_min(0.0), 0.0)
+        matches = (exposed * same).amax(-1)
+        target = (contour * same).amax(-1)
+        others = (contour * (1.0 - same)).amax(-1)
+        margin = torch.minimum(pos, 1.0 - pos) - size
+        query = torch.stack(
+            (
+                pos,
+                1.0 - pos,
+                margin,
+                margin.abs().clamp_max(0.12) * 8.0,
+                size.expand_as(pos),
+                peak,
+                peak.square(),
+                target,
+                (target - others).clamp(-0.3, 0.3) * 3.0,
+                matches,
+                (exposed * nxt).amax(-1),
+                (near * same).amax(-1),
+                (near * nxt).amax(-1),
+                (near * exposed).amax(-1),
+                (radius[:, None, :] * exposed).amax(-1) * 4.0,
+                (near * same * exposed).amax(-1),
+                (contour * nxt).amax(-1),
+            ),
+            dim=-1,
+        )
+        return self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(-1)
+
     def logits(self, b, h):
         if self.spec.head == "flat":
             return self.actor(h)
+        if self.spec.head == "surface":
+            return self.surface(b, h)
         s = self.spec.spawnable
         g = torch.where(b["global_valid"], b["globals"], 0.0)
         curr = g[:, :s]

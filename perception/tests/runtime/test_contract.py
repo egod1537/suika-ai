@@ -196,3 +196,10 @@ def test_overlap_is_restricted_to_the_fixed_work_pair():
         admission(make("native-check"), host, [make("web-camera-check")])
         == "slots_busy"
     )
+    cnn = make("web-cnn-train", True)
+    policy = make("web-ppo-cpu-pilot")
+    assert admission(cnn, host, [policy]) is None
+    assert admission(policy, host, [cnn]) is None
+    assert admission(cnn, host, [make("web-ppo-mps-pilot")]) == "slots_busy"
+    assert admission(cnn, host, [large]) == "slots_busy"
+    assert admission(policy, host, [vector]) == "slots_busy"

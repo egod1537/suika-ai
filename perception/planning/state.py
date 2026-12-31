@@ -59,7 +59,7 @@ class Profile:
         return len(self.radii)
 
     @staticmethod
-    def of(env, path=CONFIG):
+    def of(env, path=CONFIG, *, classic=False):
         d = json.loads(Path(path).read_bytes())
         s = env.schema()
         p = Profile(
@@ -87,12 +87,12 @@ class Profile:
         if (
             s != expected
             or env.physics_hz != p.hz
-            or env.is_classic
+            or env.is_classic != classic
             or d.get("public_opening_tokens")
             or d.get("public_opening_sequence")
         ):
             raise ValueError(
-                "independent public profile with stochastic previews required"
+                "matching public profile with stochastic previews required"
             )
         if min(p.spawn) < 0 or abs(sum(p.spawn) - 1) > 1e-6:
             raise ValueError("spawn probabilities")

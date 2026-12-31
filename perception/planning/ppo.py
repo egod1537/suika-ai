@@ -10,7 +10,7 @@ from perception.data.schemas import digest
 
 from .evaluation import actor_copy, actor_scores
 from .learning import loss
-from .policy import ActorCritic, tensor_inputs
+from .policy import ActorCritic, PolicySpec, tensor_inputs
 from .rollout import Worlds, collect, spec_for
 from .state import seed_for
 from .train_utils import Training, initialize
@@ -96,7 +96,7 @@ def train(c):
         gamma=opts.get("gamma", 0.995),
         gae_lambda=0.95,
         clip=0.2,
-        reward_scale=32.0,
+        reward_scale=opts.get("reward_scale", 32.0),
         value_coef=0.5,
         entropy_coef=opts.get("entropy", 0.01),
         lr=opts.get("lr", 0.0003),
@@ -130,7 +130,7 @@ def train(c):
     )
     if teacher:
         raw = torch.load(c.input("checkpoint"), map_location="cpu", weights_only=True)
-        if raw["format"] != "policy-value-v1" or raw["spec"] != t.identity["spec"]:
+        if raw["format"] != "policy-value-v1" or PolicySpec(**raw["spec"]) != spec:
             raise ValueError("teacher identity")
         t.model.load_state_dict(raw["model"])
         # A teacher's standardized value is in other units. Keep its actor and
@@ -148,7 +148,11 @@ def train(c):
     old = ActorCritic(spec)
     t.resume()
     worlds = Worlds(
-        cfg["envs"], c.req.resources.cpu_workers, c.req.seed, t.extra.get("worlds")
+        cfg["envs"],
+        c.req.resources.cpu_workers,
+        c.req.seed,
+        t.extra.get("worlds"),
+        spec=spec,
     )
     counters = t.extra.get(
         "counters",
@@ -226,7 +230,10 @@ def train(c):
                 t.beat("validation", counters["decisions"], target)
 
             _, result = actor_scores(
-                actor_copy(t.model), opts.get("val_games", 8), pulse=pulse_eval
+                actor_copy(t.model),
+                opts.get("val_games", 8),
+                pulse=pulse_eval,
+                suite="classic-train-monitor" if spec.x_bounds else "validation",
             )
             val_score = result.get("score_mean")
             if (
@@ -295,5 +302,6 @@ def train(c):
         critic_reset=bool(teacher and not perturb),
         noise_profile=cfg.get("noise_profile"),
         unsupported_noise_types=perturb.unseen if perturb else [],
+        action_bins=spec.actions,
         search_calls=0,
     )

@@ -718,6 +718,96 @@ for size, per in ((100, 10), (1000, 50), (10000, 100)):
     )
 
 
+for stage, steps, wall in (
+    ("batch", 1, 180),
+    ("100", 100, 600),
+    ("pilot", 640, 600),
+    ("train", None, 3600),
+    ("256", None, 3600),
+):
+    large = stage == "256"
+    register(
+        "web-cnn-" + stage,
+        "perception_train",
+        profile="classic512",
+        workers=1,
+        threads=3,
+        rss=2220 if large else 1290,
+        driver=2700 if large else 1300,
+        gpu=True,
+        seconds=wall,
+        disk=3250,
+        epochs=20,
+        steps=steps,
+        seed=41,
+        size=[256, 384] if large else [128, 192],
+        batch=2 if large else 4,
+        device="mps",
+        stage="batch" if stage == "batch" else "train",
+        requires="vision-data",
+        resumable=stage != "batch",
+        web_view=True,
+        partner="web-ppo" if stage in ("train", "pilot") else None,
+    )
+
+
+for device in ("cpu", "mps"):
+    for stage, steps, wall, envs, span in (
+        ("batch", 1, 180, 8, 16),
+        ("100", 5, 600, 8, 80),
+        ("pilot", 98, 600, 16, 64),
+        ("long", 489, 3600, 16, 128),
+    ):
+        register(
+            f"web-ppo-{device}-{stage}",
+            "rl_train",
+            profile="classic512",
+            gpu=device == "mps",
+            workers=4,
+            threads=1,
+            driver=1300,
+            rss=1040,
+            disk=210,
+            seconds=wall,
+            steps=steps,
+            seed=41,
+            device=device,
+            head="surface",
+            resumable=True,
+            stage=stage,
+            envs=envs,
+            horizon=span,
+            updates=1 if stage == "batch" else 4,
+            minibatch=128,
+            reward_scale=48.0,
+            val_games=3 if stage in ("batch", "100") else 10,
+            partner="web-ppo"
+            if device == "cpu" and stage in ("pilot", "long")
+            else None,
+        )
+
+for stage, suite, n in (
+    ("smoke", "web-validation", 20),
+    ("validation", "web-validation", 100),
+    ("promotion", "web-promotion", 100),
+):
+    for policy in ("random", "actor"):
+        register(
+            f"web-{policy}-{stage}",
+            "rl_eval",
+            profile="classic512",
+            rss=710,
+            seconds=1200,
+            episodes=n,
+            seed=28131,
+            requires=None if policy == "random" else "actor-model",
+            suite=suite,
+            observable=True,
+            uniform=policy == "random",
+            resumable=True,
+        )
+
+
 def recipes():
     return list(RECIPES.values())
 

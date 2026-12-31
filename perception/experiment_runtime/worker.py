@@ -316,6 +316,10 @@ def train(c):
     from perception.training.train import train as fit
 
     config = yaml.safe_load((PROJECT / "configs/train_mps_small.yaml").read_bytes())
+    if (read(c.input("dataset")).get("source") == "web") != bool(
+        c.options.get("web_view")
+    ):
+        raise ValueError("dataset requires its matching display recipe")
     config.update(
         dataset=str(c.input("dataset").parent),
         cache=str(ROOT / "cache"),

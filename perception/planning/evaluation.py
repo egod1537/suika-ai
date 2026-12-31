@@ -9,8 +9,8 @@ from perception.data.schemas import write_json
 
 from .metrics import summary
 from .policy import Actor, distribution, load_actor, pack, tensor_inputs
-from .rollout import spec_for
-from .state import InvalidPhysics, Profile, environment, seed_for, step
+from .rollout import environment_for, spec_for
+from .state import InvalidPhysics, seed_for, step
 
 
 @torch.inference_mode()
@@ -29,8 +29,7 @@ def actor_scores(
     noise=None,
 ):
     start = time.perf_counter()
-    env = environment()
-    profile = Profile.of(env)
+    env, profile = environment_for(actor.spec.head)
     if actor.spec != spec_for(actor.spec.head):
         raise ValueError("model and profile mismatch")
     actor.eval()
@@ -78,7 +77,14 @@ def actor_scores(
                 row.update(illegal=1, error=True, reason="illegal_proposal")
                 break
             try:
-                ob, r, term, trunc, info = step(env, action)
+                if actor.spec.x_bounds:
+                    ob, r, term, trunc, info = env.step_classic(
+                        action, actor.spec.hold_ticks
+                    )
+                    if info["error"]:
+                        raise InvalidPhysics(str(info["termination_reason"]))
+                else:
+                    ob, r, term, trunc, info = step(env, action)
             except InvalidPhysics as e:
                 row.update(error=True, reason=str(e))
                 break
@@ -122,15 +128,31 @@ def actor_copy(model):
     return actor.eval()
 
 
+class UniformPolicy(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.spec = spec_for("surface")
+
+    def forward(self, b):
+        return torch.zeros_like(b["action_mask"], dtype=torch.float32)
+
+
 def evaluate(c):
     from experiment_runtime.worker import read
 
     from .train_utils import initialize
 
     initialize(c.req.seed, "cpu")
-    path = c.input("checkpoint")
-    meta = read(c.path / "inputs.json")["checkpoint"]
-    actor = load_actor(path, meta["hash"])
+    uniform = c.options.get("uniform", False)
+    if uniform:
+        actor = UniformPolicy()
+        meta = {"hash": None}
+    else:
+        path = c.input("checkpoint")
+        meta = read(c.path / "inputs.json")["checkpoint"]
+        actor = load_actor(path, meta["hash"])
+    if bool(actor.spec.x_bounds) != (c.req.profile_id == "classic512"):
+        raise ValueError("actor does not match evaluation suite")
     n = c.req.limits.max_episodes
     d = c.path / "scores"
     d.mkdir(exist_ok=True)
@@ -161,7 +183,7 @@ def evaluate(c):
         pulse=pulse,
         existing=existing,
         save=save,
-        stochastic=c.options.get("stochastic", False),
+        stochastic=uniform or c.options.get("stochastic", False),
     )
     for row in rows:
         row.pop("latency")
@@ -169,7 +191,9 @@ def evaluate(c):
     c.output("scores", "scores.json", True)
     return result | dict(
         noise_profile=c.req.dataset_id,
+        agent="random" if uniform else "actor",
         unsupported_noise_types=noise.unseen if noise else [],
         actor_sha256=meta["hash"],
+        action_bins=actor.spec.actions,
         parameters=sum(a.numel() for a in actor.parameters()),
     )

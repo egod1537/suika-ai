@@ -9,16 +9,41 @@ import numpy as np
 import torch
 
 from .learning import gae, normalize
-from .policy import PolicySpec, distribution, pack, tensor_inputs
+from .policy import WEB_VERSION, PolicySpec, distribution, pack, tensor_inputs
 from .state import CONFIG, Profile, environment, seed_for
 
 
-def spec_for(head="flat"):
+def environment_for(head):
+    if head == "surface":
+        from merge_sim import Simulator
+
+        from perception.adapters.web import CLASSIC
+
+        env = Simulator(CLASSIC)
+        return env, Profile.of(env, CLASSIC, classic=True)
     env = environment()
-    p = Profile.of(env)
-    d = json.loads(CONFIG.read_bytes())
+    return env, Profile.of(env)
+
+
+def spec_for(head="flat"):
+    env, p = environment_for(head)
+    kw = {}
+    if head == "surface":
+        from perception.data.provider_web import CLASSIC, HOLD, web_profile
+
+        api = web_profile()
+        kw = dict(
+            version=WEB_VERSION,
+            hold_ticks=HOLD,
+            x_bounds=(env.action_position(0), env.action_position(p.actions - 1)),
+        )
+        identity = api.profile_id
+        d = json.loads(CLASSIC.read_bytes())
+    else:
+        identity = "instrument-1-" + env.config_hash
+        d = json.loads(CONFIG.read_bytes())
     spec = PolicySpec(
-        "instrument-1-" + env.config_hash,
+        identity,
         p.config_hash,
         p.actions,
         p.K,
@@ -31,8 +56,9 @@ def spec_for(head="flat"):
         d["drop_epsilon"],
         p.hz,
         head=head,
+        **kw,
     )
-    for i in range(64):
+    for i in range(5 if kw else 64):
         o, _ = env.reset(i)
         kind = int(o["global"][: p.S].argmax())
         for a in range(p.actions):
@@ -44,11 +70,18 @@ def spec_for(head="flat"):
 class Worlds:
     """C++ BatchSimulator with exact public-history replay at optimizer boundaries."""
 
-    def __init__(self, count, workers, seed, previous=None):
+    def __init__(self, count, workers, seed, previous=None, *, spec=None):
         from merge_sim import BatchSimulator
 
         self.count = count
-        self.env = BatchSimulator(count, str(CONFIG), workers=workers, auto_reset=True)
+        self.spec = spec
+        self.web = bool(spec and spec.version == WEB_VERSION)
+        config = CONFIG
+        if self.web:
+            from perception.adapters.web import CLASSIC
+
+            config = CLASSIC
+        self.env = BatchSimulator(count, str(config), workers=workers, auto_reset=True)
         self.seeds = [seed_for("ppo-environment", seed, i) for i in range(count)]
         self.history = [[] for _ in range(count)]
         self.scores = [0] * count
@@ -56,6 +89,11 @@ class Worlds:
         self.obs, _ = self.env.reset(self.seeds)
         if previous:
             self.restore(previous)
+
+    def step(self, actions):
+        if self.web:
+            return self.env.step_classic(actions, self.spec.hold_ticks)
+        return self.env.step(actions)
 
     def state(self):
         return dict(
@@ -83,7 +121,7 @@ class Worlds:
                     h[t - length] if len(h) >= length - t else 0
                     for h in state["history"]
                 ]
-                self.obs, *_ = self.env.step(a)
+                self.obs, *_ = self.step(a)
         if self.env.state_hashes() != state["hashes"]:
             raise ValueError("inexact environment resume")
         self.seeds, self.history, self.scores, self.episodes = (
@@ -93,7 +131,7 @@ class Worlds:
     def advance(self, actions):
         if not self.obs["action_mask"][np.arange(self.count), actions].all():
             raise ValueError("illegal command")
-        ob, r, term, trunc, details = self.env.step(actions.tolist())
+        ob, r, term, trunc, details = self.step(actions.tolist())
         valid = np.array([not x["error"] for x in details], bool)
         ended = []
         for i, info in enumerate(details):

@@ -94,7 +94,14 @@ def admission(req, s, active=(), previous=None):
             and producer.resources.cpu_workers <= 4
             and not producer.checkpoint_id
         )
-        if not (capture_pair or independent):
+        web_learning = (
+            a.get("partner") == b.get("partner") == "web-ppo"
+            and learner.job_type == "perception_train"
+            and producer.job_type == "rl_train"
+            and b.get("device") == "cpu"
+            and producer.resources.cpu_workers <= 4
+        )
+        if not (capture_pair or independent or web_learning):
             return "slots_busy"
     if (
         s.get("ram_available", 8 * GIB)
