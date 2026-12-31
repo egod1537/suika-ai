@@ -928,6 +928,199 @@
       "max_games": 100,
       "suite": "web-validation",
       "suite_seed": 28131
+    },
+    "rare-web": {
+      "kind": "rare",
+      "workers": 1,
+      "n": 20,
+      "per": 14,
+      "seconds": 1800,
+      "split": "val",
+      "base": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "independent_camera": [
+        [
+          1093781,
+          40
+        ],
+        [
+          452923,
+          30
+        ]
+      ],
+      "sources": [
+        {
+          "id": "a94ab3fdad92704bba7237f4b",
+          "hash": "562afbef4a99e5750095ff8801ab759105dae8e6510105b5c7b2f7750bc458fb",
+          "selection": "best_top",
+          "trajectory": "d3860ec83cb9606573a1153356bcba68e1662633506f540aa150e98ca4a1ed27",
+          "split": "train"
+        },
+        {
+          "id": "a94ab3fdad92704bba7237f4b",
+          "hash": "562afbef4a99e5750095ff8801ab759105dae8e6510105b5c7b2f7750bc458fb",
+          "selection": "first_top",
+          "trajectory": "0f721268d4af813ecf23c84792e3de3c8676b4003bd1f7e4d85c31c9b48d2f12",
+          "split": "train"
+        },
+        {
+          "id": "ac6d6047796282d0d31dec7b5",
+          "hash": "13664fa3fbdf5be3e25a8a2b320d3d6062602277da50af2bf6971c5914ec6a50",
+          "selection": "first_top",
+          "trajectory": "9ee0c35189235c67bece2fb18f65ab0e42a5f4072606b36deb1f680164e8a4c2",
+          "split": "train"
+        },
+        {
+          "id": "af7d88757cd48b1b41a9461dc",
+          "hash": "e8481a9abc7e0be73b8dc67af7e712d512f232fac3e2257d43d8124c07fb710b",
+          "selection": "first_top",
+          "trajectory": "61cb0c1f17c1a378937d395454f923c220ddfa7f08e09c069224fcaeeee50072",
+          "split": "val"
+        },
+        {
+          "id": "abeaa6dd3b366a5ca8153d59f",
+          "hash": "b5035de04bc540656279803a29ebb2d143970711b1d738aa0ec4095166972579",
+          "selection": "first_top",
+          "trajectory": "56e5750ab87ec39880feeb6f017a15c757bf013cba8c53881bd4147945785f23",
+          "split": "train"
+        },
+        {
+          "id": "a92e3fdde914a155b539896de",
+          "hash": "22cca22084984e114a4fb0c879b73a33d7be68770c76d3dcf4fc28133e2a2ac0",
+          "selection": "best_top",
+          "trajectory": "c7ee7dddc94db0752ee55e741016cec6da71fb08488148cae36c376b446987a7",
+          "split": "train"
+        },
+        {
+          "id": "a92e3fdde914a155b539896de",
+          "hash": "22cca22084984e114a4fb0c879b73a33d7be68770c76d3dcf4fc28133e2a2ac0",
+          "selection": "first_top",
+          "trajectory": "ee7b1d64e2c3ccaacd88aa944151f2c644ecf8e0bec30d5eac49a90f268c263c",
+          "split": "val"
+        },
+        {
+          "id": "a4025cae3e119258400db4c65",
+          "hash": "2d92dcd1143e738dc82b06494116f80299076cfbe9b6faf1fd63a5f0f922845f",
+          "selection": "best_top",
+          "trajectory": "e292ae10c351aa560f9bc68e08001b8805c62922ceb65e00df79d46f33db54c7",
+          "split": "val"
+        },
+        {
+          "id": "a4025cae3e119258400db4c65",
+          "hash": "2d92dcd1143e738dc82b06494116f80299076cfbe9b6faf1fd63a5f0f922845f",
+          "selection": "first_top",
+          "trajectory": "e6fb790403b4e98deebda646f95b3088735888c4b6c4934b76fa8f427b7e76b2",
+          "split": "train"
+        },
+        {
+          "id": "a3c95127cab9e75613662ccf2",
+          "hash": "87ad773c1650af9ed0ef5d407c789b258b4a8245e549abb4df7b81427c68f89d",
+          "selection": "first_top",
+          "trajectory": "6baa94b68b60a782358fc5307209a91bad39de1e130f3b8b11b99801fcde6c84",
+          "split": "train"
+        },
+        {
+          "id": "abe49a0a1c6b36e84dd503c46",
+          "hash": "d4cb085d238565fdd82524af888fc5e05de1d6b9a27b74742ed379ea0dff335c",
+          "selection": "best_top",
+          "trajectory": "c9383e040402757ad12f30f4c67ca8707afe5ae449ee8aef4d64eb3a1ef11e04",
+          "split": "train"
+        },
+        {
+          "id": "abe49a0a1c6b36e84dd503c46",
+          "hash": "d4cb085d238565fdd82524af888fc5e05de1d6b9a27b74742ed379ea0dff335c",
+          "selection": "first_top",
+          "trajectory": "1f647dac51c1d44ef7c8a0239b0d778b842933ae71de4c58972ebbe81c951ae0",
+          "split": "train"
+        },
+        {
+          "id": "a61d0551a476e70459f372c71",
+          "hash": "a0b18166b4bfa70bc4cd44f9133eec1c368ce5fd9ae9a96ee176cca1cdf1397a",
+          "selection": "best_top",
+          "trajectory": "ea66e33a28032ef17ca1a248d4463b0bc33d9209695964d91ef73b14d4f150f0",
+          "split": "train"
+        },
+        {
+          "id": "a61d0551a476e70459f372c71",
+          "hash": "a0b18166b4bfa70bc4cd44f9133eec1c368ce5fd9ae9a96ee176cca1cdf1397a",
+          "selection": "first_top",
+          "trajectory": "d8a71957dd49d14e736b17c65822dd99f9325f7a19f6fda1630fba7c6ae35b52",
+          "split": "val"
+        },
+        {
+          "id": "a6cdce36d6d78d6c9d50c0695",
+          "hash": "1c5b5477456aff9037c63a6aef8d2c6bcee0e2238f1e5670d629e4d38df49f9d",
+          "selection": "best_top",
+          "trajectory": "ef298267a794810e0e647a6b2994013767b6fd4c37f72fa3052de176a8eac39b",
+          "split": "train"
+        },
+        {
+          "id": "a6cdce36d6d78d6c9d50c0695",
+          "hash": "1c5b5477456aff9037c63a6aef8d2c6bcee0e2238f1e5670d629e4d38df49f9d",
+          "selection": "first_top",
+          "trajectory": "bafa5df96dfc7116c54d874d9201f2828793db23e4d1c04778a5de7b25f2e533",
+          "split": "train"
+        },
+        {
+          "id": "a3b42db51815b74a8462b7b36",
+          "hash": "dba389a9939608371a045ac84acc8d8276e79af536c57f4fa2b4eb8bcc82e582",
+          "selection": "best_top",
+          "trajectory": "6e8294f58aea52f06da946236a500d14a8db09421454eabe513741d906d0a595",
+          "split": "train"
+        },
+        {
+          "id": "a3b42db51815b74a8462b7b36",
+          "hash": "dba389a9939608371a045ac84acc8d8276e79af536c57f4fa2b4eb8bcc82e582",
+          "selection": "first_top",
+          "trajectory": "d745063131cfc1298a6ac7af8de0ca2e8c613b92cb214de42304dc05d02c4601",
+          "split": "train"
+        },
+        {
+          "id": "a2b7bee672db61a66b9295baa",
+          "hash": "3be10b0be10706474b7812604273c07d0e556bff599b1db06ab5c3a48bc79662",
+          "selection": "best_top",
+          "trajectory": "9292036cf33d4695f3fa5eff91df1fa5f75bd3267872051e8769614b27a3ee21",
+          "split": "val"
+        },
+        {
+          "id": "a2b7bee672db61a66b9295baa",
+          "hash": "3be10b0be10706474b7812604273c07d0e556bff599b1db06ab5c3a48bc79662",
+          "selection": "first_top",
+          "trajectory": "e12dfdc0570560aed60374df05a03406109fbe3f2bc1971124bf075f21bc4a51",
+          "split": "train"
+        }
+      ],
+      "changes": {
+        "model.observation": "estimated"
+      }
+    },
+    "late-fit": {
+      "kind": "supplement",
+      "split": "val",
+      "workers": 1,
+      "seconds": 1800,
+      "epochs": 14,
+      "steps": 88,
+      "interval": 2,
+      "batch": 4,
+      "block": 12,
+      "lr": 0.0003,
+      "backbone_factor": 0.4,
+      "high_weight": 3,
+      "grad_clip": 1,
+      "weight_decay": 0.0001,
+      "min_games": 3,
+      "min_support": 10,
+      "min_recall": 0.7,
+      "min_precision": 0.7,
+      "max_f1_loss": 0.01,
+      "max_small_loss": 0.02,
+      "dataset": "ac482b45acc3022d401280882",
+      "base": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "collection": "nm-rare-web",
+      "changes": {
+        "model.observation": "estimated"
+      }
     }
   },
   "motion": {
