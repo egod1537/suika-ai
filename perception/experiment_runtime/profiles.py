@@ -990,6 +990,46 @@ for device in ("cpu", "mps"):
             partner="web-ppo" if device == "cpu" else None,
         )
 
+# The three variants share identical public observations, action and reward
+# contracts. No paired CPU or browser workload is admitted during training.
+for variant, head, measured in (
+    ("cache", "surface", False),
+    ("neighbors", "neighbors", False),
+    ("neighbors-noise", "neighbors", True),
+):
+    for stage, steps, span, wall in (
+        ("smoke", 5, 64, 180),
+        ("pilot", 98, 64, 600),
+        ("long", 489, 128, 3600),
+    ):
+        register(
+            f"web-ppo-mps-{variant}-{stage}",
+            "rl_train",
+            profile="classic512",
+            workers=4,
+            rss=1320,
+            disk=210,
+            seconds=wall,
+            steps=steps,
+            seed=113 if measured else 41,
+            requires="noise-both" if measured else None,
+            device="mps",
+            gpu=True,
+            driver=1450,
+            envs=16,
+            horizon=span,
+            head=head,
+            updates=4,
+            minibatch=128,
+            reward_scale=48.0,
+            val_games=10,
+            lr=1e-4 if measured else 3e-4,
+            measured=measured,
+            cache_spatial=True,
+            stage=stage,
+            resumable=True,
+        )
+
 register(
     "web-actor-measured",
     "rl_eval",

@@ -270,3 +270,24 @@ def test_measured_ppo_reuses_cpu_schedule_with_exclusive_mps(stage):
     assert admission(req, host, []) is None
     assert admission(req, host, [browser]) == "slots_busy"
     assert admission(browser, host, [req]) == "slots_busy"
+
+
+@pytest.mark.parametrize("variant", ["cache", "neighbors", "neighbors-noise"])
+@pytest.mark.parametrize("stage", ["smoke", "pilot", "long"])
+def test_spatial_ppo_recipes_have_bounded_memory_and_equal_transition_budgets(
+    variant, stage
+):
+    profile = RECIPES[f"web-ppo-mps-{variant}-{stage}"]
+    options = profile["options"]
+    measured = variant.endswith("-noise")
+    assert profile["profile_id"] == "classic512"
+    assert profile["job_type"] == "rl_train" and profile["resumable"]
+    assert profile["resources"]["gpu_slots"] == 1 and not options.get("partner")
+    assert options["measured"] == measured and bool(input_kinds(profile)) == measured
+    assert options["head"] == ("surface" if variant == "cache" else "neighbors")
+    assert options["cache_spatial"] and options["reward_scale"] == 48.0
+    assert options["horizon"] * options["envs"] <= 2048
+    assert (
+        options["horizon"] * options["envs"] * profile["limits"]["max_steps"]
+        == {"smoke": 5120, "pilot": 100352, "long": 1001472}[stage]
+    )
