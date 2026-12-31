@@ -14,6 +14,7 @@ dependencies = ["numpy==2.2.6"]
 viewer = ["pygame==2.6.1"]
 test = ["pytest==8.4.2", "pygame==2.6.1"]
 benchmark = ["psutil==7.2.2"]
+parity = ["playwright==1.57.0", "Pillow>=11,<13"]
 
 [project.scripts]
 merge-sim-viewer = "merge_sim.viewer:main"
@@ -21,10 +22,11 @@ merge-sim-replay = "merge_sim.replay:main"
 merge-sim-benchmark = "merge_sim.benchmark:main"
 merge-sim-smoke = "merge_sim.smoke_test:main"
 merge-sim-web = "merge_sim.web:main"
+merge-sim-classic-benchmark = "classic_benchmark.__main__:main"
 
 [tool.scikit-build]
 cmake.version = ">=3.22"
-wheel.packages = ["python/merge_sim"]
+wheel.packages = ["python/merge_sim", "python/classic_benchmark"]
 
 [tool.scikit-build.cmake.define]
 MERGE_SIM_PYTHON = "ON"

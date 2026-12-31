@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클래식 · 원본과 웹 비교</title>
+<style>
+  :root {color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#16191b;color:#f3f1ea}
+  body {margin:1.3em auto;width:min(96%,120em)}
+  header, nav, main {display:flex;flex-wrap:wrap;gap:.7em;align-items:center}
+  h1 {font-size:1.4em;margin:0 auto 0 0}
+  a {color:#ffe5a6}
+  p {color:#c4cacb}
+  button,select {border:1px solid #555c60;border-radius:.45em;padding:.6em .85em;background:#282c2f;font:inherit;max-width:100%}
+  button {cursor:pointer}
+  button[aria-pressed=true] {background:#ffe19b;color:#272114;border-color:#ffe19b}
+  main {margin-block:1em;overflow:auto;flex-wrap:nowrap}
+  figure {margin:0;isolation:isolate;flex:1;min-width:0;position:relative}
+  img {width:100%;display:block}
+  [hidden],.original #web,.web #reference {display:none}
+  .diff #web {position:absolute;inset:0;mix-blend-mode:difference}
+  .diff figure {filter:brightness(12)}
+  .pair #web {display:none}
+  main:not(.pair) #separate {display:none}
+  .native figure {min-width:max-content}
+  .native img {width:auto}
+  figure img {background:#202426}
+  .diff #web {background:none}
+  .wipe #web {position:absolute;inset:0;clip-path:inset(0 0 0 var(--split,50%))}
+  .wipe figure:first-of-type::after {content:"";position:absolute;inset:0 auto 0 var(--split,50%);width:1px;background:white}
+  input[type=range] {width:195px;accent-color:#ffe19b;vertical-align:middle}
+  nav + nav {margin-top:.85em}
+  nav a {text-underline-offset:.24em}
+  figure {cursor:crosshair}
+  .mask #web, main:not(.mask) #errors {display:none}
+  #errors {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  aside {display:flex;flex-wrap:wrap;gap:.5em 1.6em;margin-top:1em;font-variant-numeric:tabular-nums}
+  #pixel {color:#ffe19b}
+  #count {font-weight:600}
+  button:disabled {cursor:default;opacity:.45}
+</style>
+<header><h1>클래식 인게임 비교</h1>
+<strong>99% 이상 통과 &nbsp; {{result}}</strong><a href="metrics.json">전체 측정값</a></header>
+<p>{{summary}}</p>
+<p>원본 해상도에서 빨강·초록·파랑 값이 모두 같은 픽셀만 집계했습니다. 아래 확대와 밝기 조절은 보기 전용입니다.</p>
+<nav id="jumps" aria-label="주요 장면"></nav>
+<nav>
+  <select aria-label="장면">{{frames}}</select>
+  <button type="button" id="back" aria-label="이전 장면">←</button>
+  <button type="button" id="forward" aria-label="다음 장면">→</button>
+  <button data-mode="pair" aria-pressed="true">나란히</button>
+  <button data-mode="wipe">겹쳐 보기</button>
+  <button data-mode="original">원본</button>
+  <button data-mode="web">웹</button>
+  <button data-mode="diff">차이 ×12</button>
+  <button data-mode="mask" disabled>불일치 픽셀</button>
+  <label><input type="checkbox"> 실제 크기</label>
+  <label id="compare" hidden>경계 <input type="range" value="50"></label>
+</nav>
+<aside><output id="count"></output><output id="pixel"></output></aside>
+<main class="pair"><figure><img id="reference" alt="원본 게임"><img id="web" alt="웹 포팅"><canvas id="errors"></canvas></figure>
+<figure id="separate"><img alt="웹 포팅"></figure></main>
+<p>왼쪽이 원본이고 오른쪽이 웹입니다. 불일치 픽셀은 주황색으로 표시합니다. 방향키로 장면을 넘길 수 있습니다.</p>
+<script>
+const select = document.querySelector("select"), view = document.querySelector("main");
+const source = document.querySelector("#reference"), web = document.querySelector("#web");
+const mask = document.querySelector("#errors"), pixel = document.querySelector("#pixel");
+const toggle = document.querySelector("[data-mode=mask]");
+let pair, revision = 0;
+const format = value => Number(value).toLocaleString("ko-KR");
+async function inspect(id) {
+  try {
+    await Promise.all([source.decode(), web.decode()]);
+    if (revision !== id) return;
+    const w = mask.width = source.naturalWidth, h = mask.height = source.naturalHeight;
+    const ctx = mask.getContext("2d", {willReadFrequently: true});
+    const [a, b] = [source, web].map(image => {
+      ctx.drawImage(image, 0, 0);
+      return ctx.getImageData(0, 0, w, h).data;
+    });
+    const image = ctx.createImageData(w, h);
+    const colors = new Uint32Array(image.data.buffer);
+    let different = 0;
+    for (let j = 0, i = 0; j < colors.length; ++j, i += 4) {
+      const error = a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2];
+      colors[j] = error ? 0xff5280ff : 0xff1d1916;
+      different += Number(error);
+    }
+    if (w * h - different !== Number(select.selectedOptions[0].dataset.count)) throw Error("RGB mismatch");
+    ctx.putImageData(image, 0, 0);
+    pair = {a, b, w, h};
+    toggle.disabled = false;
+    pixel.textContent = "화면 위에 포인터를 놓으면 해당 픽셀의 RGB가 보입니다.";
+  } catch {
+    if (revision !== id) return;
+    if (view.classList.contains("mask")) document.querySelector("[data-mode=pair]").click();
+    pixel.textContent = "이 브라우저에서 원본 RGB를 읽지 못했습니다. 전체 측정값을 확인하세요.";
+  }
+}
+view.addEventListener("pointermove", event => {
+  const figure = event.target.closest("figure");
+  if (!pair || !figure) return;
+  const rect = figure.getBoundingClientRect();
+  const x = Math.floor((event.clientX - rect.x) / rect.width * pair.w);
+  const y = Math.floor((event.clientY - rect.y) / rect.height * pair.h);
+  if (x < 0 || y < 0 || x >= pair.w || y >= pair.h) return;
+  const i = 4 * (y * pair.w + x);
+  const rgb = data => data.subarray(i, i + 3).join(", ");
+  const a = rgb(pair.a), b = rgb(pair.b);
+  pixel.textContent = `(${x}, ${y})   원본 (${a})   웹 (${b})   ${a === b ? "일치" : "불일치"}`;
+});
+function show() {
+  pair = null;
+  toggle.disabled = true;
+  mask.width = 0;
+  pixel.textContent = "픽셀 확인 중…";
+  const {count, total} = select.selectedOptions[0].dataset;
+  document.querySelector("#count").textContent =
+    `일치 ${format(count)} / ${format(total)}픽셀 · 불일치 ${format(total - count)}픽셀`;
+  source.src = select.value + "-reference.png";
+  web.src = document.querySelector("#separate img").src = select.value + "-web.png";
+  inspect(++revision);
+  location.replace("#" + encodeURIComponent(select.value));
+}
+select.onchange = show;
+function step(dir) {
+  select.selectedIndex = (select.selectedIndex + select.length + dir) % select.length;
+  show();
+}
+document.querySelector("#back").onclick = () => step(-1);
+document.querySelector("#forward").onclick = () => step(1);
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input,select")) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  step(e.key === "ArrowRight" ? 1 : -1);
+});
+const compare = document.querySelector("#compare");
+compare.querySelector("input").oninput = e => view.style.setProperty("--split", e.target.value + "%");
+const buttons = [...document.querySelectorAll("button[data-mode]")];
+buttons.forEach(btn => btn.onclick = () => {
+  compare.hidden = btn.dataset.mode !== "wipe";
+  buttons.forEach(other => {
+    view.classList.toggle(other.dataset.mode, other === btn);
+    other.setAttribute("aria-pressed", other === btn);
+  });
+});
+document.querySelector("input[type=checkbox]").onchange = event => view.classList.toggle("native", event.target.checked);
+const scenes = new Set([...select.options].map(opt => opt.value));
+const jumps = document.querySelector("#jumps");
+for (const [name, label] of [["calib6", "Ready"], ["s720e", "Go"], ["s720f", "시작"],
+                             ["aim2", "조준"], ["one-003", "낙하"],
+  ["one-005", "착지"], ["four-008", "합체"], ["pause1", "일시정지"], ["postpause", "재개"],
+  ["seven-008", "연쇄 1단계"], ["seven-009", "연쇄 2단계"], ["h5-007", "720p 합체"]]) {
+  if (!scenes.has(name)) continue;
+  const a = document.createElement("a");
+  a.href = "#" + name;
+  a.textContent = label;
+  jumps.append(a);
+}
+jumps.hidden = !jumps.children.length;
+function fromHash() {
+  const name = location.hash.slice(1);
+  if (scenes.has(name) && name !== select.value) {
+    select.value = name;
+    show();
+  } else if (!revision) show();
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</html>

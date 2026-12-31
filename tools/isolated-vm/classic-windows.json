@@ -1,0 +1,19 @@
+{
+  "notes": "Original Windows full-frame captures. Set only the visible tokens, mouse and clocks. These GPU-dependent checks cover an empty board, not a gameplay sequence.",
+  "runs": [
+    {
+      "resolution": [1920, 1080],
+      "cloud_start": 0.1333,
+      "tokens": [1, 0],
+      "aims": [["steam-game-ready-1920", 960, 4.1701049]],
+      "drops": []
+    },
+    {
+      "resolution": [1280, 720],
+      "cloud_start": 0.321,
+      "tokens": [1, 2],
+      "aims": [["steam-game-ready", 820, 20.46711]],
+      "drops": []
+    }
+  ]
+}

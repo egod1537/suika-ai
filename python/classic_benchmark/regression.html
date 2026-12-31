@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클래식 픽셀 회귀 리포트</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #16191b; color: #f3f1ea }
+  body { margin: 1.5rem auto; width: min(95%, 100rem) }
+  h1 { margin-bottom: .4rem }
+  a, .change { color: #ffcf8a }
+  select, button { font: inherit; padding: .4rem; margin: .25rem .25rem .25rem 0 }
+  section { min-width: 0 }
+  #frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .75rem }
+  figure { margin: 0 }
+  img { width: 100%; display: block; margin-top: .3rem }
+  output { display: block; margin-block: .6rem }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+  th, td { text-align: left; padding: .45rem .55rem; border-bottom: 1px solid #40474a }
+  #results { overflow: auto }
+  #results button { margin: 0; padding: .1rem .35rem; text-align: left }
+  [hidden] { display: none !important }
+</style>
+<h1>클래식 픽셀 회귀 리포트</h1>
+<p id="summary"></p>
+<p id="errors" class="change"></p>
+<p><a href="comparison.json">전체 측정값 JSON</a></p>
+<section id="scene">
+  <label>장면 <select id="selection"></select></label>
+  <button type="button" id="web-mask" aria-pressed="false">기준 웹 차이</button>
+  <button type="button" id="original-mask" aria-pressed="false">원본 차이</button>
+  <output id="detail"></output>
+  <details id="replay" hidden><summary></summary><pre></pre></details>
+  <div id="frames"></div>
+</section>
+<h2>장면별 변화</h2>
+<div id="results">
+  <table>
+    <thead><tr><th>장면</th><th>투하</th><th>원본 일치</th><th>원본 대비 변화</th>
+      <th>원본 대비 보드 변화</th><th>기준 웹과 다른 픽셀</th><th>기준 웹 보드 차이</th><th>결과</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+const report = JSON.parse(document.querySelector('#data').textContent);
+const selected = document.querySelector('#selection');
+const images = document.querySelector('#frames');
+const detail = document.querySelector('#detail');
+const replay = document.querySelector('#replay');
+const masks = [document.querySelector('#web-mask'), document.querySelector('#original-mask')];
+const labels = {missing_frame: '미캡처', below_99_percent: '99% 미만', unexpected_state: '예상 상태와 다름',
+  original_loss: '원본 일치율 하락 한도 초과', web_change: '기준 웹 차이 한도 초과'};
+const percent = x => x == null ? '—' : `${x.toFixed(4)}%`;
+const pp = x => x == null ? '—' : `${x > 0 ? '+' : ''}${x.toFixed(4)}%p`;
+document.querySelector('#summary').textContent = `${report.profile} · ${report.raster} · Chromium ${report.chromium ?? '—'} · ` +
+  `${report.measured}/${report.frames}장 비교 · ${report.changed_frames}장 변경 · ${report.failed_frames}장 실패`;
+document.querySelector('#errors').textContent = report.errors.map(e => `${e.case ?? '브라우저'} · ${e.message}`).join(' / ');
+function show(index, mode = null) {
+  const row = report.results[index];
+  selected.value = index;
+  images.replaceChildren();
+  masks.forEach(mask => mask.setAttribute('aria-pressed', String(mask.id === mode)));
+  masks[0].disabled = !row.web_changed_pixels;
+  masks[1].disabled = row.candidate_original_percent == null;
+  const changes = row.state_changes?.join(', ');
+  const first = report.first_divergence[row.case];
+  const firstState = report.first_state_divergence[row.case];
+  const turns = report.replay_differences[row.case] ?? [];
+  const changedTurn = turns.find(turn => turn.turn === row.turn) ?? turns[0];
+  replay.hidden = !changedTurn;
+  if (changedTurn) {
+    replay.querySelector('summary').textContent = `리플레이 첫 변화 · 투하 ${turns[0].turn} · ${turns.length}회 변경`;
+    const {turn, baseline_score, candidate_score, baseline_merges, candidate_merges,
+      baseline_termination, candidate_termination} = changedTurn;
+    const merges = events => events?.map(e => `${e.tick}틱 · ${e.input_type} → ${e.result_type} · +${e.points}점`).join('\n') || '—';
+    replay.querySelector('pre').textContent = `투하 ${turn}\n기준 웹 · 점수 ${baseline_score ?? '—'} · ${baseline_termination ?? '—'}\n` +
+      `${merges(baseline_merges)}\n현재 웹 · 점수 ${candidate_score ?? '—'} · ${candidate_termination ?? '—'}\n${merges(candidate_merges)}`;
+  }
+  detail.textContent = [`${row.resolution.join('×')} · 투하 ${row.turn} · ${row.ticks}틱`,
+    row.candidate_score == null ? null : `점수 ${row.baseline_score} → ${row.candidate_score}`,
+    changes ? `시뮬레이션 상태 변화 ${changes}` : null,
+    first ? `이 기록의 첫 변화 ${first}` : null,
+    firstState ? `첫 상태 변화 ${firstState}` : null,
+    ...row.failures.map(reason => labels[reason])].filter(Boolean).join(' · ');
+  if (!row.images) return;
+  const panels = [['기준 웹', 'baseline.png'], ['현재 웹', 'candidate.png']];
+  if (row.candidate_original_percent != null) panels.unshift(['Steam 원본', 'original.png']);
+  if (mode === 'web-mask') panels.push(['기준 웹과 현재 웹의 불일치', 'web-diff.png']);
+  if (mode === 'original-mask') panels.push(['원본과 현재 웹의 불일치', 'original-diff.png']);
+  for (const [label, file] of panels) {
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    const image = document.createElement('img');
+    caption.textContent = label;
+    image.alt = label;
+    image.src = `${row.images}/${file}`;
+    figure.append(caption, image);
+    images.append(figure);
+  }
+}
+const sorted = report.results.map((row, i) => ({row, i})).sort((a, b) => {
+  return Number(Boolean(b.row.failures.length)) - Number(Boolean(a.row.failures.length)) ||
+    (a.row.original_delta_pp ?? 0) - (b.row.original_delta_pp ?? 0) ||
+    (b.row.web_changed_percent ?? 0) - (a.row.web_changed_percent ?? 0);
+});
+const tbody = document.querySelector('tbody');
+for (const {row, i} of sorted) {
+  const name = `${row.case} · ${row.frame}`;
+  selected.add(new Option(name, i));
+  const line = tbody.insertRow();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.onclick = () => { show(i); document.querySelector('#scene').scrollIntoView(); selected.focus(); };
+  line.insertCell().append(button);
+  for (const value of [row.turn, percent(row.candidate_original_percent), pp(row.original_delta_pp),
+    pp(row.playfield_delta_pp), percent(row.web_changed_percent), percent(row.web_playfield_changed_percent),
+    row.failures.map(reason => labels[reason]).join(', ') || '—']) {
+    line.insertCell().textContent = value;
+  }
+  if (row.failures.length) line.classList.add('change');
+}
+selected.onchange = () => show(Number(selected.value));
+masks.forEach(mask => mask.onclick = () => show(Number(selected.value),
+  mask.getAttribute('aria-pressed') === 'true' ? null : mask.id));
+if (sorted.length) show(sorted[0].i);
+</script>
+</html>
