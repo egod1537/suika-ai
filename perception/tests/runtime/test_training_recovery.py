@@ -69,7 +69,7 @@ def review(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "ROOT", root)
     monkeypatch.setattr(cli, "BLOCK", marker)
     monkeypatch.setattr(cli, "init", lambda: None)
-    monkeypatch.setattr(cli, "run_dir", lambda j: run_dir(j, root))
+    monkeypatch.setattr(cli, "run_dir", lambda job, root=root: run_dir(job, root))
     monkeypatch.setattr(cli, "sys", type("Mac", (), {"platform": "darwin"}))
     monkeypatch.setattr(cli, "host", lambda: sample)
     monkeypatch.setattr(cli, "preflight", lambda *_: None)
