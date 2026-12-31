@@ -8,6 +8,8 @@ import numpy as np
 from experiment_runtime.contracts import encode
 from perception.data.schemas import write_json
 
+from .study_journal import RolloutJournal
+
 
 class StudyLog:
     def __init__(self, c, trainer, study):
@@ -15,7 +17,9 @@ class StudyLog:
         self.t = trainer
         self.study = study
         self.events = c.path / "training-cycles.jsonl"
-        self.events.touch(exist_ok=True)
+        self.journal = RolloutJournal(
+            c.path, c.iteration, trainer.extra["journal"] if c.resume else None
+        )
         self.audit = c.path / "first-rollout.npz"
 
     def due(self, done, batch, target, epoch):

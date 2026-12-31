@@ -291,7 +291,11 @@ def train(c):
     def save(best=False):
         extra = dict(worlds=worlds.state(), counters=counters)
         if study:
-            extra.update(version_ends=version_ends, selected=selected)
+            extra.update(
+                version_ends=version_ends,
+                selected=selected,
+                journal=log.journal.marker(),
+            )
         t.save(extra, best=best)
 
     if not c.resume:
