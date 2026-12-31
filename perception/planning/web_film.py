@@ -16,6 +16,8 @@ FPS = 25
 
 
 def select_episode(source, variant):
+    if variant not in ("high", "quick", "typical"):
+        raise ValueError("full episodes only")
     rows = source["episodes"]
     if (
         source["format"] != "web-actions-v1"
@@ -24,6 +26,7 @@ def select_episode(source, variant):
             r["error"]
             or not r["terminal"]
             or not r["commands"]
+            or r["commands"][0]["tick"] != 0
             or len(r["commands"]) != r["length"]
             for r in rows
         )
@@ -37,37 +40,36 @@ def select_episode(source, variant):
     return i, rows[i]
 
 
-def replay(c, view, row, skip, speed):
+def replay(c, view, row, speed):
     view.reset(row["seed"])
     env = view.env
     now = 0
 
-    def advance(goal, visible):
+    def advance(goal):
         nonlocal now
         while now < goal:
-            n = min(goal - now, 2 * speed if visible else 32)
+            n = min(goal - now, 2 * speed)
             view.present(n)
             now += n
-            if visible:
-                yield view.public_rgb()
+            yield view.public_rgb()
 
     for i, cmd in enumerate(row["commands"]):
         if c.stopping():
             raise InterruptedError
-        yield from advance(cmd["tick"], i > skip)
+        yield from advance(cmd["tick"])
         if now != env.frame_state()["total_ticks"] or not env.can_drop():
             raise ValueError("decision time drift")
-        if i == skip:
-            # The segment always begins on the actual current board.
+        if i == 0:
+            if env.frame_state()["objects"] or cmd["tick"] != 0 or env.score:
+                raise ValueError("the first frame must show the untouched board")
             first = view.public_rgb()
-            yield from [first] * 12
+            yield from [first] * FPS
         x = cmd["position"]
         if abs(env.action_position(cmd["action"]) - x) > 2e-6:
             raise ValueError("unknown drop position")
         view.aim(x)
-        if i >= skip:
-            target = view.public_rgb()
-            yield from [target] * (4 if speed == 1 else 2)
+        target = view.public_rgb()
+        yield from [target] * (4 if speed == 1 else 2)
         view.drop()
         view.aim(3.104)
         if view.session.action != cmd["action"] or env.state_hash() != cmd["after"]:
@@ -75,7 +77,7 @@ def replay(c, view, row, skip, speed):
         c.progress(
             "web_replay", i + 1, row["length"], "decisions", score=int(env.score)
         )
-    yield from advance(row["game_ticks"], True)
+    yield from advance(row["game_ticks"])
     if (
         not env.is_finished()
         or env.state_hash() != row["final_hash"]
@@ -97,7 +99,6 @@ def record(c):
     variant = c.options["selection"]
     speed = c.options["speed"]
     idx, row = select_episode(trace, variant)
-    skip = max(0, row["length"] - 24) if variant == "clip" else 0
     tools = [shutil.which(t) for t in ("ffmpeg", "ffprobe")]
     if not all(tools):
         raise RuntimeError("ffmpeg and ffprobe required")
@@ -139,7 +140,7 @@ def record(c):
     count = 0
     with browser() as view, subprocess.Popen(args, stdin=subprocess.PIPE) as enc:
         try:
-            for im in replay(c, view, row, skip, speed):
+            for im in replay(c, view, row, speed):
                 if c.stopping():
                     raise InterruptedError
                 enc.stdin.write(np.ascontiguousarray(im).data)
@@ -173,7 +174,7 @@ def record(c):
         episode=idx,
         score=row["score"],
         verified_decisions=row["length"],
-        first_decision=skip + 1,
+        first_decision=1,
         speed=speed,
         frames=count,
         fps=FPS,

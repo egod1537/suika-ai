@@ -862,7 +862,7 @@ for device in ("cpu", "mps"):
         )
 
 
-for variant, speed in (("clip", 1), ("typical", 1), ("high", 1), ("quick", 2)):
+for variant, speed in (("typical", 1), ("high", 1), ("quick", 2)):
     register(
         "web-film-" + variant,
         "policy_closed_loop_eval",
