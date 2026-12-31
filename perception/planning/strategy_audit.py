@@ -209,6 +209,11 @@ def replay(row, study, env, stopping):
     ob, _ = env.reset(seed)
     ledger = Cycles(idx, row["model_version"], p, cfg)
     track = FirstTop(p, e["track_after_drops"])
+    audit = None
+    if "choice_radius" in e:
+        from .choice_audit import ChoiceAudit
+
+        audit = ChoiceAudit(env, p, e["choice_radius"])
     successive = drops = ticks = score = 0
     events = Counter()
     first = last = None
@@ -223,6 +228,8 @@ def replay(row, study, env, stopping):
         mask = legal_mask(ob["action_mask"], cfg, drops, successive)
         if type(act) is not int or not 0 <= act < len(mask) or not mask[act]:
             raise ValueError("illegal sealed action")
+        if audit:
+            audit.observe(ob, act)
         if act < p.actions:
             kw = dict(
                 drop_bin=act,
@@ -253,6 +260,8 @@ def replay(row, study, env, stopping):
         counts = relations(board, p, study["model"]["contact_gap"], e["small_radius"])
         g = geometry(board, p, cfg)
         risky = g["clearance"] < e["minimum_clearance"]
+        if audit:
+            audit.outcome(info, reward, risky)
         merges = len(info["merge_events"])
         events.update(counts)
         events.update(
@@ -303,6 +312,7 @@ def replay(row, study, env, stopping):
         first_xy=ledger.rows[0]["first_watermelon"],
         totals=dict(events),
         removals=won,
+        **(dict(choices=audit.summary(drops, score)) if audit else {}),
     )
 
 

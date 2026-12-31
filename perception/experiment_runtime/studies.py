@@ -132,6 +132,14 @@ def resolve(m, name, stage):
         ):
             raise ValueError("invalid independent holdout")
     if exp["kind"] == "diagnostics":
+        if "choice_radius" in exp and (
+            type(exp["choice_radius"]) not in (int, float)
+            or not 0 < exp["choice_radius"] <= 0.5
+            or exp["split"] != "val"
+            or env["hold_mode"] != "fixed_drop"
+            or "training_collection" in exp
+        ):
+            raise ValueError("invalid choice diagnostic")
         lags = exp.get("track_after_drops", [])
         if (
             not isinstance(lags, list)

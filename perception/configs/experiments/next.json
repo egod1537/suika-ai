@@ -1306,6 +1306,21 @@
         "model.observation": "estimated",
         "motion.history": 4
       }
+    },
+    "audit-choices": {
+      "kind": "diagnostics",
+      "split": "val",
+      "workers": 1,
+      "seconds": 360,
+      "max_games": 100,
+      "minimum_clearance": 0.6,
+      "small_radius": 0.32,
+      "changes": {},
+      "track_after_drops": [
+        10,
+        30
+      ],
+      "choice_radius": 0.15
     }
   },
   "motion": {
