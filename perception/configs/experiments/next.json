@@ -504,6 +504,38 @@
         "motion.epochs": 1,
         "motion.fit_device": "mps"
       }
+    },
+    "web-holdout": {
+      "kind": "capture",
+      "split": "test_locked",
+      "n": 40,
+      "per": 25,
+      "seconds": 1800,
+      "workers": 1,
+      "collection_seed": 1093781,
+      "changes": {
+        "model.observation": "estimated"
+      }
+    },
+    "p-test": {
+      "kind": "motion",
+      "split": "test_locked",
+      "n": 40,
+      "per": 25,
+      "seconds": 600,
+      "workers": 1,
+      "method": "direct",
+      "collection_seed": 1093781,
+      "frozen": {
+        "motion": "475cf424ab7a3bf5b6d58efe750bd4a1e49d091db4afeb5198ce8a02342810bb",
+        "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+        "source": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde"
+      },
+      "changes": {
+        "model.observation": "estimated",
+        "motion.history": 4,
+        "motion.acceleration": true
+      }
     }
   },
   "motion": {

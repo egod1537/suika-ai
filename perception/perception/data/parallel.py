@@ -312,6 +312,10 @@ def plan(settings, windows):
         k: settings[k]
         for k in ("seed", "windows_per_episode", "storage", "board_size", "layout")
     }
+    if settings.get("test_only"):
+        if not web or "actor_sha256" in settings:
+            raise ValueError("holdout capture is web reference only")
+        cfg["test_only"] = True
     if "actor_sha256" in settings:
         if not web or digest(settings["capture_actor"]) != settings["actor_sha256"]:
             raise ValueError("capture policy identity")
@@ -377,7 +381,12 @@ def generate_parallel(settings, windows, workers=None, resume=False, *, control=
     if not 1 <= workers <= 8 or not 1 <= windows <= 100000:
         raise ValueError("choose 1..8 workers and 1..100000 windows")
     meta, g = plan(settings, windows)
-    jobs = tasks(windows, meta["windows_per_episode"], meta["seed"])
+    jobs = tasks(
+        windows,
+        meta["windows_per_episode"],
+        meta["seed"],
+        test_only=meta.get("test_only", False),
+    )
     out = Path(settings["out"]).resolve()
     stage = out.parent / ("." + out.name + ".building")
     out.parent.mkdir(parents=True, exist_ok=True)

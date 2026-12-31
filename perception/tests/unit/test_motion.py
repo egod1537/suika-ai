@@ -194,3 +194,58 @@ def test_training_backward_on_reserved_device(length, acc):
         )
         opt.step()
         assert torch.isfinite(terms).all().item() and grad.item() > 0
+
+
+def test_frozen_web_measurement(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from experiment_runtime import holdout as h
+    from experiment_runtime.profiles import RECIPES, input_kinds
+    from experiment_runtime.studies import matrix, resolve
+    from perception.data.validate import tasks
+
+    m = matrix()
+    c = resolve(m, "web-holdout", "benchmark")["experiment"]
+    e = resolve(m, "p-test", "benchmark")["experiment"]
+    assert all(c[k] == e[k] for k in ("split", "n", "per", "collection_seed"))
+    assert e["split"] == "test_locked" and not e["motion"]["train"]
+    assert input_kinds(RECIPES["nm-p-test"]) == dict(
+        dataset="vision-holdout", checkpoint="motion-model"
+    )
+    assert not any(
+        input_kinds(item).get("dataset") == "vision-holdout"
+        and item["job_type"] != "perception_eval"
+        for item in RECIPES.values()
+    )
+    rows = tasks(1000, 25, c["collection_seed"], test_only=True)
+    assert len(rows) == 40 and all(r["split"] == "test" for r in rows)
+
+    def make(name, data):
+        p = tmp_path / name
+        p.write_text("\n".join(json.dumps(r) for r in data))
+        return SimpleNamespace(
+            manifest=dict(
+                layout="a",
+                board_size=[256, 384],
+                test_only=True,
+                seed=c["collection_seed"],
+                splits=dict(train=0, val=0, test=1000),
+            ),
+            profile="web",
+            checked=lambda _: p,
+            hash=name,
+            episodes=data,
+        )
+
+    monkeypatch.setattr(h, "is_web", lambda p: p == "web")
+    src = make("source", tasks(1000, 50, 379753))
+    ds = make("test", rows)
+    h.check_partition(ds, src, e)
+    with pytest.raises(ValueError, match="overlapping"):
+        h.check_partition(ds, make("source2", rows[:1]), e)
+    ds.manifest["test_only"] = False
+    with pytest.raises(ValueError, match="unexpected"):
+        h.check_partition(ds, src, e)
+    m["measurements"]["p-test"]["changes"]["motion.train"] = True
+    with pytest.raises(ValueError, match="invalid motion"):
+        resolve(m, "p-test", "benchmark")

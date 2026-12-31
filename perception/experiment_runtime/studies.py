@@ -95,6 +95,18 @@ def resolve(m, name, stage):
         or resources["device"] not in ("mps", "cpu")
     ):
         raise ValueError("study safety profile")
+    if exp["kind"] == "capture" or (
+        exp["kind"] == "motion" and exp["split"] == "test_locked"
+    ):
+        if (
+            exp["split"] != "test_locked"
+            or exp["workers"] != 1
+            or not 1 <= exp["n"] <= 60
+            or not 5 <= exp["per"] <= 50
+            or exp["n"] * exp["per"] > 1200
+            or exp["collection_seed"] in data["seeds"].values()
+        ):
+            raise ValueError("invalid independent holdout")
     if exp["kind"] == "motion":
         motion = exp["motion"] = data.pop("motion")
         if (
@@ -105,7 +117,16 @@ def resolve(m, name, stage):
             or motion["inference_device"] not in ("cpu", "mps")
             or not 1 <= motion["epochs"] <= 30
             or not 1 <= motion["batch"] <= 128
-            or exp["split"] != "val"
+            or exp["split"] not in ("val", "test_locked")
+            or (
+                exp["split"] == "test_locked"
+                and (
+                    motion["train"]
+                    or exp["method"] != "direct"
+                    or set(exp.get("frozen", {})) != {"motion", "source", "detector"}
+                    or any(len(h) != 64 for h in exp["frozen"].values())
+                )
+            )
             or exp["method"] not in ("cnn", "track", "direct")
         ):
             raise ValueError("invalid motion experiment")
@@ -133,6 +154,27 @@ def register_studies(register):
         study = resolve(m, name, "benchmark")
         e = study["experiment"]
         kind = e["kind"]
+        if kind == "capture":
+            size = e["n"] * e["per"]
+            register(
+                "nm-" + name,
+                "perception_capture",
+                profile=m["profile"],
+                workers=1,
+                threads=3,
+                rss=3000,
+                disk=90 + size * 9 // 10,
+                seconds=e["seconds"],
+                episodes=e["n"],
+                seed=e["collection_seed"],
+                resumable=True,
+                windows=size,
+                windows_per_episode=e["per"],
+                web_view=True,
+                test_only=True,
+                study=study,
+            )
+            continue
         if kind == "motion":
             cfg = e["motion"]
             gpu = "mps" in (cfg["inference_device"], cfg["fit_device"])
@@ -149,7 +191,9 @@ def register_studies(register):
                 driver=1600 if gpu else 0,
                 epochs=cfg["epochs"] if cfg["train"] else None,
                 seed=m["seeds"]["perception"],
-                requires="vision-both",
+                requires="motion-test"
+                if e["split"] == "test_locked"
+                else "vision-both",
                 web_view=True,
                 study=study,
                 split=e["split"],

@@ -38,6 +38,8 @@ class WindowDataset(Dataset):
             self.manifest, self.storage_geometry = read_manifest(self.root)
         elif self.manifest["schema"] != SCHEMA:
             raise ValueError("dataset schema mismatch")
+        if self.manifest.get("test_only") and (split != "test" or augment):
+            raise ValueError("reserved evaluation observations")
         self.profile = Profile(**self.manifest["profile"])
         self.geometry = Geometry(self.profile, tuple(size))
         self.augment = augment

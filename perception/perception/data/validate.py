@@ -17,7 +17,9 @@ from .shards import fingerprint, paths, read_array
 from .transforms import Geometry
 
 
-def tasks(windows, per_episode, seed):
+def tasks(windows, per_episode, seed, *, test_only=False):
+    if type(test_only) is not bool:
+        raise ValueError("invalid holdout partition")
     if windows < 1 or not 1 <= per_episode <= 100:
         raise ValueError("invalid window or episode bounds")
     # Permute whole blocks independently. Growing a dataset never moves an old
@@ -34,7 +36,7 @@ def tasks(windows, per_episode, seed):
                 "episode_id": f"ep{index:07d}",
                 "index": index,
                 "seed": episode_seed(seed, index),
-                "split": assignment[index],
+                "split": "test" if test_only else assignment[index],
                 "windows": min(per_episode, windows - index * per_episode),
             }
         )
@@ -70,6 +72,14 @@ def read_manifest(root, building=False):
                 m["source"] != "web"
                 or not isinstance(m["actor_sha256"], str)
                 or not re.fullmatch("[a-f0-9]{64}", m["actor_sha256"])
+            )
+        )
+        or (
+            "test_only" in m
+            and (
+                m["test_only"] is not True
+                or m["source"] != "web"
+                or m["splits"] != {"train": 0, "val": 0, "test": m["windows"]}
             )
         )
         or m["config_hash"] != p.config_hash
@@ -234,7 +244,12 @@ def validate(root, building=False):
     def load(name):
         return checked(root, m, name)
 
-    expected = tasks(m["windows"], m["windows_per_episode"], m["seed"])
+    expected = tasks(
+        m["windows"],
+        m["windows_per_episode"],
+        m["seed"],
+        test_only=m.get("test_only", False),
+    )
     eps = [json.loads(s) for s in load("episodes.jsonl").read_bytes().splitlines()]
     if len(eps) != m["episodes"] or len(eps) != len(expected):
         raise ValueError("missing episode")

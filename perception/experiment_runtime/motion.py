@@ -87,7 +87,10 @@ def frames(c, s, ds, detector, head, pulse, stage):
             obs = detector.from_regions(region, m["timestamp"], ep["episode_id"])
             b = time.perf_counter()
             observed = history.update(
-                region.board, obs["objects"], m["timestamp"], pixels=s["train"]
+                region.board,
+                obs["objects"],
+                m["timestamp"],
+                pixels=s["train"] or head is not None,
             )
             if head is not None:
                 infer(head, s, observed, device)
@@ -288,6 +291,7 @@ def evaluate(c, s, ds, detector, head, pulse, study, training, stream):
             )[: s["examples"]]
         raw = dict(
             episode=episode,
+            seed=m["seed"],
             frame=m["frame_index"],
             tick=m["tick"],
             timestamp=m["timestamp"],
@@ -388,17 +392,25 @@ def run(c):
     torch.manual_seed(study["seeds"]["perception"])
     pulse = Progress(c.path, device)
     pulse.send(force=True)
-    model, p, state = inference_model(c.input("checkpoint"), "cpu")
-    base = state["baseline"]
-    ds = dataset(c, exp["split"], base, state, p)
-    info = dict(
-        dataset=ds.hash,
-        detector=digest(c.input("checkpoint")),
-        schema="motion-patches-v1",
-    )
-    head = None
     training = {}
+    if exp["split"] == "test_locked":
+        from .holdout import frozen
+
+        model, p, state, ds, head = frozen(c, exp)
+        training = dict(
+            train_samples=0, frozen=exp["frozen"], evaluation_dataset=ds.hash
+        )
+    else:
+        model, p, state = inference_model(c.input("checkpoint"), "cpu")
+        ds = dataset(c, exp["split"], state["baseline"], state, p)
+        head = None
+    base = state["baseline"]
     if s["train"]:
+        info = dict(
+            dataset=ds.hash,
+            detector=digest(c.input("checkpoint")),
+            schema="motion-patches-v1",
+        )
         source = dataset(c, "train", base, state, p)
         samples = collect(
             c, s, source, predictor(model, p, base, state, source, "cpu"), pulse

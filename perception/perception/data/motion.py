@@ -70,6 +70,7 @@ def replay_frames(ds, ep, settings):
             return
         meta = metadata[slot]
         meta["episode_id"] = ep["episode_id"]
+        meta["seed"] = seed
         if meta["frame_index"] != slot:
             raise ValueError("frame index mismatch")
         frame = sim.frame_state()

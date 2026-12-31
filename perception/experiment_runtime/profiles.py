@@ -699,6 +699,7 @@ def input_kinds(item):
         None: {},
         "vision-data": {"dataset": "vision-dataset"},
         "vision-both": {"dataset": "vision-dataset", "checkpoint": "vision-model"},
+        "motion-test": {"dataset": "vision-holdout", "checkpoint": "motion-model"},
         "search-data": {"dataset": "search-dataset"},
         "search-model": {"checkpoint": "search-model"},
         "actor-model": {"checkpoint": "actor"},

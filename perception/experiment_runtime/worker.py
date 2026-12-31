@@ -337,6 +337,10 @@ def capture(c):
         from perception.data.provider_web import configuration
 
         configuration(settings, c.options["windows_per_episode"])
+        if c.options.get("test_only"):
+            settings.update(
+                test_only=True, min_free_gib=max(30, settings["min_free_gib"])
+            )
         if c.options.get("actor_capture"):
             actor = c.input("checkpoint")
             settings.update(capture_actor=str(actor), actor_sha256=digest(actor))
@@ -349,7 +353,10 @@ def capture(c):
         bool(c.resume),
         control=c,
     )
-    c.output("vision-dataset", "data/manifest.json")
+    c.output(
+        "vision-holdout" if c.options.get("test_only") else "vision-dataset",
+        "data/manifest.json",
+    )
     return result
 
 
