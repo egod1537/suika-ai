@@ -299,7 +299,12 @@ main .workspace {
     max-height: 160px;
   }
   .study-board .bp6-tab-list {
-    gap: 13px;
+    gap: 2px 13px;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+  .study-board .bp6-tab-indicator-wrapper {
+    display: none;
   }
 }
 @media (max-width: 600px) {
@@ -366,4 +371,14 @@ body aside nav a:hover {
     transition: none !important;
     animation: none !important;
   }
+}
+.study-pages {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 var(--pad) 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }

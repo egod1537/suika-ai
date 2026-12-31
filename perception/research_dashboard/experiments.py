@@ -15,6 +15,10 @@ TRAIN = """epoch epochs step decisions total_ticks total_updates total_drops tot
 total_removals top_tier_games training_average training_peak errors params samples_s action_bins
 entropy actor_loss critic_loss loss kl grad_norm clip_fraction gae_std gae_mean reward raw_reward
 raw_score score_mean score_median score_per_drop return_mae val_score val_mean val_p95_ms
+ppo_grad aux_grad explained_variance td_abs cycle_n cycle_positives cycle_auroc cycle_average_precision
+cycle_brier cycle_ece survival_n survival_positives survival_auroc survival_average_precision survival_brier survival_ece
+starts_empty starts_mid starts_watermelon starts_near starts_post curriculum_level ordinary_games
+probability_empty probability_mid probability_late
 val_success_rate seconds wait_score teacher_samples top1 top3 val_ce train_decisions val_decisions examples""".split()
 EVAL = """n scored_n natural_n mean_final_score mean_score median_score max_score score_per_drop
 score_q1 score_q3 complete_rate failure_rate gameover_rate success_rate repeat_rate conditional_repeat_rate
@@ -314,17 +318,20 @@ def snapshot(db, j):
     return runs
 
 
-def experiments(db, since, limit):
+def experiments(db, since, limit, before=0):
+    # Backfill only older rows. Never move the live forward cursor backwards.
+    if since and before:
+        raise ValueError("choose one direction")
     # A consistent read transaction prevents a transition between cursor and row.
     db.db.execute("BEGIN")
     order = "asc" if since else "desc"
     rows = db.db.execute(
         f"""
         select j.id from jobs j join requests r on r.id=j.id
-        where j.seq>? and json_extract(r.body,'$.config_id') like 'nm-%'
+        where j.seq>? and j.seq<? and json_extract(r.body,'$.config_id') like 'nm-%'
           and json_extract(r.body,'$.config_id') <> 'nm-mps-check'
         order by j.seq {order} limit ?""",
-        (since, limit + 1),
+        (since, before or 2**53, limit + 1),
     ).fetchall()
     items = [snapshot(db, row[0]) for row in rows[:limit]]
     return dict(

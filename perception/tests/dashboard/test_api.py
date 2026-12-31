@@ -411,3 +411,32 @@ def test_replay_and_motion_cohorts_do_not_mix_with_normal_training():
     assert evaluation(
         dict(motion_masked=dict(identical=0.5, delta_x=0.1, episodes=[1, 2]))
     ) == dict(motion_identical=0.5, motion_delta_x=0.1)
+
+
+def test_history_before_is_exclusive_and_does_not_hide_later_updates(root):
+    url = "/api/v1/experiments"
+    with session(root) as (c, _):
+        assert c.get(url + "?before=50").status_code == 401
+        headers = login(c, root)
+        for i, key in enumerate(("nm-a00-pilot", "nm-c01-pilot", "nm-w01a-pilot")):
+            nonce = f"job{i}"
+            response = c.post(
+                "/api/v1/jobs",
+                headers=headers | {"idempotency-key": nonce},
+                json={"config_id": key, "idempotency_key": nonce},
+            )
+            assert response.status_code == 202
+        assert c.get(url + "?since=1&before=3").status_code == 422
+        assert c.get(url + "?before=-1").status_code == 422
+        recent = c.get(url + "?limit=2").json()
+        assert recent["truncated"] and not recent["more"]
+        early = c.get(url + f"?before={recent['items'][-1]['seq']}&limit=2").json()
+        assert [r["name"] for r in recent["items"] + early["items"]] == [
+            "nm-w01a-pilot",
+            "nm-c01-pilot",
+            "nm-a00-pilot",
+        ]
+        assert not early["truncated"] and not early["more"]
+        assert c.get(url + f"?since={recent['cursor']}").json()["items"] == []
+        for row in early["items"]:
+            assert "inputs" not in row and "artifacts" not in row

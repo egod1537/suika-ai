@@ -91,6 +91,8 @@ def run(browser, folder, width, scenario):
             kind="response", observation="estimated", cohort="screen", within_world=0.15
         )
         jobs.append(trial)
+        for item in jobs:
+            item["seq"] += 100
     fake = {
         "health": dict(connected=True, role="operator", auth="ssh", stop_latched=False),
         "overview": dict(
@@ -104,7 +106,7 @@ def run(browser, folder, width, scenario):
         ),
         "profiles": dict(configs=[], caps={"gpu": 1, "cpu": 8}),
         "events": dict(events=[], has_more=False, first_available=0),
-        "experiments": dict(items=jobs, cursor=5, more=False, truncated=False),
+        "experiments": dict(items=jobs, cursor=105, more=False, truncated=bool(jobs)),
     }
 
     def handle(route):
@@ -117,7 +119,22 @@ def run(browser, folder, width, scenario):
             key = path[len("/api/v1/") :]
             if key == "experiments" and scenario == "error":
                 return route.fulfill(status=503, json={"detail": "offline"})
-            if key == "experiments" and "since=5" in target.query:
+            if key == "experiments" and "before=101" in target.query:
+                earlier = []
+                for i in range(1, 80):
+                    row = fixtures(i, "c02")
+                    row.update(id=f"j{i:016x}", seq=i, name="nm-c02-confirm")
+                    row["config"].update(
+                        phase="confirm", cohort="old", diff={"model.curriculum": "C2"}
+                    )
+                    row["train"].update(
+                        probability_empty=0.7, curriculum_level=2, starts_mid=34
+                    )
+                    earlier.append(row)
+                return route.fulfill(
+                    json=dict(items=earlier, cursor=79, more=False, truncated=False)
+                )
+            if key == "experiments" and "since=105" in target.query:
                 return route.fulfill(json=fake[key] | dict(items=[]))
             return route.fulfill(json=fake.get(key, {}))
         if path == "/":
@@ -162,6 +179,19 @@ def run(browser, folder, width, scenario):
         expect(page.locator(".study-matrix")).to_contain_text("기울기")
         page.get_by_role("tab", name="검증").click()
         assert page.locator(".study-scroll").evaluate("x=>x.scrollWidth>=x.clientWidth")
+        page.get_by_role("button", name="초기화", exact=True).click()
+        page.get_by_role("button", name="이전 실험 불러오기").click()
+        expect(page.locator(".study-matrix tbody tr")).to_have_count(80)
+        page.get_by_role("button", name="다음 쪽").click()
+        expect(page.locator(".study-matrix tbody tr")).to_have_count(4)
+        page.get_by_role("tab", name="보조 학습 · 시작 상태").click()
+        expect(page.locator(".study-matrix")).to_contain_text("C02-CONFIRM")
+        expect(
+            page.locator(".study-matrix").get_by_role("cell", name="70", exact=True)
+        ).to_have_count(79)
+        page.get_by_role("tab", name="검증").click()
+        page.get_by_label("동일 평가 조건").select_option("one")
+        expect(page.locator(".study-matrix tbody tr")).to_have_count(3)
     for theme in ("dark", "light"):
         if theme == "light":
             page.get_by_role("button", name="밝은 테마").click()

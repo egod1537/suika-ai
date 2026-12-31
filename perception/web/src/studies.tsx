@@ -48,6 +48,7 @@ export type Trial = {
   wall_cap: number
   workers: number
   elapsed?: number
+  rss_tree?: number
   max_rss?: number
   driver_allocated_memory?: number
   done?: number
@@ -59,6 +60,15 @@ export type Trial = {
   decision?: string
 }
 type Delta = { items: Trial[]; cursor: number; more: boolean; truncated: boolean }
+const ROW_LIMIT = 1000
+const PAGE_SIZE = 80
+function combine(rows: Trial[], items: Trial[]) {
+  const list = new Map(rows.map((r) => [r.id, r]))
+  for (const r of items) {
+    if ((list.get(r.id)?.seq ?? -1) <= r.seq) list.set(r.id, r)
+  }
+  return [...list.values()].sort((a, b) => b.seq - a.seq)
+}
 export function useStudies(enabled: boolean, revision: number) {
   const cursor = useRef(0)
   const [state, set] = useState<{ rows: Trial[]; truncated: boolean; loaded: boolean }>({
@@ -67,9 +77,35 @@ export function useStudies(enabled: boolean, revision: number) {
     loaded: false,
   })
   const [error, fail] = useState<string>()
+  const [earlierError, setEarlierError] = useState<string>()
+  const [fetching, busy] = useState(false)
+  const current = useRef<AbortController | null>(null)
+  const moreRows = async () => {
+    const ctrl = current.current
+    const last = state.rows.at(-1)
+    if (!ctrl || ctrl.signal.aborted || fetching || !last || state.rows.length >= ROW_LIMIT) return
+    busy(true)
+    setEarlierError(undefined)
+    try {
+      const back = await request<Delta>("experiments?limit=100&before=" + last.seq, {
+        signal: ctrl.signal,
+      })
+      if (!ctrl.signal.aborted)
+        set((old) => {
+          const all = combine(old.rows, back.items)
+          return { rows: all.slice(0, ROW_LIMIT), truncated: back.truncated || all.length > ROW_LIMIT, loaded: true }
+        })
+    } catch (e) {
+      if (!ctrl.signal.aborted) setEarlierError(String(e))
+    } finally {
+      if (!ctrl.signal.aborted) busy(false)
+    }
+  }
   useEffect(() => {
     if (!enabled) return
     const ctrl = new AbortController()
+    current.current = ctrl
+    busy(false)
     let timer = 0
     async function refresh() {
       let more = false
@@ -83,12 +119,10 @@ export function useStudies(enabled: boolean, revision: number) {
         more = page.more
         if (first || page.items.length > 0)
           set((old) => {
-            const next = new Map(old.rows.map((r) => [r.id, r]))
-            for (const item of page.items) next.set(item.id, item)
-            const rows = [...next.values()].sort((a, b) => b.seq - a.seq)
+            const rows = combine(old.rows, page.items)
             return {
-              rows: rows.slice(0, 200),
-              truncated: old.truncated || page.truncated || rows.length > 200,
+              rows: rows.slice(0, ROW_LIMIT),
+              truncated: old.truncated || page.truncated || rows.length > ROW_LIMIT,
               loaded: true,
             }
           })
@@ -106,7 +140,7 @@ export function useStudies(enabled: boolean, revision: number) {
       clearTimeout(timer)
     }
   }, [enabled, revision])
-  return { ...state, error }
+  return { ...state, error, moreRows, fetching, earlierError }
 }
 type Props = { ctx: Context; studies: ReturnType<typeof useStudies> }
 const val = (r: Trial) =>
@@ -211,7 +245,7 @@ const columns = {
     ["complete_rate", "완료 %"],
     ["p95_ms", "p95 ms"],
     ["t.samples_s", "학습 결정/s"],
-    ["rss", "최대 RSS"],
+    ["rss", "최근 RSS"],
     ["elapsed", "경과"],
   ],
   cycles: [
@@ -253,11 +287,40 @@ const columns = {
     ["t.entropy", "엔트로피"],
     ["t.kl", "KL"],
     ["t.clip_fraction", "클립"],
-    ["t.gae_mean", "GAE"],
+    ["t.gae_mean", "GAE 평균"],
+    ["t.gae_std", "GAE 표준편차"],
+    ["t.explained_variance", "설명 분산"],
+    ["t.td_abs", "TD 절댓값"],
+    ["t.return_mae", "리턴 MAE"],
     ["t.grad_norm", "기울기"],
     ["t.samples_s", "결정/s"],
-    ["rss", "최대 RSS"],
+    ["rss", "최근 RSS"],
     ["elapsed", "경과"],
+  ],
+  auxiliary: [
+    ["t.ppo_grad", "PPO 기울기"],
+    ["t.aux_grad", "보조 기울기"],
+    ["t.cycle_n", "소거 유효 수"],
+    ["t.cycle_positives", "소거 양성"],
+    ["t.cycle_brier", "소거 Brier"],
+    ["t.cycle_auroc", "소거 AUROC"],
+    ["t.cycle_average_precision", "소거 AP"],
+    ["t.cycle_ece", "소거 ECE"],
+    ["t.survival_n", "생존 유효 수"],
+    ["t.survival_positives", "생존 양성"],
+    ["t.survival_auroc", "생존 AUROC"],
+    ["t.survival_average_precision", "생존 AP"],
+    ["t.survival_brier", "생존 Brier"],
+    ["t.survival_ece", "생존 ECE"],
+    ["t.curriculum_level", "단계"],
+    ["t.probability_empty", "다음 빈 보드 %"],
+    ["t.probability_mid", "다음 중반 %"],
+    ["t.probability_late", "다음 후반 %"],
+    ["t.starts_empty", "빈 보드 시작"],
+    ["t.starts_mid", "중반 시작"],
+    ["t.starts_watermelon", "수박 시작"],
+    ["t.starts_near", "소거 직전"],
+    ["t.starts_post", "소거 직후"],
   ],
   timing: [
     ["decisions", "평가 결정"],
@@ -330,12 +393,13 @@ const tabs: Record<View, string> = {
   scores: "검증",
   cycles: "사이클 · 전략",
   ppo: "PPO",
+  auxiliary: "보조 학습 · 시작 상태",
   timing: "드롭 · 대기",
   search: "MCTS · BC",
   camera: "화면 관측",
 }
 function value(r: Trial, key: string) {
-  if (key === "rss") return r.max_rss
+  if (key === "rss") return r.rss_tree ?? r.max_rss
   if (key === "elapsed") return r.elapsed
   if (key === "seq") return r.seq
   if (key.startsWith("t.")) return r.train[key.slice(2)]
@@ -349,6 +413,7 @@ function show(r: Trial, key: string) {
   if (
     key.endsWith("_rate") ||
     key.endsWith("_fraction") ||
+    key.startsWith("t.probability_") ||
     [
       "current_accuracy",
       "next_accuracy",
@@ -370,6 +435,8 @@ function show(r: Trial, key: string) {
 function decision(r: Trial) {
   if (r.reason) return r.reason
   if (!r.verified) return label[r.state] + " · " + r.stage
+  if (r.config?.split === "train") return "학습 기록 분석 · 선정 제외"
+  if (r.config?.split === "teacher") return "교사 데이터 · 선정 제외"
   if (r.config?.split !== "val") return "동결 평가 · 선정 제외"
   if (r.evaluation.illegal || r.train.errors || (r.evaluation.complete_rate ?? 1) < 1)
     return "승격 보류 · 오류 또는 미완료"
@@ -381,7 +448,12 @@ function decision(r: Trial) {
   if (screen(r)) return "동일 장면 비교 · 경기 점수 제외"
   if (r.decision) return r.decision
   if (r.config.phase === "smoke") return "동작 확인용"
+  if (r.config.kind === "ppo" && r.config.budget && r.train.decisions !== r.config.budget)
+    return "승격 보류 · 결정 예산 미달"
   if (r.config.phase === "pilot") return "예비 검증 · 다중 시드 필요"
+  if (r.config.kind === "ppo") return "훈련 시드별 결과 · 종합 판정 전"
+  if (r.config.kind === "actor") return "검증 전용 · 단독 승격 불가"
+  if (r.config.kind === "search") return "교사 후보 · 배포 제외"
   return "판정 기록 없음"
 }
 
@@ -547,7 +619,9 @@ function Trace({ item: r, ctx }: { item: Trial; ctx: Context }) {
   )
 }
 
-export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Props) {
+export function Studies({ ctx, studies }: Props) {
+  const { rows, error, loaded, truncated, moreRows, fetching, earlierError } = studies
+  const [pageIndex, setPageIndex] = useState(0)
   const [tab, change] = useState<View>("scores")
   const [cohort, filter] = useState("")
   const [status, state] = useState("")
@@ -564,6 +638,9 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
       (!cohort || r.config?.cohort === cohort) &&
       (!status || r.state === status) &&
       (tab !== "camera" || screen(r)) &&
+      (tab !== "auxiliary" || (r.config?.kind === "ppo" &&
+        (r.config.auxiliary !== "H0" || r.config.diff["model.curriculum"] != null ||
+         r.name.includes("-a00-")))) &&
       (tab !== "search" ||
         r.config?.kind === "search" ||
         r.config?.kind === "teacher" ||
@@ -593,7 +670,15 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
     if (x == null || y == null) return Number(x == null) - Number(y == null)
     return (x - y) * (sortable ? sort.dir : -1) || b.seq - a.seq
   })
-  const selected = matching.find((r) => r.id === choice) ?? matching[0]
+  const lastPage = Math.max(0, Math.ceil(sorted.length / PAGE_SIZE) - 1)
+  const page = Math.min(lastPage, pageIndex)
+  const visible = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+  const selected = matching.find((r) => r.id === choice) ?? visible[0]
+  useEffect(() => setPageIndex(0), [tab, sort, cohort, query, status])
+  const flip = (delta: number) => {
+    pick("")
+    setPageIndex(page + delta)
+  }
   const reset = () => {
     filter("")
     state("")
@@ -633,7 +718,7 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
           </tr>
         </thead>
         <tbody>
-          {matching.map((r) => (
+          {visible.map((r) => (
             <tr key={r.id} data-selected={r.id === selected?.id}>
               <td>
                 <button
@@ -696,13 +781,28 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
         <Button size="small" variant="minimal" icon={<FilterRemove />} onClick={reset}>
           초기화
         </Button>
+        {truncated && rows.length < ROW_LIMIT && (
+          <Button size="small" disabled={fetching} onClick={moreRows}>
+            {fetching ? "불러오는 중" : "이전 실험 불러오기"}
+          </Button>
+        )}
         <small className="push">
           {truncated ? "최근 " : ""}
           {rows.length}건 중 {matching.length}건
         </small>
       </div>
+      {earlierError && <div role="alert" className="notice warn">이전 실험 조회 실패 · {earlierError}</div>}
+      {lastPage > 0 && (
+        <nav className="study-pages" aria-label="실험 목록 페이지">
+          <Button size="small" variant="minimal" disabled={page === 0} onClick={() => flip(-1)}>이전 쪽</Button>
+          <span>{page + 1} / {lastPage + 1}</span>
+          <Button size="small" variant="minimal" disabled={page === lastPage} onClick={() => flip(1)}>다음 쪽</Button>
+        </nav>
+      )}
       <div className="study-help">
-        {chosen?.kind === "web_diagnostics"
+        {tab === "auxiliary"
+          ? "보조 지표는 마지막으로 기록된 롤아웃의 유효 표본 기준입니다. 시작 횟수는 누적이고, 다음 시작 확률은 새 경기가 시작될 때 적용됩니다."
+          : chosen?.kind === "web_diagnostics"
           ? "투하 가능 시점부터 다음 투하까지의 관측 지연입니다. 정책이 선택한 대기와 구분합니다."
           : chosen?.kind === "diagnostics"
             ? "복기한 결정별 기하 측정입니다. 가림 없는 짝은 두 물체의 중심을 잇는 선분에 다른 물체가 없는 경우입니다."

@@ -263,10 +263,14 @@ def create_app(root=ROOT, web=None, ipc=call):
 
     @app.get(prefix + "/experiments")
     def study_delta(
-        since: int = Query(0, ge=0, le=2**53 - 1), limit: int = Query(160, ge=1, le=200)
+        since: int = Query(0, ge=0, le=2**53 - 1),
+        limit: int = Query(160, ge=1, le=200),
+        before: int = Query(0, ge=0, le=2**53 - 1),
     ):
+        if before and since:
+            raise HTTPException(422, "choose_one_cursor")
         with reader(root) as db:
-            return experiments(db, since, limit)
+            return experiments(db, since, limit, before)
 
     @app.get(prefix + "/profiles")
     def profiles(compact: bool = False):

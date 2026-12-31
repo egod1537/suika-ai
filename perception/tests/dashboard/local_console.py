@@ -32,6 +32,7 @@ PAGES = {
 TABS = {
     "cycles": "사이클 · 전략",
     "ppo": "PPO",
+    "auxiliary": "보조 학습 · 시작 상태",
     "timing": "드롭 · 대기",
     "search": "MCTS · BC",
     "camera": "화면 관측",
