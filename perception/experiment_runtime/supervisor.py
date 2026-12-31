@@ -197,6 +197,29 @@ def preflight(req, active, previous):
     return admission(req, host(), active, previous)
 
 
+def interval_usage(*, primed):
+    """Optional annotations, separate from pressure, process and disk guards."""
+    try:
+        cpu = psutil.cpu_percent(interval=None)
+    except (psutil.Error, OSError, NotImplementedError):
+        cpu = None
+    try:
+        available = psutil.virtual_memory().available
+    except (psutil.Error, OSError, NotImplementedError):
+        available = None
+    try:
+        load = os.getloadavg()
+    except (AttributeError, OSError, NotImplementedError):
+        load = (None, None, None)
+    return dict(
+        cpu=cpu if primed else None,
+        ram_available=available,
+        load_1m=load[0],
+        load_5m=load[1],
+        load_15m=load[2],
+    )
+
+
 class Monitor:
     def __init__(self, d, req):
         self.d = d
@@ -223,8 +246,15 @@ class Monitor:
                 live[proc.pid] = old
             except psutil.NoSuchProcess:
                 pass
+        # cpu_percent needs two samples. Its initial zero is not idle time.
+        primed = bool(self.cpu)
         self.cpu = live
-        s.update(cpu_one_core=cpu, processes=len(live), own_rss=s["rss_tree"])
+        s.update(interval_usage(primed=primed))
+        s.update(
+            cpu_one_core=cpu if primed else None,
+            processes=len(live),
+            own_rss=s["rss_tree"],
+        )
         # The ledger is a consumer only. No database or network access on this path.
         last = read(self.d / "worker.json")
         if self.req.resources.gpu_slots:

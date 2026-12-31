@@ -5,6 +5,9 @@ from .contracts import metric
 UNITS = dict(
     cpu="host %",
     cpu_one_core="% of one core",
+    load_1m="load",
+    load_5m="load",
+    load_15m="load",
     pressure="state",
     swap="bytes",
     swap_delta="bytes",

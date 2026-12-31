@@ -94,3 +94,27 @@ def test_resource_report_is_read_only_and_does_not_silently_merge_incomplete_log
     db.job = lambda j: dict(state="running")
     with pytest.raises(ValueError, match="stopped"):
         resources(db, [job])
+
+
+def test_host_load_is_independent_of_worker_cpu_and_missing_sensors(monkeypatch):
+    from experiment_runtime import supervisor as s
+
+    point = SimpleNamespace(available=42315)
+    monkeypatch.setattr(s.psutil, "virtual_memory", lambda: point)
+    monkeypatch.setattr(s.psutil, "cpu_percent", lambda **kw: 29.5)
+    monkeypatch.setattr(s.os, "getloadavg", lambda: (1.9, 2.4, 2.8), raising=False)
+    a = s.interval_usage(primed=False)
+    b = s.interval_usage(primed=True)
+    assert a["cpu"] is None
+    agg = metrics([a, b])
+    assert agg["host_samples"] == 1 and agg["host_cpu_pct_peak"] == 29.5
+    assert agg["ram_available_min"] == 42315
+    assert [agg["load_" + k + "m_peak"] for k in ("1", "5", "15")] == [1.9, 2.4, 2.8]
+
+    def unsupported(**kw):
+        raise OSError
+
+    monkeypatch.setattr(s.psutil, "virtual_memory", unsupported)
+    monkeypatch.setattr(s.psutil, "cpu_percent", unsupported)
+    monkeypatch.setattr(s.os, "getloadavg", unsupported)
+    assert all(x is None for x in s.interval_usage(primed=True).values())
