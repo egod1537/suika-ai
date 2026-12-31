@@ -1121,6 +1121,47 @@
       "changes": {
         "model.observation": "estimated"
       }
+    },
+    "screen-motion": {
+      "kind": "sensor",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 420,
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "source": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "previous_seed": 379753,
+      "previous_n": 20,
+      "holdout_seed": 1093781,
+      "holdout_n": 40,
+      "dynamics": {
+        "head": "ad250a5a469de3e7595b934db",
+        "hash": "475cf424ab7a3bf5b6d58efe750bd4a1e49d091db4afeb5198ce8a02342810bb",
+        "observations": "86d9173cf5701f7dac548f114702bbd0a9f1aea4f229364aba3330d855607264",
+        "capture": "a9eec2fcc5562efce9dd44e0a",
+        "capture_sha": "0ea6c0d721dceeaa26828b5ed4bbbc4c565b39c6782c4ee08cb6cbc7d0ac7a44"
+      }
+    },
+    "screen-fields": {
+      "kind": "response",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 240,
+      "within_world": 0.15,
+      "motion_sha": "475cf424ab7a3bf5b6d58efe750bd4a1e49d091db4afeb5198ce8a02342810bb",
+      "observations": "86d9173cf5701f7dac548f114702bbd0a9f1aea4f229364aba3330d855607264",
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df"
     }
   },
   "motion": {

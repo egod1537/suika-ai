@@ -41,21 +41,30 @@ def motion_labels(previous, current, dt, *, max_speed, max_gap):
     )
 
 
-def replay_frames(ds, ep, settings):
+def replay_frames(ds, ep, settings, *, mixed_actor=None):
     """Reconstruct label poses only. Every row must match the stored tick and body state."""
     from merge_sim import Simulator
 
     from ..adapters.web import CLASSIC
+    from .provider_simulator import capture_policy
     from .provider_web import trajectory
 
     p = ds.profile
+    seed = ep["seed"]
+    mixed = mixed_actor is not None
     if (
-        ep["policy"] not in ("random", "greedy", "heuristic")
+        ep["policy"] != capture_policy(seed, mixed=mixed)
         or p.config_hash != ep["config_hash"]
+        or (mixed and not ds.manifest.get("decision_only"))
     ):
         raise ValueError("unsupported historical stream")
-    seed = ep["seed"]
-    plan = trajectory(seed, p, ep["policy"], (42, 86, 154)[(seed // 3) % 3])
+    # Only the score-side reader reconstructs the trajectory. The four
+    # frames handed to the estimator remain free of actions and labels.
+    if ep["policy"] == "actor":
+        plan = trajectory(seed, p, "actor", 360, mixed_actor)
+    else:
+        divisor = 9 if mixed else 3
+        plan = trajectory(seed, p, ep["policy"], (42, 86, 154)[(seed // divisor) % 3])
     sim = Simulator(CLASSIC, debug_events=True)
     sim.reset(seed)
     metadata = json.loads(ds.checked(ep["labels"]).read_bytes())

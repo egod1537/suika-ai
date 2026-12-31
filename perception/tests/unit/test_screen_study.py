@@ -181,3 +181,82 @@ def test_inference_archive_keeps_alternate_spatial_heads_without_trainer(tmp_pat
             assert not any(
                 k == prefix + ".py" or k.startswith(prefix + "/") for k in names
             )
+
+
+def test_causal_motion_order_masks_and_coverage():
+    from experiment_runtime.screen_motion import (
+        coverage,
+        estimated_motion,
+        reference_motion,
+    )
+
+    tracks = [dict(track_id=6), dict(track_id=2)]
+    a, b = [
+        SimpleNamespace(estimates=dict(direct=v))
+        for v in [
+            dict(omega=0.0, theta=0.0, vx=1.0),
+            dict(ax=3.0, ay=0.0, theta=np.pi / 2),
+        ]
+    ]
+    measured, valid = estimated_motion(tracks, [a, b], 4)
+    assert measured.shape == (4, 6)
+    np.testing.assert_allclose(
+        measured[:2], [[1, 0, 0, 3, 0, 0], [0, 1, 0, 0, 0, 0]], atol=1e-6
+    )
+    assert valid[:2].tolist() == [
+        [True, True, False, True, True, False],
+        [True, True, True, False, False, False],
+    ]
+    assert not valid[2:].any()
+    with pytest.raises(ValueError, match="duplicate"):
+        estimated_motion([tracks[0]] * 2, [a, b], 4)
+    with pytest.raises(ValueError, match="overflow"):
+        estimated_motion(tracks, [a, b], 1)
+
+    def body(**kw):
+        return (
+            dict(
+                visible_fraction=1,
+                regression_valid=True,
+                angle_visible=True,
+                angle=0,
+                angular_valid=False,
+                linear_valid=False,
+                omega=4,
+                alpha=5,
+            )
+            | kw
+        )
+
+    frame = dict(
+        objects=[
+            body(visible_fraction=0),
+            body(),
+            body(regression_valid=False),
+            body(angular_valid=True, linear_valid=True, ax=0, ay=0),
+        ]
+    )
+    data, ok = reference_motion(frame, 4)
+    assert ok[0].tolist() == [True, True, False, False, False, False]
+    assert ok[1].all() and not ok[2:].any() and data[1, 5] == 5
+    both = dict(
+        reference_motion_valid=[ok],
+        estimate_motion_valid=[valid],
+        reference_object_mask=[[True, True, False, False]],
+        estimate_object_mask=[[True, True, False, False]],
+    )
+    assert coverage(both)["estimate"]["valid"]["omega"] == 1
+    with pytest.raises(ValueError, match="padding"):
+        coverage(both | dict(estimate_object_mask=[[False] * 4]))
+
+
+def test_motion_image_and_head_pins_are_explicit():
+    m = matrix()
+    read = resolve(m, "screen-motion", "benchmark")["experiment"]
+    response = resolve(m, "screen-fields", "benchmark")["experiment"]
+    assert read["dynamics"]["hash"] == response["motion_sha"]
+    assert read["dynamics"]["observations"] == response["observations"]
+    assert read["split"] == response["split"] == "val"
+    m["measurements"]["screen-motion"]["dynamics"]["head"] = "not-a-registered-id"
+    with pytest.raises(ValueError, match="pins"):
+        resolve(m, "screen-motion", "benchmark")

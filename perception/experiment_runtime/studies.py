@@ -180,6 +180,28 @@ def resolve(m, name, stage):
             or exp["per"] * exp["n"] > 400
         ):
             raise ValueError("invalid policy response study")
+        if "dynamics" in exp or "motion_sha" in exp:
+            import re
+
+            if exp["kind"] == "sensor" and "dynamics" in exp:
+                pins = exp["dynamics"]
+                ids = (pins["head"], pins["capture"])
+                hashes = (
+                    pins["hash"],
+                    pins["observations"],
+                    pins["capture_sha"],
+                    exp["detector"],
+                    exp["source"],
+                )
+            elif exp["kind"] == "response" and "motion_sha" in exp:
+                ids = ()
+                hashes = (exp["motion_sha"], exp["detector"], exp["observations"])
+            else:
+                raise ValueError("unexpected decision motion configuration")
+            if any(not re.fullmatch("a[a-f0-9]{24}", v) for v in ids) or any(
+                not re.fullmatch("[a-f0-9]{64}", v) for v in hashes
+            ):
+                raise ValueError("invalid decision motion pins")
     if exp["kind"] == "motion":
         motion = exp["motion"] = data.pop("motion")
         if (

@@ -154,11 +154,20 @@ def sensor(c, e):
     saved_cue = e.get("saved_cue", False)
     control = audit_guide(c, e) if saved_cue else None
     net = predictor(cnn, p, base, state, ds, "cpu")
+    motion = e.get("dynamics")
+    if motion:
+        from perception.data.motion import replay_frames
+
+        from . import screen_motion
+
+        head, settings, scoring_actor = screen_motion.load(e, ds)
     packed = defaultdict(list)
     records = []
     timing = []
     reasons = Counter()
     for ep in ds.episodes:
+        if motion:
+            labels = replay_frames(ds, ep, settings, mixed_actor=scoring_actor)
         for start in ep["starts"]:
             if c.stopping():
                 raise InterruptedError
@@ -169,7 +178,12 @@ def sensor(c, e):
             ):
                 raise ValueError("camera cadence")
             begin = time.perf_counter()
-            pred = predict(net, frames, ep["episode_id"], saved_cue=saved_cue)
+            if motion:
+                pred, measured = screen_motion.causal(
+                    net, frames, ep["episode_id"], head, settings, saved_cue
+                )
+            else:
+                pred = predict(net, frames, ep["episode_id"], saved_cue=saved_cue)
             estimate, confidence, issue = public_input(pred, p)
             ms = (time.perf_counter() - begin) * 1000.0
             # Observe labels only after the camera response has been fixed.
@@ -202,6 +216,16 @@ def sensor(c, e):
                 for mode, states in (("estimate", estimate), ("reference", oracle)):
                     for k in FIELDS:
                         packed[f"{mode}_{k}"].append(states[k][0])
+                if motion:
+                    truth = screen_motion.reference_motion(
+                        labels[start + 3], p.max_objects
+                    )
+                    for mode, (values, validity) in (
+                        ("estimate", measured),
+                        ("reference", truth),
+                    ):
+                        packed[mode + "_motion"].append(values)
+                        packed[mode + "_motion_valid"].append(validity)
                 for k in ("episode", "tick"):
                     packed[k].append(record[k])
             c.progress("estimate", len(records), len(ds), "windows")
@@ -220,8 +244,10 @@ def sensor(c, e):
         seed=e["collection_seed"],
         detector=e["detector"],
         saved_cue=saved_cue,
+        motion_sha=motion["hash"] if motion else "",
     )
     result = dict(
+        dynamics=screen_motion.coverage(packed) if motion else None,
         saved_cue=saved_cue,
         control=control,
         windows=len(records),
@@ -243,13 +269,13 @@ def sensor(c, e):
     return result
 
 
-def policy_response(actor, states):
+def policy_response(actor, states, *, motion=None):
     """Accept only the public tensor namespace. Each window follows a confirmed drop."""
     if set(states) != set(FIELDS):
         raise ValueError("nonpublic field")
     spec = actor.spec
     if spec.version == V2:
-        states = visible(states, spec, armed=True, successive=0)
+        states = visible(states, spec, armed=True, successive=0, motion=motion)
     inputs = tensor_inputs(states)
     probs = distribution(actor(inputs), inputs["action_mask"])[0][0].numpy()
     index = int(probs.argmax())
@@ -312,8 +338,11 @@ def response(c, s, e):
     sha = digest(path)
     actor = load_actor(path, sha)
     spec = actor.spec
-    if getattr(spec, "feature_set", None) in ("F2", "F3") or not spec.x_bounds:
-        raise ValueError("cannot use training motion or an unrelated action decoder")
+    motion = getattr(spec, "feature_set", None) in ("F2", "F3")
+    if motion != bool(e.get("motion_sha")) or not spec.x_bounds:
+        raise ValueError(
+            "require measured motion for motion policies and a matched action decoder"
+        )
     ds = c.input("dataset")
     with np.load(ds, allow_pickle=False) as z:
         n = int(z["total"])
@@ -335,19 +364,53 @@ def response(c, s, e):
         ):
             raise ValueError("bad screen sample count")
         source = str(z["source"])
+        if motion:
+            if (
+                str(z["motion_sha"]) != e["motion_sha"]
+                or source != e["observations"]
+                or str(z["detector"]) != e["detector"]
+            ):
+                raise ValueError("unmatched decision data")
+            dynamics = {
+                mode: (z[f"{mode}_motion"], z[f"{mode}_motion_valid"])
+                for mode in ("estimate", "reference")
+            }
+            for k, (v, ok) in dynamics.items():
+                mask = inputs[k]["object_mask"]
+                if (
+                    v.shape != (*mask.shape, 6)
+                    or ok.shape != v.shape
+                    or ok.dtype != bool
+                    or (ok & ~mask[..., None]).any()
+                    or not np.isfinite(v).all()
+                ):
+                    raise ValueError("unexpected measurement layout")
+
+    def evaluate(mode, i, extra=True):
+        pair = tuple(x[i : i + 1] for x in dynamics[mode]) if motion and extra else None
+        return policy_response(
+            actor, {k: v[i : i + 1] for k, v in inputs[mode].items()}, motion=pair
+        )
+
     rows = []
+    ablated = []
     cost = []
     for i, (ep, tick) in enumerate(zip(episodes, ticks, strict=True)):
         if c.stopping():
             raise InterruptedError
         begin = time.perf_counter()
-        estimate = policy_response(
-            actor, {k: v[i : i + 1] for k, v in inputs["estimate"].items()}
-        )
+        estimate = evaluate("estimate", i)
         cost.append((time.perf_counter() - begin) * 1000)
-        oracle = policy_response(
-            actor, {k: v[i : i + 1] for k, v in inputs["reference"].items()}
-        )
+        oracle = evaluate("reference", i)
+        if motion:
+            without = evaluate("estimate", i, False)
+            ablated.append(
+                dict(
+                    episode=int(ep),
+                    tick=int(tick),
+                    **delta(estimate, without, *spec.x_bounds, e["within_world"]),
+                )
+            )
         rows.append(
             dict(
                 episode=int(ep),
@@ -369,7 +432,15 @@ def response(c, s, e):
         preprocessing=preprocessing_hash(spec) if spec.version == V2 else None,
         architecture=asdict(spec),
     )
-    write_json(c.path / "responses.json", dict(summary=result, windows=rows))
+    if motion:
+        result["motion_sha"] = e["motion_sha"]
+        result["motion_masked"] = summary(
+            ablated, n, s["seeds"]["audit"], s["selection"]["bootstrap"]
+        )
+    write_json(
+        c.path / "responses.json",
+        dict(summary=result, windows=rows, motion_masked=ablated),
+    )
     c.output("responses", "responses.json")
     return result
 
