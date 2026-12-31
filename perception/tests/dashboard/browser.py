@@ -73,6 +73,24 @@ def run(browser, folder, width, scenario):
     )
     if jobs:
         jobs[-1]["config"].update(split="test_locked", cohort="two")
+        trial = fixtures(4, "screen")
+        trial.update(
+            source_name="nm-t01-pilot",
+            source_seed=73,
+            actor=None,
+            train={},
+            evaluation=dict(
+                windows=360,
+                eligible=320,
+                coverage=320 / 360,
+                identical=0.53125,
+                wait_flip=0.125,
+            ),
+        )
+        trial["config"].update(
+            kind="response", observation="estimated", cohort="screen", within_world=0.15
+        )
+        jobs.append(trial)
     fake = {
         "health": dict(connected=True, role="operator", auth="ssh", stop_latched=False),
         "overview": dict(
@@ -86,7 +104,7 @@ def run(browser, folder, width, scenario):
         ),
         "profiles": dict(configs=[], caps={"gpu": 1, "cpu": 8}),
         "events": dict(events=[], has_more=False, first_available=0),
-        "experiments": dict(items=jobs, cursor=4, more=False, truncated=False),
+        "experiments": dict(items=jobs, cursor=5, more=False, truncated=False),
     }
 
     def handle(route):
@@ -99,7 +117,7 @@ def run(browser, folder, width, scenario):
             key = path[len("/api/v1/") :]
             if key == "experiments" and scenario == "error":
                 return route.fulfill(status=503, json={"detail": "offline"})
-            if key == "experiments" and "since=4" in target.query:
+            if key == "experiments" and "since=5" in target.query:
                 return route.fulfill(json=fake[key] | dict(items=[]))
             return route.fulfill(json=fake.get(key, {}))
         if path == "/":
@@ -122,7 +140,12 @@ def run(browser, folder, width, scenario):
     else:
         if scenario == "stale":
             expect(page.get_by_text("갱신 지연", exact=True)).to_be_visible()
-        expect(page.locator(".study-matrix tbody tr")).to_have_count(4)
+        expect(page.locator(".study-matrix tbody tr")).to_have_count(5)
+        page.get_by_role("tab", name="화면 관측").click()
+        expect(page.locator(".study-matrix tbody tr")).to_have_count(1)
+        for part in ["T01-PILOT", "73", "88.9", "12.5"]:
+            expect(page.locator(".study-matrix")).to_contain_text(part)
+        page.get_by_role("tab", name="검증").click()
         page.get_by_label("동일 평가 조건").select_option("two")
         expect(page.get_by_role("button", name="중앙값")).to_be_disabled()
         page.get_by_label("동일 평가 조건").select_option("one")

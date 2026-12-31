@@ -22,7 +22,8 @@ illegal errors mean_drops mean_ticks max_tier top_rate double_removals removals_
 failed_cycles censored_cycles mean_first_height p50_ms p95_ms p99_ms median_duration_ticks
 decisions ticks drops waits simulations decisions_s physics_ticks_s drops_s simulations_s mean_depth elapsed_s
 f1 recall precision small_recall center_px coverage vx_mae vy_mae omega_mae theta_mae ax_mae ay_mae
-alpha_mae latency_p95_ms frames teacher_samples""".split()
+alpha_mae latency_p95_ms frames teacher_samples windows eligible episodes episodes_with_estimate
+both_drop estimated_waits reference_waits identical delta_x within wait_flip total_variation current_accuracy next_accuracy""".split()
 
 
 def numbers(data, keys):
@@ -62,9 +63,12 @@ def config(study):
         "max_time_per_episode_s",
         "hz",
     )
+    seed = e.get("collection_seed", study["seeds"].get(split))
+    screen = e["kind"] in ("decisions", "sensor", "response")
     condition = [
         split,
-        study["seeds"].get(split),
+        seed,
+        ("screen", e["per"]) if screen else None,
         n,
         model["observation"],
         e.get("budget"),
@@ -83,7 +87,8 @@ def config(study):
         cohort=digest_obj(condition)[:12],
         budget=e.get("budget"),
         target=n,
-        eval_seed=study["seeds"].get(split),
+        eval_seed=seed,
+        within_world=e.get("within_world") if screen else None,
         model=safe_name(model["head"]),
         encoder=safe_name(model["encoder"]),
         feature=safe_name(model["feature_set"]),
@@ -101,8 +106,30 @@ def config(study):
     )
 
 
+def screen_architecture(cfg, result):
+    arch = result.get("architecture", {})
+    for field, name in (
+        ("model", "head"),
+        ("encoder", "encoder"),
+        ("feature", "feature_set"),
+        ("strategy", "strategy"),
+        ("auxiliary", "auxiliary"),
+    ):
+        if parsed := safe_name(arch.get(name)):
+            cfg[field] = parsed
+    cfg["action"] = safe_name(result.get("action_mode"))
+    cfg["reward"] = None
+
+
 def evaluation(v):
     out = numbers(v, EVAL)
+    for name in ("actor_ms", "latency_ms"):
+        out.update(
+            {
+                name + "_" + k: x
+                for k, x in numbers(v.get(name, {}), ("p50", "p95", "p99")).items()
+            }
+        )
     out.update(
         numbers(
             v.get("residual", {}), ("height", "clearance", "occupancy", "open_width")
@@ -197,6 +224,11 @@ def snapshot(db, j):
         runs["config"] = config(study)
         result = body["result"]
         runs.update(numbers(body, ("elapsed",)))
+        if runs["config"]["kind"] == "response":
+            screen_architecture(runs["config"], result)
+            src = db.request(db.artifact(request.checkpoint_id)["job"])
+            runs["source_name"] = safe_name(src.config_id)
+            runs["source_seed"] = src.seed
         if runs["config"]["kind"] in ("ppo", "teacher", "imitation"):
             runs["train"].update(numbers(result, TRAIN))
             if runs["config"]["kind"] == "teacher":

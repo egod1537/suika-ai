@@ -25,6 +25,7 @@ type Config = {
   eval_seed: number
   search: string | null
   simulations: number | null
+  within_world?: number | null
 }
 export type Trial = {
   id: string
@@ -36,6 +37,8 @@ export type Trial = {
   created: string
   reason: string | null
   parent: string | null
+  source_name?: string
+  source_seed?: number
   actor?: string
   git: string
   hash: string
@@ -110,7 +113,9 @@ const val = (r: Trial) =>
   r.evaluation.complete_rate === 1 &&
   r.evaluation.illegal === 0 &&
   r.evaluation.median_score != null
-const display = (r: Trial) => r.name.replace(/^nm-/, "").toUpperCase()
+const display = (r: Trial) =>
+  (r.source_name ?? r.name).replace(/^nm-/, "").toUpperCase() + (r.source_name ? " · 화면" : "")
+const screen = (r: Trial) => ["response", "sensor", "decisions"].includes(r.config?.kind ?? "")
 function groupTitle(c: Config) {
   return [
     c.phase,
@@ -238,6 +243,23 @@ const columns = {
     ["p99_ms", "p99 ms"],
     ["decisions_s", "결정/s"],
   ],
+  camera: [
+    ["windows", "관측"],
+    ["eligible", "판독"],
+    ["coverage", "판독 %"],
+    ["current_accuracy", "현재 %"],
+    ["next_accuracy", "다음 %"],
+    ["identical", "행동 일치 %"],
+    ["both_drop", "양쪽 투하"],
+    ["delta_x", "평균 |Δx|"],
+    ["within", "범위 내 %"],
+    ["wait_flip", "대기 전환 %"],
+    ["reference_waits", "정답 대기"],
+    ["estimated_waits", "추정 대기"],
+    ["total_variation", "분포 거리"],
+    ["latency_ms_p95", "CNN p95 ms"],
+    ["actor_ms_p95", "정책 p95 ms"],
+  ],
   search: [
     ["n", "판"],
     ["median_score", "중앙값"],
@@ -263,6 +285,7 @@ const tabs: Record<View, string> = {
   ppo: "PPO",
   timing: "드롭 · 대기",
   search: "MCTS · BC",
+  camera: "화면 관측",
 }
 function value(r: Trial, key: string) {
   if (key === "rss") return r.max_rss
@@ -276,7 +299,13 @@ function show(r: Trial, key: string) {
   if (v == null) return "—"
   if (key === "rss") return bytes(v)
   if (key === "elapsed") return duration(v)
-  if (key.endsWith("_rate")) return fmt(v * 100, 1)
+  if (
+    key.endsWith("_rate") ||
+    ["current_accuracy", "next_accuracy", "coverage", "identical", "within", "wait_flip"].includes(
+      key,
+    )
+  )
+    return fmt(v * 100, 1)
   return fmt(v, Math.abs(v) < 1 ? 4 : 2)
 }
 function decision(r: Trial) {
@@ -285,6 +314,7 @@ function decision(r: Trial) {
   if (r.config?.split !== "val") return "동결 평가 · 선정 제외"
   if (r.evaluation.illegal || r.train.errors || (r.evaluation.complete_rate ?? 1) < 1)
     return "승격 보류 · 오류 또는 미완료"
+  if (screen(r)) return "동일 장면 비교 · 경기 점수 제외"
   if (r.decision) return r.decision
   if (r.config.phase === "smoke") return "동작 확인용"
   if (r.config.phase === "pilot") return "예비 검증 · 다중 시드 필요"
@@ -385,7 +415,7 @@ function Trace({ item: r, ctx }: { item: Trial; ctx: Context }) {
     <div className="trial-detail">
       <div className="row wrap">
         <strong>
-          {display(r)} · {fmt(r.seed)}
+          {display(r)} · {fmt(r.source_seed ?? r.seed)}
         </strong>
         <Badge state={r.state} />
         <span>{decision(r)}</span>
@@ -426,6 +456,14 @@ function Trace({ item: r, ctx }: { item: Trial; ctx: Context }) {
           {fmt(r.train.decisions)} / {fmt(c?.budget)} 결정 · CPU {r.workers} · {duration(r.elapsed)}{" "}
           / {duration(r.wall_cap)}
         </dd>
+        {c?.within_world != null && (
+          <>
+            <dt>거리 기준</dt>
+            <dd>
+              두 정책이 모두 투하한 장면에서 게임 좌표 차이가 {fmt(c.within_world, 3)} 이하인 비율
+            </dd>
+          </>
+        )}
         {c?.search && (
           <>
             <dt>탐색</dt>
@@ -461,6 +499,7 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
     (r) =>
       (!cohort || r.config?.cohort === cohort) &&
       (!status || r.state === status) &&
+      (tab !== "camera" || screen(r)) &&
       (tab !== "search" ||
         r.config?.kind === "search" ||
         r.config?.kind === "teacher" ||
@@ -468,7 +507,17 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
         r.name.includes("-i01-") ||
         !!r.train.teacher_samples ||
         r.name.includes("-a00-")) &&
-      [r.name, r.id, r.seed, r.config?.model, r.config?.strategy, r.config?.encoder, r.actor]
+      [
+        r.name,
+        r.source_name,
+        r.source_seed,
+        r.id,
+        r.seed,
+        r.config?.model,
+        r.config?.strategy,
+        r.config?.encoder,
+        r.actor,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -529,7 +578,7 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
                   className="link"
                   onClick={() => pick(r.id)}
                 >
-                  {display(r)} · {fmt(r.seed)}
+                  {display(r)} · {fmt(r.source_seed ?? r.seed)}
                 </button>
               </td>
               <td>
@@ -589,11 +638,13 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
         </small>
       </div>
       <div className="study-help">
-        {!sortable
-          ? chosen
-            ? "동결 데이터는 점수순으로 정렬하지 않습니다."
-            : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
-          : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
+        {tab === "camera"
+          ? "같은 장면의 정답 관측과 CNN 관측을 비교합니다. 거리는 양쪽 모두 투하한 장면에서만 집계합니다."
+          : !sortable
+            ? chosen
+              ? "동결 데이터는 점수순으로 정렬하지 않습니다."
+              : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
+            : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
       </div>
       <Tabs
         id="study-tabs"

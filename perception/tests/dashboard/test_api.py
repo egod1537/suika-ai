@@ -340,3 +340,37 @@ def test_study_cursor_and_private_summary(root):
         broken = c.get(url).json()["items"][0]
         assert not broken["verified"] and broken["evaluation"] == {}
         assert broken["reason"] == "unverified_summary"
+
+
+def test_screen_summary_identity_uses_camera_and_actor_instead_of_ppo_defaults():
+    from experiment_runtime.profiles import RECIPES
+    from research_dashboard.experiments import config, evaluation, screen_architecture
+
+    base = config(RECIPES["nm-screen-policy"]["options"]["study"])
+    sensor = config(RECIPES["nm-screen-sensor"]["options"]["study"])
+    assert base["eval_seed"] == 452923 and base["cohort"] == sensor["cohort"]
+    assert (
+        base["cohort"] != config(RECIPES["nm-a00-pilot"]["options"]["study"])["cohort"]
+    )
+    record = dict(
+        action_mode="drop_wait",
+        architecture=dict(
+            head="query", strategy="S2", auxiliary="../path", private="private"
+        ),
+        windows=360,
+        coverage=0.7,
+        wait_flip=0.1,
+        actor_ms=dict(p95=1.2, p50=float("nan"), p99="unknown", dangerous=1),
+        within=None,
+    )
+    screen_architecture(base, record)
+    assert (base["model"], base["strategy"], base["action"], base["reward"]) == (
+        "query",
+        "S2",
+        "drop_wait",
+        None,
+    )
+    assert "private" not in str(base) and "path" not in str(base)
+    assert evaluation(record) == dict(
+        windows=360, coverage=0.7, wait_flip=0.1, actor_ms_p95=1.2
+    )
