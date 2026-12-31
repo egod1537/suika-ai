@@ -31,15 +31,18 @@ RECIPES = {
     "film": r"web-film-(?:clip|typical|high|quick|preview)",
     "export": r"web-export",
 }
+POSITION_FIELDS = " ".join(f"placement_{i:02}" for i in range(16))
 SUMMARY = {
     "data": "frames windows episodes failures",
     "learning": "decisions",
+    "film": "score first_decision verified_decisions video_seconds completed_episodes source_episodes",
     "training": "epoch best_val_loss",
     "val": "f1 precision recall frames can_drop_accuracy current_type_accuracy next_type_accuracy score_accuracy",
     "test": "f1 precision recall frames can_drop_accuracy current_type_accuracy next_type_accuracy score_accuracy",
     "random": "score_mean score_median episodes errors illegal terminal",
     "actor": "score_mean score_median episodes errors illegal terminal",
-    "rgb": "score_mean score_median score_max episodes errors terminal illegal no_action gt_score decision_p95_ms decision_ui_accuracy",
+    "rgb": "score_mean score_median score_max episodes errors terminal illegal no_action gt_score gt_errors pairs score_drop decision_p95_ms decision_ui_accuracy max_tier_rate decisions distinct_targets tier_peak "
+    + POSITION_FIELDS,
 }
 ACTIVE = {
     "running",
@@ -108,10 +111,33 @@ def curve(db, j):
     ]
 
 
+def completed_progress(db, j):
+    # Earlier jobs averaged partial games as well. Never show a partial mean
+    # unless the worker provides an explicit completed count.
+    row = db.execute(
+        """
+      SELECT body FROM events WHERE job=? AND kind='progress'
+      AND json_extract(body,'$.stage')='web_rgb'
+      AND json_type(body,'$.metrics.score_mean.value') IN ('integer','real')
+      ORDER BY at DESC,seq DESC LIMIT 1
+    """,
+        (j,),
+    ).fetchone()
+    if not row:
+        return {}
+    values = select(row[0], "score_mean done errors terminal")
+    count = values.get("terminal")
+    if values.get("errors") == 0:
+        count = values.get("done")
+    if type(count) is int and 0 < count <= 100 and "score_mean" in values:
+        return dict(completed=count, completed_mean=values["score_mean"])
+    return {}
+
+
 def snapshot(db):
     # Project from the ledger into an explicit numeric schema. No paths, IDs,
     # environment strings, logs, image URLs or free-form text cross this boundary.
-    rows = db.execute("""SELECT j.id,json_extract(r.body,'$.config_id'),j.state,j.stage,j.progress,j.updated
+    rows = db.execute("""SELECT j.id,json_extract(r.body,'$.config_id'),j.state,j.stage,j.progress,j.updated,j.reason
       FROM jobs j JOIN requests r ON j.id=r.id
       WHERE json_extract(r.body,'$.profile_id')='classic512'
       ORDER BY j.updated DESC LIMIT 256""").fetchall()
@@ -122,7 +148,9 @@ def snapshot(db):
     queue = 0
     chart = None
     chart_steps = 0
-    for j, key, state, stage, progress, at in rows:
+    observed = False
+    suspended = None
+    for j, key, state, stage, progress, at, reason in rows:
         category = next(
             (
                 k
@@ -135,6 +163,19 @@ def snapshot(db):
             continue
         if state == "queued":
             queue += 1
+        if not observed and state in ("succeeded", "failed", "blocked"):
+            observed = True
+            if state in ("failed", "blocked") and reason in (
+                "warning_pressure",
+                "critical_pressure",
+                "safety_review_required",
+                "memory_budget",
+                "swap_growth",
+                "low_disk",
+                "telemetry_failure",
+                "oom",
+            ):
+                suspended = {"at": num(at)}
         if state in ACTIVE and len(active) < 2:
             info = json.loads(progress or "{}")
             unit = info.get("unit")
@@ -145,6 +186,14 @@ def snapshot(db):
                 stage,
                 "score decisions end_to_end_ms no_action score_mean errors terminal",
             )
+            if category == "rgb":
+                live.pop("score_mean", None)
+                if stage == "web_rgb":
+                    live.update(completed_progress(db, j))
+                elif stage == "gt_only":
+                    live["reference"] = True
+                if key[-1].isdigit():
+                    live["batch"] = int(key[-1])
             active.append(
                 dict(
                     kind=category,
@@ -163,6 +212,8 @@ def snapshot(db):
         # Keep an actual multi-episode measurement in preference to smoke tests.
         if category in ("training", "learning") and key.endswith(("-batch", "-100")):
             continue
+        if category == "film" and key.endswith("-clip"):
+            continue
         if category == "rgb" and key[-1].isdigit():
             continue
         if key in seen and category != "rgb":
@@ -171,8 +222,25 @@ def snapshot(db):
         v = last(db, j, "metric", "result", SUMMARY[category])
         if not v:
             continue
+        if category == "film" and v.get("first_decision") != 1:
+            continue
         if category == "rgb" and len(history) < 8 and v.get("episodes", 0) >= 20:
-            history.append(dict(at=num(at), **v))
+            history.append(
+                dict(
+                    at=num(at),
+                    **{
+                        k: v[k]
+                        for k in (
+                            "score_mean",
+                            "episodes",
+                            "terminal",
+                            "illegal",
+                            "errors",
+                        )
+                        if k in v
+                    },
+                )
+            )
         if category in ("actor", "random", "rgb"):
             if (
                 v.get("errors") != 0
@@ -197,6 +265,7 @@ def snapshot(db):
     return dict(
         at=int(time.time()),
         active=active,
+        suspended=None if active else suspended,
         queued=queue,
         results=results,
         curve=curve(db, chart) if chart else [],

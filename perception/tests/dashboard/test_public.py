@@ -59,6 +59,9 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
             terminal=20,
             score_mean=900,
             credentials="private-path",
+            distinct_targets=427,
+            placement_00=15,
+            placement_16=654321,
         )
         insert(1, "web-rgb-cpu-pilot", "succeeded", ok)
         insert(
@@ -83,6 +86,24 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         )
         insert(5, "web-private-unrecognized", "running", dict(score=1050))
         insert(6, "web-actor-validation", "succeeded", ok, "unrelated")
+        # A numerical summary survives subsequent per-drop progress reports.
+        db.db.execute(
+            "insert into events(job,at,kind,body) values(?,?,?,?)",
+            (
+                "private-job-4",
+                102,
+                "progress",
+                json.dumps(
+                    dict(
+                        stage="web_rgb",
+                        metrics={
+                            k: dict(value=v)
+                            for k, v in dict(errors=0, done=1, score_mean=950).items()
+                        },
+                    )
+                ),
+            ),
+        )
         b = collect(tmp_path / "jobs.sqlite3")
         assert b"private" not in b and b"12345678910" not in b
         data = json.loads(b)
@@ -90,6 +111,30 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         assert data["results"]["rgb"]["score_mean"] == 900
         assert len(data["active"]) == 1 and data["active"][0]["score"] == 200
         assert "end_to_end_ms" not in data["active"][0]
+        assert data["active"][0]["completed_mean"] == 950
+        assert data["results"]["rgb"]["placement_00"] == 15
+        assert "placement_16" not in data["results"]["rgb"]
+        assert "placement_00" not in data["recent"][0]
+        insert(
+            7,
+            "web-film-preview",
+            "succeeded",
+            dict(
+                score=1802,
+                verified_decisions=187,
+                first_decision=1,
+                video_seconds=217.84,
+                seed=987654321,
+            ),
+        )
+        insert(8, "web-film-clip", "succeeded", dict(score=2345, first_decision=4))
+        db.db.execute(
+            "update jobs set state='failed',reason='warning_pressure',updated=150 where id='private-job-4'"
+        )
+        revised = json.loads(collect(tmp_path / "jobs.sqlite3"))
+        assert revised["suspended"] == {"at": 150}
+        assert revised["results"]["film"]["score"] == 1802
+        assert "seed" not in revised["results"]["film"]
 
 
 def test_only_four_get_resources(tmp_path):

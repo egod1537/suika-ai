@@ -332,11 +332,35 @@ def evaluate(c):
     return publish(c, rows, gt, bundle, device, suite, warm, isolation)
 
 
+def placement_metrics(rows):
+    """Count only completed games. No action sequence is needed for the chart."""
+    counts = [0] * 16
+    unique = set()
+    best_tier = 0
+    for row in rows:
+        if row["error"] or not row["terminal"]:
+            continue
+        if len(row["actions"]) != row["length"]:
+            raise ValueError("incomplete command history")
+        best_tier = max(best_tier, row["tier_peak"])
+        for a in row["actions"]:
+            if type(a) is not int or not 0 <= a < 512:
+                raise ValueError("out-of-range placement")
+            counts[a // 32] += 1
+            unique.add(a)
+    return dict(
+        distinct_targets=len(unique),
+        tier_peak=best_tier,
+        **{f"placement_{i:02}": n for i, n in enumerate(counts)},
+    )
+
+
 def publish(c, rows, gt, bundle, device, suite, warm, isolation):
     stats, info = reports(rows, gt, sum(r["wall_seconds"] for r in rows), device, suite)
     stats.update(
         web_view=True,
         action_bins=512,
+        **placement_metrics(rows),
         score_max=max(
             (r["score"] for r in rows if r["terminal"] and not r["error"]), default=None
         ),

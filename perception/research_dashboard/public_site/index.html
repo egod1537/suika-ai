@@ -68,6 +68,10 @@
             <span id="queue"></span>
           </div>
           <div id="jobs"><p>작업 내역을 확인하고 있습니다.</p></div>
+          <div id="film" hidden>
+            <span class="cap">최근 전체 재생 검증</span>
+            <div><b id="filmScore"></b> <span id="filmInfo"></span></div>
+          </div>
         </section>
       </div>
       <div class="split">
@@ -91,11 +95,22 @@
             <span class="tag">평균 점수</span>
           </div>
           <div id="comparison"></div>
+          <p class="paired" id="paired" hidden></p>
           <p class="small">
             각 방식의 최근 완주 평가입니다. 판수가 다르면 결과를 해석할 때 차이를 감안해 주세요.
           </p>
         </section>
       </div>
+      <section id="positions" hidden>
+        <div class="titleline">
+          <h2>과일을 놓은 위치</h2>
+          <span class="tag" id="used"></span>
+        </div>
+        <p class="detail" id="positionInfo"></p>
+        <div id="bins" aria-label="왼쪽부터 32개 위치씩 묶은 16개 구간"></div>
+        <div class="binaxis"><span>왼쪽 벽</span><span>가운데</span><span>오른쪽 벽</span></div>
+        <p class="small" id="positionNote"></p>
+      </section>
       <section class="history" id="history" hidden>
         <div class="titleline">
           <h2>웹 화면 평가 기록</h2>

@@ -47,3 +47,25 @@ def test_bounded_batches_have_fixed_offsets():
         "j",
     )
     assert all.limits.max_episodes == 100
+
+
+def test_position_summary_includes_both_walls_and_only_completed_games():
+    from planning.web_closed import placement_metrics
+
+    good = dict(
+        terminal=True,
+        error=False,
+        actions=[0, 0, 31, 32, 256, 511],
+        length=6,
+        tier_peak=9,
+    )
+    bad = dict(good, actions=[1], length=1, tier_peak=10)
+    v = placement_metrics([good, dict(bad, error=True), dict(bad, terminal=False)])
+    assert v["distinct_targets"] == 5 and v["tier_peak"] == 9
+    assert sum(v[f"placement_{i:02}"] for i in range(16)) == 6
+    assert [v[f"placement_{i:02}"] for i in [0, 1, 8, 15]] == [3, 1, 1, 1]
+    for invalid in ([512], [-1], [False], [1.0]):
+        with pytest.raises(ValueError, match="out-of-range"):
+            placement_metrics([dict(bad, actions=invalid)])
+    with pytest.raises(ValueError, match="incomplete"):
+        placement_metrics([dict(good, length=7)])

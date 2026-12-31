@@ -52,16 +52,27 @@ function jobs(d) {
   const list = []
   if (!d.active.length) {
     const item = node("div", null, "job")
-    item.append(
-      node("strong", "다음 실험 대기 중", "empty"),
-      node("small", "새 작업이 시작되면 진행 상황이 여기에 표시됩니다."),
-    )
+    if (d.suspended) {
+      item.append(
+        node("strong", "안전 점검 중", "empty"),
+        node(
+          "small",
+          clock(d.suspended.at) + "에 작업을 중단했습니다. 기기의 자원 상태를 확인하고 있습니다.",
+        ),
+      )
+    } else {
+      item.append(
+        node("strong", "다음 실험 대기 중", "empty"),
+        node("small", "새 작업이 시작되면 진행 상황이 여기에 표시됩니다."),
+      )
+    }
     list.push(item)
   }
   for (const a of d.active) {
     const item = node("div", null, "job"),
       header = node("div", null, "jobline")
-    const title = labels[a.kind]
+    const tag = a.batch ? " · " + fmt(a.batch) + " / 5 묶음" : ""
+    const title = (a.reference ? "같은 조건의 상태 입력 평가" : labels[a.kind]) + tag
     header.append(node("strong", title))
     const progress = a.total > 0 && a.done != null && units[a.unit]
     header.append(
@@ -77,11 +88,16 @@ function jobs(d) {
       )
       item.append(current)
       item.append(node("small", "마지막 화면부터 선택까지 " + fmt(a.end_to_end_ms) + " ms"))
-    } else if (a.kind === "rgb" && Number.isFinite(a.score_mean)) {
-      item.append(node("small", "현재까지 평균 " + fmt(a.score_mean) + "점"))
+    } else if (a.kind === "rgb" && Number.isFinite(a.completed_mean)) {
+      item.append(node("small", "이번 판을 마쳤습니다."))
     } else if (a.kind === "film" && Number.isFinite(a.score)) {
       item.append(node("small", "재생 중인 구간 " + fmt(a.score) + "점"))
     } else if (a.at) item.append(node("small", "최근 작업 신호 " + clock(a.at)))
+    if (a.kind === "rgb" && Number.isFinite(a.completed_mean)) {
+      item.append(
+        node("small", fmt(a.completed) + "판 완주 · 평균 " + fmt(a.completed_mean) + "점"),
+      )
+    }
     if (a.kind === "rgb" && a.errors > 0) item.append(node("small", "중단 " + fmt(a.errors) + "판"))
     list.push(item)
   }
@@ -105,6 +121,91 @@ function compare(r) {
     rows.push(row)
   }
   el("comparison").replaceChildren(...rows)
+  const v = r.rgb
+  const paired = v && v.pairs === v.episodes && v.gt_errors === 0 && Number.isFinite(v.gt_score)
+  el("paired").hidden = !paired
+  if (paired) {
+    const diff = v.score_mean - v.gt_score
+    put(
+      "paired",
+      "같은 모델과 시작 조건 " +
+        fmt(v.pairs) +
+        "판에서 게임 상태 입력은 " +
+        fmt(v.gt_score) +
+        "점, 웹 화면 입력은 " +
+        fmt(v.score_mean) +
+        "점이었습니다. 차이는 " +
+        (diff > 0 ? "+" : "") +
+        fmt(diff) +
+        "점입니다.",
+    )
+  }
+}
+
+let lastPositions = ""
+function positions(v) {
+  const ns = "http://www.w3.org/2000/svg"
+  const values = Array.from(
+    { length: 16 },
+    (_, i) => v?.["placement_" + String(i).padStart(2, "0")],
+  )
+  const sum = values.reduce((a, b) => a + b, 0)
+  const valid =
+    values.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+    sum > 0 &&
+    sum === v?.decisions &&
+    v.distinct_targets > 0 &&
+    v.distinct_targets <= 512
+  el("positions").hidden = !valid
+  if (!valid) return
+  const key = JSON.stringify([v.at, v.episodes, values, v.distinct_targets])
+  if (key === lastPositions) return
+  lastPositions = key
+  put("used", fmt(v.distinct_targets) + " / 512곳 사용")
+  put(
+    "positionInfo",
+    fmt(v.episodes) +
+      "판에서 " +
+      fmt(sum) +
+      "번 투하했습니다. 막대 하나는 왼쪽부터 이어지는 32개 위치를 나타냅니다.",
+  )
+  const top = Math.max(...values)
+  const peak = values.indexOf(top)
+  const items = values.map((n, i) => {
+    const button = node("button")
+    button.type = "button"
+    const graphic = document.createElementNS(ns, "svg")
+    graphic.setAttribute("viewBox", "0 0 24 100")
+    graphic.setAttribute("preserveAspectRatio", "none")
+    graphic.setAttribute("aria-hidden", "true")
+    const bar = document.createElementNS(ns, "rect")
+    const h = (100 * n) / top
+    for (const [k, x] of Object.entries({ x: 0, y: 100 - h, width: 24, height: h, rx: 2 }))
+      bar.setAttribute(k, x)
+    graphic.append(bar)
+    const label =
+      fmt(i * 32 + 1) +
+      "~" +
+      fmt((i + 1) * 32) +
+      "번째 위치 · " +
+      fmt(n) +
+      "회 (" +
+      percent(n / sum) +
+      ")"
+    button.setAttribute("aria-label", label)
+    button.append(graphic)
+    const choose = () => {
+      for (const it of el("bins").children)
+        it.setAttribute("aria-pressed", it === button ? "true" : "false")
+      put("positionNote", label + (i === peak ? " · 가장 자주 놓은 구간" : ""))
+    }
+    button.addEventListener("mouseenter", choose)
+    button.addEventListener("focus", choose)
+    button.addEventListener("click", choose)
+    return button
+  })
+  el("bins").replaceChildren(...items)
+  items[peak].click()
 }
 let samples = []
 const chart = el("chart")
@@ -222,8 +323,19 @@ function render(d) {
       : "웹 화면 평가를 기다리는 중입니다.",
   )
   jobs(d)
+  const f = r.film
+  el("film").hidden = !f
+  if (f) {
+    const t = Math.round(f.video_seconds)
+    put("filmScore", fmt(f.score) + "점")
+    put(
+      "filmInfo",
+      fmt(f.verified_decisions) + "회 투하 · " + Math.floor(t / 60) + "분 " + (t % 60) + "초",
+    )
+  }
   recent(d.recent)
   compare(r)
+  positions(w)
   if (JSON.stringify(samples) !== JSON.stringify(d.curve)) {
     samples = d.curve
     plot()
