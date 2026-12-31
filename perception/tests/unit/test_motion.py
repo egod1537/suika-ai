@@ -1,5 +1,6 @@
 import json
 import math
+import os
 from dataclasses import asdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -170,3 +171,26 @@ def test_captured_motion_labels_require_exact_replay(tmp_path):
     ds.checked("labels.json").write_text(json.dumps(labels))
     with pytest.raises(ValueError, match="pose mismatch"):
         replay_frames(ds, ep, SETTINGS)
+
+
+@pytest.mark.parametrize("length,acc", [(4, False), (4, True), (8, True)])
+def test_training_backward_on_reserved_device(length, acc):
+    device = os.environ.get("SUIKA_STUDY_DEVICE", "cpu")
+    s = SETTINGS | dict(history=length, acceleration=acc)
+    net = MotionHead(s).to(device)
+    opt = torch.optim.AdamW(net.parameters())
+    for n in (s["batch"], 5):
+        x = torch.randint(0, 255, (n, length, 24, 24, 3), dtype=torch.uint8).to(device)
+        g = torch.randn(n, length, 9).to(device)
+        mask = (torch.rand(n, 7) > 0.3).to(device)
+        out = net(x, g)
+        loss, terms = masked_loss(
+            out, torch.randn(n, 1).to(device), torch.randn(n, 6).to(device), mask, s
+        )
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        grad = torch.nn.utils.clip_grad_norm_(
+            net.parameters(), 2.0, error_if_nonfinite=True
+        )
+        opt.step()
+        assert torch.isfinite(terms).all().item() and grad.item() > 0

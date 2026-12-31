@@ -184,10 +184,12 @@ class MotionHead(nn.Module):
     def forward(self, patches, features):
         if features.shape[1:] != (self.length, 9):
             raise ValueError("motion window")
-        x = patches.flatten(0, 1).permute(0, 3, 1, 2).float() / 127.5 - 1.0
+        # The MPS convolution backward kernel expects NCHW-contiguous
+        # patches. A permuted NHWC view passes forward but fails at backward.
+        x = patches.flatten(0, 1).permute(0, 3, 1, 2).contiguous().float() / 127.5 - 1.0
         z = self.cnn(x).reshape(len(features), self.length, -1)
         y = self.temporal(torch.cat([z, features], -1).flatten(1))
-        return self.direction(z[:, -1]), y
+        return self.direction(z[:, -1].contiguous()), y
 
 
 def masked_loss(prediction, angles, targets, valid, settings):
@@ -203,8 +205,10 @@ def masked_loss(prediction, angles, targets, valid, settings):
         + settings["norm_weight"] * (norm - 1.0).square()
     )
     angular = error.masked_fill(~ok, 0).sum() / ok.sum().clamp(min=1)
-    flags = torch.cat([valid[:, :2], valid[:, 3:]], -1)[:, : values.shape[1]]
-    clean = torch.where(flags, targets[:, : values.shape[1]], 0.0)
+    flags = torch.cat([valid[:, :2], valid[:, 3:]], -1)[
+        :, : values.shape[1]
+    ].contiguous()
+    clean = torch.where(flags, targets[:, : values.shape[1]].contiguous(), 0.0)
     errors = F.smooth_l1_loss(values, clean, reduction="none", beta=settings["huber"])
     loss = errors.masked_fill(~flags, 0.0).sum(0) / flags.sum(0).clamp(min=1)
     return angular + loss.sum(), torch.cat([angular.view(1), loss])

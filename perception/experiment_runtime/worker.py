@@ -309,6 +309,7 @@ def tests(c):
                 *p[3:],
                 "tests/planning/test_intervals.py",
                 "tests/planning/test_public_v2.py",
+                "tests/unit/test_motion.py",
             ],
             plugins=[Pulse()],
         )
