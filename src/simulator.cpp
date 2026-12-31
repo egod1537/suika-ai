@@ -75,6 +75,22 @@ float Simulator::PlayerPosition(float position, float axis, float seconds) const
                       config_.board_width / 2 + classic::player_min, config_.board_width / 2 + classic::player_max);
 }
 
+void Simulator::ValidateClassic(const ClassicDrop& action) const {
+    if (!config_.IsClassic()) throw std::logic_error("Classic web profile required");
+    if (action.hold_ticks > config_.physics_hz) throw std::invalid_argument("aiming duration exceeds one second");
+    ValidateAction(action.bin);
+}
+
+StepResult Simulator::StepClassic(const ClassicDrop& action) {
+    ValidateClassic(action);
+    // Identical to a web drop at the selected bin followed by single-tick
+    // advances. Keep the live decision open while the player aims for the next.
+    BeginDesktopDecisionAtPosition(action.bin, ActionPosition(action.bin));
+    while (!CanDrop() && !IsFinished()) AdvanceTick();
+    for (uint32_t i = 0; i < action.hold_ticks && !IsFinished(); ++i) AdvanceTick();
+    return LastResult();
+}
+
 bool Simulator::CanWait() const {
     const auto& game = run_->game;
     return game.timed && !game.active && !IsFinished() && game.consecutive_waits < 2;

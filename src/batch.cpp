@@ -145,6 +145,10 @@ std::vector<BatchStepResult> BatchSimulator::Step(const std::vector<uint32_t>& a
     return StepImpl(actions);
 }
 
+std::vector<BatchStepResult> BatchSimulator::StepClassic(const std::vector<ClassicDrop>& actions) {
+    return StepImpl(actions);
+}
+
 std::vector<BatchStepResult> BatchSimulator::StepTimed(const std::vector<TimedAction>& actions) {
     return StepImpl(actions);
 }
@@ -156,6 +160,7 @@ std::vector<BatchStepResult> BatchSimulator::StepImpl(const std::vector<Action>&
     // Validate the entire vector before dispatch to avoid a partially advanced batch.
     for (size_t i = 0; i < Size(); ++i) {
         if constexpr (std::is_same_v<Action, TimedAction>) data_->envs[i]->ValidateTimed(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicDrop>) data_->envs[i]->ValidateClassic(actions[i]);
         else data_->envs[i]->ValidateAction(actions[i]);
     }
     std::vector<BatchStepResult> results(Size());
@@ -163,6 +168,7 @@ std::vector<BatchStepResult> BatchSimulator::StepImpl(const std::vector<Action>&
         auto& env = *data_->envs[i];
         auto& result = results[i];
         if constexpr (std::is_same_v<Action, TimedAction>) result.step = env.StepTimed(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicDrop>) result.step = env.StepClassic(actions[i]);
         else result.step = env.Step(actions[i]);
         if (data_->auto_reset && env.IsFinished()) {
             // Use a deterministic per-slot seed sequence. Return the terminal observation as well.

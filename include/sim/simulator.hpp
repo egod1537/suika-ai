@@ -43,6 +43,7 @@ struct DebugEvent {
 // opportunity. A wait advances the same world without consuming a token.
 struct DropAction { uint32_t bin; };
 struct WaitAction { uint32_t ticks; };
+struct ClassicDrop { uint32_t bin, hold_ticks; };
 using TimedAction = std::variant<DropAction, WaitAction>;
 
 struct StepInfo {
@@ -143,6 +144,8 @@ public:
 
     Observation Reset(uint64_t seed);
     StepResult Step(uint32_t action);
+    void ValidateClassic(const ClassicDrop& action) const;
+    StepResult StepClassic(const ClassicDrop& action);
     void ValidateTimed(const TimedAction& action) const;
     void BeginTimed(const TimedAction& action);
     StepResult StepTimed(const TimedAction& action);

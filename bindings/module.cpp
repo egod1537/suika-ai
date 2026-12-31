@@ -250,6 +250,9 @@ PYBIND11_MODULE(_core, module) {
         .def("step", [](sim::Simulator& env, int64_t action) {
             return Result(env.Step(Action(action)), env);
         }, "action"_a)
+        .def("step_classic", [](sim::Simulator& env, int64_t bin, int64_t hold) {
+            return Result(env.StepClassic({Action(bin), Action(hold)}), env);
+        }, "action"_a, "hold_ticks"_a)
         .def("step_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
             return Result(env.StepTimed(Timed(drop, wait)), env);
         }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
@@ -334,6 +337,17 @@ PYBIND11_MODULE(_core, module) {
             }
             return StepBatch(rows, batch);
         }, "actions"_a)
+        .def("step_classic", [](sim::BatchSimulator& batch, const std::vector<int64_t>& requested, int64_t hold) {
+            std::vector<sim::ClassicDrop> actions;
+            actions.reserve(requested.size());
+            for (const auto bin : requested) actions.push_back({Action(bin), Action(hold)});
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepClassic(actions);
+            }
+            return StepBatch(rows, batch);
+        }, "actions"_a, "hold_ticks"_a)
         .def("step_timed", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices) {
             std::vector<sim::TimedAction> actions;
             actions.reserve(choices.size());
