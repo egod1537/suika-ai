@@ -167,7 +167,7 @@ class Predictor:
                 conf["current_type"] = 0.0
         self.cnn_ui = dict(estimates)
         if self.web:
-            web_panel.check_panel(regions.ui, estimates, conf)
+            web_panel.check_panel(regions.ui, estimates, conf, view.rgb)
         if self.templates:
             estimates, conf = recognize(regions.ui, p)
         for index, (key, roi) in enumerate(zip(UI_KEYS, p.ui)):

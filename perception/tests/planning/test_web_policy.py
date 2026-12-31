@@ -67,3 +67,22 @@ def test_web_camera_and_guide_are_distinct_from_flat_or_off_center_views():
     assert empty(board)
     board[-23:-9, 10:20] = 0
     assert not empty(board)
+
+
+def test_partial_guide_visible_through_the_pile():
+    from perception.inference.web_panel import visible_line
+
+    rgb = np.full((1080, 1920, 3), 205, np.uint8)
+    assert not visible_line(rgb)
+    # A narrow glint and an off-center line do not unlock an action.
+    rgb[211:217, 957:963] = 255
+    rgb[463:499, 984:992] = 255
+    assert not visible_line(rgb)
+    rgb[211:230, 957:963] = 255
+    assert visible_line(rgb)
+    rgb[200:250, 957:963] = 0
+    rgb[460:471, 957:963] = 255
+    rgb[701:719, 957:963] = 255
+    assert visible_line(rgb)
+    rgb[:] = 255
+    assert not visible_line(rgb)

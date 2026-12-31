@@ -22,6 +22,19 @@ def guide(state):
     )
 
 
+def visible_line(rgb):
+    """A tall pile can cover the guide above the rim. Look for exposed
+    sections in the original resolution, with both edges at the cursor.
+    """
+    if rgb.shape != (1080, 1920, 3):
+        return False
+    band = rgb[206:1003, 950:970]
+    white = band[:, 7:13].min(axis=(1, 2)) >= 250
+    edges = (band[:, [0, 19]].min(axis=2) < 243).all(axis=1)
+    visible = white & edges
+    return bool(visible[:35].sum() >= 8 or visible.sum() >= 20)
+
+
 def empty(board):
     """Test the visible floor, excluding the fixed guide and the edges of the box."""
     height, width = board.shape[:2]
@@ -40,9 +53,9 @@ def empty(board):
     )
 
 
-def check_panel(ui, estimates, confidence):
+def check_panel(ui, estimates, confidence, rgb):
     """Read a cue from the panel. The network still supplies both piece labels."""
-    ready = guide(ui[3])
+    ready = guide(ui[3]) or visible_line(rgb)
     estimates["can_drop"] = ready
     estimates["drop_x"] = 0.5 if ready else None
     confidence["drop_x"] = float(ready)

@@ -33,12 +33,16 @@ FOLLOW = """async () => {
     const dt = i ? 4 : 8;
     await classic.present(dt);
     ticks += dt;
-    const v = ctx.getImageData(958,215,4,20).data;
+    const v = ctx.getImageData(950,206,20,797).data;
     let clear = 0;
-    for(let j=0;j<v.length;j+=4) {
-      if(Math.min(v[j],v[j+1],v[j+2])>=249) ++clear;
+    const low = j=>Math.min(v[j],v[j+1],v[j+2]);
+    for(let j=0;j<v.length;j+=80) {
+      if (low(j)>=243 || low(j+76)>=243) continue;
+      let full = true;
+      for(let p=j+28;p<=j+48;p+=4) if(low(p)<250) {full=false;break;}
+      if(full && (++clear>=20 || (j<35*80 && clear>=8))) return ticks;
     }
-    if (clear>=60 || ctx.getImageData(25,25,1,1).data[0]<145) return ticks;
+    if (ctx.getImageData(25,25,1,1).data[0]<145) return ticks;
   }
   return ticks;
 }"""
