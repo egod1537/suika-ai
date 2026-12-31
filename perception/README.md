@@ -57,7 +57,7 @@ AdamW, cosine decay, 최대 500 step 또는 전체 optimizer step의 5%까지 wa
 
 ## Mac mini 운영
 
-신규 실험은 [Mac mini 실행 절차](OPERATION.md)에서 시작한다. [기준선](docs/experiments/next/BASELINE_REPORT.md) · [인식](docs/experiments/next/PERCEPTION_REPORT.md) · [정책](docs/experiments/next/POLICY_EXPERIMENTS.md) · [후보 선택](docs/experiments/next/SELECTION.md)
+신규 실험은 [Mac mini 실행 절차](OPERATION.md)에서 시작한다. [입력·결과 규격](docs/experiments/next/SCHEMAS.md) · [기준선](docs/experiments/next/BASELINE_REPORT.md) · [인식](docs/experiments/next/PERCEPTION_REPORT.md) · [정책](docs/experiments/next/POLICY_EXPERIMENTS.md) · [후보 선택](docs/experiments/next/SELECTION.md)
 
 `scripts/doctor_mac.sh`로 메모리 압력, swap, 디스크, 기존 부하를 확인한다. `bootstrap_mac.sh`는 프로젝트 venv에 잠긴 의존성을 설치한다. `sync_code.sh`는 지정된 origin과 브랜치를 확인하고 깨끗한 checkout에서 fast-forward한다.
 
