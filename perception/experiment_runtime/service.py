@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import signal
 import socket
 import time
@@ -45,7 +46,9 @@ def answer(s, req):
     try:
         if (
             set(req) != {"action", "payload", "actor"}
-            or req["actor"] not in ("cli", "operator")
+            or not re.fullmatch(
+                r"cli|operator|ssh-owner|owner-[0-9a-f]{12}", req["actor"]
+            )
             or not isinstance(req["payload"], dict)
         ):
             raise ValueError("invalid envelope")

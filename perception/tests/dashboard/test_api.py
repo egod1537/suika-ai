@@ -1,0 +1,255 @@
+"""Isolated ASGI tests. No production tickets, processes, network or control actions."""
+
+import hashlib
+import time
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+import pytest
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from experiment_runtime.contracts import Selection, metric
+from experiment_runtime.paths import init, run_dir
+from experiment_runtime.scheduler import Scheduler
+from experiment_runtime.store import Store
+from research_dashboard.api import create_app
+from research_dashboard.auth import LOCAL, issue_ticket
+from research_dashboard.read import verified_file
+
+
+@pytest.fixture()
+def root(tmp_path):
+    tmp_path.chmod(0o700)
+    init(tmp_path)
+    (tmp_path / "web").mkdir()
+    (tmp_path / "web" / "index.html").write_text("test dashboard")
+    db = Store(tmp_path)
+    with db.atomic():
+        db.event(None, "resource", {"pressure": metric("normal", "state")})
+    db.close()
+    return tmp_path
+
+
+@contextmanager
+def session(root):
+    def command(action, payload, actor):
+        db = Store(root)
+        try:
+            return Scheduler(db).dispatch(action, payload, actor)
+        finally:
+            db.close()
+
+    app = create_app(root, root / "web", command)
+    with TestClient(app, base_url=LOCAL, client=("127.0.0.1", 43218)) as c:
+        yield c, app
+
+
+def login(c, root):
+    h = {"origin": LOCAL}
+    code = issue_ticket(root)
+    reply = c.post("/session", data={"ticket": code}, headers=h)
+    assert reply.status_code == 200 and reply.text == "test dashboard"
+    assert c.post("/session", data={"ticket": code}, headers=h).status_code == 401
+    health = c.get("/api/v1/health").json()
+    return h | {"x-csrf-token": health["csrf"], "idempotency-key": "once"}
+
+
+def test_auth(root):
+    with session(root) as (c, app):
+        assert c.get("/healthz").json() == {"ok": True}
+        for target in (
+            "jobs",
+            "jobs/no/logs",
+            "profiles",
+            "events",
+            "artifacts/no",
+            "health",
+            "openapi.json",
+        ):
+            r = c.get("/api/v1/" + target)
+            assert r.status_code == 401 and "no-store" in r.headers["cache-control"]
+        assert c.get("/healthz", headers={"host": "other.test"}).status_code == 403
+        assert c.post("/session", data={"ticket": "no"}).status_code == 403
+        with (
+            pytest.raises(WebSocketDisconnect),
+            c.websocket_connect("/ws/v1/events", headers={"origin": LOCAL}),
+        ):
+            pass
+        headers = login(c, root)
+        assert (
+            c.get(
+                "/api/v1/health", headers={"x-forwarded-for": "127.0.0.1"}
+            ).status_code
+            == 401
+        )
+        assert c.get("/api/v1/overview").json()["stale"] is False
+        assert c.get("/api/v1/openapi.json").status_code == 200
+        assert c.get("/api/v1/profiles").json()["caps"]["gpu"] == 1
+        assert c.get("/assets/private.map").status_code == 404
+        assert c.post("/api/v1/logout", headers=headers, json={}).status_code == 200
+        assert c.get("/api/v1/events").status_code == 401
+
+
+def test_actions(root):
+    with session(root) as (c, app):
+        headers = login(c, root)
+        url = "/api/v1/jobs"
+        make = dict(config_id="continuity", idempotency_key="once")
+        assert c.post(url, json=make, headers={"origin": LOCAL}).status_code == 403
+        assert (
+            c.post(
+                url, json=make, headers=headers | {"origin": "http://invalid.test"}
+            ).status_code
+            == 403
+        )
+        assert (
+            c.post(url, json=make | {"shell": "echo test"}, headers=headers).status_code
+            == 422
+        )
+        assert (
+            c.post(
+                url, json=make | {"limits": {"max_wall_seconds": 9999}}, headers=headers
+            ).status_code
+            == 422
+        )
+        assert (
+            c.post(
+                url, json=make | {"config_id": "../../unknown"}, headers=headers
+            ).status_code
+            == 422
+        )
+        assert (
+            c.post(
+                url, json=make | {"job_type": "unsupported"}, headers=headers
+            ).status_code
+            == 422
+        )
+        assert (
+            c.post(
+                url, json=make | {"resources": {"gpu_slots": 2}}, headers=headers
+            ).status_code
+            == 422
+        )
+        assert (
+            c.post(url, json=make | {"argv": "a" * 9000}, headers=headers).status_code
+            == 413
+        )
+        reply = c.post(url, json=make, headers=headers)
+        assert reply.status_code == 202 and reply.json()["state"] == "queued"
+        j = reply.json()["job_id"]
+        assert c.post(url, json=make, headers=headers).json()["job_id"] == j
+        assert c.post(url, json=make | {"seed": 3}, headers=headers).status_code == 409
+        assert c.get(url).json()["items"][0]["job_id"] == j
+        assert c.get(url + "/" + j).json()["state"] == "queued"
+        assert c.get(url + "?limit=9999").status_code == 422
+        assert c.get("/api/v1/runs/" + j + "/metrics").status_code == 200
+        d = run_dir(j, root)
+        d.mkdir()
+        (d / "console.log").write_text(
+            "normal\nauthorization: dont-print-me\n<script>test</script>\n"
+        )
+        r = c.get(f"{url}/{j}/logs")
+        assert r.status_code == 200 and "dont-print-me" not in r.text
+        post = {"idempotency_key": "stop1"}
+        h = headers | {"idempotency-key": "stop1"}
+        assert c.post(f"{url}/{j}/pause", headers=h, json=post).status_code == 409
+        assert (
+            c.post(f"{url}/{j}/stop", headers=h, json=post).json()["state"] == "stopped"
+        )
+        assert (
+            c.post(f"{url}/{j}/stop", headers=h, json=post).json()["state"] == "stopped"
+        )
+        db = Store(root, readonly=True)
+        assert db.db.execute("select count(*) from requests").fetchone()[0] == 1
+        assert db.db.execute("select count(*) from audit where ok=0").fetchone()[0] >= 2
+        db.close()
+
+
+def test_origin_resume_expiry(root):
+    with session(root) as (c, app):
+        login(c, root)
+        with (
+            pytest.raises(WebSocketDisconnect),
+            c.websocket_connect(
+                "/ws/v1/events", headers={"origin": "https://elsewhere.test"}
+            ),
+        ):
+            pass
+        with c.websocket_connect("/ws/v1/events", headers={"origin": LOCAL}) as socket:
+            first = socket.receive_json()
+            assert first["cursor"] == 1
+        db = Store(root)
+        with db.atomic():
+            db.event(None, "resource", {"cpu": metric(34.2, "host %")})
+        db.close()
+        with c.websocket_connect(
+            "/ws/v1/events?after_seq=1", headers={"origin": LOCAL}
+        ) as socket:
+            assert socket.receive_json()["events"][0]["event_id"] == 2
+        assert c.get("/api/v1/events?after_seq=1").json()["events"][0]["event_id"] == 2
+        key = next(iter(app.state.auth.sessions))
+        app.state.auth.sessions[key] = time.time() - 1
+        assert c.get("/api/v1/jobs").status_code == 401
+
+
+def test_no_access_bypass_and_local_config_change(root):
+    with session(root) as (c, app):
+        login(c, root)
+        (root / "access.json").write_text("{}")
+        assert c.get("/api/v1/health").status_code == 401
+    with pytest.raises(ValueError):
+        create_app(root)
+
+
+def test_rolling_and_artifact(root):
+    db = Store(root)
+    with db.atomic():
+        j = db.submit(
+            Selection(config_id="continuity", idempotency_key="k"), "cli", "0" * 40
+        )["job_id"]
+        p = run_dir(j, root)
+        p.mkdir()
+        f = p / "tiny.json"
+        f.write_bytes(b"{}")
+        sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        aid = db.add_artifact(j, "labels", "tiny.json", sha, 2, True)
+        assert verified_file(db, aid) == (b"{}", "application/json")
+        f.write_bytes(b"[]")
+        with pytest.raises(PermissionError):
+            verified_file(db, aid)
+        f.unlink()
+        f.symlink_to(root / "web" / "index.html")
+        with pytest.raises(ValueError):
+            verified_file(db, aid)
+        seq = db.event(j, "progress", dict(loss=metric(0.4, "loss")))
+        db.db.execute("update events set at=? where seq=?", (time.time() - 90000, seq))
+        db.expired(time.time())
+        assert db.db.execute("select n from rollup").fetchone()[0] == 1
+        assert (
+            db.db.execute(
+                "select count(*) from events where kind='transition'"
+            ).fetchone()[0]
+            == 1
+        )
+    db.close()
+
+
+def test_readonly_and_login_rate(root):
+    with session(root) as (c, app):
+        for _ in range(8):
+            assert (
+                c.post(
+                    "/session", data={"ticket": "wrong"}, headers={"origin": LOCAL}
+                ).status_code
+                == 401
+            )
+        assert (
+            c.post(
+                "/session", data={"ticket": "wrong"}, headers={"origin": LOCAL}
+            ).status_code
+            == 429
+        )
+        assert not app.state.auth.can_control(None, SimpleNamespace(role="reader"))

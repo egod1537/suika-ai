@@ -378,9 +378,9 @@ def evaluate(c):
             k: middle["errors"].get(k, {}).get("mae")
             for k in (
                 "center_distance_px",
-                "velocity_xy",
-                "tracking_velocity_xy",
-                "cnn_velocity_xy",
+                "velocity_xy_m_s",
+                "tracking_velocity_xy_m_s",
+                "cnn_velocity_xy_m_s",
                 "radius_m",
             )
         },

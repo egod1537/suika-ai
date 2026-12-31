@@ -257,8 +257,8 @@ class Scheduler:
                     if k in (
                         "center_distance_px",
                         "radius_m",
-                        "velocity_xy",
-                        "tracking_velocity_xy",
+                        "velocity_xy_m_s",
+                        "tracking_velocity_xy_m_s",
                     ):
                         detail[k + "_mae"] = info["mae"]
                 if "group_recall" in report:
