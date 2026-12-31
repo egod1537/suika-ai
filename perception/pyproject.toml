@@ -11,6 +11,10 @@ dependencies = [
   "PyYAML==6.0.3", "psutil==7.2.2",
 ]
 
+[project.optional-dependencies]
+audit = ["playwright==1.57.0", "pygame==2.6.1"]
+transfer = ["paramiko==5.1.0"]
+
 [dependency-groups]
 dev = ["pytest==9.0.2"]
 

@@ -16,6 +16,7 @@ def targets(objects, ui, geometry):
         for key, ch in dict(center_offset=2, log_radius=1, velocity=2, omega=1).items()
     }
     counts = torch.zeros(1, h, w)
+    invalid = torch.zeros_like(counts, dtype=torch.bool)
     vel, rot = torch.zeros_like(counts), torch.zeros_like(counts)
     for o in objects:
         u, v = [x / 4 for x in geometry.project(o.x, o.y)]
@@ -32,17 +33,21 @@ def targets(objects, ui, geometry):
         region = hm[o.type_id, t:b, l:rr]
         region.copy_(torch.maximum(region, g))
         counts[0, y, x] += 1
-        if counts[0, y, x] > 1:
+        if not o.regression_valid:
+            invalid[0, y, x] = True
+        if counts[0, y, x] > 1 or not o.regression_valid:
             continue
         data["center_offset"][:, y, x] = torch.tensor([u - x, v - y])
         data["log_radius"][0, y, x] = math.log(o.radius / p.width)
         if o.vx is not None and o.vy is not None:
-            data["velocity"][:, y, x] = torch.tensor([o.vx / 10, o.vy / 10])
+            data["velocity"][:, y, x] = torch.tensor(
+                [o.vx / p.velocity_reference, o.vy / p.velocity_reference]
+            )
             vel[0, y, x] = 1
         if p.rotation_visible and o.omega is not None:
             data["omega"][0, y, x] = o.omega / 10
             rot[0, y, x] = 1
-    valid = counts == 1
+    valid = (counts == 1) & ~invalid
     score = ui.get("score")
     digits = [-1] * DIGITS
     if isinstance(score, int) and 0 <= score < 10**DIGITS:

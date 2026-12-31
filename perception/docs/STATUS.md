@@ -38,3 +38,12 @@ Mac 저장 경로는 `~/proj/suika-ai/perception/runtime/imported/windows-mock-0
 2. **P1** — 같은 tick의 독립 렌더러 RGB와 정답을 반환하는 API 및 읽기 전용 tick observer가 필요하다. 제공자와 실제 ROI/type schema를 연결한 뒤 실제 1,000 windows, overlay·속도 방향, 재캡처 hash와 디스크를 검증한다.
 3. **P2** — 실제 synthetic 독립 split에서 임계값을 val로 선택하고 모델 동결 후 test를 평가한다. 작은 객체, 같은 cell, 실제 merge, ID swap, 가림과 UI 인식이 주요 검증 대상이다. 10k/100k 확대 여부는 파일 크기와 학습 곡선을 보고 결정한다.
 4. **P3** — 권한 있는 관측 화면과 수동 라벨, session 단위 분리 및 viewport 보정이 필요하다. 외부 profile·popup 인식이나 정책 연동은 검증 전이다. 현재는 viewport, blank ROI, confidence와 제공된 overlay/loading 표시를 검사한다. 임의 팝업을 판별하는 학습된 분류기는 없다.
+
+## 2026-12-31 · P0 재확인과 P1 수집 계약
+
+- `origin/main`과 기준 SHA `b46af47f69aad4b6bf7c80360913462db6a54308`가 일치했다. 두 호스트에서 별도 worktree를 사용한다. main과 기존 작업 폴더는 유지했다. [공개용 실행 명세](PERCEPTION_SPEC_v0.2.txt)를 기준으로 삼았다.
+- CTest Release 2개와 시뮬레이터 Python 261개가 통과했다. Windows CPython 3.12.10 / torch 2.8.0+cpu에서 P0 16개가 통과했고 POSIX 전용 1개를 건너뛰었다. Mac arm64 CPython 3.12.13 / torch 2.8.0에서 17개가 통과했다. P0 compact mock 1,000개를 다시 만들고 CPU에서 2 epoch 202 step을 완료했다. 최저 val loss는 0.92725였다.
+- 첫 Mac 점검에서 pressure level 1, swap 약 4.10 GiB, 설치 후 디스크 여유 약 40 GiB였다. MPS built 및 available을 확인했다. 실행 단계마다 새 점검을 적용한다.
+- `configs/dataset_actual.yaml`은 저장소의 50 Hz 물리 설정과 독립 계측 화면을 사용한다. 매 2 tick, 보드 708×1024, viewport 1920×1080, DPR 1이다. C++ 객체 원점에 공칭 반지름을 그린다. 충돌체 오프셋과 회전은 화면에 사용하지 않는다. 공개된 current와 next, 위치, 점수, 상태만 UI에 그린다. 잔상, 미래 토큰과 비공개 타이머를 제외한다. 120 Hz Box2D에서도 4 tick 간격과 재현성을 검사했다.
+- `scripts/verify_capture.py --browser --pygame`를 실행해 5개 궤적에서 캡처 없는 step과 동일한 최종 해시를 얻었다. 수집 전후 state hash, 같은 tick의 재캡처, 30개 오버레이(벽 접촉 포함 20개)를 확인했다. 고정 의존성에서 직접 162.7 fps, pygame 보드만 48.1 fps, PNG를 로컬 빈 Chromium canvas에 표시 후 다시 읽기까지 9.91 fps였다. 30장 전체에서 RGB 차이가 없었다. 이는 독립 화면의 표시 경로 측정이다. 실제 서비스 화면과의 유사도 또는 전이 성능은 다루지 않는다.
+- C++ `observe()`의 4+K 및 2S+3 계약과 별도 validity를 schema 2에 매핑했다. P0 schema 1은 그대로 읽는다. `BatchSimulator`는 step 도중 동일 tick의 RGB를 읽을 API가 없어 단일 env를 각 프로세스가 소유한다.

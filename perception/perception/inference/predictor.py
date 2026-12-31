@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from ..adapters.external_observation import view_issue
-from ..contracts import SCHEMA, UI_KEYS
+from ..contracts import UI_KEYS
 from ..data.transforms import Geometry, inputs
 from ..models.decoder import decode, decode_ui
 from .stream import Stream
@@ -45,6 +45,9 @@ class Predictor:
             for k in (
                 *UI_KEYS,
                 "drop_x",
+                "can_drop",
+                "cooldown_seconds",
+                "danger_ratio",
                 "cooldown_estimate_ticks",
                 "danger_timer_estimate_ticks",
             )
@@ -61,7 +64,7 @@ class Predictor:
             "objects": [],
             "global": ui,
             "timestamp": view.timestamp,
-            "schema_version": SCHEMA,
+            "schema_version": p.schema,
             "profile_id": p.profile_id,
             "validity": flags,
         }
@@ -80,7 +83,11 @@ class Predictor:
         sync(self.device)
         b = perf_counter()
         objects, quality = decode(
-            output, self.geometry, self.threshold, velocity_valid=len(times) > 1
+            output,
+            self.geometry,
+            self.threshold,
+            limit=p.max_objects,
+            velocity_valid=len(times) > 1,
         )
         estimates, conf = decode_ui(output["ui"], self.ui_threshold)
         for key, roi in zip(UI_KEYS, p.ui):

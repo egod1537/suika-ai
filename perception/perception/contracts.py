@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 SCHEMA = "1"
+SIM_SCHEMA = "2"
 STATES = ("playing", "paused", "game_over", "unknown")
 UI_KEYS = ("current_type", "next_type", "score", "gameplay_state")
 
@@ -31,9 +32,20 @@ class Profile:
     cooldown: int = 36
     danger_y: float | None = None
     type_ids: tuple = tuple(range(8))
+    policy_version: str = "legacy-5"
+    max_objects: int = 128
+    action_bins: int = 64
+    velocity_reference: float = 10.0
+    radii: tuple = ()
+    dpr: float = 1.0
+    config_hash: str = ""
+
+    @property
+    def schema(self):
+        return SIM_SCHEMA if self.policy_version == "merge-4" else SCHEMA
 
     def __post_init__(self):
-        for key in ("viewport", "board", "type_ids"):
+        for key in ("viewport", "board", "type_ids", "radii"):
             object.__setattr__(self, key, tuple(getattr(self, key)))
         object.__setattr__(self, "ui", tuple(tuple(roi) for roi in self.ui))
         if not (
@@ -42,13 +54,34 @@ class Profile:
         ):
             raise ValueError("profile needs a dense explicit type vocabulary")
         if (
-            min(self.width, self.height, *self.viewport, self.hz) <= 0
+            any(
+                not math.isfinite(n) or n <= 0
+                for n in (
+                    self.width,
+                    self.height,
+                    *self.viewport,
+                    self.hz,
+                    self.max_objects,
+                    self.action_bins,
+                    self.velocity_reference,
+                    self.dpr,
+                    *self.radii,
+                )
+            )
             or len(self.ui) != 4
+            or self.policy_version not in ("legacy-5", "merge-4")
+            or (
+                self.schema == SIM_SCHEMA
+                and (len(self.radii) != self.types or not self.config_hash)
+            )
         ):
             raise ValueError("invalid profile dimensions")
         for x, y, right, bottom in (self.board, *self.ui):
             if not (0 <= x < right <= 1 and 0 <= y < bottom <= 1):
                 raise ValueError("invalid ROI")
+            a, b, c, d = self.rect((x, y, right, bottom))
+            if c <= a or d <= b:
+                raise ValueError("empty ROI")
 
     def rect(self, roi):
         w, h = self.viewport
@@ -73,6 +106,7 @@ class Label:
     omega: float | None = None
     visible_fraction: float = 1.0
     has_contacted: bool | None = None
+    regression_valid: bool = True
 
 
 @dataclass
@@ -90,6 +124,8 @@ class Snapshot:
     objects: list[Label]
     ui: dict
     provenance: dict = field(default_factory=dict)
+    frame_index: int = 0
+    schema_version: str = SCHEMA
 
     def validate(self, profile):
         w, h = profile.viewport
@@ -102,11 +138,20 @@ class Snapshot:
         if (
             self.tick != self.label_tick
             or self.tick < 0
+            or self.frame_index < 0
             or not math.isfinite(self.timestamp)
+            or (
+                self.schema_version == SIM_SCHEMA
+                and not math.isclose(
+                    self.timestamp, self.tick / profile.hz, abs_tol=1e-9
+                )
+            )
         ):
             raise ValueError("capture clock mismatch")
         if (
             self.profile_id != profile.profile_id
+            or self.schema_version != profile.schema
+            or (profile.config_hash and profile.config_hash != self.config_hash)
             or not self.config_hash
             or not self.renderer_version
         ):
@@ -127,6 +172,8 @@ class Snapshot:
             if (o.vx is None) != (o.vy is None):
                 raise ValueError("partial velocity")
             ids.add(o.entity_id)
+        if len(ids) > profile.max_objects:
+            raise ValueError("object overflow")
         for key in UI_KEYS[:2]:
             value = self.ui.get(key)
             if value is not None and value not in range(profile.spawnable):

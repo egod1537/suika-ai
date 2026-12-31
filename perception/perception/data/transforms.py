@@ -1,7 +1,6 @@
 from dataclasses import dataclass, replace
 
 import numpy as np
-import torch
 from PIL import Image, ImageEnhance
 
 
@@ -53,6 +52,8 @@ def reflect(label, width):
 
 
 def inputs(frames, times, geometry, flip=False, brightness=1.0):
+    import torch
+
     if (
         not 1 <= len(frames) <= 4
         or len(frames) != len(times)

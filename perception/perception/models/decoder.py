@@ -41,7 +41,9 @@ def decode(out, geometry, threshold=0.35, limit=128, velocity_valid=True):
                 type_id=k,
                 center_xy=[wx / p.width, wy / p.height],
                 radius_normalized=math.exp(min(8.0, max(-16.0, lr))),
-                velocity_xy=[10 * vx, 10 * vy] if velocity_valid else None,
+                velocity_xy=[p.velocity_reference * vx, p.velocity_reference * vy]
+                if velocity_valid
+                else None,
                 omega=10 * om if p.rotation_visible and velocity_valid else None,
                 omega_valid=p.rotation_visible and velocity_valid,
                 confidence=confidence,
