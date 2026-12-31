@@ -86,6 +86,7 @@ class Worlds:
         self.history = [[] for _ in range(count)]
         self.scores = [0] * count
         self.episodes = [0] * count
+        self.reached_top = [False] * count
         self.obs, _ = self.env.reset(self.seeds)
         if previous:
             self.restore(previous)
@@ -101,6 +102,7 @@ class Worlds:
             history=deepcopy(self.history),
             scores=self.scores.copy(),
             episodes=self.episodes.copy(),
+            reached_top=self.reached_top.copy(),
             hashes=self.env.state_hashes(),
         )
 
@@ -127,6 +129,11 @@ class Worlds:
         self.seeds, self.history, self.scores, self.episodes = (
             deepcopy(state[k]) for k in ("seeds", "history", "scores", "episodes")
         )
+        if len(state["reached_top"]) != self.count or any(
+            type(x) is not bool for x in state["reached_top"]
+        ):
+            raise ValueError("invalid tier history")
+        self.reached_top = state["reached_top"].copy()
 
     def advance(self, actions):
         if not self.obs["action_mask"][np.arange(self.count), actions].all():
@@ -139,6 +146,12 @@ class Worlds:
                 raise ValueError("reward is not a score delta")
             self.history[i].append(int(actions[i]))
             self.scores[i] = int(info["score"])
+            # Outcome accounting only. The actor never receives these events.
+            if self.web and not self.reached_top[i]:
+                self.reached_top[i] = any(
+                    m["result_type"] == self.spec.types - 1
+                    for m in info["merge_events"]
+                )
             if term[i] or trunc[i]:
                 if (
                     "final_observation" not in info
@@ -146,7 +159,8 @@ class Worlds:
                 ):
                     raise ValueError("final state missing")
                 if term[i] and valid[i]:
-                    ended.append((self.scores[i], info["turn"]))
+                    ended.append((self.scores[i], info["turn"], self.reached_top[i]))
+                self.reached_top[i] = False
                 self.seeds[i] = int(info["reset_seed"])
                 self.episodes[i] += 1
                 self.scores[i] = 0
@@ -192,6 +206,7 @@ def collect(
     finals = {}
     scores = []
     lengths = []
+    top_games = 0
     inference = physics = 0.0
     # The published CPU actor is immutable until every slot's rollout has sealed.
     with torch.inference_mode():
@@ -226,7 +241,8 @@ def collect(
             raw["ticks"][t] = [v["physics_ticks"] for v in info]
             for i in np.flatnonzero(term | trunc):
                 finals[(t, int(i))] = info[i]["final_observation"]
-            for score, length in ended:
+            for score, length, reached_top in ended:
+                top_games += int(reached_top)
                 scores.append(score)
                 lengths.append(length)
         end_input = pack(worlds.obs, observable=cfg.get("observable", False))
@@ -299,6 +315,9 @@ def collect(
         truncated=int(raw["truncated"].sum()),
         episodes=len(scores),
         score_mean=float(np.mean(scores)) if scores else None,
+        score_peak=max(scores, default=None),
+        score_sum=sum(scores),
+        top_games=top_games if worlds.web else None,
         score_median=float(np.median(scores)) if scores else None,
         episode_length=float(np.mean(lengths)) if lengths else None,
         explained_variance=ev,

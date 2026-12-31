@@ -86,3 +86,53 @@ def test_partial_guide_visible_through_the_pile():
     assert visible_line(rgb)
     rgb[:] = 255
     assert not visible_line(rgb)
+
+
+def test_top_fruit_count_survives_rollout_boundary_and_only_counts_valid_finishes(
+    monkeypatch,
+):
+    spec = spec_for("surface")
+    worlds = Worlds(1, 1, 845, spec=spec)
+    action = np.array([10])
+
+    def simulate(top, terminal=False, error=False):
+        count = len(worlds.history[0]) + 1
+        info = dict(
+            error=error,
+            score=0,
+            turn=count,
+            merge_events=[{"result_type": spec.types - 1}] * top,
+            reset_seed=901,
+            final_observation={"action_mask": np.zeros(spec.actions, bool)},
+        )
+        monkeypatch.setattr(
+            worlds,
+            "step",
+            lambda _: (
+                worlds.obs,
+                np.array([0]),
+                np.array([terminal]),
+                np.array([False]),
+                [info],
+            ),
+        )
+        return worlds.advance(action)[-1]
+
+    assert simulate(2) == []
+    assert worlds.state()["reached_top"] == [True]
+    assert simulate(1, terminal=True) == [(0, 2, True)]
+    assert worlds.state()["reached_top"] == [False]
+    assert simulate(0, terminal=True) == [(0, 1, False)]
+    assert simulate(1, terminal=True, error=True) == []
+    assert worlds.state()["reached_top"] == [False]
+
+
+def test_unfinished_high_tier_game_keeps_its_counter_on_restore():
+    spec = spec_for("surface")
+    a = Worlds(1, 1, 913, spec=spec)
+    a.advance(np.array([90]))
+    a.reached_top[0] = True
+    before = a.state()
+    b = Worlds(1, 1, 913, before, spec=spec)
+    assert b.state() == before
+    assert "reached_top" not in pack(b.obs, observable=True)

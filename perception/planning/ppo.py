@@ -159,6 +159,9 @@ def train(c):
         dict(
             decisions=0,
             total_episodes=0,
+            total_completed_score=0,
+            training_peak=None,
+            top_tier_games=0 if spec.x_bounds else None,
             total_ticks=0,
             errors=0,
             raw_reward=0.0,
@@ -213,6 +216,13 @@ def train(c):
         counters["total_ticks"] += data["physics_ticks"]
         counters["errors"] += data["invalid"]
         counters["total_episodes"] += data["episodes"]
+        counters["total_completed_score"] += data["score_sum"]
+        if data["score_peak"] is not None:
+            counters["training_peak"] = max(
+                counters["training_peak"] or 0, data["score_peak"]
+            )
+        if data["top_games"] is not None:
+            counters["top_tier_games"] += data["top_games"]
         counters["raw_reward"] += float(
             batch_data.raw["reward"][batch_data.raw["valid"]].sum()
         )
@@ -296,10 +306,16 @@ def train(c):
         actor_sha256=sha,
         best_val=t.best if math.isfinite(t.best) else None,
         final_validation=result,
+        training_average=(
+            counters["total_completed_score"] / counters["total_episodes"]
+            if counters["total_episodes"]
+            else None
+        ),
         max_weight_delta=delta,
         teacher=teacher,
-        optimizer_reset=True,
-        critic_reset=bool(teacher and not perturb),
+        optimizer_reset=not bool(c.resume),
+        resumed=bool(c.resume),
+        critic_reset=bool(teacher and not perturb and not c.resume),
         noise_profile=cfg.get("noise_profile"),
         unsupported_noise_types=perturb.unseen if perturb else [],
         action_bins=spec.actions,
