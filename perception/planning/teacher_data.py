@@ -285,8 +285,10 @@ def seal(c, p, ordered):
         git=c.req.git_commit,
         recipe_hash=c.req.config_hash,
         build=digest(ROOT / "build" / active / "built.json"),
-        teacher="pure-uct",
-        teacher_version=c.req.git_commit,
+        teacher=c.options.get("variant", "pure-uct"),
+        teacher_version=digest(c.input("checkpoint"))
+        if c.req.checkpoint_id
+        else c.req.git_commit,
         base_seed=c.req.seed,
         search=c.options,
         fields=list(FEATURES),

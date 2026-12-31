@@ -503,6 +503,36 @@ for suite in ("validation", "promotion"):
         )
 
 
+for variant in ("prior", "value", "both"):
+    for stage, n in (("smoke", 20), ("validation", 100), ("collect", 100)):
+        collect = stage == "collect"
+        register(
+            f"expert-{variant}-{stage}",
+            "expert_iteration",
+            workers=4,
+            rss=1080,
+            disk=216,
+            seconds=3600,
+            episodes=n,
+            seed=75120 if collect else 28131,
+            suite="teacher-v2" if collect else "validation",
+            agent="mcts",
+            variant=variant,
+            collect=collect,
+            budget=16,
+            horizon=2,
+            width=8,
+            c=24.0 if variant != "value" else 12.0,
+            tau=0.6,
+            common_random=collect,
+            prior=variant != "value",
+            value=variant != "prior",
+            wait_ms=1.0,
+            requires="search-model",
+            resumable=True,
+        )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

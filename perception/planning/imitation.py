@@ -180,8 +180,9 @@ def evaluate(t, blocks, pulse):
         order = np.argsort(-logp.cpu().numpy(), kind="stable")[:, :3]
         first = order[:, 0]
         ids = np.arange(len(first))
-        matched += int(np.sum(first == d["selected"]))
-        matched3 += int((order == d["selected"][:, None]).any(1).sum())
+        target = d["pi"].argmax(1)
+        matched += int(np.sum(first == target))
+        matched3 += int((order == target[:, None]).any(1).sum())
         seen = d["observed"][ids, first]
         best = np.where(d["observed"], d["q"], -np.inf).max(1)
         regret += float((best - d["q"][ids, first])[seen].sum())

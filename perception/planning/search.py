@@ -78,7 +78,7 @@ class Decision:
     edges: dict = field(default_factory=dict)
 
     def select(self, opt):
-        if not opt.prior and len(self.edges) < len(self.actions):
+        if len(self.edges) < len(self.actions):
             a = self.actions[len(self.edges)]
         elif opt.prior:
             mult = opt.c * math.sqrt(max(1, self.n))
@@ -284,6 +284,11 @@ def search(
             if not np.isfinite(weights).all() or min(weights) < 0 or weights.sum() <= 0:
                 raise ValueError("illegal prior")
             weights = weights / weights.sum()
+            # Warm-start each candidate once in prior order. Even very large
+            # value estimates cannot suppress all unvisited actions.
+            order = np.argsort(-weights, kind="stable")
+            actions = [actions[i] for i in order]
+            weights = weights[order]
         else:
             # Independent permutations avoid a persistent left-edge bias on budgets < A.
             rng = np.random.default_rng(

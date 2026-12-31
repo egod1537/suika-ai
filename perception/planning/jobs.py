@@ -1,5 +1,6 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 
 import numpy as np
 
@@ -195,7 +196,14 @@ def play(task):
         rollout=1,
         c=opt.get("c", 12.0),
         common_random=opt.get("common_random", False),
+        prior=opt.get("prior", False),
+        value=opt.get("value", False),
     )
+    infer = None
+    if options.value or options.prior:
+        from .expert import predict
+
+        infer = predict
     writer = None
     if opt.get("collect"):
         from .teacher_data import Episode
@@ -212,11 +220,26 @@ def play(task):
         try:
             if method == "mcts":
                 result = search(
-                    env, profile, options, tree_seed, trace=idx < 2 and turn % 4 == 0
+                    env,
+                    profile,
+                    options,
+                    tree_seed,
+                    trace=idx < 2 and turn % 4 == 0,
+                    infer=infer,
                 )
-                a = choose(result)
                 if not result["completed"]:
                     raise InvalidPhysics("no valid simulation")
+                a = (
+                    choose(
+                        result,
+                        opt["tau"],
+                        np.random.default_rng(
+                            seed_for("teacher-action", base, idx, turn)
+                        ),
+                    )
+                    if writer is not None
+                    else choose(result)
+                )
                 if idx < 2 and turn < 512:
                     roots.append(
                         root_view(
@@ -307,7 +330,14 @@ def games(c):
         )
 
     c.checkpoint("games", dict(done=len(rows), wall=elapsed()))
-    with workers(c.req.resources.cpu_workers) as pool:
+    with ExitStack() as stack:
+        neural = {}
+        if c.options.get("prior") or c.options.get("value"):
+            from .expert import neural_pool
+
+            pool, neural = stack.enter_context(neural_pool(c))
+        else:
+            pool = stack.enter_context(workers(c.req.resources.cpu_workers))
         todo = (
             (i, c.req.seed, c.options, c.path) for i in range(planned) if i not in rows
         )
@@ -328,6 +358,8 @@ def games(c):
         raise InterruptedError
     ordered = [rows[i] for i in range(planned)]
     totals = summary(ordered, elapsed())
+    if neural:
+        totals.update({"leaf_" + k: v for k, v in neural.items()})
     if c.options.get("collect"):
         from .teacher_data import seal
 
@@ -338,7 +370,8 @@ def games(c):
     write_json(c.path / "scores.json", ordered)
     c.output("scores", "scores.json", True)
     return totals | dict(
-        agent=c.options["agent"],
+        agent=c.options.get("variant", c.options["agent"]),
+        search_model=c.req.checkpoint_id,
         budget=c.options["budget"] if c.options["agent"] == "mcts" else None,
         width=c.options["width"],
         suite=c.options.get("suite", "validation"),
@@ -367,7 +400,7 @@ def execute(c):
         from .evaluation import evaluate
 
         return evaluate(c)
-    if c.req.job_type == "mcts_rollout":
+    if c.req.job_type in ("mcts_rollout", "expert_iteration"):
         return games(c)
     if c.req.job_type == "mcts_benchmark":
         mode = c.options["mode"]
