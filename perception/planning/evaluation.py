@@ -41,6 +41,8 @@ def actor_scores(
         seed = seed_for("game", suite, base, idx)
         rng = np.random.default_rng(seed_for("eval-sample", suite, base, idx))
         ob, _ = env.reset(seed)
+        if noise is not None:
+            noise.reset(seed_for("eval-sensor", suite, base, idx))
         row = dict(
             episode=idx,
             seed=seed,
@@ -144,11 +146,17 @@ def evaluate(c):
             c.checkpoint("eval", dict(next=i))
             raise InterruptedError
 
+    noise = None
+    if c.options.get("measured"):
+        from .noise import MeasuredNoise
+
+        noise = MeasuredNoise(c.input("dataset"), actor.spec)
     rows, result = actor_scores(
         actor,
         n,
         suite=c.options["suite"],
         base=c.req.seed,
+        noise=noise,
         observable=c.options.get("observable", True),
         pulse=pulse,
         existing=existing,
@@ -160,5 +168,8 @@ def evaluate(c):
     write_json(c.path / "scores.json", rows)
     c.output("scores", "scores.json", True)
     return result | dict(
-        actor_sha256=meta["hash"], parameters=sum(a.numel() for a in actor.parameters())
+        noise_profile=c.req.dataset_id,
+        unsupported_noise_types=noise.unseen if noise else [],
+        actor_sha256=meta["hash"],
+        parameters=sum(a.numel() for a in actor.parameters()),
     )

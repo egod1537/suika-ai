@@ -6,10 +6,13 @@ import time
 import numpy as np
 import torch
 
+from perception.data.schemas import digest
+
 from .evaluation import actor_copy, actor_scores
 from .learning import loss
 from .policy import ActorCritic, tensor_inputs
 from .rollout import Worlds, collect, spec_for
+from .state import seed_for
 from .train_utils import Training, initialize
 
 
@@ -107,7 +110,24 @@ def train(c):
     rounds = c.req.limits.max_steps
     target = rounds * batch
     teacher = c.req.checkpoint_id
-    t = Training(c, cfg, spec, "ppo-teacher" if teacher else "ppo", data_hash=teacher)
+    perturb = None
+    if teacher:
+        cfg["initial_model"] = digest(c.input("checkpoint"))
+    if opts.get("measured"):
+        from .noise import MeasuredNoise
+
+        path = c.input("dataset")
+        cfg["noise_profile"] = digest(path)
+        cfg["mixture"] = "clean-10%,ramp-40%,measured-80/clean-20"
+        perturb = MeasuredNoise(path, spec)
+    algorithm = "ppo-noise" if perturb else "ppo-teacher" if teacher else "ppo"
+    t = Training(
+        c,
+        cfg,
+        spec,
+        algorithm,
+        data_hash=cfg.get("noise_profile", cfg.get("initial_model")),
+    )
     if teacher:
         raw = torch.load(c.input("checkpoint"), map_location="cpu", weights_only=True)
         if raw["format"] != "policy-value-v1" or raw["spec"] != t.identity["spec"]:
@@ -115,7 +135,15 @@ def train(c):
         t.model.load_state_dict(raw["model"])
         # A teacher's standardized value is in other units. Keep its actor and
         # shared encoder. Initialize the critic and optimizer afresh.
-        t.model.critic.reset_parameters()
+        if not perturb:
+            t.model.critic.reset_parameters()
+        elif (
+            not raw["identity"]["algorithm"].startswith("ppo")
+            or raw["normalization"]["reward_scale"] != cfg["reward_scale"]
+        ):
+            raise ValueError(
+                "robustness fine-tuning requires a PPO model in compatible units"
+            )
     t.optimizer(rounds * cfg["update_epochs"] * math.ceil(batch / cfg["minibatch"]))
     old = ActorCritic(spec)
     t.resume()
@@ -155,8 +183,18 @@ def train(c):
                 raise InterruptedError
             t.beat(phase, counters["decisions"] + i * worlds.count, target)
 
+        fraction = 0.0
+        if perturb:
+            fraction = 0.8 * min(1.0, max(0.0, (version / rounds - 0.1) / 0.4))
+            perturb.reset(seed_for("noise-train", c.req.seed, version), fraction)
         batch_data = collect(
-            worlds, old, cfg["horizon"], version, cfg, progress=collecting
+            worlds,
+            old,
+            cfg["horizon"],
+            version,
+            cfg,
+            progress=collecting,
+            perturb=perturb,
         )
 
         def pulse():
@@ -209,6 +247,7 @@ def train(c):
                 epoch=t.epoch,
                 step=t.step,
                 policy_version=version,
+                noise_fraction=fraction,
                 samples_s=throughput,
                 seconds_per_100k=100000 / throughput,
                 val_score=val_score,
@@ -253,5 +292,8 @@ def train(c):
         max_weight_delta=delta,
         teacher=teacher,
         optimizer_reset=True,
+        critic_reset=bool(teacher and not perturb),
+        noise_profile=cfg.get("noise_profile"),
+        unsupported_noise_types=perturb.unseen if perturb else [],
         search_calls=0,
     )

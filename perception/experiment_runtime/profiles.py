@@ -462,6 +462,47 @@ for device in ("cpu", "mps"):
         )
 
 
+for stage, n in (("smoke", 4), ("pilot", 98), ("long", 489)):
+    register(
+        "ppo-cpu-noise-" + stage,
+        "rl_train",
+        workers=2,
+        rss=830,
+        disk=210,
+        seconds=3600,
+        steps=n,
+        seed=41,
+        resumable=True,
+        requires="noise-both",
+        device="cpu",
+        envs=8,
+        horizon=128,
+        head="query",
+        updates=4,
+        val_games=16,
+        measured=True,
+        stage=stage,
+        lr=1e-4,
+    )
+
+for suite in ("validation", "promotion"):
+    for noisy in (False, True):
+        if not noisy and suite == "validation":
+            continue
+        register(
+            "actor-" + suite + ("-measured" if noisy else "-observable"),
+            "rl_eval",
+            rss=590,
+            seconds=600,
+            episodes=100,
+            resumable=True,
+            requires="noise-actor" if noisy else "actor-model",
+            suite=suite,
+            observable=True,
+            measured=noisy,
+        )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {
@@ -472,6 +513,7 @@ def input_kinds(item):
         "search-model": {"checkpoint": "search-model"},
         "actor-model": {"checkpoint": "actor"},
         "rgb-both": {"dataset": "vision-model", "checkpoint": "actor"},
+        "noise-actor": {"dataset": "noise-profile", "checkpoint": "actor"},
         "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
         "bundle-model": {"checkpoint": "policy-bundle"},
     }[item["requires"]]

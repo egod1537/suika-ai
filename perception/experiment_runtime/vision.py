@@ -227,6 +227,10 @@ def evaluate(c):
     worst = []
     last = None
     residuals = defaultdict(list)
+    rng = np.random.default_rng(913)
+    population = Counter()
+    extra_objects = []
+    cursor_errors = []
     for i, (meta, data) in enumerate(recorded(c, ds, predictor, kind, limit)):
         if last != (meta["episode_id"], meta["frame_index"] - 1):
             tracker = Tracker(p)
@@ -263,15 +267,37 @@ def evaluate(c):
         error = len(gt) + len(objects) - 2 * len(pairs)
         worst.append((error, len(gt), i))
         if calibrating:
-            for a, b in pairs:
+            truth_x = meta["ui"].get("drop_x")
+            obs_x = obs["global"].get("drop_x")
+            if truth_x is not None and obs_x is not None:
+                cursor_errors.append(float(obs_x - truth_x))
+            localized = match(gt, objects, 0.025, p, require_type=False)
+            misses = set(range(len(objects))) - {b for _, b in localized}
+            for j in sorted(misses):
+                o = objects[j]
+                if len(extra_objects) < 512:
+                    extra_objects.append(
+                        [*o["center_xy"], o["type_id"], o["confidence"]]
+                    )
+            for a, b in localized:
                 g, o = gt[a], objects[b]
+                speed = np.hypot(g.get("vx") or 0.0, g.get("vy") or 0.0)
+                band = "static" if speed < 0.1 else "moving" if speed < 2.0 else "fast"
                 tag = (
                     ("small" if g["radius"] / p.width <= 0.05 else "large")
                     + ("-dense" if len(gt) >= 20 else "-sparse")
                     + ("-merge" if meta.get("provenance", {}).get("post_merge") else "")
+                    + "-"
+                    + band
                 )
-                if len(residuals[tag]) < 512:
-                    residuals[tag].append(
+                population[tag] += 1
+                slot = (
+                    population[tag] - 1
+                    if population[tag] <= 512
+                    else int(rng.integers(population[tag]))
+                )
+                if slot < 512:
+                    residuals[tag][slot : slot + 1] = [
                         [
                             o["center_xy"][0] - g["x"] / p.width,
                             o["center_xy"][1] - g["y"] / p.height,
@@ -286,7 +312,7 @@ def evaluate(c):
                             ],
                             o["confidence"],
                         ]
-                    )
+                    ]
         if i % 16 == 0:
             c.progress("matching", i + 1, limit, "windows")
     reports = [m.report() for m in by_distance]
@@ -310,6 +336,15 @@ def evaluate(c):
         write_json(
             c.path / "residuals.json",
             dict(
+                format="validation-residuals-v2",
+                split="validation",
+                windows=limit,
+                checkpoint=digest(path),
+                calibrated=settings["calibrated"],
+                population=dict(population),
+                extra_objects=extra_objects,
+                cursor_errors=cursor_errors,
+                ui={k: dict(correct=panel[k], total=total[k]) for k in total},
                 support=middle["class_support"],
                 recall=middle["group_recall"],
                 precision=middle["precision"],

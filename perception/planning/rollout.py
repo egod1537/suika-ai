@@ -191,7 +191,7 @@ def collect(
             for score, length in ended:
                 scores.append(score)
                 lengths.append(length)
-        end_input = pack(worlds.obs)
+        end_input = pack(worlds.obs, observable=cfg.get("observable", False))
         if perturb:
             end_input = perturb(end_input)
         _, boundary = net(tensor_inputs(end_input))
@@ -205,7 +205,10 @@ def collect(
                 and cfg.get("time_limit_bootstrap", True)
             ):
                 v = {k: np.expand_dims(a, 0) for k, a in final.items()}
-                _, last = net(tensor_inputs(pack(v)))
+                final_input = pack(v, observable=cfg.get("observable", False))
+                if perturb:
+                    final_input = perturb(final_input)
+                _, last = net(tensor_inputs(final_input))
                 following[t, i] = last.item()
             else:
                 following[t, i] = 0
