@@ -69,6 +69,18 @@ for full in (False, True):
         full=full,
         resumable=True,
     )
+register(
+    "native-incremental",
+    "build",
+    workers=2,
+    threads=1,
+    rss=2360,
+    disk=768,
+    seconds=1200,
+    full=True,
+    incremental=True,
+    resumable=True,
+)
 register("runtime-check", "test", rss=400, seconds=180, suite="runtime")
 register(
     "native-check", "test", threads=2, rss=1600, disk=450, seconds=900, suite="native"

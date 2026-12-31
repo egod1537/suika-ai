@@ -178,6 +178,10 @@ def build(c):
     full = c.options["full"]
     folder = ROOT / "build" / ("complete" if full else "core")
     target = folder / "native"
+    if c.options.get("incremental") and not all(
+        (folder / name).is_file() for name in ("CMakeCache.txt", "built.json")
+    ):
+        raise ValueError("cached full build required")
     args = [
         "cmake",
         "-S",

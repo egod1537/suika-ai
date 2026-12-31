@@ -10,6 +10,7 @@ import psutil
 
 from perception.data.schemas import digest, write_json
 from perception.training.resource_guard import (
+    MIN_FREE,
     alive,
     host_sample,
     lock_available,
@@ -56,11 +57,20 @@ def host():
         return {"pressure": 0, "at": time.time()}
 
 
+def reserve_for(req):
+    """The same additional headroom applies at admission and throughout the run."""
+    floor = (
+        30 * GIB
+        if req.config_id.startswith("nm-") or req.config_id == "native-incremental"
+        else 0
+    )
+    return req.resources.estimated_disk_bytes + max(0, floor - MIN_FREE)
+
+
 def admission(req, s, active=(), previous=None):
     if reason := preflight_reason(
         s,
-        req.resources.estimated_disk_bytes
-        + sum(r.resources.estimated_disk_bytes for r in active),
+        reserve_for(req) + sum(r.resources.estimated_disk_bytes for r in active),
     ):
         return reason
     if previous and s["swap"] - previous.get("swap", s["swap"]) >= GIB:
@@ -278,7 +288,7 @@ def launch_guard(j):
                 req.limits.max_wall_seconds,
                 native=bool(req.resources.gpu_slots),
                 monitor=Monitor(d, req),
-                reserve=req.resources.estimated_disk_bytes,
+                reserve=reserve_for(req),
             )
         finally:
             result = read(d / "guard.json")

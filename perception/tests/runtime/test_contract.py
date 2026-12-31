@@ -301,3 +301,23 @@ def test_spatial_ppo_recipes_have_bounded_memory_and_equal_transition_budgets(
         options["horizon"] * options["envs"] * profile["limits"]["max_steps"]
         == {"smoke": 5120, "pilot": 100352, "long": 1001472}[stage]
     )
+
+
+def test_study_reserve(db):
+    from experiment_runtime.supervisor import reserve_for
+    from perception.training.resource_guard import MIN_FREE
+
+    req = plan(
+        Selection(config_id="native-incremental", idempotency_key="build"),
+        "cli",
+        "1" * 40,
+        "build",
+    )
+    sample = {"pressure": 1, "disk": 30 * GIB, "swap": 100}
+    assert admission(req, sample) == "low_disk"
+    assert reserve_for(req) + MIN_FREE >= 30 * GIB + req.resources.estimated_disk_bytes
+    assert not admission(req, sample | {"disk": 31 * GIB})
+    assert (
+        reserve_for(db.request(submit(db)))
+        == db.request(submit(db)).resources.estimated_disk_bytes
+    )
