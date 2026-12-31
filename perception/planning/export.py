@@ -9,7 +9,7 @@ from perception.data.schemas import digest, write_json
 from perception.training.checkpoint import save
 
 from .policy import load_actor
-from .proposal import FORMAT, compatible, load_bundle
+from .proposal import FORMAT, compatible, decoder, load_bundle
 
 
 def export(c):
@@ -24,6 +24,17 @@ def export(c):
     vision = torch.load(v, map_location="cpu", weights_only=True)
     p = Profile(**vision["identity"]["profile"])
     compatible(p, spec)
+    if c.req.profile_id == "classic512":
+        from perception.data.provider_web import web_profile
+
+        from .rollout import spec_for
+
+        if p != web_profile() or spec != spec_for("surface"):
+            raise ValueError(
+                "camera and policy must match the deployed web configuration"
+            )
+    elif spec.x_bounds:
+        raise ValueError("wrong export profile")
     if not vision.get("inference", {}).get("calibrated"):
         raise ValueError("calibrated perception required")
     if any(k.startswith("critic.") for k in policy["model"]):
@@ -51,13 +62,7 @@ def export(c):
             velocity=spec.velocity_reference,
             private_timers=False,
         ),
-        decoder=dict(
-            type="drop",
-            bins=spec.actions,
-            epsilon=spec.epsilon,
-            origin="bottom-left",
-            wait=False,
-        ),
+        decoder=decoder(spec),
     )
     path = c.path / "rgb.weights.pt"
     save(path, dict(**meta, model=policy["model"], vision=vision["model"]))

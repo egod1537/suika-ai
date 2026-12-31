@@ -13,6 +13,7 @@ from perception.data.dataset import WindowDataset
 from perception.data.regions import Regions
 from perception.data.schemas import digest, write_json
 from perception.inference.predictor import Predictor
+from perception.inference.web_panel import is_web
 from perception.models.tracker import Tracker
 from perception.training.checkpoint import inference_model, save
 from perception.training.metrics import Metrics, match
@@ -107,7 +108,9 @@ def preview(path, frame, meta, obs, p):
             width=p.width,
             height=p.height,
             size=size,
-            source="independent instrument display",
+            source="Classic web canvas"
+            if is_web(p)
+            else "independent instrument display",
         ),
     )
     both = Image.new("RGB", (2 * size[0], size[1] + 28), (11, 21, 31))
@@ -173,6 +176,9 @@ def evaluate(c):
     split = c.options["split"]
     path = c.input("checkpoint")
     model, p, state = inference_model(path, "cpu")
+    web = is_web(p)
+    if web != bool(c.options.get("web_view")):
+        raise ValueError("camera profile mismatch")
     base = state["baseline"]
     settings = state.get("inference", {})
     ds = WindowDataset(c.input("dataset").parent, split, base["size"])
@@ -192,7 +198,8 @@ def evaluate(c):
         base["ui_threshold"],
         calibrated=True,
         source_size=ds.manifest["board_size"],
-        refine=True,
+        refine=not web,
+        panel="web" if web else "template",
         confidence_map=settings.get("confidence_map"),
     )
     limit = min(len(ds), c.options.get("limit", len(ds)))
@@ -325,8 +332,8 @@ def evaluate(c):
                 and middle["f1"] >= 0.9
                 and panel["can_drop"] == total["can_drop"] > 0
             ),
-            refine=True,
-            panel="template",
+            refine=not web,
+            panel="web" if web else "template",
             threshold=threshold,
             source_size=ds.manifest["board_size"],
             confidence_map=monotone(middle["calibration_bins"]),
@@ -379,7 +386,8 @@ def evaluate(c):
         distortion=kind,
         threshold_curve=scores,
         settings=settings,
-        template={k: panel[k] / total[k] for k in total},
+        panel={k: panel[k] / total[k] for k in total},
+        template={} if web else {k: panel[k] / total[k] for k in total},
         cnn={k: cnn[k] / total[k] for k in total},
         input_size=base["size"],
         profile=p.profile_id,
@@ -405,6 +413,7 @@ def evaluate(c):
         threshold=threshold,
         calibrated=settings.get("calibrated"),
         seconds=time.perf_counter() - start,
+        **{k + "_accuracy": v for k, v in details["panel"].items()},
         raw_f1=details["raw"]["f1"],
         small_recall=middle["group_recall"]["small"],
         split=split,

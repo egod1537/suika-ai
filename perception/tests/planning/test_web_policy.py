@@ -36,3 +36,34 @@ def test_web_head_is_full_resolution_permutation_invariant_and_public():
     for world in [batch, other]:
         world.advance(np.array([450, 511, 257, 256]))
     assert batch.state() == other.state()
+
+
+def test_web_camera_and_guide_are_distinct_from_flat_or_off_center_views():
+    from dataclasses import replace
+
+    import pytest
+
+    from perception.data.provider_web import web_profile
+    from perception.inference.web_panel import empty, guide
+    from planning.proposal import compatible, decoder, screen_x
+
+    p = web_profile()
+    spec = spec_for("surface")
+    compatible(p, spec)
+    assert decoder(spec)["world_x_bounds"] == list(spec.x_bounds)
+    assert len({round(screen_x(p, spec.x(0, a))) for a in range(512)}) == 512
+    for wrong in (replace(spec, x_bounds=(0.1, 5.4)), spec_for("flat")):
+        with pytest.raises(ValueError):
+            compatible(p, wrong)
+    state = np.full((64, 192, 3), 210, np.uint8)
+    assert not guide(state)
+    state[33:37, 94:98] = 255
+    assert guide(state)
+    assert not guide(np.roll(state, 10, axis=1))
+    assert not guide(np.full_like(state, 255))
+    board = np.zeros((384, 256, 3), np.uint8)
+    assert not empty(board)
+    board[:] = (246, 229, 175)
+    assert empty(board)
+    board[-23:-9, 10:20] = 0
+    assert not empty(board)

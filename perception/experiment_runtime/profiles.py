@@ -808,6 +808,31 @@ for stage, suite, n in (
         )
 
 
+for split in ("val", "test"):
+    register(
+        f"web-cnn-{split}",
+        "perception_eval",
+        threads=3,
+        rss=1220,
+        profile="classic512",
+        seconds=1200,
+        requires="vision-both",
+        split=split,
+        resumable=True,
+        web_view=True,
+    )
+
+
+register(
+    "web-export",
+    "policy_export",
+    profile="classic512",
+    rss=780,
+    seconds=180,
+    requires="rgb-both",
+)
+
+
 def recipes():
     return list(RECIPES.values())
 

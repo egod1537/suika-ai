@@ -16,9 +16,10 @@ from perception.adapters.policy_state import policy_state
 from perception.contracts import SIM_SCHEMA, Profile
 from perception.data.regions import extract
 from perception.inference.predictor import Predictor, sync
+from perception.inference.web_panel import is_web
 from perception.models.model import PerceptionModel
 
-from .policy import Actor, PolicySpec, distribution, pack, tensor_inputs
+from .policy import WEB_VERSION, Actor, PolicySpec, distribution, pack, tensor_inputs
 
 FORMAT = "rgb-actor-v1"
 MAX_AGE_S = 0.25
@@ -46,12 +47,47 @@ class ActionProposal:
         return asdict(self)
 
 
+def decoder(spec):
+    contract = dict(
+        type="drop",
+        bins=spec.actions,
+        epsilon=spec.epsilon,
+        origin="bottom-left",
+        wait=False,
+    )
+    if spec.version == WEB_VERSION:
+        contract.update(
+            world_x_bounds=list(spec.x_bounds),
+            pixels_per_unit=108,
+            hold_ticks=spec.hold_ticks,
+        )
+    return contract
+
+
+def screen_x(p, world_x):
+    if is_web(p):
+        return 960 + (world_x - p.width / 2) * 108
+    left, _, right, _ = p.rect(p.board)
+    return left + world_x / p.width * (right - left)
+
+
 def compatible(p, spec):
     """Relate the camera's native profile ID to the actor's public coordinates."""
+    if spec.version == WEB_VERSION:
+        if (
+            not is_web(p)
+            or tuple(p.viewport) != (1920, 1080)
+            or p.dpr != 1
+            or p.rect(p.board) != (625, 40, 1295, 1010)
+            or spec.hold_ticks != 16
+            or not np.allclose(spec.x_bounds, (0.444, 5.604), rtol=0, atol=1e-6)
+        ):
+            raise ValueError("wrong Classic calibration")
+    elif p.profile_id != "instrument-1-" + p.config_hash:
+        raise ValueError("unknown camera")
     if (
         p.schema != SIM_SCHEMA
         or p.profile_id != spec.profile_id
-        or p.profile_id != "instrument-1-" + p.config_hash
         or (p.hz, p.action_bins, p.types, p.spawnable, p.max_objects)
         != (spec.hz, spec.actions, spec.types, spec.spawnable, spec.cap)
         or not np.allclose(
@@ -75,13 +111,7 @@ def load_bundle(path, sha256, device="cpu"):
     spec = PolicySpec(**s["spec"])
     p = Profile(**s["camera"])
     compatible(p, spec)
-    if s["decoder"] != {
-        "type": "drop",
-        "bins": spec.actions,
-        "epsilon": spec.epsilon,
-        "origin": "bottom-left",
-        "wait": False,
-    }:
+    if s["decoder"] != decoder(spec):
         raise ValueError("unexpected action contract")
     if s["normalization"] != {
         "position": [spec.width, spec.height],
@@ -99,6 +129,8 @@ def load_bundle(path, sha256, device="cpu"):
     cfg = s["inference"]
     if cfg.get("calibrated") is not True or not 0 < cfg["threshold"] < 1:
         raise ValueError("requires calibrated perception")
+    if is_web(p) and (cfg.get("panel") != "web" or cfg.get("refine") is not False):
+        raise ValueError("mismatched web UI reader")
     predictor = Predictor(vision, p, s["size"], device=device, **cfg)
     return Proposer(predictor, actor.to(device), s["identity"]["actor_sha256"])
 
@@ -193,8 +225,7 @@ class Proposer:
         current = obs["global"]["current_type"]
         world = spec.x(current, action)
         normalized = world / spec.width
-        left, _, right, _ = p.rect(p.board)
-        screen = left + normalized * (right - left)
+        screen = screen_x(p, world)
         conf = obs["validity"]["ui_confidence"]
         confidence = min(
             float(conf[k])

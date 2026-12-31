@@ -1,0 +1,52 @@
+"""Visual checks for the measured, recentered Classic canvas only."""
+
+import numpy as np
+
+from ..contracts import SIM_SCHEMA, WEB_RENDERER
+
+
+def is_web(p):
+    return p.schema == SIM_SCHEMA and p.profile_id.startswith(WEB_RENDERER + "-")
+
+
+def guide(state):
+    """The white stripe between the preview and the box rim is only visible when ready."""
+    if state.shape != (64, 192, 3):
+        raise ValueError("unrecognized camera crop")
+    stripe = state[33:37, 94:98]
+    sides = state[33:37, [85, 86, 105, 106]]
+    # Soft resampling at the edges. A white screen is not an aiming line.
+    return bool(
+        (stripe.min(axis=2) >= 249).sum() >= 12
+        and (sides.min(axis=2) < 238).sum() >= 12
+    )
+
+
+def empty(board):
+    """Test the visible floor, excluding the fixed guide and the edges of the box."""
+    height, width = board.shape[:2]
+    strip = board[
+        round(height * 0.92) : round(height * 0.985),
+        round(width * 0.02) : round(width * 0.98),
+    ]
+    # The light coloured floor has a narrow, measured colour range. Every
+    # grounded piece covers at least one of these pixels, including at a wall.
+    return bool(
+        strip.size
+        and strip[..., 0].min() >= 220
+        and strip[..., 1].min() >= 200
+        and np.median(strip[..., 2]) < 225
+        and strip[..., 2].min() >= 145
+    )
+
+
+def check_panel(ui, estimates, confidence):
+    """Read a cue from the panel. The network still supplies both piece labels."""
+    ready = guide(ui[3])
+    estimates["can_drop"] = ready
+    estimates["drop_x"] = 0.5 if ready else None
+    confidence["drop_x"] = float(ready)
+    confidence["can_drop"] = 1.0
+    if not ready:
+        estimates["current_type"] = None
+        confidence["current_type"] = 0.0

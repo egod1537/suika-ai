@@ -8,6 +8,7 @@ from ..contracts import SIM_SCHEMA, UI_KEYS
 from ..data.regions import Regions, extract
 from ..data.transforms import Geometry, inputs
 from ..models.decoder import decode, decode_ui
+from . import web_panel
 from .panel import recognize
 from .refine import fit_circles
 from .stream import Stream
@@ -42,8 +43,11 @@ class Predictor:
         ):
             raise ValueError("invalid confidence bins")
         self.camera_geometry = Geometry(profile, tuple(source_size))
-        if panel not in ("auto", "cnn", "template"):
+        if panel not in ("auto", "cnn", "template", "web"):
             raise ValueError("unknown UI reader")
+        self.web = panel in ("web", "auto") and web_panel.is_web(profile)
+        if panel == "web" and not self.web:
+            raise ValueError("wrong camera for web panel")
         self.templates = (
             panel != "cnn"
             and profile.schema == SIM_SCHEMA
@@ -162,6 +166,8 @@ class Predictor:
                 estimates["current_type"] = None
                 conf["current_type"] = 0.0
         self.cnn_ui = dict(estimates)
+        if self.web:
+            web_panel.check_panel(regions.ui, estimates, conf)
         if self.templates:
             estimates, conf = recognize(regions.ui, p)
         for index, (key, roi) in enumerate(zip(UI_KEYS, p.ui)):
@@ -178,6 +184,13 @@ class Predictor:
                 if key == "current_type":
                     estimates["drop_x"] = None
         ui.update(estimates)
+        if (
+            self.web
+            and not objects
+            and ui["can_drop"]
+            and web_panel.empty(regions.board)
+        ):
+            quality["low_confidence"] = False
         if self.templates and not objects and regions is not None:
             from ..adapters.display import BOARD
 
