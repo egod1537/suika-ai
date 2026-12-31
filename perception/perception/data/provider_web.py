@@ -77,23 +77,18 @@ def capture_actor(settings, profile):
     import torch
 
     from planning.policy import (
-        WEB_VERSION,
         distribution,
         load_actor,
         pack,
         tensor_inputs,
     )
+    from planning.rollout import spec_for
 
     torch.set_num_threads(1)
     actor = load_actor(Path(settings["capture_actor"]), settings["actor_sha256"])
-    spec = actor.spec
-    if (
-        spec.version != WEB_VERSION
-        or spec.profile_id != profile.profile_id
-        or spec.config_hash != profile.config_hash
-        or spec.actions != profile.action_bins
-        or spec.hold_ticks != HOLD
-    ):
+    # The policy identifies the exact configuration file. The camera identifies
+    # the native configuration with debug events enabled for labelling.
+    if profile != web_profile() or actor.spec != spec_for("surface"):
         raise ValueError("capture actor does not match the web profile")
 
     @torch.inference_mode()

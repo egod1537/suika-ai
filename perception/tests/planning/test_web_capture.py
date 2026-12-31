@@ -1,7 +1,7 @@
 """Replayable training data for high-scoring web states."""
 
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import pytest
 import torch
@@ -55,6 +55,8 @@ def test_mixed_capture_binds_the_policy_and_replays_commands(tmp_path):
     assert mixed["actor_sha256"] == digest(path) and "capture_actor" not in mixed
     assert mixed["pipeline_hash"] != pure["pipeline_hash"]
     p = web_profile()
+    with pytest.raises(ValueError, match="does not match"):
+        capture_actor(cfg, replace(p, config_hash="other"))
     choose = capture_actor(cfg, p)
     sample = trajectory(325, p, "actor", 10, choose)
     env = Simulator(cfg["simulator"], debug_events=True)
@@ -65,6 +67,16 @@ def test_mixed_capture_binds_the_policy_and_replays_commands(tmp_path):
     assert env.state_hash() == sample.final_hash
     with pytest.raises(ValueError, match="invalid capture policy"):
         trajectory(325, p, "actor", 10)
+    torch.save(
+        dict(
+            format="actor-only-v1",
+            spec=asdict(replace(spec, config_hash="other")),
+            model=Actor(spec).state_dict(),
+        ),
+        path,
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        capture_actor(cfg | {"actor_sha256": digest(path)}, p)
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="identity"):
         plan(cfg, 100)
