@@ -44,7 +44,7 @@ rt list
 
 `~/proj/suika-ai/runtime`은 `/Volumes/DockerSSD/Suika-AI/runtime`을 가리킨다. 작업별 체크포인트, 결과, 학습 자료와 SQLite 실행 원장은 외장 SSD에 쓴다. 기존 명령과 LaunchAgent는 같은 홈 디렉터리 경로를 사용한다. 학습 큐를 돌리는 동안 SSD를 연결해 둔다.
 
-macOS가 LaunchAgent에서 실행한 Python에 외장 볼륨 접근을 요구했다. 전환 당일에는 기존 SSH 계정에서 컨트롤러와 대시보드를 분리된 프로세스로 실행했다. 접속을 끊어도 맥에서 계속 실행된다. 맥 재부팅 후 LaunchAgent로 복구할 때는 맥 화면에서 Python의 외장 볼륨 접근을 허용해야 한다. 외장 런타임을 쓰는 새 LaunchAgent의 로그는 내부 디스크의 `~/Library/Logs/Suika-AI/`에 둔다.
+맥에서 Python의 외장 볼륨 접근을 허용한 뒤 LaunchAgent에서 SSD 읽기와 쓰기를 확인했다. 컨트롤러와 두 대시보드를 LaunchAgent로 다시 올렸고 진행 중인 학습과 대기열이 이어지는 것을 확인했다. 외장 볼륨 접근 요청이 다시 표시되면 맥 화면에서 확인한다. 외장 런타임을 쓰는 새 LaunchAgent의 로그는 내부 디스크의 `~/Library/Logs/Suika-AI/`에 둔다.
 
 외장하드의 `/Volumes/외장하드/Suika-AI/training-*`에는 전환 시점의 일관된 `jobs.sqlite3`, 실행 기록·자료·기존 원장 백업을 담은 `training-runs.tar`, `SHA256SUMS`가 있다. 이 사본은 해당 시점까지의 기록이다. 복구할 때는 체크섬을 검사하고 별도 복원 폴더에 푼 뒤 같은 코드 버전과 실행 ID를 확인한다. Cloudflare 설정과 인증 자료는 기존 내부 저장소에 둔다.
 
