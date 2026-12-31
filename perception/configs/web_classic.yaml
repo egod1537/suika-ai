@@ -1,0 +1,12 @@
+# Measured in the existing Classic browser at device scale 1.
+# x=960 + (x_world - 3.104)*108, y=540 - (y_world - 4.349)*108
+viewport: [1920, 1080]
+dpr: 1
+board: [625, 40, 1295, 1010]
+current: [595, 66, 1325, 216]
+next: [1518, 148, 1730, 360]
+score: [82, 136, 494, 268]
+state: [575, 10, 1415, 244]
+physics_hz: 50
+stride: 2
+action_bins: 512

@@ -685,12 +685,31 @@ def input_kinds(item):
     }[item["requires"]]
 
 
+register(
+    "web-camera-check",
+    "profile_capture",
+    profile="classic512",
+    workers=1,
+    threads=3,
+    rss=2580,
+    disk=64,
+    seconds=300,
+    seed=42647,
+    camera=True,
+)
+
+
 def recipes():
     return list(RECIPES.values())
 
 
 def recipe_digest(item):
     files = [REPO / "configs/default.json"]
+    if item["profile_id"] == "classic512":
+        files += [
+            REPO / "configs/steam-classic-512.json",
+            PROJECT / "configs/web_classic.yaml",
+        ]
     if item["profile_id"] == "display-v2":
         files.extend(
             [

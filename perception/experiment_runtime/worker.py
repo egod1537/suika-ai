@@ -365,6 +365,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.options.get("camera"):
+        from perception.adapters.web import audit
+
+        return audit(c)
     if kind == "profile_capture":
         from .profiling import trace
 

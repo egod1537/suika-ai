@@ -33,13 +33,13 @@ def test_default_web_action_resolution_and_replay_compatibility(monkeypatch):
         assert state["min_x"] == points[0] and state["max_x"] == points[-1]
         for i in (511, 255, 256, 0):
             state = server.dispatch(
-                "/api/command", session, dict(command="aim", aim=points[i])
+                "/api/command", session, dict(command="aim", aim=float(points[i]))
             )
             assert state["player_x"] == points[i]
             state = server.dispatch(
                 "/api/command",
                 session,
-                dict(command="drop", action=i, position=points[i]),
+                dict(command="drop", action=i, position=float(points[i])),
             )
             assert state["drop_x"] == points[i]
             while not state["can_drop"] and not state["termination_reason"]:
