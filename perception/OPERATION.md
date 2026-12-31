@@ -1,0 +1,92 @@
+# Mac mini 실험 운영
+
+[기존 런타임](docs/MAC_RUNTIME.md)과 [대시보드](docs/DASHBOARD.md)는 같은 컨트롤러와 실행 원장을 사용한다. [실험 설정](configs/experiments/next.json)과 [선택 기준](docs/experiments/next/SELECTION.md)을 먼저 확인한다. 브랜치는 `feature/next-milestone-experiments`이다. 아래 명령의 시작 위치는 그 브랜치의 macOS arm64 작업 트리다.
+
+## 처음 시작하기
+
+```sh
+cd ~/proj/suika-ai-p1/perception
+umask 077
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+export SUIKA_RUNTIME="$HOME/proj/suika-ai/runtime"
+export PYTHONPATH="$PWD"
+rt() { sh scripts/mac_runtime.sh "$@"; }
+git status --short
+git rev-parse HEAD
+uv sync --frozen --system-certs --python 3.12 --extra operator --extra audit
+rt doctor
+.venv/bin/python scripts/mac_services.py controller start
+rt ping
+rt list
+```
+
+이미 운영 중이면 기존 서비스를 사용한다. 소스나 가상환경 변경 전에 대기·실행 중인 작업과 재개할 체크포인트를 확인한다. 실행 중에는 같은 작업 트리를 갱신하지 않는다. 컨트롤러와 명령행 양쪽에서 같은 작업 트리와 0700 런타임 루트를 사용한다.
+
+```sh
+rt submit runtime-check
+rt submit native-full
+rt submit native-check
+rt submit perception-check
+rt submit dashboard-check
+rt submit nm-mps-check
+rt list
+```
+
+첫 빌드에서 네이티브 검증까지 걸리는 시간이 가장 길다. 각 작업의 `job_id`를 확인하고 `rt wait "$JOB_ID"`의 결과가 `succeeded`인지 확인한다. 이미 빌드한 작업 트리에는 `native-incremental`이 있다. `--after`로 선행 작업을 명시할 수 있다. 큐와 자원 보호는 컨트롤러가 담당한다. MPS 학습은 한 번에 하나이고 CPU 작업자는 최대 4개다. 브라우저 수집은 학습과 순차 실행한다. 물리 상태 기반 PPO와 고정된 관측 자료를 이용한 학습은 Mac에서 단독으로 실행된다.
+
+## 계획과 실행
+
+```sh
+rt experiments plan --matrix nm-a00-smoke nm-t01-smoke --dry-run
+rt experiments run --matrix nm-a00-smoke nm-t01-smoke
+rt list
+rt status "$JOB_ID"
+rt logs "$JOB_ID" --limit 10
+rt wait "$JOB_ID"
+rt experiments report --run "$JOB_ID"
+rt artifacts "$JOB_ID"
+```
+
+`plan`은 실행 수, Git 버전, 설정 해시, 변경점, 한도, 자료 ID와 누락된 입력, 출력 경로를 보여 준다. 직렬 실행이므로 디스크 용량은 요청별 상한의 합, 메모리는 단일 실행 최대 예약량이다. 추정 시간은 상한과 구분한다. 명시된 실험 예산은 작업 요청으로 늘릴 수 없다. 실험 하나를 다시 쓸 때는 설정·체크포인트·시드·버전·의존성이 동일한 기존 결과부터 확인한다. 완료된 실험과 같은 지문을 가진 요청은 재학습을 일으키지 않는다.
+
+```sh
+rt experiments plan --matrix nm-a00-confirm nm-s02-confirm --train-seeds 41 73 97 --dry-run
+rt experiments run --matrix nm-a00-confirm nm-s02-confirm --train-seeds 41 73 97 --after "$MPS_CHECK_ID"
+rt experiments compare --runs "$A00_41" "$S02_41" --split val
+rt experiments select --runs "$A00_41" "$A00_73" "$A00_97" "$S02_41" "$S02_73" "$S02_97"
+```
+
+위 대문자 변수는 앞 단계가 반환한 실행 ID다. `compare`의 첫 실행이 기준이다. `select`는 학습 시드, 검증 경기, 완료 여부, 정책 버전, 체크섬 및 결정 예산을 검사하고 대응 구간과 동일 시간 기준 표를 만든다. 동결한 시험 자료는 `select`에서 제외한다. 최대 32개씩 계획하고 현재 큐의 빈자리와 안전 여유를 확인한다.
+
+## 입력 연결
+
+`rt artifacts`의 등록 ID를 쓴다. 체크포인트와 자료의 경로를 직접 넘기지 않는다. 같은 `--checkpoint-ids`라도 추론과 학습에서 연결 방법이 다르다. 추론은 각 모델에 같은 검증 게임을 제공한다. 추가학습은 각 학습 시드에 같은 순서의 부모 하나씩을 연결한다.
+
+```sh
+rt experiments plan --matrix nm-b00 nm-p01 --dataset-id "$VISION_DATA" --checkpoint-id "$CNN" --dry-run
+rt experiments plan --matrix nm-screen-sensor --dataset-id "$DECISIONS" --checkpoint-id "$CNN" --dry-run
+rt experiments plan --matrix nm-screen-policy --dataset-id "$STATES" --checkpoint-ids "$BASE_ACTOR" "$NEW_ACTOR" --dry-run
+rt experiments plan --matrix nm-clean-pilot nm-noise-pilot --dataset-id "$RESIDUALS" --checkpoint-ids "$PPO_41" "$PPO_73" --train-seeds 41 73 --dry-run
+```
+
+- `VISION_DATA`와 `CNN`은 각각 `vision-dataset`과 `vision-model`이다. 동결 CNN의 학습 자료 해시가 일치해야 한다.
+- `nm-screen-capture`의 동결된 정책 입력은 `actor`이며 결과는 검증용 `vision-decisions`이다. 이를 `DECISIONS`로 사용한다. `STATES`는 동일한 프레임에서 추정과 참조를 생성한 `screen-states`다.
+- `PPO_41` 및 `PPO_73`은 시드가 일치하는 `search-model`이다. 정답 관측 대조군은 CNN 잔차를 읽지 않는다. 교란군만 `noise-profile`을 읽는다. 일반 학습과 동결된 검증이 분리된다.
+- 새 RGB 수집과 녹화는 Mac에서 Chrome과 허가된 기존 웹 시각 자료를 이용한다. [기존 웹 실험의 로딩 방식](docs/experiments/WEB_512.md)을 따른다. 이 작업에서는 브라우저가 처음 열릴 때만 비공개 SSH로 제공된 화면 리소스를 사용했다. 가중치·로그·게임 자료·시각 자료를 공개 서버나 Git으로 전송하지 않는다. 입력이 없을 때는 화면 작업만 보류한다.
+
+## 일시 중지와 복구
+
+```sh
+rt pause "$JOB_ID"
+rt status "$JOB_ID"
+rt artifacts "$JOB_ID"
+rt resume "$JOB_ID"
+```
+
+재개 가능한 실행에서만, 상태가 `paused`로 바뀌고 복구용 체크포인트가 등록된 뒤에 재개한다. 중단 명령은 `rt stop "$JOB_ID"`다. 평상시에는 전체 서비스 종료를 사용하지 않는다. 실패 시 `rt logs`와 `rt result`에서 원인을 확인한다. 코드나 입력이 바뀌었다면 기존 체크포인트에 이어 쓴 것으로 기록하지 않는다. 메모리 경고, 지속적인 스왑 증가, 작업별 메모리·디스크 한도, 남은 디스크 30 GiB 및 전역 안전 중지 상태를 확인한다. 안전 중지가 걸린 경우 [복구 절차](docs/MAC_RUNTIME.md)를 따른다.
+
+실행별 경로는 `$SUIKA_RUNTIME/runs/$JOB_ID`이다. `manifest.json`의 해석된 설정, 환경 해시, 입력 출처와 `result.json`의 실제 수치를 함께 보관한다. PPO는 `epochs.jsonl`, `scores.json`, `resource.jsonl`에서 갱신, 검증 및 자원 이력을 살핀다. `actor.weights.pt`는 정책 전용이고 `policy.weights.pt`에는 가치 신경망도 포함된다. 학습을 정확히 재개할 때는 최적화기와 난수 상태를 담은 운영 체크포인트가 필요하다.
+
+## 현황 확인
+
+[읽기 전용 현황판](https://suika.mangagaki.net)은 로그인 없이 열 수 있다. 운영 콘솔은 [SSH 접속 절차](docs/DASHBOARD.md)를 유지한다. `rt submit ui-production`이 성공하면 Mac의 운영 콘솔에서 실험 비교, 화면 관측, PPO, 사이클, MCTS와 수집 상태를 확인한다. 표의 빈 값은 측정되지 않은 항목이다. 갱신 지연 시 마지막 수집 시각과 `rt ping`을 먼저 확인한다. TLS 키를 복사하거나 라우팅을 바꿀 필요가 없다.
