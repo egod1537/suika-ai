@@ -63,10 +63,62 @@ def parent(db, aid, kind, sha):
     return path, meta["job"]
 
 
+def detector_pair(c, exp):
+    """Run both pinned detectors on a new cohort withheld from both fits."""
+    from perception.data.provider_simulator import episode_seed
+
+    trial = exp["comparison"]
+    name = exp["detector_variant"]
+    pins = trial[name]
+    if (
+        exp["method"] != "cnn"
+        or c.req.checkpoint_id != pins["checkpoint"]
+        or exp["frozen"] != {k: pins[k] for k in ("source", "detector")}
+    ):
+        raise ValueError("wrong frozen detector")
+    src = []
+    with closing(Store(readonly=True)) as db:
+        detector_path, _ = parent(
+            db, c.req.checkpoint_id, "vision-model", pins["detector"]
+        )
+        for key, kind in (("ordinary", "vision-dataset"), ("mixed", "vision-rare")):
+            x = trial[key]
+            path, _ = parent(db, x["dataset"], kind, x["source"])
+            src.append(path)
+        meta = db.artifact(c.req.dataset_id)
+        held, job = parent(db, c.req.dataset_id, "vision-holdout", meta["hash"])
+        if db.request(job).config_id != "nm-" + trial["capture"]:
+            raise ValueError("unapproved holdout parent")
+    if detector_path != c.input("checkpoint") or held != c.input("dataset"):
+        raise ValueError("unregistered comparison")
+    model, p, state = inference_model(detector_path, "cpu")
+    identity = state["identity"]
+    if identity["dataset_hash"] != pins["source"] or (
+        name == "mixed"
+        and (
+            identity.get("parent") != trial["ordinary"]["detector"]
+            or identity.get("ordinary") != trial["ordinary"]["source"]
+        )
+    ):
+        raise ValueError("detector lineage mismatch")
+    size = state["baseline"]["size"]
+    ds = WindowDataset(held.parent, "test", size)
+    excluded = {
+        episode_seed(root, i) for root, n in trial["excluded_camera"] for i in range(n)
+    }
+    if ds.profile != p or excluded.intersection(row["seed"] for row in ds.episodes):
+        raise ValueError("incompatible camera or reused observations")
+    for path in src:
+        check_partition(ds, WindowDataset(path.parent, "train", size), exp)
+    return model, p, state, ds, None
+
+
 def frozen(c, exp):
     s = exp["motion"]
     if exp["split"] != "test_locked" or s["train"] or s["fit_device"] != "cpu":
         raise ValueError("read-only measurement")
+    if "detector_variant" in exp:
+        return detector_pair(c, exp)
     pins = exp["frozen"]
     with closing(Store(readonly=True)) as db:
         model_path, job = parent(

@@ -70,3 +70,61 @@ def test_finetune_matches_one_parent_per_seed():
 def test_inconsistent_binding_is_rejected(name, parents, seeds):
     with pytest.raises(ValueError):
         plan([name], parents, seeds)
+
+
+@pytest.mark.parametrize("name,other", [("ordinary", "mixed"), ("mixed", "ordinary")])
+def test_independent_detector_matches_its_locked_parent(name, other):
+    from experiment_runtime.contracts import Limits, Selection
+    from experiment_runtime.profiles import RECIPES, input_kinds
+    from experiment_runtime.profiles import plan as request
+    from experiment_runtime.studies import matrix, resolve
+
+    m = matrix()
+    trial = m["detector_comparison"]
+    key = f"p-{name}-locked"
+    recipe = RECIPES["nm-" + key]
+    assert input_kinds(recipe) == dict(
+        dataset="vision-holdout", checkpoint="vision-model"
+    )
+    assert recipe["job_type"] == "perception_eval"
+    e = resolve(m, key, "benchmark")["experiment"]
+    assert e["frozen"] == {k: trial[name][k] for k in ("source", "detector")}
+    first = Selection(
+        config_id="nm-" + key,
+        idempotency_key="plan",
+        checkpoint_id=trial[name]["checkpoint"],
+        dataset_id=A,
+    )
+    job = request(first, "cli", "d" * 40, "check")
+    assert job.limits.max_wall_seconds == 600 and job.config_id == first.config_id
+    for patch in (
+        dict(checkpoint_id=trial[other]["checkpoint"]),
+        dict(limits=Limits(max_wall_seconds=500)),
+    ):
+        with pytest.raises(ValueError, match="locked"):
+            request(first.model_copy(update=patch), "cli", "d" * 40, "check")
+    m["measurements"][key]["changes"]["motion.train"] = True
+    with pytest.raises(ValueError, match="locked"):
+        resolve(m, key, "benchmark")
+
+
+def test_independent_web_cohort_cannot_reuse_previous_games():
+    from experiment_runtime.studies import matrix, resolve
+
+    m = matrix()
+    a = m["measurements"]
+    key = m["detector_comparison"]["capture"]
+    for duplicate in (
+        a["web-holdout"]["collection_seed"],
+        a["screen-capture"]["collection_seed"],
+        m["seeds"]["train"][0],
+    ):
+        for k in (key, "p-mixed-locked"):
+            a[k]["collection_seed"] = duplicate
+        for k in (key, "p-mixed-locked"):
+            with pytest.raises(ValueError):
+                resolve(m, k, "benchmark")
+    m = matrix()
+    m["detector_comparison"]["excluded_camera"].clear()
+    with pytest.raises(ValueError, match="locked"):
+        resolve(m, "p-ordinary-locked", "benchmark")

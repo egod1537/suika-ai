@@ -118,7 +118,17 @@ def resolve(m, name, stage):
             or not 1 <= exp["n"] <= 60
             or not 5 <= exp["per"] <= 50
             or exp["n"] * exp["per"] > 1200
+            or type(exp["collection_seed"]) is not int
+            or not 0 < exp["collection_seed"] < 2**31
             or exp["collection_seed"] in data["seeds"].values()
+            or exp["collection_seed"] in data["seeds"]["train"]
+            or any(
+                k != name
+                and v["kind"] in ("capture", "decisions")
+                and v.get("collection_seed") == exp["collection_seed"]
+                for k, v in m["measurements"].items()
+                if exp["kind"] == "capture"
+            )
         ):
             raise ValueError("invalid independent holdout")
     if exp["kind"] == "diagnostics":
@@ -241,6 +251,56 @@ def resolve(m, name, stage):
                 raise ValueError("invalid decision motion pins")
     if exp["kind"] == "motion":
         motion = exp["motion"] = data.pop("motion")
+        if "detector_variant" in exp:
+            import re
+
+            choice = exp["detector_variant"]
+            trial = exp["comparison"] = copy.deepcopy(m["detector_comparison"])
+            capture = m["measurements"][trial["capture"]]
+            # Include every other frozen camera block and the decisions used
+            # to debug the saved launch indicator. Pin this in both manifests.
+            protected = sorted(
+                [v["collection_seed"], v["n"]]
+                for k, v in m["measurements"].items()
+                if k != trial["capture"] and v["kind"] in ("capture", "decisions")
+            )
+            if (
+                choice not in ("ordinary", "mixed")
+                or name != "p-" + choice + "-locked"
+                or data["model"]["observation"] != "estimated"
+                or motion["inference_device"] != "cpu"
+                or motion["history"] != 4
+                or sorted(trial["excluded_camera"]) != protected
+                or trial["ordinary"]["checkpoint"] == trial["mixed"]["checkpoint"]
+                or trial["ordinary"]["dataset"] == trial["mixed"]["dataset"]
+                or exp["method"] != "cnn"
+                or exp["split"] != "test_locked"
+                or motion["train"]
+                or motion["fit_device"] != "cpu"
+                or capture["kind"] != "capture"
+                or any(
+                    exp[k] != capture[k]
+                    for k in ("collection_seed", "split", "n", "per")
+                )
+                or any(
+                    root == exp["collection_seed"] or not 1 <= n <= 100
+                    for root, n in trial["excluded_camera"]
+                )
+                or any(
+                    not re.fullmatch("a[0-9a-f]{24}", trial[group][k])
+                    for group in ("ordinary", "mixed")
+                    for k in ("dataset", "checkpoint")
+                )
+                or any(
+                    not re.fullmatch("[0-9a-f]{64}", trial[group][k])
+                    for group in ("ordinary", "mixed")
+                    for k in ("source", "detector")
+                )
+                or trial["ordinary"]["detector"] == trial["mixed"]["detector"]
+                or trial["ordinary"]["source"] == trial["mixed"]["source"]
+            ):
+                raise ValueError("invalid locked detector comparison")
+            exp["frozen"] = {k: trial[choice][k] for k in ("source", "detector")}
         if (
             motion["history"] not in (4, 8)
             or motion["stride"] != 2
@@ -252,6 +312,7 @@ def resolve(m, name, stage):
             or exp["split"] not in ("val", "test_locked")
             or (
                 exp["split"] == "test_locked"
+                and "detector_variant" not in exp
                 and (
                     motion["train"]
                     or exp["method"] != "direct"
@@ -519,7 +580,9 @@ def register_studies(register):
                 driver=1600 if gpu else 0,
                 epochs=cfg["epochs"] if cfg["train"] else None,
                 seed=m["seeds"]["perception"],
-                requires="motion-test"
+                requires="detector-test"
+                if "detector_variant" in e
+                else "motion-test"
                 if e["split"] == "test_locked"
                 else "vision-both",
                 web_view=True,

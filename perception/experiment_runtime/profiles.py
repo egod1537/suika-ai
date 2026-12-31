@@ -701,6 +701,7 @@ def input_kinds(item):
         "vision-both": {"dataset": "vision-dataset", "checkpoint": "vision-model"},
         "rare-both": {"dataset": "vision-rare", "checkpoint": "vision-model"},
         "motion-test": {"dataset": "vision-holdout", "checkpoint": "motion-model"},
+        "detector-test": {"dataset": "vision-holdout", "checkpoint": "vision-model"},
         "decisions-cnn": {"dataset": "vision-decisions", "checkpoint": "vision-model"},
         "decisions-actor": {"dataset": "screen-states", "checkpoint": "actor"},
         "search-data": {"dataset": "search-dataset"},
@@ -1140,7 +1141,15 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
         raise ValueError("choose five matching web batches")
     study = item["options"].get("study")
     if study:
-        lock = study["experiment"].get("lock")
+        exp = study["experiment"]
+        if "detector_variant" in exp:
+            pin = exp["comparison"][exp["detector_variant"]]
+            if (
+                form.checkpoint_id not in ("pending", pin["checkpoint"])
+                or form.limits is not None
+            ):
+                raise ValueError("detector and budget are locked")
+        lock = exp.get("lock")
         if lock and (
             form.checkpoint_id not in (lock["actor"], "pending")
             or form.limits is not None

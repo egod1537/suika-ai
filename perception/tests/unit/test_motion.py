@@ -296,3 +296,19 @@ def test_common_body_comparison_does_not_favor_missing_tracks():
             compare(first, [bad, *second[1:]])
     with pytest.raises(ValueError):
         compare(first, second[:1])
+
+
+def test_detector_ledger_rejects_swapped_frozen_weights():
+    from experiment_runtime.holdout import frozen
+    from experiment_runtime.studies import matrix, resolve
+
+    m = matrix()
+    exp = resolve(m, "p-mixed-locked", "benchmark")["experiment"]
+    req = SimpleNamespace(checkpoint_id=exp["comparison"]["ordinary"]["checkpoint"])
+    c = SimpleNamespace(req=req)
+    with pytest.raises(ValueError, match="wrong frozen detector"):
+        frozen(c, exp)
+    req.checkpoint_id = exp["comparison"]["mixed"]["checkpoint"]
+    exp["frozen"]["source"] = exp["comparison"]["ordinary"]["source"]
+    with pytest.raises(ValueError, match="wrong frozen detector"):
+        frozen(c, exp)

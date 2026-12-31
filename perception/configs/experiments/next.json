@@ -1260,6 +1260,48 @@
       "saved_cue": true,
       "detector": "f6c0a416751c9dbba4b305e7059b5da7767ed81f6f94ad1d93a6cd0c9433df75",
       "ordinary": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde"
+    },
+    "web-independent": {
+      "kind": "capture",
+      "split": "test_locked",
+      "n": 40,
+      "per": 15,
+      "seconds": 1800,
+      "workers": 1,
+      "collection_seed": 1302953,
+      "changes": {
+        "model.observation": "estimated"
+      }
+    },
+    "p-ordinary-locked": {
+      "kind": "motion",
+      "split": "test_locked",
+      "n": 40,
+      "per": 15,
+      "seconds": 600,
+      "workers": 1,
+      "method": "cnn",
+      "collection_seed": 1302953,
+      "detector_variant": "ordinary",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.history": 4
+      }
+    },
+    "p-mixed-locked": {
+      "kind": "motion",
+      "split": "test_locked",
+      "n": 40,
+      "per": 15,
+      "seconds": 600,
+      "workers": 1,
+      "method": "cnn",
+      "collection_seed": 1302953,
+      "detector_variant": "mixed",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.history": 4
+      }
     }
   },
   "motion": {
@@ -1315,5 +1357,30 @@
     "c00": "Same configuration as A00",
     "s00": "Same configuration as A00",
     "i00": "Same configuration as A00"
+  },
+  "detector_comparison": {
+    "capture": "web-independent",
+    "ordinary": {
+      "dataset": "ac482b45acc3022d401280882",
+      "source": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "checkpoint": "a18da100c2c05d88fb77a7307"
+    },
+    "mixed": {
+      "dataset": "a4795dc03436059ab15a8d59e",
+      "source": "3a6396030e2006e7b7096b9b38e6bfdf6269ad79ffead5ac1ba57ac37eca7428",
+      "detector": "f6c0a416751c9dbba4b305e7059b5da7767ed81f6f94ad1d93a6cd0c9433df75",
+      "checkpoint": "a5cb880475437d2a438b37a20"
+    },
+    "excluded_camera": [
+      [
+        1093781,
+        40
+      ],
+      [
+        452923,
+        30
+      ]
+    ]
   }
 }
