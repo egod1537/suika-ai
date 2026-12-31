@@ -141,7 +141,18 @@ export function NewJob({ ctx, close }: Props) {
   const recipe = configs.find((r) => r.config_id === id) ?? configs[0]
   const choices = configs.filter((r) => r.job_type === type)
   const { data: artifacts, error } = useRead<Artifact[]>("catalog")
-  const recent = useRead<Jobs>("jobs?limit=80")
+  const mode = recipe.options.comparison
+  const recent = useRead<Jobs>(mode ? "jobs?group=policy&limit=100" : "jobs?limit=80")
+  const eligible = (j: Job) => {
+    if (!mode) return busy(j) || j.state === "succeeded"
+    if (j.state !== "succeeded" || j.result?.episodes !== 100 || j.request.seed !== 28131)
+      return false
+    if (mode === "policy") return j.request.config_id === "actor-promotion-observable"
+    if (j.result?.suite && j.result.suite !== "validation") return false
+    if (mode === "search")
+      return j.request.config_id === "validate-mcts" || j.request.job_type === "expert_iteration"
+    return j.result?.score_mean != null
+  }
   const [sending, wait] = useState(false)
   const [problem, fail] = useState("")
   const [key, newKey] = useState(() => crypto.randomUUID())
@@ -156,12 +167,17 @@ export function NewJob({ ctx, close }: Props) {
           e.preventDefault()
           if (sending || blocked) return
           const data = new FormData(e.currentTarget)
+          const dependencies = data.getAll("dependencies").map(String)
+          if (dependencies.length > 8 || (mode && dependencies.length < 2)) {
+            fail(mode ? "비교할 100게임 실행을 2~8개 선택하세요." : "선행 작업은 최대 8개입니다.")
+            return
+          }
           const body: Selection = {
             config_id: recipe.config_id,
             job_type: recipe.job_type,
             seed: Number(data.get("seed")),
             idempotency_key: key,
-            depends_on: data.getAll("dependencies").map(String),
+            depends_on: dependencies,
             dataset_id: String(data.get("dataset") ?? "") || null,
             checkpoint_id: String(data.get("checkpoint") ?? "") || null,
             limits: { ...recipe.limits, max_wall_seconds: Number(data.get("wall")) },
@@ -248,17 +264,29 @@ export function NewJob({ ctx, close }: Props) {
             </label>
           ))}
         </div>
-        <details>
-          <summary>선행 작업 지정 · 최대 8개</summary>
+        <details open={!!mode}>
+          <summary>{mode ? "대응 평가 지정 · 2~8개" : "선행 작업 지정 · 최대 8개"}</summary>
+          {mode && (
+            <p className="hint">
+              {mode === "policy"
+                ? "별도 선정군에서 평가한 정책을 선택하세요."
+                : mode === "search"
+                  ? "기준 validate-mcts와 신경망 탐색을 선택하세요."
+                  : "동일한 검증군에서 평가한 결과를 선택하세요. 표에서 가장 위에 있는 선택 항목이 기준입니다."}
+            </p>
+          )}
+          {mode && recent.data && !recent.data.items.some(eligible) && (
+            <p className="hint">조건을 만족하는 최근 평가가 없습니다.</p>
+          )}
+          {recent.error && <p className="notice warn">{recent.error}</p>}
           <div className="choices">
-            {recent.data?.items
-              .filter((j) => busy(j) || j.state === "succeeded")
-              .map((j) => (
-                <label key={j.job_id}>
-                  <input type="checkbox" name="dependencies" value={j.job_id} />
-                  {j.request.config_id} · {short(j.job_id)} · {label[j.state]}
-                </label>
-              ))}
+            {recent.data?.items.filter(eligible).map((j) => (
+              <label key={j.job_id}>
+                <input type="checkbox" name="dependencies" value={j.job_id} />
+                {j.request.config_id} · {short(j.job_id)} ·{" "}
+                {mode ? fmt(j.result?.score_mean) + "점" : label[j.state]}
+              </label>
+            ))}
           </div>
         </details>
         <section>

@@ -101,7 +101,9 @@ export function Research({
             </Panel>
           )}
           {j.reason_code && <p className="notice warn">{j.reason_code}</p>}
-          {group === "vision" ? (
+          {j.request.job_type === "policy_eval" ? (
+            <Comparison ctx={ctx} j={j} />
+          ) : group === "vision" ? (
             <Vision {...{ j, recipe, events }} />
           ) : group === "policy" ? (
             <Policy {...{ j, ctx, list, events }} />
@@ -208,6 +210,162 @@ function Scores({ ctx, list, group }: { ctx: Context; list: Job[]; group: Group 
     </Panel>
   )
 }
+type MatchedRun = {
+  group: string
+  job: string
+  config: string
+  training_seed?: number
+  training_job?: string
+  source?: string
+  model?: string
+  observation: string
+  mask?: string
+  action_mode?: string
+  decision_p95_ms?: number
+  score_mean?: number
+  score_median?: number
+  score_p10?: number
+  score_p90?: number
+  errors: number
+  truncated: number
+  simulations: number
+  decisions: number
+  training_decisions?: number
+  training_s?: number
+  eval_s: number
+  paired: { pairs: number; mean_delta?: number; win_rate?: number; ci95?: number[] }
+}
+type MatchedReport = {
+  reference: string
+  rows: MatchedRun[]
+  result: {
+    winner?: string
+    selection: string
+    suite: string
+    promotion_reason: string
+    selected_model?: string
+  }
+}
+function Comparison({ ctx, j }: { ctx: Context; j: Job }) {
+  const ref = j.artifacts?.find((a) => a.kind === "comparison-table")
+  const { data, error } = useRead<MatchedReport>(ref && "artifacts/" + ref.id)
+  if (!data)
+    return (
+      <Panel title="대응 표본 비교">
+        <Empty>
+          {error ?? (busy(j) ? "같은 시드의 결과를 모으는 중입니다." : "검증한 비교표가 없습니다.")}
+        </Empty>
+      </Panel>
+    )
+  const report = data.result
+  const chosen = data.rows.find((r) => r.job === report.winner)
+  const describe = report.selection === "describe"
+  const incumbent = report.promotion_reason === "keep pure UCT"
+  const title = describe
+    ? "동일 시드 성능 비교"
+    : report.selection === "policy"
+      ? "정책 후보 선정"
+      : "탐색 교사 평가"
+  return (
+    <Panel
+      title={title}
+      action={
+        <code>
+          {report.suite} · {data.rows.length}개 실행
+        </code>
+      }
+    >
+      {!describe && (
+        <p className="notice">
+          {chosen
+            ? (incumbent ? "기존 교사 유지" : "선정된 후보") +
+              " · " +
+              (chosen.source ?? chosen.config) +
+              " · " +
+              short(chosen.model ?? chosen.job)
+            : "기준을 통과한 후보가 없습니다."}
+        </p>
+      )}
+      <p className="hint">
+        첫 실행 {short(data.reference)}과 같은 시드에서 정상 종료된 게임만 짝지었습니다. 평균 차이의
+        95% 신뢰구간은 3,000회 복원 추출로 계산했습니다.
+      </p>
+      <Table
+        headers={[
+          "방법 / 학습 시드",
+          "실행 / 관측",
+          "평균 / 중앙값",
+          "점수 차이 · 95% 구간",
+          "비교 쌍 / 승률",
+          "실패 / 잘림",
+          "p95 · ms",
+          "탐색 / 결정",
+          "학습 결정 / 시간",
+          "평가 시간",
+        ]}
+      >
+        {data.rows.map((r, i) => (
+          <tr key={r.job}>
+            <td>
+              <b>
+                {r.group}
+                {r === chosen ? " ✓" : ""}
+              </b>
+              <small>
+                {r.training_job ? (
+                  <button className="link" onClick={() => ctx.open(r.training_job!)}>
+                    {r.source} · {r.training_seed}
+                  </button>
+                ) : (
+                  r.config
+                )}
+              </small>
+            </td>
+            <td>
+              <button className="link" title={r.job} onClick={() => ctx.open(r.job)}>
+                {short(r.job)}
+              </button>
+              <small>
+                {r.observation} · {r.action_mode ?? "기준"}
+              </small>
+            </td>
+            <td>
+              <b>{fmt(r.score_mean)}</b> / {fmt(r.score_median)}
+            </td>
+            <td>
+              {i === 0 ? (
+                "기준"
+              ) : (
+                <>
+                  <b>{fmt(r.paired.mean_delta)}</b>
+                  <small>{r.paired.ci95?.map((v) => fmt(v, 1)).join(" ~ ") ?? "—"}</small>
+                </>
+              )}
+            </td>
+            <td>
+              {r.paired.pairs} /{" "}
+              {i !== 0 && r.paired.win_rate != null ? fmt(r.paired.win_rate * 100, 1) + "%" : "—"}
+            </td>
+            <td>
+              {r.errors} / {r.truncated}
+            </td>
+            <td>{fmt(r.decision_p95_ms, 3)}</td>
+            <td>{fmt(r.decisions ? r.simulations / r.decisions : null, 1)}</td>
+            <td>
+              {fmt(r.training_decisions)}
+              <small>{duration(r.training_s)}</small>
+            </td>
+            <td>{duration(r.eval_s)}</td>
+          </tr>
+        ))}
+      </Table>
+      <p className="hint">
+        학습 시간은 해당 가중치를 만든 작업의 실행 시간입니다. 교사 생성과 사전학습을 포함한 비용은
+        연결된 학습 기록에서 확인하세요.
+      </p>
+    </Panel>
+  )
+}
 function EndToEnd({ j }: { j: Job }) {
   const ref = j.artifacts?.find((v) => v.kind === "evaluation")
   const { data } = useRead<{
@@ -279,6 +437,17 @@ function Policy({ ctx, j, list, events }: DetailProps) {
             "illegal",
             "decision_p95_ms",
             "val_score",
+            "val_ce",
+            "top1",
+            "top3",
+            "sampled_coverage",
+            "sampled_regret",
+            "value_mae",
+            "value_rmse",
+            "training_decisions",
+            "train_decisions",
+            "examples",
+            "noise_fraction",
           ]}
         />
       </Panel>
@@ -290,6 +459,10 @@ function Policy({ ctx, j, list, events }: DetailProps) {
               ["정책 및 가치 손실", ["actor_loss", "critic_loss", "train_policy", "train_value"]],
               ["KL 및 클리핑 비율", ["kl", "clip_fraction", "explained_variance"]],
               ["엔트로피", ["entropy", "val_entropy"]],
+              ["모방학습 교차 엔트로피", ["ce", "val_ce"]],
+              ["교사 행동 일치율", ["top1", "top3", "sampled_coverage"]],
+              ["남은 점수 예측 오차", ["value_mae", "value_rmse"]],
+              ["보상", ["reward"]],
               ["수집 및 갱신 처리량", ["samples_s", "update_samples_s"]],
               ["학습 구간별 시간 · s", ["collect_s", "learner_s"]],
             ] as [string, string[]][]
@@ -324,8 +497,21 @@ function Policy({ ctx, j, list, events }: DetailProps) {
         </>
       )}
       {j.request.job_type === "expert_iteration" && (
-        <Panel title="후보 승격 판단">
-          <Facts record={m} />
+        <Panel title="신경망 탐색">
+          <Facts
+            record={m}
+            keys={[
+              "agent",
+              "leaf_requests",
+              "leaf_batches",
+              "leaf_computed",
+              "leaf_hits",
+              "leaf_peak_batch",
+              "leaf_queue_ms",
+              "leaf_forward_ms",
+              "leaf_expired",
+            ]}
+          />
         </Panel>
       )}
       <Scores list={list} group="policy" ctx={ctx} />
