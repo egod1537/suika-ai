@@ -17,7 +17,9 @@ from .validate import checked, read_manifest
 
 
 class WindowDataset(Dataset):
-    def __init__(self, root, split, size, augment=False, *, cache_root=None):
+    def __init__(
+        self, root, split, size, augment=False, *, cache_root=None, progress=None
+    ):
         self.root = Path(root)
         self.hash = digest(self.root / "manifest.json")
         self.manifest = json.loads((self.root / "manifest.json").read_text())
@@ -31,6 +33,7 @@ class WindowDataset(Dataset):
         self.profile = Profile(**self.manifest["profile"])
         self.geometry = Geometry(self.profile, tuple(size))
         self.augment = augment
+        self.augmentation_seed = None
         self.cache = OrderedDict()
         ids = set(json.loads(self.checked(f"splits/{split}.json").read_text()))
         self.episodes, self.ends = [], []
@@ -48,7 +51,7 @@ class WindowDataset(Dataset):
         if cache_root is not None and self.packed:
             from .cache import RegionCache
 
-            self.regions_cache = RegionCache(self, split, cache_root)
+            self.regions_cache = RegionCache(self, split, cache_root, progress)
             self.cache.clear()
 
     def __getstate__(self):
@@ -114,6 +117,17 @@ class WindowDataset(Dataset):
         return [self.frame(ep, k) for k in range(start, start + 4)]
 
     def __getitem__(self, i):
+        if self.augmentation_seed is None or not self.augment:
+            return self._item(i)
+        # Reproducible even with prefetched examples, resumed epochs or a different worker count.
+        state = random.getstate()
+        try:
+            random.seed(self.augmentation_seed + i)
+            return self._item(i)
+        finally:
+            random.setstate(state)
+
+    def _item(self, i):
         from ..models.loss import targets
 
         window = self.raw(i)

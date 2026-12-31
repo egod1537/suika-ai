@@ -58,6 +58,9 @@ def targets(objects, ui, geometry):
         for k in ("current_type", "next_type")
     }
     labels.update(
+        can_drop=torch.tensor(
+            int(ui["can_drop"]) if ui.get("can_drop") is not None else -1
+        ),
         score=torch.tensor(digits),
         gameplay_state=torch.tensor(STATES.index(state) if state in STATES else -1),
         drop_x=torch.tensor(

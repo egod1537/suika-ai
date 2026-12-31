@@ -32,6 +32,16 @@ def decode(out, geometry, threshold=0.35, limit=128, velocity_valid=True):
         wx, wy = geometry.unproject(4 * (x + dx), 4 * (y + dy))
         if not (0 <= wx <= p.width and 0 <= wy <= p.height):
             continue
+        radius = math.exp(min(8.0, max(-16.0, lr)))
+        if any(
+            q["type_id"] == k
+            and math.hypot(
+                q["center_xy"][0] * p.width - wx, q["center_xy"][1] * p.height - wy
+            )
+            < 0.45 * min(q["radius_normalized"], radius) * p.width
+            for q in objects
+        ):
+            continue
         if len(objects) == limit:
             overflow = True
             break
@@ -40,7 +50,7 @@ def decode(out, geometry, threshold=0.35, limit=128, velocity_valid=True):
                 track_id=None,
                 type_id=k,
                 center_xy=[wx / p.width, wy / p.height],
-                radius_normalized=math.exp(min(8.0, max(-16.0, lr))),
+                radius_normalized=radius,
                 velocity_xy=[p.velocity_reference * vx, p.velocity_reference * vy]
                 if velocity_valid
                 else None,
@@ -58,13 +68,17 @@ def decode(out, geometry, threshold=0.35, limit=128, velocity_valid=True):
 
 def decode_ui(pred, threshold):
     result, confidence = {}, {}
-    for key in ("current_type", "next_type", "gameplay_state", "score"):
+    for key in ("current_type", "next_type", "gameplay_state", "score", "can_drop"):
+        if key not in pred:
+            continue
         scores, ids = pred[key][0].detach().softmax(-1).max(-1)
         confidence[key] = float(scores.min())
         value = None
         if confidence[key] >= threshold:
             if key == "gameplay_state":
                 value = STATES[int(ids)]
+            elif key == "can_drop":
+                value = bool(int(ids))
             elif key == "score":
                 digits = "".join(
                     " " if n == BLANK else str(n) for n in ids.tolist()
@@ -73,7 +87,11 @@ def decode_ui(pred, threshold):
             else:
                 value = int(ids)
         result[key] = value
+    if "can_drop" in pred and result["can_drop"] is not True:
+        result["current_type"] = None
     result["drop_x"] = (
-        float(pred["drop_x"][0]) if result["current_type"] is not None else None
+        float(pred["drop_x"][0])
+        if "can_drop" in pred or result["current_type"] is not None
+        else None
     )
     return result, confidence

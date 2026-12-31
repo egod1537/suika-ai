@@ -1,5 +1,6 @@
 from torch import nn
 
+from ..contracts import SIM_SCHEMA
 from .backbone import Backbone
 from .dense_heads import DenseHeads
 from .temporal import Temporal
@@ -12,7 +13,7 @@ class PerceptionModel(nn.Module):
         self.backbone = Backbone()
         self.temporal = Temporal()
         self.dense = DenseHeads(profile.types)
-        self.ui = UIHeads(profile.spawnable)
+        self.ui = UIHeads(profile.spawnable, profile.schema == SIM_SCHEMA)
 
     def forward(self, board, ui, dt, temporal_valid_mask):
         board = board * temporal_valid_mask[:, :, None, None, None]

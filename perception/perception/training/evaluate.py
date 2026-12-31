@@ -76,3 +76,79 @@ def evaluate_file(checkpoint, dataset, split, device, config):
             settings["small_radius_normalized"],
         ),
     )
+
+
+def validation_loss(model, ds, batch, device, base, limit=None, stop=lambda: False):
+    from collections import Counter
+
+    import torch
+    from torch.utils.data import DataLoader, Subset
+
+    from ..data.collate import batch_to
+    from ..models.loss import losses
+
+    model.eval()
+    sums = Counter()
+    subset = Subset(ds, range(min(limit or len(ds), len(ds))))
+    with torch.inference_mode():
+        for sample in DataLoader(subset, batch_size=batch):
+            if stop():
+                return None
+            x, y = batch_to(sample, device)
+            total, parts = losses(model(**x), y, base["loss"])
+            sums.update(
+                {k: v * len(x["board"]) for k, v in (parts | {"total": total}).items()}
+            )
+    return {k: float(v) / len(subset) for k, v in sums.items()}
+
+
+def validation_report(model, ds, base, device, batch, stop):
+    """Score the same forward pass as the validation loss, with no label inputs."""
+    from collections import Counter
+
+    import torch
+    from torch.utils.data import DataLoader
+
+    from ..data.collate import batch_to
+    from ..models.decoder import decode, decode_ui
+    from ..models.loss import losses
+    from ..models.tracker import Tracker
+
+    model.eval()
+    metric = Metrics(ds.profile, 0.025)
+    sums = Counter()
+    idx = 0
+    last = None
+    with torch.inference_mode():
+        for sample in DataLoader(ds, batch_size=batch):
+            if stop():
+                return None, None
+            x, y = batch_to(sample, device)
+            logits = model(**x)
+            total, parts = losses(logits, y, base["loss"])
+            sums.update(
+                {k: v * len(x["board"]) for k, v in (parts | {"total": total}).items()}
+            )
+            cpu = batch_to(logits, "cpu")
+            for j in range(len(x["board"])):
+                meta = ds.raw(idx)[-1][1]
+                if last != (meta["episode_id"], meta["frame_index"] - 1):
+                    tracker = Tracker(ds.profile)
+                    metric.last = {}
+                last = (meta["episode_id"], meta["frame_index"])
+                out = {k: v[j : j + 1] for k, v in cpu.items() if k != "ui"}
+                objects, flags = decode(
+                    out, ds.geometry, base["threshold"], ds.profile.max_objects
+                )
+                ui, _ = decode_ui(
+                    {k: v[j : j + 1] for k, v in cpu["ui"].items()},
+                    base["ui_threshold"],
+                )
+                obs = {
+                    "objects": tracker.update(objects, meta["timestamp"]),
+                    "global": ui,
+                    "validity": flags,
+                }
+                metric.add(meta, obs, ds.geometry)
+                idx += 1
+    return metric.report(), {k: float(v) / len(ds) for k, v in sums.items()}

@@ -7,7 +7,7 @@ BLANK = 10
 
 
 class UIHeads(nn.Module):
-    def __init__(self, s):
+    def __init__(self, s, with_drop=False):
         super().__init__()
         self.encoder = nn.Sequential(
             conv(3, 16, stride=2),
@@ -22,14 +22,18 @@ class UIHeads(nn.Module):
         self.drop_x = nn.Linear(n, 1)
         self.score = nn.Linear(n, DIGITS * 11)
         self.state = nn.Linear(n, 4)
+        self.can_drop = nn.Linear(n, 2) if with_drop else None
 
     def forward(self, crops):
         b = crops.shape[0]
         f = self.encoder(crops.flatten(0, 1)).reshape(b, 4, -1)
-        return dict(
+        result = dict(
             current_type=self.current(f[:, 0]),
             next_type=self.next_token(f[:, 1]),
             drop_x=self.drop_x(f[:, 0]).sigmoid().flatten(),
             score=self.score(f[:, 2]).reshape(b, DIGITS, 11),
             gameplay_state=self.state(f[:, 3]),
         )
+        if self.can_drop is not None:
+            result["can_drop"] = self.can_drop(f[:, 3])
+        return result

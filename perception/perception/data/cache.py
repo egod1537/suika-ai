@@ -20,7 +20,7 @@ def resize(rgb, size):
 
 
 class RegionCache:
-    def __init__(self, dataset, split, root):
+    def __init__(self, dataset, split, root, progress=None):
         import json
 
         self.offsets = {}
@@ -62,6 +62,8 @@ class RegionCache:
                 partial, mode="w+", dtype=np.uint8, shape=self.shape
             )
             for ep in dataset.episodes:
+                if progress:
+                    progress()
                 for i in range(ep["frames"]):
                     frame, _ = dataset.frame(ep, i)
                     dest = array[self.offsets[ep["index"]] + i]

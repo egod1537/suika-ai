@@ -24,12 +24,18 @@ def main(argv=None):
     gen.add_argument("--resume", action="store_true")
     check = sub.add_parser("validate-data")
     check.add_argument("--dataset", required=True)
+    tune = sub.add_parser("tune")
+    tune.add_argument("run_id")
+    tune.add_argument("--config", default="configs/train_mps_safe.yaml")
+    tune.add_argument("--seconds", type=int, default=600)
+    tune.add_argument("--steps", type=int, default=18)
     train = sub.add_parser("train")
     train.add_argument("--config", required=True)
     train.add_argument("--resume")
     train.add_argument("--output")
     train.add_argument("--stop-after-steps", type=int)
     train.add_argument("--batch-probe", action="store_true")
+    train.add_argument("--pilot", action="store_true")
     for name in ("evaluate", "benchmark", "infer"):
         a = sub.add_parser(name)
         a.add_argument("--checkpoint", required=True)
@@ -49,6 +55,10 @@ def main(argv=None):
     job.add_argument("operation", choices=["start", "stop", "status", "resume"])
     job.add_argument("run_id")
     job.add_argument("--stage", choices=["batch", "100", "pilot", "train"])
+    job.add_argument("--config")
+    job.add_argument("--seconds", type=int)
+    job.add_argument("--steps", type=int)
+    job.add_argument("--acknowledge-stop", action="store_true")
     args = p.parse_args(argv)
     if args.action == "doctor":
         try:
@@ -109,6 +119,10 @@ def main(argv=None):
                 c["shard_frames"],
             )
         result = {k: v for k, v in result.items() if k != "checksums"}
+    elif args.action == "tune":
+        from .training.tune import tune
+
+        result = tune(args.run_id, args.config, args.seconds, args.steps)
     elif args.action == "train":
         from .training.train import train
 
@@ -118,11 +132,20 @@ def main(argv=None):
             args.stop_after_steps,
             args.output,
             args.batch_probe,
+            args.pilot,
         )
     elif args.action == "job":
         from .training.resource_guard import job
 
-        result = job(args.operation, args.run_id, args.stage)
+        result = job(
+            args.operation,
+            args.run_id,
+            args.stage,
+            args.config,
+            seconds=args.seconds,
+            steps=args.steps,
+            acknowledge=args.acknowledge_stop,
+        )
     else:
         from .training.train import configure
 
