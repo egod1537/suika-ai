@@ -21,6 +21,9 @@ def update(t, batch, version, pulse=lambda: None):
         raise ValueError("policy_version leak")
     x = tensor_inputs(batch.inputs, t.device)
     outputs = {k: v.to(t.device) for k, v in batch.samples.items()}
+    queries = batch.queries.to(t.device) if batch.queries is not None else None
+    if (queries is not None) != bool(t.cfg.get("cache_spatial")):
+        raise ValueError("spatial cache mismatch")
     m = len(outputs["actions"])
     rows = []
     count = 0
@@ -37,7 +40,10 @@ def update(t, batch, version, pulse=lambda: None):
                 action_mask=mini["action_mask"], version=batch.version
             )
             t.opt.zero_grad(set_to_none=True)
-            logits, values = t.model(mini)
+            if queries is None:
+                logits, values = t.model(mini)
+            else:
+                logits, values = t.model(mini, queries=queries.index_select(0, ids))
             objective, stats = loss(
                 logits,
                 values,
@@ -105,6 +111,8 @@ def train(c):
         observable=True,
         time_limit_bootstrap=True,
     )
+    if opts.get("cache_spatial"):
+        cfg["cache_spatial"] = True
     spec = spec_for(opts.get("head", "flat"))
     batch = cfg["envs"] * cfg["horizon"]
     rounds = c.req.limits.max_steps

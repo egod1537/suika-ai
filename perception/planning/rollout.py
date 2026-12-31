@@ -177,6 +177,7 @@ class Rollout:
     raw: dict
     finals: dict
     metrics: dict
+    queries: torch.Tensor | None = None
 
 
 def collect(
@@ -208,6 +209,13 @@ def collect(
     lengths = []
     top_games = 0
     inference = physics = 0.0
+    queries = None
+    if cfg.get("cache_spatial"):
+        if not net.spec.x_bounds or e * T > 2048:
+            raise ValueError("unsupported spatial cache")
+        # Allocate outside inference_mode. The learner backpropagates through
+        # the spatial projection, never through the observation geometry.
+        queries = torch.empty((T * e, net.spec.actions, net.spatial.in_features))
     # The published CPU actor is immutable until every slot's rollout has sealed.
     with torch.inference_mode():
         for t in range(T):
@@ -223,7 +231,12 @@ def collect(
                 inputs[k][t] = v
             now = time.perf_counter()
             x = tensor_inputs(b)
-            logits, value = net(x)
+            if queries is None:
+                logits, value = net(x)
+            else:
+                local = net.surface_features(x)
+                queries[t * e : (t + 1) * e].copy_(local)
+                logits, value = net(x, queries=local)
             prob, lp, _ = distribution(logits, x["action_mask"])
             acts = torch.multinomial(prob, 1)
             raw["actions"][t] = acts[:, 0].numpy()
@@ -282,6 +295,8 @@ def collect(
         lam=cfg["gae_lambda"],
     )
     keep = tr["valid"].reshape(-1)
+    if queries is not None and not keep.all():
+        queries = queries[keep]
     samples = {k: tr[k].reshape(-1)[keep] for k in ("actions", "old_logp", "old_value")}
     samples["advantage"] = normalize(adv.reshape(-1)[keep])
     samples["target"] = target.reshape(-1)[keep]
@@ -298,14 +313,15 @@ def collect(
         )
     )
     ticks = int(raw["ticks"].sum())
+    cache_bytes = queries.numel() * queries.element_size() if queries is not None else 0
     metrics = dict(
+        cache_bytes=cache_bytes,
         collect_s=duration,
         actor_ms=inference * 1000 / T,
         physics_s=physics,
         actor_s=inference,
-        rollout_bytes=sum(
-            a.nbytes for a in (*inputs.values(), *raw.values(), *selected.values())
-        )
+        rollout_bytes=cache_bytes
+        + sum(a.nbytes for a in (*inputs.values(), *raw.values(), *selected.values()))
         + sum(np.asarray(a).nbytes for ob in finals.values() for a in ob.values()),
         physics_ticks=ticks,
         physics_ticks_s=ticks / duration,
@@ -325,4 +341,4 @@ def collect(
             samples["actions"].numpy(), minlength=net.spec.actions
         ).tolist(),
     )
-    return Rollout(selected, samples, version, raw, finals, metrics)
+    return Rollout(selected, samples, version, raw, finals, metrics, queries)

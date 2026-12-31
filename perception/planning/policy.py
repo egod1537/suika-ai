@@ -234,7 +234,7 @@ class Actor(nn.Module):
         )
         return self.fuse(torch.cat((total / 8.0, avg, peak, glob), -1))
 
-    def surface(self, b, h):
+    def surface_features(self, b):
         # Evaluate all 512 coordinates simultaneously with shared weights. The
         # action queries describe the visible silhouette, never a simulated step.
         s = self.spec.spawnable
@@ -265,7 +265,7 @@ class Actor(nn.Module):
         target = (contour * same).amax(-1)
         others = (contour * (1.0 - same)).amax(-1)
         margin = torch.minimum(pos, 1.0 - pos) - size
-        query = torch.stack(
+        return torch.stack(
             (
                 pos,
                 1.0 - pos,
@@ -287,13 +287,15 @@ class Actor(nn.Module):
             ),
             dim=-1,
         )
+
+    def surface_scores(self, query, h):
         return self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(-1)
 
     def logits(self, b, h):
         if self.spec.head == "flat":
             return self.actor(h)
         if self.spec.head == "surface":
-            return self.surface(b, h)
+            return self.surface_scores(self.surface_features(b), h)
         s = self.spec.spawnable
         g = torch.where(b["global_valid"], b["globals"], 0.0)
         curr = g[:, :s]
@@ -349,9 +351,21 @@ class ActorCritic(Actor):
         super().__init__(spec)
         self.critic = nn.Linear(spec.hidden, 1)
 
-    def forward(self, b):
+    def forward(self, b, *, queries=None):
         h = self.encode(b)
-        return self.logits(b, h), self.critic(h).squeeze(-1)
+        # Only a learner can reuse geometry. A deployed actor always recomputes
+        # it from the current observation, even for untrusted input dictionaries.
+        if queries is None:
+            logits = self.logits(b, h)
+        else:
+            if not self.spec.x_bounds or queries.shape != (
+                len(h),
+                self.spec.actions,
+                self.spatial.in_features,
+            ):
+                raise ValueError("cached spatial feature shape")
+            logits = self.surface_scores(queries, h)
+        return logits, self.critic(h).squeeze(-1)
 
 
 def load_actor(path, expected_sha256, device="cpu"):
