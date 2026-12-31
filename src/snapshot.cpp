@@ -157,7 +157,8 @@ Snapshot Snapshot::Deserialize(std::string_view bytes) {
             data->history.Record(tick, kind, value, position);
             previous_tick = tick;
         }
-        if (version == timed_version && !has_timed_drop) throw std::invalid_argument("missing timed command");
+        if (version == timed_version && !has_timed_drop)
+            throw std::invalid_argument("incompatible snapshot format version for a journal without timed drops");
         return Snapshot(data);
     } catch (const Json::exception& e) {
         throw std::invalid_argument(std::string("invalid snapshot: ") + e.what());
