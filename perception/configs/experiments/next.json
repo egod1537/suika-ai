@@ -1171,6 +1171,21 @@
       "motion_sha": "475cf424ab7a3bf5b6d58efe750bd4a1e49d091db4afeb5198ce8a02342810bb",
       "observations": "86d9173cf5701f7dac548f114702bbd0a9f1aea4f229364aba3330d855607264",
       "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df"
+    },
+    "screen-recovered": {
+      "kind": "response",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 240,
+      "within_world": 0.15,
+      "saved_cue": true,
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df"
     }
   },
   "motion": {

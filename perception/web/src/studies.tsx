@@ -19,6 +19,7 @@ type Config = {
   strategy: string | null
   auxiliary: string | null
   observation: string
+  probe?: string | null
   reward: string | null
   budget: number | null
   target: number
@@ -114,15 +115,35 @@ const val = (r: Trial) =>
   r.evaluation.complete_rate === 1 &&
   r.evaluation.illegal === 0 &&
   r.evaluation.median_score != null
-const display = (r: Trial) =>
-  (r.source_name ?? r.name).replace(/^nm-/, "").toUpperCase() +
-  (r.source_name ? (r.config?.kind === "diagnostics" ? " · 복기" : " · 화면") : "")
-const screen = (r: Trial) => ["response", "sensor", "decisions"].includes(r.config?.kind ?? "")
+const diagnostic = (kind?: string) => kind === "diagnostics" || kind === "web_diagnostics"
+const display = (r: Trial) => {
+  const name = (r.source_name ?? r.name).replace(/^nm-/, "").toUpperCase()
+  if (!r.source_name) return name
+  if (diagnostic(r.config?.kind)) return name + " · 복기"
+  if (r.config?.kind === "actor") return name + " · " + r.name.replace(/^nm-/, "").toUpperCase()
+  return name + " · 화면"
+}
+const screen = (r: Trial) =>
+  ["response", "sensor", "decisions", "supplement", "rare", "motion", "capture"].includes(
+    r.config?.kind ?? "",
+  )
+const probes: Record<string, string> = {
+  motion: "회전·가속도 포함",
+  standard: "기본 인식",
+  guide: "조준선 보완",
+  guide_late: "후반 인식·조준선 보완",
+  standard_late: "후반 인식",
+}
 function groupTitle(c: Config) {
   return [
     c.phase,
     c.split,
-    c.observation === "trace" ? "보드 복기" : c.observation,
+    c.observation === "trace"
+      ? "보드 복기"
+      : c.observation === "rgb_replay"
+        ? "웹 명령 복기"
+        : c.observation,
+    c.probe && probes[c.probe],
     c.initialization && "PPO 추가학습",
     c.budget && fmt(c.budget) + "회",
     c.target && fmt(c.target) + "판",
@@ -132,7 +153,7 @@ function groupTitle(c: Config) {
     .join(" · ")
 }
 export function StudyOverview({ ctx, studies: { rows, error } }: Props) {
-  const latest = rows.find((r) => r.actor && val(r))
+  const latest = rows.find((r) => r.actor && r.config?.kind === "ppo" && val(r))
   const same = rows.filter(
     (r) => r.config?.cohort === latest?.config?.cohort && val(r) && r.config?.kind === "ppo",
   )
@@ -248,6 +269,12 @@ const columns = {
     ["wait_25", "25틱"],
     ["wait_50", "50틱"],
     ["t.wait_score", "훈련 대기 점수"],
+    ["hold_median", "웹 대기 Q2 틱"],
+    ["hold_p95", "웹 대기 p95 틱"],
+    ["hold_exact", "16틱 일치"],
+    ["hold_over", "16틱 초과"],
+    ["extra_merges", "초과 중 합성"],
+    ["extra_points", "초과 중 점수"],
     ["median_duration_ticks", "중앙 틱"],
     ["p50_ms", "p50 ms"],
     ["p95_ms", "p95 ms"],
@@ -270,6 +297,15 @@ const columns = {
     ["total_variation", "분포 거리"],
     ["latency_ms_p95", "CNN p95 ms"],
     ["actor_ms_p95", "정책 p95 ms"],
+    ["motion_identical", "운동 제외 시 일치 %"],
+    ["motion_delta_x", "운동 제외 |Δx|"],
+    ["f1", "F1 %"],
+    ["small_recall", "소과일 재현 %"],
+    ["late_f1", "후반 F1 %"],
+    ["tier9_f1", "종류 9 F1 %"],
+    ["tier10_f1", "수박 F1 %"],
+    ["center_distance_px_mae", "중심 MAE px"],
+    ["selected_epoch", "선정 에포크"],
   ],
   search: [
     ["n", "판"],
@@ -313,9 +349,20 @@ function show(r: Trial, key: string) {
   if (
     key.endsWith("_rate") ||
     key.endsWith("_fraction") ||
-    ["current_accuracy", "next_accuracy", "coverage", "identical", "within", "wait_flip"].includes(
-      key,
-    )
+    [
+      "current_accuracy",
+      "next_accuracy",
+      "coverage",
+      "identical",
+      "within",
+      "wait_flip",
+      "motion_identical",
+      "f1",
+      "small_recall",
+      "late_f1",
+      "tier9_f1",
+      "tier10_f1",
+    ].includes(key)
   )
     return fmt(v * 100, 1)
   return fmt(v, Math.abs(v) < 1 ? 4 : 2)
@@ -326,7 +373,11 @@ function decision(r: Trial) {
   if (r.config?.split !== "val") return "동결 평가 · 선정 제외"
   if (r.evaluation.illegal || r.train.errors || (r.evaluation.complete_rate ?? 1) < 1)
     return "승격 보류 · 오류 또는 미완료"
-  if (r.config.kind === "diagnostics") return "복기 · 동일 장면 분석"
+  if (diagnostic(r.config.kind)) return "복기 · 동일 장면 분석"
+  if (r.config.kind === "supplement")
+    return r.evaluation.eligible_fit === 1 ? "후반 검출 기준 통과" : "후반 검출 기준 미달"
+  if (r.config.kind === "rare" || r.config.kind === "capture") return "관측 수집"
+  if (r.config.kind === "motion") return "운동 추정 검증"
   if (screen(r)) return "동일 장면 비교 · 경기 점수 제외"
   if (r.decision) return r.decision
   if (r.config.phase === "smoke") return "동작 확인용"
@@ -507,7 +558,7 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
     rows.flatMap((r) => (r.config ? [[r.config.cohort, r.config] as const] : [])),
   )
   const chosen = groups.get(cohort)
-  const sortable = chosen?.split === "val" && chosen.kind !== "diagnostics"
+  const sortable = chosen?.split === "val" && !diagnostic(chosen.kind)
   const matching = rows.filter(
     (r) =>
       (!cohort || r.config?.cohort === cohort) &&
@@ -651,15 +702,17 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
         </small>
       </div>
       <div className="study-help">
-        {chosen?.kind === "diagnostics"
-          ? "복기한 결정별 기하 측정입니다. 가림 없는 짝은 두 물체의 중심을 잇는 선분에 다른 물체가 없는 경우입니다."
-          : tab === "camera"
-            ? "같은 장면의 정답 관측과 CNN 관측을 비교합니다. 거리는 양쪽 모두 투하한 장면에서만 집계합니다."
-            : !sortable
-              ? chosen
-                ? "동결 데이터는 점수순으로 정렬하지 않습니다."
-                : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
-              : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
+        {chosen?.kind === "web_diagnostics"
+          ? "투하 가능 시점부터 다음 투하까지의 관측 지연입니다. 정책이 선택한 대기와 구분합니다."
+          : chosen?.kind === "diagnostics"
+            ? "복기한 결정별 기하 측정입니다. 가림 없는 짝은 두 물체의 중심을 잇는 선분에 다른 물체가 없는 경우입니다."
+            : tab === "camera"
+              ? "행동 비교는 동일 장면에 한정합니다. 거리 오차는 양쪽 모두 투하한 경우만 집계합니다. 후반 F1은 별도로 수집한 수박 등장 게임의 수치입니다."
+              : !sortable
+                ? chosen
+                  ? "동결 데이터는 점수순으로 정렬하지 않습니다."
+                  : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
+                : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
       </div>
       <Tabs
         id="study-tabs"

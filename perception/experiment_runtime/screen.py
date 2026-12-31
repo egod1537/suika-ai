@@ -352,6 +352,9 @@ def response(c, s, e):
             or str(z["split"]) != "val"
             or int(z["seed"]) != e["collection_seed"]
             or n != e["n"] * e["per"]
+            or bool(z["saved_cue"] if "saved_cue" in z else False)
+            != e.get("saved_cue", False)
+            or ("detector" in e and str(z["detector"]) != e["detector"])
         ):
             raise ValueError("unexpected sensor cohort")
         episodes, ticks = z["episode"], z["tick"]

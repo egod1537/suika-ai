@@ -374,3 +374,38 @@ def test_screen_summary_identity_uses_camera_and_actor_instead_of_ppo_defaults()
     assert evaluation(record) == dict(
         windows=360, coverage=0.7, wait_flip=0.1, actor_ms_p95=1.2
     )
+
+
+def test_replay_and_motion_cohorts_do_not_mix_with_normal_training():
+    from experiment_runtime.profiles import RECIPES
+    from research_dashboard.experiments import config, evaluation
+
+    def view(name):
+        return config(RECIPES["nm-" + name]["options"]["study"])
+
+    assert view("screen-guide")["cohort"] == view("screen-recovered")["cohort"]
+    assert view("screen-motion")["cohort"] == view("screen-fields")["cohort"]
+    assert (
+        len(
+            {
+                view(s)["cohort"]
+                for s in (
+                    "screen-guide",
+                    "screen-sensor",
+                    "screen-motion",
+                    "late-fit",
+                    "web-audit",
+                )
+            }
+        )
+        == 5
+    )
+    assert view("web-audit")["eval_seed"] == 28131
+    assert view("web-audit")["observation"] == "rgb_replay"
+    assert view("late-fit")["eval_seed"] == 949339
+    assert evaluation(
+        dict(eligible=False, tier10_f1=0.816, late_f1=0.97, secret="no")
+    ) == dict(eligible_fit=0, tier10_f1=0.816, late_f1=0.97)
+    assert evaluation(
+        dict(motion_masked=dict(identical=0.5, delta_x=0.1, episodes=[1, 2]))
+    ) == dict(motion_identical=0.5, motion_delta_x=0.1)

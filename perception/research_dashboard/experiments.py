@@ -24,7 +24,9 @@ decisions ticks drops waits simulations decisions_s physics_ticks_s drops_s simu
 f1 recall precision small_recall center_px coverage vx_mae vy_mae omega_mae theta_mae ax_mae ay_mae
 alpha_mae latency_p95_ms frames teacher_samples windows eligible episodes episodes_with_estimate
 both_drop estimated_waits reference_waits identical delta_x within wait_flip total_variation current_accuracy next_accuracy
-samples first_tops observed_removals accessible_fraction mean_contacts wedge_fraction risk_merges chain_steps""".split()
+samples first_tops observed_removals accessible_fraction mean_contacts wedge_fraction risk_merges chain_steps
+completed failures censored completed_tops removals nominal_hold hold_median hold_p95 hold_exact hold_over
+extra_points extra_merges extra_ticks selected_epoch center_distance_px_mae late_f1 late_small tier9_f1 tier10_f1""".split()
 
 
 def numbers(data, keys):
@@ -67,13 +69,30 @@ def config(study):
     seed = e.get("collection_seed", study["seeds"].get(split))
     screen = e["kind"] in ("decisions", "sensor", "response")
     evaluation_mode = e.get("validation_observation", model["observation"])
+    probe = None
     if e["kind"] == "diagnostics":
         evaluation_mode = "trace"
+    if e["kind"] == "web_diagnostics":
+        evaluation_mode = "rgb_replay"
+        seed = e["suite_seed"]
+    if e["kind"] in ("rare", "supplement"):
+        evaluation_mode = "late_camera"
+        seed = study["seeds"]["perception"]
+    if screen:
+        probe = (
+            "motion"
+            if e.get("dynamics") or e.get("motion_sha")
+            else "guide"
+            if e.get("saved_cue")
+            else "standard"
+        )
+        if e.get("ordinary"):
+            probe += "_late"
     condition = [
         split,
         e.get("initialization"),
         seed,
-        ("screen", e["per"]) if screen else None,
+        ("screen", e["per"], probe) if screen else e["kind"],
         n,
         evaluation_mode,
         e.get("budget"),
@@ -102,6 +121,7 @@ def config(study):
         reward=safe_name(study["reward"]["name"]),
         action=safe_name(env["hold_mode"]),
         observation=safe_name(evaluation_mode),
+        probe=probe,
         initialization=safe_name(e.get("initialization")),
         search=safe_name(e.get("criterion", study["search"]["kind"]))
         if e["kind"] in ("search", "teacher")
@@ -129,6 +149,18 @@ def screen_architecture(cfg, result):
 
 def evaluation(v):
     out = numbers(v, EVAL)
+    if type(v.get("eligible")) is bool:
+        out["eligible_fit"] = int(v["eligible"])
+    if isinstance(v.get("motion_masked"), dict):
+        out.update(
+            {
+                "motion_" + k: x
+                for k, x in numbers(
+                    v["motion_masked"],
+                    ("identical", "delta_x", "within", "total_variation"),
+                ).items()
+            }
+        )
     for name in ("actor_ms", "latency_ms"):
         out.update(
             {
@@ -232,11 +264,16 @@ def snapshot(db, j):
         runs.update(numbers(body, ("elapsed",)))
         if runs["config"]["kind"] == "response":
             screen_architecture(runs["config"], result)
-        if runs["config"]["kind"] in ("response", "diagnostics"):
+        if runs["config"]["kind"] in (
+            "response",
+            "diagnostics",
+            "web_diagnostics",
+            "actor",
+        ):
             src = db.request(
                 db.artifact(request.checkpoint_id or request.dataset_id)["job"]
             )
-            if runs["config"]["kind"] == "diagnostics":
+            if runs["config"]["kind"] in ("diagnostics", "web_diagnostics"):
                 # The source actor is described by its own sealed experiment.
                 # Only the timing contract belongs to the replay configuration.
                 for field in (
@@ -266,6 +303,8 @@ def snapshot(db, j):
         )
         if runs["config"]["split"] == "val":
             runs["decision"] = safe_name(result.get("promotion_reason"))
+        if runs["config"]["kind"] == "actor":
+            runs["actor"] = request.checkpoint_id
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         runs["reason"] = "unverified_summary"
     return runs
