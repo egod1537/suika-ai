@@ -330,6 +330,21 @@ for variant in ("test", "blur", "contrast", "jpeg", "occlusion"):
     )
 
 
+def input_kinds(item):
+    """Catalog, preflight and store must agree on the artifact type in each slot."""
+    return {
+        None: {},
+        "vision-data": {"dataset": "vision-dataset"},
+        "vision-both": {"dataset": "vision-dataset", "checkpoint": "vision-model"},
+        "search-data": {"dataset": "search-dataset"},
+        "search-model": {"checkpoint": "search-model"},
+        "actor-model": {"checkpoint": "actor"},
+        "rgb-both": {"dataset": "vision-model", "checkpoint": "actor"},
+        "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
+        "bundle-model": {"checkpoint": "policy-bundle"},
+    }[item["requires"]]
+
+
 def recipes():
     return list(RECIPES.values())
 
@@ -355,11 +370,9 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
     item = RECIPES.get(form.config_id)
     if not item or form.job_type not in (None, item["job_type"]):
         raise ValueError("unknown job recipe")
-    requires = item["requires"] or ""
-    if bool(form.dataset_id) != ("data" in requires or "both" in requires):
-        raise ValueError("dataset selection")
-    if bool(form.checkpoint_id) != ("model" in requires or "both" in requires):
-        raise ValueError("checkpoint selection")
+    for name in ("dataset", "checkpoint"):
+        if bool(getattr(form, name + "_id")) != (name in input_kinds(item)):
+            raise ValueError(name + " selection")
     limits = item["limits"].copy()
     if form.limits:
         for k, v in form.limits.model_dump(exclude_none=True).items():

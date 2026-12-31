@@ -75,7 +75,9 @@ def test_auth(root):
         assert c.post("/session", data={"ticket": "no"}).status_code == 403
         with (
             pytest.raises(WebSocketDisconnect),
-            c.websocket_connect("/ws/v1/events", headers={"origin": LOCAL}),
+            c.websocket_connect(
+                LOCAL.replace("http", "ws") + "/ws/v1/events", headers={"origin": LOCAL}
+            ),
         ):
             pass
         headers = login(c, root)
@@ -86,7 +88,12 @@ def test_auth(root):
             == 401
         )
         assert c.get("/api/v1/overview").json()["stale"] is False
-        assert c.get("/api/v1/openapi.json").status_code == 200
+        assert (
+            "Selection" in c.get("/api/v1/openapi.json").json()["components"]["schemas"]
+        )
+        assert c.get("/api/v1/catalog").json() == []
+        assert c.get("/api/v1/audit").json() == []
+        assert c.get("/api/v1/jobs?group=vision&q=cnn").json()["items"] == []
         assert c.get("/api/v1/profiles").json()["caps"]["gpu"] == 1
         assert c.get("/assets/private.map").status_code == 404
         assert c.post("/api/v1/logout", headers=headers, json={}).status_code == 200
@@ -174,11 +181,14 @@ def test_origin_resume_expiry(root):
         with (
             pytest.raises(WebSocketDisconnect),
             c.websocket_connect(
-                "/ws/v1/events", headers={"origin": "https://elsewhere.test"}
+                LOCAL.replace("http", "ws") + "/ws/v1/events",
+                headers={"origin": "https://elsewhere.test"},
             ),
         ):
             pass
-        with c.websocket_connect("/ws/v1/events", headers={"origin": LOCAL}) as socket:
+        with c.websocket_connect(
+            LOCAL.replace("http", "ws") + "/ws/v1/events", headers={"origin": LOCAL}
+        ) as socket:
             first = socket.receive_json()
             assert first["cursor"] == 1
         db = Store(root)
@@ -186,7 +196,8 @@ def test_origin_resume_expiry(root):
             db.event(None, "resource", {"cpu": metric(34.2, "host %")})
         db.close()
         with c.websocket_connect(
-            "/ws/v1/events?after_seq=1", headers={"origin": LOCAL}
+            LOCAL.replace("http", "ws") + "/ws/v1/events?after_seq=1",
+            headers={"origin": LOCAL},
         ) as socket:
             assert socket.receive_json()["events"][0]["event_id"] == 2
         assert c.get("/api/v1/events?after_seq=1").json()["events"][0]["event_id"] == 2

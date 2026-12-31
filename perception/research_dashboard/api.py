@@ -31,7 +31,7 @@ from experiment_runtime.contracts import (
     utc,
 )
 from experiment_runtime.paths import BLOCK, PROJECT, ROOT, confined, run_dir
-from experiment_runtime.profiles import recipes
+from experiment_runtime.profiles import input_kinds, recipes
 from experiment_runtime.service import call
 from experiment_runtime.store import Blocked, Conflict
 from experiment_runtime.telemetry import tail
@@ -262,7 +262,7 @@ def create_app(root=ROOT, web=None, ipc=call):
     @app.get(prefix + "/profiles")
     def profiles():
         return dict(
-            configs=recipes(),
+            configs=[r | {"inputs": input_kinds(r)} for r in recipes()],
             caps=dict(
                 cpu=8,
                 gpu=1,
@@ -277,14 +277,103 @@ def create_app(root=ROOT, web=None, ipc=call):
             ),
         )
 
+    @app.get(prefix + "/catalog")
+    def catalog():
+        with reader(root) as db:
+            return [
+                dict(row)
+                for row in db.db.execute("""
+                select a.id,a.job,a.kind,a.bytes,a.hash,json_extract(r.body,'$.config_id') as config_id,
+                    json_extract(r.body,'$.seed') as seed from artifacts a
+                join jobs j on a.job=j.id join requests r on j.id=r.id
+                where j.state='succeeded' and a.kind in
+                ('actor','vision-model','search-model','vision-dataset','search-dataset','noise-profile','policy-bundle')
+                order by a.rowid desc limit 300""")
+            ]
+
+    @app.get(prefix + "/audit")
+    def audit(before: int = Query(2**53 - 1, ge=1, le=2**53 - 1)):
+        with reader(root) as db:
+            return [
+                dict(row)
+                for row in db.db.execute(
+                    """
+                select seq,at,actor,action,job,old_state,new_state,ok,reason from audit
+                where seq < ? order by seq desc limit 60""",
+                    (before,),
+                )
+            ]
+
     @app.get(prefix + "/jobs")
     def jobs(
         state: State | None = None,
+        group: Literal["vision", "planning", "policy", "bench"] | None = None,
+        q: str = Query("", max_length=64, pattern="^[a-zA-Z0-9_-]*$"),
         cursor: int = Query(0, ge=0, le=100000),
         limit: int = Query(40, ge=1, le=100),
     ):
         with reader(root) as db:
-            ids = db.ids((state,) if state else (), limit + 1, cursor)
+            if q or group:
+                kinds = {
+                    "vision": (
+                        "perception_train",
+                        "perception_eval",
+                        "perception_capture",
+                    ),
+                    "planning": (
+                        "mcts_benchmark",
+                        "mcts_rollout",
+                        "policy_eval",
+                        "expert_iteration",
+                    ),
+                    "policy": (
+                        "rl_train",
+                        "rl_eval",
+                        "policy_train",
+                        "policy_eval",
+                        "expert_iteration",
+                        "imitation_train",
+                        "policy_export",
+                        "policy_closed_loop_eval",
+                        "mcts_benchmark",
+                    ),
+                    "bench": (
+                        "mcts_benchmark",
+                        "perception_capture",
+                        "perception_train",
+                        "rl_train",
+                        "profile_capture",
+                        "test",
+                    ),
+                }
+                args = []
+                predicates = []
+                if state:
+                    args.append(state)
+                    predicates.append("j.state=?")
+                if q:
+                    args.extend([q.lower(), q.lower()])
+                    predicates.append(
+                        "(instr(lower(j.id),?) or instr(lower(json_extract(r.body,'$.config_id')),?))"
+                    )
+                if group:
+                    args.extend(kinds[group])
+                    predicates.append(
+                        "json_extract(r.body,'$.job_type') in ("
+                        + ",".join("?" for _ in kinds[group])
+                        + ")"
+                    )
+                ids = [
+                    r[0]
+                    for r in db.db.execute(
+                        "select j.id from jobs j join requests r on j.id=r.id where "
+                        + " and ".join(predicates)
+                        + " order by r.rowid desc limit ? offset ?",
+                        (*args, limit + 1, cursor),
+                    )
+                ]
+            else:
+                ids = db.ids((state,) if state else (), limit + 1, cursor)
             return dict(
                 items=[job_summary(db, j) for j in ids[:limit]],
                 next_cursor=cursor + limit if len(ids) > limit else None,

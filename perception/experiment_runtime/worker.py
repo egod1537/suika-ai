@@ -153,6 +153,20 @@ def build(c):
             "install_ui",
             web,
         )
+        from research_dashboard.api import create_app
+
+        schema = c.path / "openapi.json"
+        write_json(schema, create_app().openapi())
+        c.command(
+            [
+                str(web / "node_modules/.bin/openapi-typescript"),
+                str(schema),
+                "-o",
+                "src/api.generated.d.ts",
+            ],
+            "contracts",
+            web,
+        )
         c.command(["npm", "run", "build"], "bundle", web)
         return dict(
             bundle_bytes=sum(

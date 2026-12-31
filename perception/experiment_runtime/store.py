@@ -19,7 +19,7 @@ from .contracts import (
     utc,
 )
 from .paths import ROOT, confined, run_dir
-from .profiles import RECIPES, plan
+from .profiles import RECIPES, input_kinds, plan
 
 DDL = """
 CREATE TABLE IF NOT EXISTS requests(
@@ -233,17 +233,14 @@ class Store:
         if not recipe:
             raise ValueError("unknown config")
         dh = None
-        for aid, typ in ((form.dataset_id, "dataset"), (form.checkpoint_id, "model")):
+        for aid, typ in (
+            (form.dataset_id, "dataset"),
+            (form.checkpoint_id, "checkpoint"),
+        ):
             if aid:
                 a = self.artifact(aid)
-                family = "vision" if recipe["profile_id"] == "display-v2" else "search"
                 if (
-                    a["kind"]
-                    != (
-                        "actor"
-                        if recipe["requires"] == "actor-model"
-                        else family + "-" + typ
-                    )
+                    a["kind"] != input_kinds(recipe).get(typ)
                     or self.job(a["job"])["state"] != "succeeded"
                 ):
                     raise Conflict("incompatible artifact")
