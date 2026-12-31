@@ -89,7 +89,15 @@ export type Overview = {
 }
 export type Jobs = { items: Job[]; next_cursor: number | null }
 export type Profiles = { configs: Recipe[]; caps: Record<string, number> }
-export type Page = "overview" | "jobs" | "vision" | "planning" | "policy" | "bench" | "safety"
+export type Page =
+  | "overview"
+  | "studies"
+  | "jobs"
+  | "vision"
+  | "planning"
+  | "policy"
+  | "bench"
+  | "safety"
 export type Group = "vision" | "planning" | "policy" | "bench"
 export type Go = (page: Page, job?: string) => void
 export type Context = {
@@ -118,7 +126,7 @@ export type History = {
 
 const base = "/api/v1/"
 export const artifactUrl = (a: Artifact) => base + "artifacts/" + a.id
-async function request<T>(route: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(route: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(base + route, {
     credentials: "same-origin",
     cache: "no-store",
@@ -314,6 +322,7 @@ export const label: Record<State, string> = {
 export const titles: Record<Page, string> = {
   overview: "개요",
   jobs: "작업 관리",
+  studies: "실험 비교",
   vision: "화면 인식",
   planning: "시뮬레이션",
   policy: "정책 학습",

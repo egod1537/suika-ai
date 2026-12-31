@@ -1,3 +1,5 @@
+import { Classes, Navbar } from "@blueprintjs/core"
+import "@blueprintjs/core/lib/css/blueprint.css"
 import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
@@ -9,6 +11,7 @@ import {
   Focus,
   House,
   Layers3,
+  ListFilter,
   LogOut,
   Menu,
   Moon,
@@ -24,11 +27,14 @@ import type { Context, Go, Health, Overview, Page, Profiles } from "./api"
 import { Detail, JobsPage, NewJob } from "./jobs"
 import { Home, Safety } from "./overview"
 import { Research } from "./research"
+import { Studies, StudyOverview, useStudies } from "./studies"
 import "./styles.css"
+import "./console.css"
 
 const pages = {
   overview: House,
   jobs: Layers3,
+  studies: ListFilter,
   vision: Focus,
   planning: Boxes,
   policy: Network,
@@ -89,11 +95,16 @@ function Console() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.classList.toggle(Classes.DARK, theme === "dark")
     localStorage.setItem("palette", theme)
   }, [theme])
   const health = useRead<Health>(expired ? undefined : "health", 9000, revision)
   const home = useRead<Overview>(expired ? undefined : "overview", 5500, revision)
-  const profiles = useRead<Profiles>(expired ? undefined : "profiles", 60000, revision)
+  const profiles = useRead<Profiles>(expired ? undefined : "profiles?compact=1", 60000, revision)
+  const studies = useStudies(
+    !expired && !!health.data && (page === "overview" || page === "studies"),
+    revision,
+  )
   const stream = useStream(home.data?.seq, home.refresh)
   const refresh = () => revise((n) => n + 1)
   const error = health.error ?? profiles.error ?? home.error
@@ -131,7 +142,7 @@ function Console() {
           {(Object.keys(pages) as Page[]).map((key) => {
             const Icon = pages[key]
             const heading = (
-              { overview: "워크스페이스", vision: "실험", bench: "운영" } as Partial<
+              { overview: "워크스페이스", studies: "실험", bench: "운영" } as Partial<
                 Record<Page, string>
               >
             )[key]
@@ -179,7 +190,7 @@ function Console() {
         </div>
       </aside>
       <main>
-        <div className="top">
+        <Navbar className="top">
           <button aria-label="메뉴 열기" className="icon mobile" onClick={() => toggle(true)}>
             <Menu />
           </button>
@@ -204,7 +215,7 @@ function Console() {
               {theme === "dark" ? <Sun /> : <Moon />}
             </button>
           </div>
-        </div>
+        </Navbar>
         <div className="workspace">
           {(stale || ctx.health.stop_latched) && (
             <div className="notice warn">
@@ -231,7 +242,12 @@ function Console() {
             )}
           </div>
           {page === "overview" ? (
-            <Home ctx={ctx} tail={stream.tail} />
+            <>
+              <StudyOverview ctx={ctx} studies={studies} />
+              <Home ctx={ctx} tail={stream.tail} />
+            </>
+          ) : page === "studies" ? (
+            <Studies ctx={ctx} studies={studies} />
           ) : page === "jobs" ? (
             <JobsPage ctx={ctx} />
           ) : page === "safety" ? (

@@ -8,15 +8,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@blueprintjs/core": "6.25.1",
+    "@blueprintjs/icons": "6.17.0",
+    "lucide-react": "^0.560.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.560.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "openapi-typescript": "^7.10.1",
     "typescript": "~5.9.3",
-    "vite": "^7.3.0",
-    "openapi-typescript": "^7.10.1"
+    "vite": "^7.3.0"
   }
 }
