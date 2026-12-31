@@ -774,6 +774,44 @@
         "env.hold_mode": "drop_wait",
         "ppo.discount": "time"
       }
+    },
+    "rare-check": {
+      "kind": "rare",
+      "workers": 1,
+      "n": 2,
+      "per": 4,
+      "seconds": 1800,
+      "split": "val",
+      "base": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "independent_camera": [
+        [
+          1093781,
+          40
+        ],
+        [
+          452923,
+          30
+        ]
+      ],
+      "sources": [
+        {
+          "id": "a94ab3fdad92704bba7237f4b",
+          "hash": "562afbef4a99e5750095ff8801ab759105dae8e6510105b5c7b2f7750bc458fb",
+          "selection": "best_top",
+          "trajectory": "d3860ec83cb9606573a1153356bcba68e1662633506f540aa150e98ca4a1ed27",
+          "split": "train"
+        },
+        {
+          "id": "af7d88757cd48b1b41a9461dc",
+          "hash": "e8481a9abc7e0be73b8dc67af7e712d512f232fac3e2257d43d8124c07fb710b",
+          "selection": "first_top",
+          "trajectory": "61cb0c1f17c1a378937d395454f923c220ddfa7f08e09c069224fcaeeee50072",
+          "split": "val"
+        }
+      ],
+      "changes": {
+        "model.observation": "estimated"
+      }
     }
   },
   "motion": {

@@ -105,7 +105,7 @@ def capture_actor(settings, profile):
     return choose
 
 
-def trajectory(seed, p, policy, max_turns, actor=None):
+def trajectory(seed, p, policy, max_turns, actor=None, *, replay=None, births=None):
     """Plan ordinary commands at one physics step per frame and verify browser playback."""
     from merge_sim import Simulator
 
@@ -114,9 +114,32 @@ def trajectory(seed, p, policy, max_turns, actor=None):
     rng = random.Random(seed ^ 0xBE47)
     if (policy == "actor") != (actor is not None):
         raise ValueError("invalid capture policy")
+    if (replay is not None) != (policy == "training_replay") or (
+        replay is not None
+        and (
+            births is None
+            or replay["seed"] != seed
+            or len(replay["actions"]) != max_turns
+        )
+    ):
+        raise ValueError("mismatched replay input")
     actions, bounds, merges = [], [], []
-    for _ in range(max_turns):
-        a = actor(env.observe()) if actor is not None else action(env, policy, rng, p)
+    for step in range(max_turns):
+        if replay is not None:
+            a = replay["actions"][step]
+            if (
+                type(a) is not int
+                or not 0 <= a < 512
+                or not env.can_drop()
+                or not env.observe()["action_mask"][a]
+            ):
+                raise ValueError("illegal recorded action")
+        else:
+            a = (
+                actor(env.observe())
+                if actor is not None
+                else action(env, policy, rng, p)
+            )
         actions.append(a)
         env.begin_desktop_decision_at_position(a, env.action_position(a))
         while not (env.can_drop() or env.is_finished()):
@@ -130,8 +153,19 @@ def trajectory(seed, p, policy, max_turns, actor=None):
             raise ValueError("invalid reference trajectory")
         bounds.append(info["total_physics_ticks"])
         merges.extend(item["tick"] for item in info["merge_events"])
+        if replay is not None:
+            for item in info["merge_events"]:
+                if item["result_type"] in (p.types - 2, p.types - 1):
+                    births.setdefault(item["result_type"], item["tick"])
         if env.is_finished():
             break
+    if replay is not None and (
+        not env.is_finished()
+        or actions != replay["actions"]
+        or env.score != replay["score"]
+        or len(births) != 2
+    ):
+        raise ValueError("training game did not reproduce")
     return Plan(actions, bounds, merges, env.is_finished(), env.state_hash())
 
 
@@ -241,15 +275,31 @@ class WebProvider:
         p, v = self.profile, self.view
         seed = episode_seed(self.settings["seed"], index)
         policy = capture_policy(seed, mixed=self.actor is not None)
-        if policy == "actor":
+        if "replays" in self.settings:
+            from .rare import clips as replay_clips
+
+            policy = "training_replay"
+            replay = self.settings["replays"][index]
+            seed = replay["seed"]
+            births = {}
+            plan = trajectory(
+                seed, p, policy, len(replay["actions"]), replay=replay, births=births
+            )
+        elif policy == "actor":
             plan = trajectory(seed, p, policy, 360, self.actor)
         else:
             # Keep the historical turn distribution for baseline-only data.
             divisor = 9 if self.actor is not None else 3
             plan = trajectory(seed, p, policy, (42, 86, 154)[(seed // divisor) % 3])
-        decisions = self.settings.get("decision_only", False)
+        decisions = (
+            self.settings.get("decision_only", False) or policy == "training_replay"
+        )
         schedule = (
-            decision_clips(plan, windows, self.stride)
+            replay_clips(
+                plan, [births[p.types - 2], births[p.types - 1]], windows, self.stride
+            )
+            if policy == "training_replay"
+            else decision_clips(plan, windows, self.stride)
             if decisions
             else clips(plan, windows, self.stride, seed)
         )

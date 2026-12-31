@@ -17,7 +17,15 @@ from .shards import fingerprint, paths, read_array
 from .transforms import Geometry
 
 
-def tasks(windows, per_episode, seed, *, test_only=False, decision_only=False):
+def tasks(
+    windows, per_episode, seed, *, test_only=False, decision_only=False, replays=None
+):
+    if replays is not None:
+        from .rare import replay_tasks
+
+        if test_only or decision_only:
+            raise ValueError("conflicting replay cohort")
+        return replay_tasks(replays, per_episode, windows)
     if (
         type(test_only) is not bool
         or type(decision_only) is not bool
@@ -98,6 +106,16 @@ def read_manifest(root, building=False):
                 or m["source"] != "web"
                 or "actor_sha256" not in m
                 or m["splits"] != {"train": 0, "val": m["windows"], "test": 0}
+            )
+        )
+        or (
+            "replays" in m
+            and (
+                m["source"] != "web"
+                or "test_only" in m
+                or "decision_only" in m
+                or "actor_sha256" in m
+                or not m["replays"]
             )
         )
         or m["config_hash"] != p.config_hash
@@ -268,6 +286,7 @@ def validate(root, building=False):
         m["seed"],
         test_only=m.get("test_only", False),
         decision_only=m.get("decision_only", False),
+        replays=m.get("replays"),
     )
     eps = [json.loads(s) for s in load("episodes.jsonl").read_bytes().splitlines()]
     if len(eps) != m["episodes"] or len(eps) != len(expected):
@@ -294,9 +313,13 @@ def validate(root, building=False):
             or ep["config_hash"] != p.config_hash
         ):
             raise ValueError("episode identity mismatch")
-        if ep["policy"] != capture_policy(ep["seed"], mixed="actor_sha256" in m):
+        if ep["policy"] != (
+            "training_replay"
+            if "replays" in m
+            else capture_policy(ep["seed"], mixed="actor_sha256" in m)
+        ):
             raise ValueError("policy mismatch")
-        if m.get("decision_only"):
+        if m.get("decision_only") or m.get("replays"):
             if (
                 ep["starts"] != list(range(0, ep["windows"] * 4, 4))
                 or ep["frames"] != 4 * ep["windows"]

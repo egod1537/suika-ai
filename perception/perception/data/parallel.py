@@ -312,6 +312,13 @@ def plan(settings, windows):
         k: settings[k]
         for k in ("seed", "windows_per_episode", "storage", "board_size", "layout")
     }
+    if "replays" in settings:
+        if not web or "actor_sha256" in settings:
+            raise ValueError("replay needs verified web inputs")
+        cfg["replays"] = [
+            {k: r[k] for k in ("source", "trajectory", "split", "seed")}
+            for r in settings["replays"]
+        ]
     if settings.get("decision_only"):
         if not web or "actor_sha256" not in settings:
             raise ValueError("missing decision reference policy")
@@ -391,6 +398,7 @@ def generate_parallel(settings, windows, workers=None, resume=False, *, control=
         meta["seed"],
         test_only=meta.get("test_only", False),
         decision_only=meta.get("decision_only", False),
+        replays=meta.get("replays"),
     )
     out = Path(settings["out"]).resolve()
     stage = out.parent / ("." + out.name + ".building")
@@ -421,7 +429,7 @@ def generate_parallel(settings, windows, workers=None, resume=False, *, control=
         reserve = sum(
             (
                 4 * t["windows"]
-                if meta.get("decision_only")
+                if meta.get("decision_only") or meta.get("replays")
                 else t["windows"] + 3 * math.ceil(t["windows"] / 5)
             )
             * (pixels(g) * 3 + 65536)

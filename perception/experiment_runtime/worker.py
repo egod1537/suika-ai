@@ -345,6 +345,12 @@ def capture(c):
             settings.update(
                 decision_only=True, min_free_gib=max(30, settings["min_free_gib"])
             )
+        if c.options.get("rare_capture"):
+            from .rare import histories
+
+            settings.update(
+                replays=histories(c), min_free_gib=max(30, settings["min_free_gib"])
+            )
         if c.options.get("actor_capture"):
             actor = c.input("checkpoint")
             if (
@@ -363,7 +369,9 @@ def capture(c):
         control=c,
     )
     c.output(
-        "vision-decisions"
+        "vision-rare"
+        if c.options.get("rare_capture")
+        else "vision-decisions"
         if c.options.get("decision_only")
         else "vision-holdout"
         if c.options.get("test_only")

@@ -107,6 +107,34 @@ def resolve(m, name, stage):
             or exp["collection_seed"] in data["seeds"].values()
         ):
             raise ValueError("invalid independent holdout")
+    if exp["kind"] == "rare":
+        import re
+
+        if (
+            exp["split"] != "val"
+            or exp["workers"] != 1
+            or not 2 <= exp["n"] == len(exp["sources"]) <= 40
+            or not 3 <= exp["per"] <= 24
+            or exp["n"] * exp["per"] > 400
+            or data["model"]["observation"] != "estimated"
+            or not re.fullmatch("[a-f0-9]{64}", exp["base"])
+            or {t["split"] for t in exp["sources"]} != {"train", "val"}
+            or len({t["trajectory"] for t in exp["sources"]}) != exp["n"]
+            or any(
+                set(t) != {"id", "hash", "trajectory", "split", "selection"}
+                or t["selection"] not in ("first_top", "best_top")
+                or not re.fullmatch("a[a-f0-9]{24}", t["id"])
+                or any(
+                    not re.fullmatch("[a-f0-9]{64}", t[k])
+                    for k in ("hash", "trajectory")
+                )
+                for t in exp["sources"]
+            )
+            or any(
+                not 1 <= n <= 100 or root <= 0 for root, n in exp["independent_camera"]
+            )
+        ):
+            raise ValueError("invalid training replay selection")
     if exp["kind"] in ("decisions", "sensor", "response"):
         if (
             exp["split"] != "val"
@@ -265,7 +293,7 @@ def register_studies(register):
                 value_coef=e["value_coef"],
             )
             continue
-        if kind == "decisions":
+        if kind in ("decisions", "rare"):
             size = e["n"] * e["per"]
             register(
                 "nm-" + name,
@@ -277,15 +305,20 @@ def register_studies(register):
                 disk=90 + size * 2,
                 seconds=e["seconds"],
                 episodes=e["n"],
-                seed=e["collection_seed"],
+                seed=e["collection_seed"]
+                if kind == "decisions"
+                else m["seeds"]["perception"],
                 resumable=True,
                 study=study,
-                requires="actor-model",
-                actor_capture=True,
+                requires="actor-model" if kind == "decisions" else "vision-data",
                 windows=size,
                 windows_per_episode=e["per"],
                 web_view=True,
-                decision_only=True,
+                **(
+                    dict(actor_capture=True, decision_only=True)
+                    if kind == "decisions"
+                    else dict(rare_capture=True)
+                ),
             )
             continue
         if kind in ("sensor", "response"):
