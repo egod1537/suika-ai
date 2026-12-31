@@ -178,6 +178,7 @@ def supervise(
     *,
     native=False,
     reserve=0,
+    monitor=None,
 ):
     directory = Path(directory)
     began = time.monotonic()
@@ -216,6 +217,8 @@ def supervise(
             start_new_session=True,
         )
         proc = psutil.Process(child.pid)
+        if monitor is not None:
+            monitor.started(proc)
         while child.poll() is None:
             elapsed = time.monotonic() - began
             if requested or (directory / "stop").exists() or elapsed >= seconds:
@@ -243,6 +246,8 @@ def supervise(
                     swap_delta=s["swap"] - first["swap"],
                     at=s.get("at", time.time()),
                 )
+                if monitor is not None:
+                    monitor.poll(s, processes)
                 with (directory / "resource.jsonl").open("a") as f:
                     f.write(json.dumps(s, allow_nan=False) + "\n")
                 write_json(directory / "heartbeat.json", s)
@@ -281,9 +286,13 @@ def supervise(
         raise
     finally:
         if child is not None and child.poll() is None:
+            if monitor is not None:
+                monitor.stop(reason)
             child.terminate()
             try:
-                child.wait(timeout=grace)
+                child.wait(
+                    timeout=min(grace, 3) if reason == "critical_pressure" else grace
+                )
             except subprocess.TimeoutExpired:
                 if child.poll() is None and os.getpgid(child.pid) == child.pid:
                     os.killpg(child.pid, signal.SIGKILL)

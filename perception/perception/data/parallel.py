@@ -93,7 +93,9 @@ class Slot:
         self.process.close()
 
 
-def run_pool(settings, root, identity, pending, workers, *, target=_worker):
+def run_pool(
+    settings, root, identity, pending, workers, *, target=_worker, control=None
+):
     ctx = mp.get_context("spawn")
     # Set before spawn so even imported native math libraries start single-threaded.
     thread_vars = (
@@ -133,8 +135,11 @@ def run_pool(settings, root, identity, pending, workers, *, target=_worker):
         slots.append(Slot(process, parent, task, time.monotonic()))
         parent.send(task)
 
+    def stopping():
+        return control is not None and control.stopping()
+
     def fill():
-        while len(slots) < workers:
+        while len(slots) < workers and not stopping():
             task = retry.popleft() if retry else next(work, None)
             if task is None:
                 break
@@ -196,7 +201,22 @@ def run_pool(settings, root, identity, pending, workers, *, target=_worker):
                             times[name] = times.get(name, 0) + seconds
                         s.writing = 0
                         report["completed"] += 1
-                        task = retry.popleft() if retry else next(work, None)
+                        if control:
+                            control.progress(
+                                "capture",
+                                report["completed"],
+                                len(pending),
+                                "episodes",
+                                queue_depth=len(slots),
+                                windows_s=report["completed"]
+                                * settings["windows_per_episode"]
+                                / max(0.001, now - start),
+                            )
+                        task = (
+                            None
+                            if stopping()
+                            else (retry.popleft() if retry else next(work, None))
+                        )
                         if task is None:
                             s.close()
                             slots.remove(s)
@@ -247,6 +267,9 @@ def run_pool(settings, root, identity, pending, workers, *, target=_worker):
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+    if stopping() and report["completed"] < len(pending):
+        control.checkpoint("capture", dict(completed=report["completed"]))
+        raise InterruptedError("capture paused at episode boundary")
     report["cpu_percent"] = sum(cpu) / len(cpu) if cpu else psutil.cpu_percent()
     report["pool_seconds"] = time.monotonic() - start
     return report
@@ -327,7 +350,7 @@ def finalize(root, meta, jobs):
     return verdict
 
 
-def generate_parallel(settings, windows, workers=None, resume=False):
+def generate_parallel(settings, windows, workers=None, resume=False, *, control=None):
     start = time.monotonic()
     workers = settings["workers"] if workers is None else workers
     if not 1 <= workers <= 8 or not 1 <= windows <= 100000:
@@ -365,7 +388,9 @@ def generate_parallel(settings, windows, workers=None, resume=False):
             for t in pending
         )
         disk_budget(root, settings["min_free_gib"], reserve)
-        stats = run_pool(settings, root, meta["identity"], pending, workers)
+        stats = run_pool(
+            settings, root, meta["identity"], pending, workers, control=control
+        )
         t = time.monotonic()
         verdict = finalize(root, meta, jobs)
         stats["seal_seconds"] = time.monotonic() - t

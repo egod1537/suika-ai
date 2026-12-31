@@ -1,0 +1,322 @@
+"""One watchdog implementation for all native workers, independent of the UI and ledger."""
+
+import os
+import platform
+import subprocess
+import sys
+import time
+
+import psutil
+
+from perception.data.schemas import digest, write_json
+from perception.training.resource_guard import (
+    alive,
+    host_sample,
+    lock_available,
+    preflight_reason,
+    record,
+    supervise,
+)
+
+from .contracts import GIB, Request
+from .paths import BLOCK, PROJECT, ROOT, clean, revision, run_dir
+from .profiles import RECIPES, recipe_digest
+from .worker import read
+
+SAFETY = {
+    "warning_pressure",
+    "critical_pressure",
+    "memory_budget",
+    "swap_growth",
+    "telemetry_failure",
+    "oom",
+    "invalid_loss",
+    "stall",
+    "low_disk",
+}
+
+
+def host():
+    try:
+        sample = host_sample(ROOT)
+        m = psutil.virtual_memory()
+        io = psutil.disk_io_counters()
+        sample.update(
+            cpu=psutil.cpu_percent(),
+            ram_total=m.total,
+            ram_available=m.available,
+            disk_read=io.read_bytes if io else None,
+            disk_write=io.write_bytes if io else None,
+        )
+        return sample
+    except Exception:
+        return {"pressure": 0, "at": time.time()}
+
+
+def admission(req, s, active=(), previous=None):
+    if reason := preflight_reason(
+        s,
+        req.resources.estimated_disk_bytes
+        + sum(r.resources.estimated_disk_bytes for r in active),
+    ):
+        return reason
+    if previous and s["swap"] - previous.get("swap", s["swap"]) >= GIB:
+        return "swap_growth"
+    if previous and (
+        s.get("paged_bytes", 0) - previous.get("paged_bytes", 0)
+    ) > 64 * 1024**2 * max(1, s["at"] - previous["at"]):
+        return "swap_growth"
+    allreq = [req, *active]
+    r = [x.resources for x in allreq]
+    if (
+        sum(x.gpu_slots for x in r) > 1
+        or sum(x.cpu_workers * x.cpu_threads_per_worker for x in r) > 8
+        or sum(x.estimated_rss_bytes for x in r) > 8 * GIB
+    ):
+        return "slots_busy"
+    if (
+        s.get("ram_available", 8 * GIB)
+        < req.resources.estimated_rss_bytes + 512 * 1024**2
+    ):
+        return "insufficient_headroom"
+    if active:
+        # Only a named, measured overlap experiment can share the MPS learner.
+        if (
+            len(active) != 1
+            or sum(x.gpu_slots for x in r) != 1
+            or not all(
+                RECIPES[x.config_id]["options"].get("overlap", False) for x in allreq
+            )
+        ):
+            return "slots_busy"
+        if any(x.cpu_workers > 2 for x in r if not x.gpu_slots):
+            return "slots_busy"
+    return None
+
+
+def doctor():
+    r = host()
+    return dict(
+        architecture=platform.machine(),
+        os=platform.system(),
+        cores=os.cpu_count(),
+        python=platform.python_version(),
+        revision=revision(),
+        clean=clean(),
+        sample=r,
+        blocked=BLOCK.exists(),
+        uv_lock=digest(PROJECT / "uv.lock"),
+        preflight=preflight_reason(r),
+        processes=len(psutil.pids()),
+        mps_probe="mps-check",
+    )
+
+
+def preflight(req, active, previous):
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        return "arm64_mac_required"
+    if (
+        req.git_commit != revision()
+        or req.config_hash != recipe_digest(RECIPES[req.config_id])
+        or not clean()
+    ):
+        return "revision_mismatch"
+    if BLOCK.exists():
+        return "safety_review_required"
+    if (
+        not (PROJECT / "uv.lock").is_file()
+        or subprocess.run(
+            ["uv", "lock", "--check", "--offline"],
+            cwd=PROJECT,
+            timeout=10,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ).returncode
+    ):
+        return "lock_mismatch"
+    if not psutil.pids():
+        return "telemetry_failure"
+    if req.resources.gpu_slots and req.config_id != "mps-check":
+        m = read(ROOT / "mps.json")
+        if (
+            m.get("lock") != digest(PROJECT / "uv.lock")
+            or time.time() - m.get("at", 0) > 86400
+        ):
+            return "mps_probe_required"
+    if (
+        req.job_type in ("perception_capture", "perception_eval")
+        and not (ROOT / "build/complete/built.json").is_file()
+    ):
+        return "full_build_required"
+    if req.job_type in (
+        "mcts_benchmark",
+        "mcts_rollout",
+        "policy_eval",
+        "expert_iteration",
+    ) and not any(
+        (ROOT / "build" / k / "built.json").is_file() for k in ("complete", "core")
+    ):
+        return "native_build_required"
+    return admission(req, host(), active, previous)
+
+
+class Monitor:
+    def __init__(self, d, req):
+        self.d = d
+        self.req = req
+        self.start = time.time()
+        self.cpu = {}
+        self.memory = []
+
+    def started(self, proc):
+        self.pid = proc.pid
+        write_json(
+            self.d / "child.json", dict(pid=proc.pid, created=proc.create_time())
+        )
+
+    def poll(self, s, processes):
+        cpu = 0.0
+        live = {}
+        for proc in processes:
+            try:
+                old = self.cpu.get(proc.pid, proc)
+                if old.create_time() != proc.create_time():
+                    old = proc
+                cpu += old.cpu_percent()
+                live[proc.pid] = old
+            except psutil.NoSuchProcess:
+                pass
+        self.cpu = live
+        s.update(cpu_one_core=cpu, processes=len(live), own_rss=s["rss_tree"])
+        # The ledger is a consumer only. No database or network access on this path.
+        last = read(self.d / "worker.json")
+        if self.req.resources.gpu_slots:
+            trainer = read(self.d / "trainer.json")
+            if trainer.get("pid") == self.pid and trainer.get("at", 0) >= last.get(
+                "at", 0
+            ):
+                last = trainer
+        if (
+            last.get("pid") != self.pid or time.time() - last.get("at", 0) > 75
+        ) and time.time() - self.start > 75:
+            raise TimeoutError("worker heartbeat expired")
+        for p in (ROOT / "runs").glob("*/owned.json"):
+            if p.parent == self.d:
+                continue
+            owner = read(p)
+            if not alive(owner):
+                continue
+            summary = read(p.parent / "heartbeat.json")
+            if time.time() - summary.get("at", 0) < 15:
+                s["rss_tree"] += summary.get("own_rss", 0)
+        if s["pressure"] != 1 and self.req.job_type in (
+            "perception_capture",
+            "mcts_rollout",
+            "mcts_benchmark",
+            "expert_iteration",
+        ):
+            (self.d / "drain").touch()
+
+    def stop(self, reason):
+        (self.d / "drain").touch()
+
+
+def launch_guard(j):
+    d = run_dir(j)
+    req = Request.model_validate_json((d / "request.json").read_bytes())
+    own = lock_available(d / "guard.lock")
+    if own is None:
+        return 72
+    legacy = None
+    if req.resources.gpu_slots:
+        BLOCK.parent.mkdir(exist_ok=True, parents=True, mode=0o700)
+        legacy = lock_available(BLOCK.parent / "native.lock")
+        if legacy is None:
+            record(d, "native_busy", 74, 0, preflight=True)
+            return 74
+    with own:
+        # Parent records PID and birth before allowing the worker to run.
+        for _ in range(80):
+            lease = read(d / "owned.json")
+            if lease.get("pid") == os.getpid() and alive(lease):
+                break
+            time.sleep(0.1)
+        else:
+            record(d, "lease_failed", 74, 0, preflight=True)
+            return 74
+        if BLOCK.exists() or revision() != req.git_commit:
+            record(d, "preflight_changed", 74, 0, preflight=True)
+            return 74
+        try:
+            return supervise(
+                [sys.executable, "-m", "experiment_runtime.worker", j],
+                d,
+                req.limits.max_wall_seconds,
+                native=bool(req.resources.gpu_slots),
+                monitor=Monitor(d, req),
+                reserve=req.resources.estimated_disk_bytes,
+            )
+        finally:
+            result = read(d / "guard.json")
+            if not result.get("preflight") and result.get("reason") in SAFETY:
+                BLOCK.parent.mkdir(exist_ok=True, parents=True, mode=0o700)
+                write_json(BLOCK, result)
+            if legacy:
+                legacy.close()
+
+
+def launch(req, d):
+    num = req.resources.cpu_threads_per_worker
+    env = {
+        k: os.environ[k]
+        for k in ("PATH", "HOME", "LANG", "USER", "TMPDIR", "SUIKA_RUNTIME")
+        if k in os.environ
+    }
+    env.update(
+        {
+            k: str(num)
+            for k in (
+                "OMP_NUM_THREADS",
+                "VECLIB_MAXIMUM_THREADS",
+                "MKL_NUM_THREADS",
+                "OPENBLAS_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS",
+            )
+        }
+    )
+    active = "complete" if (ROOT / "build/complete/built.json").exists() else "core"
+    env.update(
+        PYTHONUNBUFFERED="1",
+        PYTHONDONTWRITEBYTECODE="1",
+        PYTORCH_ENABLE_MPS_FALLBACK="0",
+        PERCEPTION_STAGE=RECIPES[req.config_id]["options"].get("stage", req.job_type),
+        PYTHONPATH=os.pathsep.join(
+            [str(PROJECT), str(ROOT / "build" / active / "native"), str(REPO_PYTHON)]
+        ),
+    )
+    with (d / "console.log").open("ab") as log:
+        child = subprocess.Popen(
+            [
+                "nice",
+                "-n",
+                "10",
+                sys.executable,
+                "-m",
+                "experiment_runtime.supervisor",
+                req.job_id,
+            ],
+            cwd=PROJECT,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            env=env,
+        )
+    info = dict(pid=child.pid, created=psutil.Process(child.pid).create_time())
+    write_json(d / "owned.json", info)
+    return child, info
+
+
+REPO_PYTHON = PROJECT.parent / "python"
+if __name__ == "__main__":
+    sys.exit(launch_guard(sys.argv[1]))

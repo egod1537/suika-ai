@@ -1,0 +1,223 @@
+"""Versioned recipes. No client-controlled command, path, flags or environment."""
+
+from perception.data.schemas import digest
+
+from .contracts import MIB, Limits, Request, Resources, Selection, digest_obj, utc
+from .paths import PROJECT, REPO
+
+RECIPES = {}
+
+
+def register(
+    key,
+    kind,
+    *,
+    workers=1,
+    threads=1,
+    gpu=False,
+    rss=600,
+    disk=128,
+    driver=1100,
+    seconds=600,
+    steps=None,
+    epochs=None,
+    episodes=None,
+    profile="independent64",
+    seed=28131,
+    resumable=False,
+    requires=None,
+    **options,
+):
+    if key in RECIPES:
+        raise ValueError("duplicate config")
+    resources = Resources(
+        cpu_workers=workers,
+        cpu_threads_per_worker=threads,
+        gpu_slots=int(gpu),
+        estimated_rss_bytes=rss * MIB,
+        estimated_driver_bytes=driver * MIB if gpu else 0,
+        estimated_disk_bytes=disk * MIB,
+        queue_limit=min(16, workers * 2),
+    )
+    limits = Limits(
+        max_wall_seconds=seconds,
+        max_steps=steps,
+        max_epochs=epochs,
+        max_episodes=episodes,
+    )
+    RECIPES[key] = dict(
+        job_type=kind,
+        config_id=key,
+        profile_id=profile,
+        resources=resources.model_dump(),
+        limits=limits.model_dump(),
+        seed=seed,
+        resumable=resumable,
+        requires=requires,
+        options=options,
+    )
+
+
+for full in (False, True):
+    register(
+        "native-full" if full else "native-core",
+        "build",
+        workers=2,
+        rss=2360,
+        disk=3900 if full else 850,
+        seconds=3600 if full else 900,
+        full=full,
+        resumable=True,
+    )
+register("runtime-check", "test", rss=400, seconds=180, suite="runtime")
+register(
+    "native-check", "test", threads=2, rss=1600, disk=450, seconds=900, suite="native"
+)
+register(
+    "perception-check",
+    "test",
+    threads=3,
+    rss=1600,
+    disk=640,
+    seconds=900,
+    suite="perception",
+)
+register(
+    "continuity",
+    "test",
+    rss=120,
+    suite="continuity",
+    resumable=True,
+    steps=40,
+    seconds=120,
+)
+register(
+    "mps-check",
+    "test",
+    threads=3,
+    gpu=True,
+    driver=350,
+    rss=660,
+    suite="mps",
+    seconds=180,
+)
+register("ui-production", "build", threads=2, rss=1300, disk=750, seconds=600, web=True)
+register("dashboard-check", "test", rss=400, suite="dashboard", seconds=300)
+for w in (1, 2, 4, 6, 8):
+    register(
+        f"capture-sweep-{w}",
+        "perception_capture",
+        workers=w,
+        rss=200 + 160 * w,
+        profile="display-v2",
+        disk=180,
+        windows=240,
+        episodes=12,
+        seed=9372,
+        resumable=True,
+    )
+for n in (1000, 10000):
+    register(
+        f"capture-{n}",
+        "perception_capture",
+        workers=2,
+        rss=560,
+        profile="display-v2",
+        seed=43121,
+        seconds=1800,
+        disk=256 if n == 1000 else 1150,
+        windows=n,
+        episodes=n // 20,
+        resumable=True,
+    )
+for stage in ("batch", "100", "pilot", "train"):
+    register(
+        "cnn-" + stage,
+        "perception_train",
+        threads=3,
+        gpu=True,
+        rss=900,
+        disk=512,
+        seconds={"batch": 180, "100": 600, "pilot": 600, "train": 3600}[stage],
+        steps={"batch": 1, "100": 100, "pilot": 64, "train": None}[stage],
+        epochs=30,
+        seed=41,
+        profile="display-v2",
+        resumable=stage in ("100", "train"),
+        stage=stage,
+        requires="vision-data",
+    )
+register(
+    "cnn-val",
+    "perception_eval",
+    threads=3,
+    rss=1050,
+    profile="display-v2",
+    seconds=1200,
+    requires="vision-both",
+    split="val",
+    resumable=True,
+)
+
+
+def recipes():
+    return list(RECIPES.values())
+
+
+def recipe_digest(item):
+    files = [REPO / "configs/default.json"]
+    if item["profile_id"] == "display-v2":
+        files.extend(
+            [
+                PROJECT / "configs" / q
+                for q in (
+                    "dataset_actual.yaml",
+                    "model_baseline.yaml",
+                    "train_mps_small.yaml",
+                )
+            ]
+        )
+        files.append(REPO / "configs/steam-classic.json")
+    return digest_obj([item, [digest(q) for q in files]])
+
+
+def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
+    item = RECIPES.get(form.config_id)
+    if not item or form.job_type not in (None, item["job_type"]):
+        raise ValueError("unknown job recipe")
+    requires = item["requires"] or ""
+    if bool(form.dataset_id) != ("data" in requires or "both" in requires):
+        raise ValueError("dataset selection")
+    if bool(form.checkpoint_id) != ("model" in requires or "both" in requires):
+        raise ValueError("checkpoint selection")
+    limits = item["limits"].copy()
+    if form.limits:
+        for k, v in form.limits.model_dump(exclude_none=True).items():
+            if k == "safety_profile_id":
+                continue
+            if limits[k] is None or v > limits[k]:
+                raise ValueError("limit exceeds profile")
+            if k not in (
+                "max_wall_seconds",
+                "max_steps",
+                "max_episodes",
+                "max_epochs",
+            ) or (
+                k == "max_episodes" and "windows" in item["options"] and v != limits[k]
+            ):
+                raise ValueError("limit not configurable")
+            limits[k] = v
+    obj = form.model_dump() | dict(
+        job_id=job_id,
+        job_type=item["job_type"],
+        created_at_utc=utc(),
+        config_hash=recipe_digest(item),
+        git_commit=sha,
+        profile_id=item["profile_id"],
+        seed=item["seed"] if form.seed is None else form.seed,
+        dataset_hash=dataset_hash,
+        requested_by=actor,
+        resources=item["resources"],
+        limits=limits,
+    )
+    return Request.model_validate(obj)
