@@ -203,6 +203,16 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         public = json.loads(data)
         assert public["training_mode"] == "wait" and public["queued"] == 1
         assert b"nm-" not in data and b"private" not in data and b"987654" not in data
+        db.db.execute("update jobs set state='stopped' where state='running'")
+        insert(24, "nm-o03-smoke", "running", dict(seed=456123))
+        insert(25, "nm-o04-smoke", "queued", dict())
+        insert(26, "nm-noise-s02-pilot", "queued", dict())
+        insert(27, "nm-clean-pilot", "queued", dict())
+        insert(28, "nm-p-test", "queued", dict())
+        data = collect(tmp_path / "jobs.sqlite3")
+        public = json.loads(data)
+        assert public["training_mode"] == "optimization" and public["queued"] == 3
+        assert b"456123" not in data and b"nm-" not in data
 
 
 def test_only_four_get_resources(tmp_path):
