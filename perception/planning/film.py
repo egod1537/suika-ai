@@ -117,12 +117,19 @@ def compose(panel, display, state, p, position, elapsed, progress, finished):
     return image
 
 
+def tick_stride(hz, fps=FPS, speed=SPEED):
+    stride, remainder = divmod(hz * speed, fps)
+    if stride < 1 or remainder:
+        raise ValueError("nonintegral recording cadence")
+    return stride
+
+
 def frames(c, scene, row):
     env, p, display = scene
     env.reset(row["seed"])
-    if p.hz % (SPEED * FPS) or p.actions != 64:
+    if p.actions != 64:
         raise ValueError("recording profile")
-    stride = p.hz // (SPEED * FPS)
+    stride = tick_stride(p.hz)
     base = backdrop(row)
     tick = 0
     total = row["game_ticks"]
