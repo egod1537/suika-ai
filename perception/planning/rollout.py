@@ -2,6 +2,7 @@
 
 import json
 import time
+from copy import deepcopy
 from dataclasses import dataclass
 
 import numpy as np
@@ -58,10 +59,10 @@ class Worlds:
 
     def state(self):
         return dict(
-            seeds=self.seeds,
-            history=self.history,
-            scores=self.scores,
-            episodes=self.episodes,
+            seeds=self.seeds.copy(),
+            history=deepcopy(self.history),
+            scores=self.scores.copy(),
+            episodes=self.episodes.copy(),
             hashes=self.env.state_hashes(),
         )
 
@@ -86,7 +87,7 @@ class Worlds:
         if self.env.state_hashes() != state["hashes"]:
             raise ValueError("inexact environment resume")
         self.seeds, self.history, self.scores, self.episodes = (
-            state[k] for k in ("seeds", "history", "scores", "episodes")
+            deepcopy(state[k]) for k in ("seeds", "history", "scores", "episodes")
         )
 
     def advance(self, actions):

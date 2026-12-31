@@ -117,11 +117,11 @@ def train(c):
         # shared encoder. Initialize the critic and optimizer afresh.
         t.model.critic.reset_parameters()
     t.optimizer(rounds * cfg["update_epochs"] * math.ceil(batch / cfg["minibatch"]))
+    old = ActorCritic(spec)
     t.resume()
     worlds = Worlds(
         cfg["envs"], c.req.resources.cpu_workers, c.req.seed, t.extra.get("worlds")
     )
-    old = ActorCritic(spec)
     counters = t.extra.get(
         "counters",
         dict(
