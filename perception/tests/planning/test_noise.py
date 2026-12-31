@@ -129,3 +129,17 @@ def test_rollout_counts_only_played_observations(tmp_path):
         not result.metrics["relabeled_objects"] and not result.metrics["missed_objects"]
     )
     assert "perturbed_inputs" not in result.inputs
+
+
+@pytest.mark.parametrize("rounds", [2, 5, 98, 489])
+def test_noise_checkpoint_selection_requires_real_exposure(rounds):
+    from planning.ppo import noise_fraction, trained_with_noise
+
+    fractions = [noise_fraction(i, rounds) for i in range(rounds)]
+    assert fractions == sorted(fractions)
+    assert fractions[0] == 0 and fractions[-1] == 0.8
+    for i, p in enumerate(fractions):
+        assert not trained_with_noise(p, {"total_perturbed_objects": 0})
+        assert trained_with_noise(p, {"total_perturbed_objects": 204}) == (
+            2 * i >= rounds
+        )

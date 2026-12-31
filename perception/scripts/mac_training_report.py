@@ -219,6 +219,25 @@ def report(db, job):
         chosen["step"] == export["step"] and chosen["val_score"] == result["best_val"],
         "selected checkpoint",
     )
+    if "total_perturbed_inputs" in result:
+        check(
+            chosen["eligible_for_export"]
+            and chosen["noise_fraction"] >= 0.8
+            and chosen["total_perturbed_objects"] > 0,
+            "undertrained noise export",
+        )
+        exposure = {}
+        for k in (
+            "perturbed_inputs",
+            "perturbed_objects",
+            "relabeled_objects",
+            "inserted_objects",
+            "missed_objects",
+        ):
+            exposure[k] = sum(row[k] for row in rows)
+            check(exposure[k] == result["total_" + k], "noise exposure count")
+        check(0 < exposure["perturbed_inputs"] <= stats["decisions"], "noise extent")
+        stats["sensor"] = exposure
     if "training-games" in artifacts:
         stats["highlights"] = verify_games(
             verified("training-games", "training-games.json"), job, stats, identity

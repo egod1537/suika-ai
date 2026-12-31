@@ -1102,6 +1102,12 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
             ):
                 raise ValueError("limit not configurable")
             limits[k] = v
+    if (
+        item["job_type"] == "rl_train"
+        and item["options"].get("measured")
+        and limits["max_steps"] < 2
+    ):
+        raise ValueError("measured PPO requires a clean and a perturbed rollout")
     obj = form.model_dump() | dict(
         job_id=job_id,
         job_type=item["job_type"],

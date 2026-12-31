@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from experiment_runtime.contracts import (
     GIB,
     Event,
+    Limits,
     Metric,
     Progress,
     Selection,
@@ -260,6 +261,15 @@ def test_measured_ppo_reuses_cpu_schedule_with_exclusive_mps(stage):
     req = plan(form, "cli", "1" * 40, "j")
     assert req.job_type == "rl_train" and req.profile_id == "classic512"
     assert req.seed == 113 and req.resources.gpu_slots == 1
+    with pytest.raises(ValueError, match="perturbed rollout"):
+        plan(
+            form.model_copy(
+                update={"limits": Limits(max_wall_seconds=180, max_steps=1)}
+            ),
+            "cli",
+            "1" * 40,
+            "j",
+        )
     browser = plan(
         Selection(config_id="web-camera-check", idempotency_key="browser"),
         "cli",

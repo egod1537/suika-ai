@@ -89,6 +89,14 @@ def update(t, batch, version, pulse=lambda: None):
     )
 
 
+def noise_fraction(version, rounds):
+    return 0.8 * min(1.0, max(0.0, (version / rounds - 0.1) / 0.4))
+
+
+def trained_with_noise(fraction, counters):
+    return fraction >= 0.8 and counters.get("total_perturbed_objects", 0) > 0
+
+
 def train(c):
     opts = c.options
     device = opts["device"]
@@ -127,6 +135,7 @@ def train(c):
         path = c.input("dataset")
         cfg["noise_profile"] = digest(path)
         cfg["mixture"] = "clean-10%,ramp-40%,measured-80/clean-20"
+        cfg["select_after_ramp"] = True
         perturb = MeasuredNoise(path, spec)
     algorithm = "ppo-noise" if perturb else "ppo-teacher" if teacher else "ppo"
     t = Training(
@@ -200,7 +209,7 @@ def train(c):
 
         fraction = 0.0
         if perturb:
-            fraction = 0.8 * min(1.0, max(0.0, (version / rounds - 0.1) / 0.4))
+            fraction = noise_fraction(version, rounds)
             perturb.reset(seed_for("noise-train", c.req.seed, version), fraction)
         batch_data = collect(
             worlds,
@@ -243,6 +252,9 @@ def train(c):
         t.epoch += 1
         validate = t.epoch in (1, rounds) or t.epoch % max(10, rounds // 5) == 0
         best = False
+        # Earlier clean and ramp checkpoints remain in the training log.
+        # Only a policy that experienced the full mixture can win a noise run.
+        eligible = not perturb or trained_with_noise(fraction, counters)
         val_score = None
         if validate:
 
@@ -259,7 +271,8 @@ def train(c):
             )
             val_score = result.get("score_mean")
             if (
-                val_score is not None
+                eligible
+                and val_score is not None
                 and result["illegal"] == 0
                 and not result["errors"]
                 and result["decision_p95_ms"] < 40
@@ -277,6 +290,7 @@ def train(c):
                 step=t.step,
                 policy_version=version,
                 noise_fraction=fraction,
+                eligible_for_export=eligible,
                 samples_s=throughput,
                 seconds_per_100k=100000 / throughput,
                 val_score=val_score,
@@ -304,6 +318,8 @@ def train(c):
     delta = float((next(t.model.parameters()).detach().cpu() - starting).abs().max())
     if not c.resume and not delta > 0:
         raise FloatingPointError("unchanged PPO parameters")
+    if perturb and not trained_with_noise(noise_fraction(rounds - 1, rounds), counters):
+        raise ValueError("no full-mixture PPO update")
     if worlds.web:
         worlds.games.export(c, t.identity, cfg["horizon"], counters)
     sha = t.export(use_best=math.isfinite(t.best))
