@@ -154,7 +154,11 @@ class Scheduler:
         stage = live.get("stage", "starting")
         prog = live.get("progress", st["progress"])
         detail = live.get("metrics", {})
-        if train and train["at"] > live.get("at", 0):
+        if (
+            train
+            and train["at"] > live.get("at", 0)
+            and self.db.request(j).job_type == "perception_train"
+        ):
             stage = train.get("phase", stage)
             limit = self.db.request(j).limits
             steps = limit.max_steps
@@ -194,6 +198,14 @@ class Scheduler:
             )
             if k in heart
         }
+        if train:
+            more.update(
+                {
+                    k: train[k]
+                    for k in ("current_allocated_memory", "driver_allocated_memory")
+                    if k in train
+                }
+            )
         size = (
             (d / "console.log").stat().st_size if (d / "console.log").is_file() else 0
         )
@@ -223,7 +235,11 @@ class Scheduler:
         if not p.is_file():
             return
         with p.open("rb") as f:
-            f.seek(self.last_epochs.get(j, 0))
+            # Offsets commit atomically with events. A controller restart cannot replay losses.
+            row = self.db.db.execute(
+                "select position from streams where job=? and kind='epoch'", (j,)
+            ).fetchone()
+            f.seek(row[0] if row else 0)
             for _ in range(30):
                 line = f.readline(1048576)
                 if not line.endswith(b"\n"):
@@ -233,10 +249,27 @@ class Scheduler:
                 for k in ("train", "val", "metrics", "timing", "validation"):
                     if isinstance(v.get(k), dict):
                         detail.update({k + "_" + a: b for a, b in v[k].items()})
+                report = v.get("detection", {})
+                for k in ("f1", "precision", "recall", "id_switches", "ece"):
+                    if k in report:
+                        detail[k] = report[k]
+                for k, info in report.get("errors", {}).items():
+                    if k in (
+                        "center_distance_px",
+                        "radius_m",
+                        "velocity_xy",
+                        "tracking_velocity_xy",
+                    ):
+                        detail[k + "_mae"] = info["mae"]
+                if "group_recall" in report:
+                    detail["small_recall"] = report["group_recall"]["small"]
                 self.db.event(
                     j, "metric", metrics(detail), stage="epoch", source="worker"
                 )
-                self.last_epochs[j] = f.tell()
+                self.db.db.execute(
+                    "insert or replace into streams values(?,?,?)",
+                    (j, "epoch", f.tell()),
+                )
 
     def finish(self, j, d, guard):
         current = self.db.job(j)
@@ -294,6 +327,8 @@ class Scheduler:
                 reason = "producer_drained"
         if state == "succeeded":
             reason = None
+        if state == "paused" and current["state"] == "pausing":
+            reason = "pause_requested"
         self.db.transition(j, state, reason, stage=state, checkpoint=checkpoint)
         self.children.pop(j, None)
 
@@ -327,7 +362,8 @@ class Scheduler:
             return
         if alive(read(d / "child.json")):
             # A lost guard is never replaced under an active worker.
-            (d / "drain").touch()
+            if not (d / "drain").exists():
+                (d / "drain").touch()
             p = read(d / "child.json")
             try:
                 proc = psutil.Process(p["pid"])

@@ -300,7 +300,7 @@ def train(c):
     config = yaml.safe_load((PROJECT / "configs/train_mps_small.yaml").read_bytes())
     config.update(
         dataset=str(c.input("dataset").parent),
-        cache=str(c.path / "cache"),
+        cache=str(ROOT / "cache"),
         output=str(c.path),
         seed=c.req.seed,
         epochs=c.req.limits.max_epochs,
@@ -309,10 +309,19 @@ def train(c):
         if k in c.options:
             config[k] = c.options[k]
     config["accumulate"] = 16 // config["batch"]
+    if (
+        c.options.get("small_only")
+        and read(c.input("dataset")).get("windows", 0) > 1000
+    ):
+        raise ValueError("resolution pilot requires <=1000 windows")
     cfg = c.path / "fit.yaml"
     cfg.write_text(yaml.safe_dump(config))
     stage = c.options["stage"]
     latest = c.path / "latest.pt"
+    if latest.exists() and (
+        not c.resume or c.resume["data"].get("sha") != digest(latest)
+    ):
+        raise ValueError("unverified resume")
     result = fit(
         cfg,
         resume=latest if latest.exists() else None,

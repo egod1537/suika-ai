@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS artifacts(
  UNIQUE(job,path,hash));
 CREATE INDEX IF NOT EXISTS belongs ON artifacts(job);
 CREATE TABLE IF NOT EXISTS commands(ikey TEXT PRIMARY KEY,payload TEXT,result TEXT);
+CREATE TABLE IF NOT EXISTS streams(job TEXT,kind TEXT,position INTEGER,PRIMARY KEY(job,kind));
 CREATE TABLE IF NOT EXISTS rollup(minute INTEGER, job TEXT, name TEXT, n INTEGER, sum REAL, lo REAL, hi REAL,unit TEXT,
  PRIMARY KEY(minute,job,name));
 PRAGMA user_version=1;
