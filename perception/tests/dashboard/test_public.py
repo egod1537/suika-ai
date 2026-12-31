@@ -152,6 +152,49 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         )
         assert revised["results"]["film"]["score"] == 1802
         assert "seed" not in revised["results"]["film"]
+        for i in range(10, 20):
+            key = "web-ppo-mps-neighbors-noise-long" if i == 19 else "web-ppo-mps-long"
+            insert(i, key, "succeeded", dict(decisions=1_001_472))
+            db.db.execute(
+                "insert into events(job,at,kind,body) values(?,?,?,?)",
+                (
+                    f"private-job-{i}",
+                    100 + i,
+                    "metric",
+                    json.dumps(
+                        dict(
+                            stage="epoch",
+                            metrics={
+                                k: dict(value=x)
+                                for k, x in dict(
+                                    decisions=1_001_472,
+                                    episodes=2,
+                                    score_sum=2 * i,
+                                    total_episodes=6000,
+                                    seed=12345678910,
+                                    actions=[1, 2, 3],
+                                    owner="private-user",
+                                ).items()
+                            },
+                        )
+                    ),
+                ),
+            )
+        insert(20, "web-ppo-mps-neighbors-pilot", "running", {})
+        raw = collect(tmp_path / "jobs.sqlite3")
+        public = json.loads(raw)
+        assert (
+            b"private" not in raw
+            and b"12345678910" not in raw
+            and b'"actions"' not in raw
+        )
+        assert public["training_mode"] == "neighbors" and not public["training"]
+        records = public["completed_training"]
+        assert [row["recent_score"] for row in records] == list(range(19, 13, -1))
+        assert (
+            records[0]["mode"] == "neighbors_noise" and records[1]["mode"] == "surface"
+        )
+        assert all("training_peak" not in x for x in records)
 
 
 def test_only_four_get_resources(tmp_path):

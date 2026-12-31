@@ -637,3 +637,9 @@ td:nth-child(3) {
     margin-right: 2px;
   }
 }
+
+#policyKind {
+  white-space: normal;
+  text-align: right;
+  max-width: 58%;
+}

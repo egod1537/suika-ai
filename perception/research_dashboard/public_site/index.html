@@ -38,8 +38,8 @@
           <h1>신경망 플레이 현황</h1>
         </div>
         <p class="caption">
-          맥 미니에서 학습한 모델을<br />
-          같은 시작 조건으로 비교합니다.
+          맥 미니에서 진행하는 학습과<br />
+          웹 플레이 결과를 확인합니다.
         </p>
       </div>
       <div class="summary">
@@ -78,7 +78,7 @@
         <section>
           <div class="titleline">
             <h2>위치 선택 학습</h2>
-            <span class="tag">PPO</span>
+            <span class="tag" id="policyKind">PPO</span>
           </div>
           <p id="plotInfo" class="detail">최근 학습에서 기록한 판당 점수</p>
           <svg
@@ -88,7 +88,9 @@
           ></svg>
           <div class="legend"><span>구간 평균</span><span>중간 검증</span></div>
           <p class="summaryLine" id="trainingTotal" hidden></p>
-          <p class="small">시뮬레이터가 제공한 과일 위치와 종류를 사용한 학습 기록입니다.</p>
+          <p class="small" id="trainingInput">
+            시뮬레이터가 제공한 과일 위치와 종류를 사용한 학습 기록입니다.
+          </p>
         </section>
         <section>
           <div class="titleline">
@@ -102,6 +104,28 @@
           </p>
         </section>
       </div>
+      <section class="history" id="finishedTraining" hidden>
+        <div class="titleline">
+          <h2>100만 회 학습 기록</h2>
+          <span class="tag">최근 6회</span>
+        </div>
+        <p class="detail">
+          평균은 각 학습의 마지막 30개 구간에서 완주한 판으로 계산합니다. 최고점과 수박을 만든 판
+          수는 전체 학습 기준입니다. 기록이 없으면 대시로 표시합니다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>완료 시각 · 학습 방식</th>
+              <th>완주</th>
+              <th>마지막 구간 평균</th>
+              <th>최고점</th>
+              <th>수박 달성</th>
+            </tr>
+          </thead>
+          <tbody id="trainingRows"></tbody>
+        </table>
+      </section>
       <section id="positions" hidden>
         <div class="titleline">
           <h2>과일을 놓은 위치</h2>

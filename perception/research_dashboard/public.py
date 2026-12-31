@@ -23,7 +23,7 @@ RECIPES = {
     "training": r"web-cnn-(?:train|256|pilot|batch|100)",
     "val": r"web-cnn-val",
     "test": r"web-cnn-test",
-    "learning": r"web-ppo-(?:cpu|mps)-(?:noise-)?(?:batch|100|smoke|pilot|long)",
+    "learning": r"web-ppo-(?:cpu|mps)-(?:noise-|cache-|neighbors-(?:noise-)?)?(?:batch|100|smoke|pilot|long)",
     "recheck": r"web-recheck",
     "random": r"web-random-(?:smoke|validation|promotion|test)",
     "actor": r"web-actor-(?:smoke|validation|promotion|test)",
@@ -109,6 +109,13 @@ def curve(db, j):
         for i, k in enumerate(sorted(points))
         if i % stride == 0 or "val_score" in points[k] or i == len(points) - 1
     ]
+
+
+def learning_mode(key):
+    # This is a closed label set. Never return an operator-provided config ID.
+    if "-neighbors-" in key:
+        return "neighbors_noise" if "-noise-" in key else "neighbors"
+    return "noise" if "-noise-" in key else "surface"
 
 
 def training_progress(db, job):
@@ -201,7 +208,9 @@ def snapshot(db):
     seen = set()
     queue = 0
     chart = None
+    chart_mode = None
     chart_steps = 0
+    completed_training = []
     observed = False
     suspended = None
     for j, key, state, stage, progress, at, reason in rows:
@@ -277,8 +286,9 @@ def snapshot(db):
                     **live,
                 )
             )
-            if category == "learning" and key.endswith(("pilot", "long")):
+            if category == "learning":
                 chart = j
+                chart_mode = learning_mode(key)
                 chart_steps = 1e10
         if state != "succeeded" or category not in SUMMARY:
             continue
@@ -289,6 +299,19 @@ def snapshot(db):
             continue
         if category == "rgb" and key[-1].isdigit():
             continue
+        if (
+            category == "learning"
+            and key.endswith("-long")
+            and len(completed_training) < 6
+        ):
+            summary = training_progress(db, j)
+            if (
+                summary.get("decisions", 0) >= 1_000_000
+                and summary.get("recent_games", 0) > 0
+            ):
+                completed_training.append(
+                    dict(at=num(at), mode=learning_mode(key), **summary)
+                )
         if key in seen and category != "rgb":
             continue
         seen.add(key)
@@ -325,6 +348,7 @@ def snapshot(db):
                 continue
         if category == "learning" and v.get("decisions", 0) > chart_steps:
             chart, chart_steps = j, v["decisions"]
+            chart_mode = learning_mode(key)
         if category in results:
             if category in ("actor", "random", "rgb"):
                 if results[category]["episodes"] >= 20 or v["episodes"] < 20:
@@ -343,6 +367,8 @@ def snapshot(db):
         results=results,
         curve=curve(db, chart) if chart else [],
         training=training_progress(db, chart) if chart else {},
+        training_mode=chart_mode,
+        completed_training=completed_training,
         recent=history,
     )
 

@@ -28,6 +28,12 @@ const labels = {
   film: "영상 대조 및 저장",
   export: "모델 내보내기",
 }
+const policyNames = {
+  surface: "표면 높이",
+  neighbors: "주변 과일",
+  noise: "표면 높이 · 인식 오차",
+  neighbors_noise: "주변 과일 · 인식 오차",
+}
 const units = {
   episodes: "판",
   decisions: "회",
@@ -307,7 +313,7 @@ function plot() {
     circle.append(title)
   }
 }
-function recent(history) {
+function recent(history, training = false) {
   const list = []
   for (const item of history) {
     const row = node("tr")
@@ -319,32 +325,56 @@ function recent(history) {
       minute: "2-digit",
       hour12: false,
     })
-    for (const [i, text] of [
-      stamp,
-      fmt(item.terminal) + " / " + fmt(item.episodes),
-      fmt(item.score_mean),
-      fmt(item.episodes - item.terminal),
-      fmt(item.illegal),
-    ].entries()) {
+    const values = training
+      ? [
+          stamp + " · " + policyNames[item.mode],
+          fmt(item.total_episodes),
+          fmt(item.recent_score),
+          fmt(item.training_peak),
+          fmt(item.top_tier_games),
+        ]
+      : [
+          stamp,
+          fmt(item.terminal) + " / " + fmt(item.episodes),
+          fmt(item.score_mean),
+          fmt(item.episodes - item.terminal),
+          fmt(item.illegal),
+        ]
+    const columns = training
+      ? ["완료 시각", "완주", "구간 평균", "최고점", "수박 달성"]
+      : ["완료 시각", "완주 / 시도", "평균 점수", "중단", "잘못된 투하"]
+    for (const [i, text] of values.entries()) {
       const cell = node("td", text)
-      cell.dataset.column = ["완료 시각", "완주 / 시도", "평균 점수", "중단", "잘못된 투하"][i]
+      cell.dataset.column = columns[i]
       row.append(cell)
     }
     list.push(row)
   }
-  el("history").hidden = !list.length
-  el("rows").replaceChildren(...list)
+  el(training ? "finishedTraining" : "history").hidden = !list.length
+  el(training ? "trainingRows" : "rows").replaceChildren(...list)
 }
 function render(d) {
   const r = d.results,
     w = r.rgb
   const t = d.training
   const learning = d.active.some((a) => a.kind === "learning")
-  const highlight = learning && Number.isFinite(t?.recent_score)
+  const highlight =
+    learning ||
+    (Number.isFinite(t?.recent_score) &&
+      !d.active.some((a) => a.kind === "rgb") &&
+      (r.learning?.at ?? 0) > (w?.at ?? 0))
+  const trainingLabel = t?.recent_games
+    ? (learning ? "학습 중 최근 " : "학습 종료 전 ") + fmt(t.recent_games) + "판 평균 점수"
+    : "첫 완주를 기다리는 중"
+  const mode = policyNames[d.training_mode]
+  put("policyKind", mode ? "PPO · " + mode : "PPO")
   put(
-    "scoreLabel",
-    highlight ? "학습 중 최근 " + fmt(t.recent_games) + "판 평균 점수" : "웹 화면 플레이 평균 점수",
+    "trainingInput",
+    d.training_mode?.includes("noise")
+      ? "웹 화면에서 측정한 인식 오차를 시뮬레이터의 과일 관측값에 섞어 학습합니다."
+      : "시뮬레이터가 제공한 과일 위치와 종류를 사용한 학습 기록입니다.",
   )
+  put("scoreLabel", highlight ? trainingLabel : "웹 화면 플레이 평균 점수")
   put("peakLabel", highlight ? "누적 투하" : "해당 평가 최고점")
   put("peakUnit", highlight ? "회" : "점")
   put("completedLabel", highlight ? "누적 완주" : "완주")
@@ -394,6 +424,7 @@ function render(d) {
       fmt(f.verified_decisions) + "회 투하 · " + Math.floor(t / 60) + "분 " + (t % 60) + "초",
     )
   }
+  recent(d.completed_training ?? [], true)
   recent(d.recent)
   compare(r)
   positions(w)
