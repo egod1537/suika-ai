@@ -12,14 +12,14 @@ type Config = {
   split: string
   cohort: string
   diff: Values
-  model: string
-  feature: string
-  encoder: string
-  action: string
-  strategy: string
-  auxiliary: string
+  model: string | null
+  feature: string | null
+  encoder: string | null
+  action: string | null
+  strategy: string | null
+  auxiliary: string | null
   observation: string
-  reward: string
+  reward: string | null
   budget: number | null
   target: number
   eval_seed: number
@@ -115,13 +115,14 @@ const val = (r: Trial) =>
   r.evaluation.illegal === 0 &&
   r.evaluation.median_score != null
 const display = (r: Trial) =>
-  (r.source_name ?? r.name).replace(/^nm-/, "").toUpperCase() + (r.source_name ? " · 화면" : "")
+  (r.source_name ?? r.name).replace(/^nm-/, "").toUpperCase() +
+  (r.source_name ? (r.config?.kind === "diagnostics" ? " · 복기" : " · 화면") : "")
 const screen = (r: Trial) => ["response", "sensor", "decisions"].includes(r.config?.kind ?? "")
 function groupTitle(c: Config) {
   return [
     c.phase,
     c.split,
-    c.observation,
+    c.observation === "trace" ? "보드 복기" : c.observation,
     c.initialization && "PPO 추가학습",
     c.budget && fmt(c.budget) + "회",
     c.target && fmt(c.target) + "판",
@@ -209,6 +210,14 @@ const columns = {
     ["occupancy", "점유율"],
     ["clearance", "위험선 여유"],
     ["open_width", "열린 폭"],
+    ["samples", "복기 결정"],
+    ["first_tops", "수박 도달 판"],
+    ["observed_removals", "소거 확인"],
+    ["accessible_fraction", "가림 없는 짝 %"],
+    ["mean_contacts", "접촉 후보/장면"],
+    ["wedge_fraction", "끼임 장면 %"],
+    ["risk_merges", "위험선 인근 합성 결정"],
+    ["chain_steps", "다중 합성 결정"],
   ],
   ppo: [
     ["t.decisions", "결정"],
@@ -303,6 +312,7 @@ function show(r: Trial, key: string) {
   if (key === "elapsed") return duration(v)
   if (
     key.endsWith("_rate") ||
+    key.endsWith("_fraction") ||
     ["current_accuracy", "next_accuracy", "coverage", "identical", "within", "wait_flip"].includes(
       key,
     )
@@ -316,6 +326,7 @@ function decision(r: Trial) {
   if (r.config?.split !== "val") return "동결 평가 · 선정 제외"
   if (r.evaluation.illegal || r.train.errors || (r.evaluation.complete_rate ?? 1) < 1)
     return "승격 보류 · 오류 또는 미완료"
+  if (r.config.kind === "diagnostics") return "복기 · 동일 장면 분석"
   if (screen(r)) return "동일 장면 비교 · 경기 점수 제외"
   if (r.decision) return r.decision
   if (r.config.phase === "smoke") return "동작 확인용"
@@ -446,9 +457,9 @@ function Trace({ item: r, ctx }: { item: Trial; ctx: Context }) {
         <dt>구성</dt>
         <dd>
           {c
-            ? [c.encoder, c.model, c.feature, c.strategy, c.auxiliary, c.reward, c.action].join(
-                " / ",
-              )
+            ? [c.encoder, c.model, c.feature, c.strategy, c.auxiliary, c.reward, c.action]
+                .filter(Boolean)
+                .join(" / ")
             : "—"}
         </dd>
         <dt>변경점</dt>
@@ -462,7 +473,7 @@ function Trace({ item: r, ctx }: { item: Trial; ctx: Context }) {
           <>
             <dt>거리 기준</dt>
             <dd>
-              두 정책이 모두 투하한 장면에서 게임 좌표 차이가 {fmt(c.within_world, 3)} 이하인 비율
+              두 관측에서 모두 투하한 장면의 게임 좌표 차이가 {fmt(c.within_world, 3)} 이하인 비율
             </dd>
           </>
         )}
@@ -496,7 +507,7 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
     rows.flatMap((r) => (r.config ? [[r.config.cohort, r.config] as const] : [])),
   )
   const chosen = groups.get(cohort)
-  const sortable = chosen?.split === "val"
+  const sortable = chosen?.split === "val" && chosen.kind !== "diagnostics"
   const matching = rows.filter(
     (r) =>
       (!cohort || r.config?.cohort === cohort) &&
@@ -640,13 +651,15 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
         </small>
       </div>
       <div className="study-help">
-        {tab === "camera"
-          ? "같은 장면의 정답 관측과 CNN 관측을 비교합니다. 거리는 양쪽 모두 투하한 장면에서만 집계합니다."
-          : !sortable
-            ? chosen
-              ? "동결 데이터는 점수순으로 정렬하지 않습니다."
-              : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
-            : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
+        {chosen?.kind === "diagnostics"
+          ? "복기한 결정별 기하 측정입니다. 가림 없는 짝은 두 물체의 중심을 잇는 선분에 다른 물체가 없는 경우입니다."
+          : tab === "camera"
+            ? "같은 장면의 정답 관측과 CNN 관측을 비교합니다. 거리는 양쪽 모두 투하한 장면에서만 집계합니다."
+            : !sortable
+              ? chosen
+                ? "동결 데이터는 점수순으로 정렬하지 않습니다."
+                : "같은 검증 조건을 고르면 지표별 정렬과 비교가 가능합니다."
+              : "측정값이 없는 항목은 — 로 표시합니다. 점수순은 승격 순위와 다릅니다."}
       </div>
       <Tabs
         id="study-tabs"

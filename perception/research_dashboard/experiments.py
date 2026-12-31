@@ -23,7 +23,8 @@ failed_cycles censored_cycles mean_first_height p50_ms p95_ms p99_ms median_dura
 decisions ticks drops waits simulations decisions_s physics_ticks_s drops_s simulations_s mean_depth elapsed_s
 f1 recall precision small_recall center_px coverage vx_mae vy_mae omega_mae theta_mae ax_mae ay_mae
 alpha_mae latency_p95_ms frames teacher_samples windows eligible episodes episodes_with_estimate
-both_drop estimated_waits reference_waits identical delta_x within wait_flip total_variation current_accuracy next_accuracy""".split()
+both_drop estimated_waits reference_waits identical delta_x within wait_flip total_variation current_accuracy next_accuracy
+samples first_tops observed_removals accessible_fraction mean_contacts wedge_fraction risk_merges chain_steps""".split()
 
 
 def numbers(data, keys):
@@ -66,6 +67,8 @@ def config(study):
     seed = e.get("collection_seed", study["seeds"].get(split))
     screen = e["kind"] in ("decisions", "sensor", "response")
     evaluation_mode = e.get("validation_observation", model["observation"])
+    if e["kind"] == "diagnostics":
+        evaluation_mode = "trace"
     condition = [
         split,
         e.get("initialization"),
@@ -229,7 +232,22 @@ def snapshot(db, j):
         runs.update(numbers(body, ("elapsed",)))
         if runs["config"]["kind"] == "response":
             screen_architecture(runs["config"], result)
-            src = db.request(db.artifact(request.checkpoint_id)["job"])
+        if runs["config"]["kind"] in ("response", "diagnostics"):
+            src = db.request(
+                db.artifact(request.checkpoint_id or request.dataset_id)["job"]
+            )
+            if runs["config"]["kind"] == "diagnostics":
+                # The source actor is described by its own sealed experiment.
+                # Only the timing contract belongs to the replay configuration.
+                for field in (
+                    "model",
+                    "encoder",
+                    "feature",
+                    "strategy",
+                    "auxiliary",
+                    "reward",
+                ):
+                    runs["config"][field] = None
             runs["source_name"] = safe_name(src.config_id)
             runs["source_seed"] = src.seed
         if runs["config"]["kind"] in ("ppo", "teacher", "imitation"):
