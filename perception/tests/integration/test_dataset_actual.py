@@ -118,3 +118,28 @@ def test_invalid_clock_masks_and_duplicate_seed(actual, tmp_path):
     (root / "SEALED").write_text(digest(root / "manifest.json"))
     with pytest.raises(ValueError, match="duplicate seed"):
         validate(root)
+
+
+def test_receive_requires_checksums_before_publication(actual, tmp_path):
+    import shutil
+
+    from scripts.sync_dataset import receive, revision
+
+    sha = digest(actual / "manifest.json")
+    args = (actual.name, sha, revision(), 4 * 1024**2)
+    assert not receive(*args, root=tmp_path)["published"]
+    pending = tmp_path / "incoming" / sha
+    shutil.copytree(actual, pending, dirs_exist_ok=True)
+    extra = pending / "partial"
+    extra.touch()
+    with pytest.raises(ValueError, match="staging"):
+        receive(*args, True, root=tmp_path)
+    assert not (tmp_path / "data" / actual.name).exists()
+    extra.unlink()
+    data = receive(*args, True, root=tmp_path)
+    assert data["result"]["hash"] == sha
+    assert receive(*args, root=tmp_path)["published"]
+    with pytest.raises(ValueError, match="invalid"):
+        receive("../outside", sha, revision(), 0, root=tmp_path)
+    with pytest.raises(RuntimeError, match="revision"):
+        receive("snapshot", sha, "wrong", 0, root=tmp_path)
