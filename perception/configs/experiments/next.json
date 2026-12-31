@@ -373,6 +373,171 @@
       "n": 18,
       "seconds": 240,
       "workers": 4
+    },
+    "b00": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 240,
+      "workers": 1,
+      "method": "cnn",
+      "changes": {
+        "model.observation": "estimated"
+      }
+    },
+    "p00-mps": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 240,
+      "workers": 1,
+      "method": "cnn",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.inference_device": "mps"
+      }
+    },
+    "p01": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 240,
+      "workers": 1,
+      "method": "track",
+      "changes": {
+        "model.observation": "estimated"
+      }
+    },
+    "p02": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.history": 4,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p03": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.history": 4,
+        "motion.acceleration": true,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p04": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.acceleration": true,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p04-low": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.history": 4,
+        "motion.source_width": 128,
+        "motion.acceleration": true,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p02-smoke": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.history": 4,
+        "motion.epochs": 1,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p03-smoke": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.history": 4,
+        "motion.acceleration": true,
+        "motion.epochs": 1,
+        "motion.fit_device": "mps"
+      }
+    },
+    "p04-smoke": {
+      "kind": "motion",
+      "n": 2,
+      "seconds": 900,
+      "workers": 1,
+      "method": "direct",
+      "changes": {
+        "model.observation": "estimated",
+        "motion.train": true,
+        "motion.acceleration": true,
+        "motion.epochs": 1,
+        "motion.fit_device": "mps"
+      }
     }
+  },
+  "motion": {
+    "stride": 2,
+    "history": 8,
+    "source_width": 0,
+    "patch": 24,
+    "crop": 1.06,
+    "width": 48,
+    "max_speed": 28,
+    "min_visibility": 0.9,
+    "min_contrast": 9,
+    "min_confidence": 0.5,
+    "min_vector": 0.2,
+    "symmetric_types": [],
+    "train": false,
+    "acceleration": false,
+    "scales": [
+      2,
+      2,
+      4,
+      20,
+      20,
+      40
+    ],
+    "huber": 0.1,
+    "norm_weight": 0.1,
+    "max_objects": 24000,
+    "warmup": 8,
+    "examples": 3,
+    "fit_device": "cpu",
+    "inference_device": "cpu",
+    "epochs": 10,
+    "batch": 96,
+    "lr": 0.0015,
+    "decay": 0.0003,
+    "grad_clip": 2
   }
 }

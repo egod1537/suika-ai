@@ -1,0 +1,172 @@
+import json
+import math
+from dataclasses import asdict
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from perception.data.motion import motion_labels, replay_frames
+from perception.inference.motion import (
+    History,
+    MotionHead,
+    derivative,
+    infer,
+    masked_loss,
+)
+from perception.training.motion import error, score_errors
+
+SETTINGS = json.loads(
+    (Path(__file__).resolve().parents[2] / "configs/experiments/next.json").read_bytes()
+)["motion"]
+
+
+def test_derivatives_and_wrap():
+    obj = dict(
+        x=2.0,
+        y=3.0,
+        angle_visible=True,
+        merged=False,
+        vx=1.0,
+        vy=2.0,
+        omega=4.0,
+        type_id=1,
+        entity_id=2,
+        regression_valid=True,
+    )
+    newer = obj | dict(vx=1.4, vy=1.8, omega=4.08)
+
+    def derive(old, new, dt=0.04):
+        return motion_labels(old, new, dt, max_speed=25, max_gap=0.05)
+
+    a = derive(obj, newer)
+    assert [a["ax"], a["ay"], a["alpha"]] == pytest.approx([10, -5, 2])
+    for changed in [
+        dict(entity_id=3),
+        dict(type_id=3),
+        dict(merged=True),
+        dict(x=-1.0),
+        dict(regression_valid=False),
+    ]:
+        v = derive(obj, newer | changed)
+        assert v["ax"] is None and v["alpha"] is None
+    assert (
+        not derive(None, obj)["linear_valid"]
+        and not derive(obj, newer, 0.0)["linear_valid"]
+    )
+    assert not derive(obj, newer, 0.2)["angular_valid"]
+    assert derive(obj | dict(angle_visible=False), newer)["alpha"] is None
+    assert error("theta", -math.pi + 0.1, math.pi - 0.1) == pytest.approx(0.2)
+    out = derivative([(0, [0.0, 2.0]), (0.1, [0.01, 2.2]), (0.3, [0.09, 2.6])])
+    assert out["difference"] == pytest.approx([0.4, 2.0])
+    assert out["acceleration"] == pytest.approx([2.0, 0.0])
+    with pytest.raises(ValueError):
+        derivative([(1, [1, 2]), (1, [5, 6])])
+    assert score_errors([(1, 2), (0, 0)], 4)["coverage"] == 0.5
+
+
+@pytest.mark.parametrize("length,acc", [(4, False), (4, True), (8, True)])
+def test_tracks_inference_and_masked_gradients(length, acc):
+    s = SETTINGS | dict(history=length, acceleration=acc)
+    p = SimpleNamespace(
+        width=6.0, height=9.0, hz=50, type_ids=[0, 1], velocity_reference=4.0
+    )
+    h = History(s, p)
+    b = np.zeros((90, 60, 3), np.uint8)
+    b[45:] = 230
+    obj = dict(
+        track_id=1,
+        center_xy=[0.5, 0.5],
+        radius_normalized=0.08,
+        confidence=0.95,
+        type_id=0,
+        cnn_velocity_xy=[0.1, 0.0],
+    )
+    for i in range(length):
+        out = h.update(b, [obj], i * 0.04, pixels=True)
+    observation = out[0]
+    assert len(observation.features) == length and observation.orientation
+    assert ("fit8" in observation.estimates) == (length == 8)
+    net = MotionHead(s).eval()
+    infer(net, s, out, "cpu")
+    assert ("ax" in observation.estimates["direct"]) == acc
+    x = torch.from_numpy(observation.chips[None])
+    z = torch.from_numpy(observation.features[None])
+    a = torch.full((1, 1), torch.nan)
+    y = torch.full((1, 6), torch.nan)
+    valid = torch.zeros((1, 7), dtype=torch.bool)
+    loss, _ = masked_loss(net(x, z), a, y, valid, s)
+    assert float(loss.detach()) == 0
+    loss.backward()
+    assert all(torch.count_nonzero(w.grad) == 0 for w in net.parameters())
+    valid[0, 0] = True
+    y[0, 0] = 3.0
+    loss, _ = masked_loss(net(x, z), a, y, valid, s)
+    loss.backward()
+    assert torch.isfinite(loss) and loss.detach() > 0
+    assert all(torch.isfinite(w.grad).all() for w in net.parameters())
+    for index, event in enumerate(
+        (dict(type_id=1), dict(track_id=3), dict(center_xy=[0.1, 0.8]), {})
+    ):
+        new = h.update(
+            np.zeros_like(b), [obj | event], (length + index) * 0.04, pixels=True
+        )[0]
+        assert len(new.features) == 1 and not new.orientation
+    with pytest.raises(ValueError):
+        h.update(b, [obj, obj], 1.0, pixels=False)
+    assert not h.update(b, [], 1.2, pixels=True)
+    assert len(h.update(b, [obj], 1.24, pixels=True)[0].features) == 1
+
+
+def test_captured_motion_labels_require_exact_replay(tmp_path):
+    sim = pytest.importorskip("merge_sim")
+    from perception.data.provider_web import (
+        CLASSIC,
+        trajectory,
+        visible_body,
+        web_profile,
+    )
+
+    p = web_profile()
+    seed = 0
+    ep = dict(
+        seed=seed,
+        policy="random",
+        config_hash=p.config_hash,
+        episode_id="test",
+        labels="labels.json",
+        ticks=[2, 4, 6, 8],
+    )
+    plan = trajectory(seed, p, "random", 42)
+    env = sim.Simulator(CLASSIC, debug_events=True)
+    env.reset(seed)
+    a = plan.actions[0]
+    env.begin_desktop_decision_at_position(a, env.action_position(a))
+    labels = []
+    for t in range(1, 9):
+        env.tick()
+        if t in ep["ticks"]:
+            frame = env.frame_state()
+            labels.append(
+                dict(
+                    tick=t,
+                    label_tick=t,
+                    timestamp=t / p.hz,
+                    frame_index=len(labels),
+                    provenance={},
+                    objects=[
+                        asdict(visible_body(o, frame, p)) for o in frame["objects"]
+                    ],
+                )
+            )
+    ds = SimpleNamespace(profile=p, checked=lambda filename: tmp_path / filename)
+    ds.checked("labels.json").write_text(json.dumps(labels))
+    out = replay_frames(ds, ep, SETTINGS)
+    assert out[0]["objects"] and not out[0]["objects"][0]["linear_valid"]
+    assert out[-1]["objects"][0]["linear_valid"]
+    labels[0]["objects"][0]["y"] += 1.0
+    ds.checked("labels.json").write_text(json.dumps(labels))
+    with pytest.raises(ValueError, match="pose mismatch"):
+        replay_frames(ds, ep, SETTINGS)

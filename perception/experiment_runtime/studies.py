@@ -41,6 +41,8 @@ def resolve(m, name, stage):
     if stage == "benchmark":
         spec = m["measurements"][name]
         changes = spec.get("changes", {})
+        if spec["kind"] == "motion":
+            data["motion"] = copy.deepcopy(m["motion"])
         data["experiment"] = dict(
             id=name,
             stage=stage,
@@ -54,10 +56,15 @@ def resolve(m, name, stage):
         )
     for key, value in changes.items():
         group, attr = key.split(".")
-        if (
-            group not in ("env", "model", "ppo", "reward", "search", "resources")
-            or attr not in data[group]
-        ):
+        if group not in (
+            "env",
+            "model",
+            "ppo",
+            "reward",
+            "search",
+            "resources",
+            "motion",
+        ) or attr not in data.get(group, {}):
             raise ValueError(f"unknown dimension {key}")
         data[group][attr] = copy.deepcopy(value)
     exp = data["experiment"]
@@ -88,6 +95,20 @@ def resolve(m, name, stage):
         or resources["device"] not in ("mps", "cpu")
     ):
         raise ValueError("study safety profile")
+    if exp["kind"] == "motion":
+        motion = exp["motion"] = data.pop("motion")
+        if (
+            motion["history"] not in (4, 8)
+            or motion["stride"] != 2
+            or motion["patch"] % 8
+            or motion["fit_device"] not in ("cpu", "mps")
+            or motion["inference_device"] not in ("cpu", "mps")
+            or not 1 <= motion["epochs"] <= 30
+            or not 1 <= motion["batch"] <= 128
+            or exp["split"] != "val"
+            or exp["method"] not in ("cnn", "track", "direct")
+        ):
+            raise ValueError("invalid motion experiment")
     if exp["kind"] == "ppo":
         batch = ppo["envs"] * ppo["horizon"]
         if exp["budget"] % batch or batch % ppo["minibatch"]:
@@ -112,6 +133,30 @@ def register_studies(register):
         study = resolve(m, name, "benchmark")
         e = study["experiment"]
         kind = e["kind"]
+        if kind == "motion":
+            cfg = e["motion"]
+            gpu = "mps" in (cfg["inference_device"], cfg["fit_device"])
+            register(
+                "nm-" + name,
+                "perception_train" if cfg["train"] else "perception_eval",
+                profile=m["profile"],
+                workers=1,
+                threads=2,
+                rss=1750 if cfg["train"] else 1100,
+                disk=60,
+                seconds=e["seconds"],
+                gpu=gpu,
+                driver=1600 if gpu else 0,
+                epochs=cfg["epochs"] if cfg["train"] else None,
+                seed=m["seeds"]["perception"],
+                requires="vision-both",
+                web_view=True,
+                study=study,
+                split=e["split"],
+                device="mps" if gpu else "cpu",
+                motion=True,
+            )
+            continue
         if kind not in ("search", "speed", "actor"):
             raise ValueError("benchmark kind")
         register(

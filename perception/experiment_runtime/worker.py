@@ -413,6 +413,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.options.get("motion"):
+        from .motion import run
+
+        return run(c)
     if c.options.get("camera"):
         from perception.adapters.web import audit
 
