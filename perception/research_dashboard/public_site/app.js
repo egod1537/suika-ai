@@ -95,7 +95,21 @@ function jobs(d) {
     )
     item.append(header)
     if (progress) item.append(meter(a.done, a.total, title))
-    if (a.kind === "rgb" && Number.isFinite(a.score)) {
+    if (a.kind === "learning" && Number.isFinite(d.training?.samples_s) && progress) {
+      const left = Math.ceil(Math.max(0, a.total - a.done) / d.training.samples_s / 60)
+      item.append(
+        node(
+          "small",
+          percent(a.done / a.total) +
+            " 진행 · 초당 " +
+            fmt(Math.round(d.training.samples_s)) +
+            "회 학습",
+        ),
+      )
+      item.append(
+        node("small", left > 0 ? "최근 처리 속도 기준 약 " + fmt(left) + "분 남음" : "마무리 중"),
+      )
+    } else if (a.kind === "rgb" && Number.isFinite(a.score)) {
       const current = node("p", null, "current")
       current.append(
         node("strong", fmt(a.score)),
@@ -324,19 +338,51 @@ function recent(history) {
 function render(d) {
   const r = d.results,
     w = r.rgb
-  put("average", fmt(w?.score_mean))
-  put("peak", fmt(w?.score_max))
-  put("episodes", fmt(w?.terminal))
-  put("illegal", fmt(w?.illegal))
+  const t = d.training
+  const learning = d.active.some((a) => a.kind === "learning")
+  const highlight = learning && Number.isFinite(t?.recent_score)
   put(
-    "scoreInfo",
-    w
-      ? (w.episodes === 1 ? "단일 게임 평가" : "최근 " + fmt(w.episodes) + "판 전체 완주") +
-          " · 판단 지연 p95 " +
-          fmt(w.decision_p95_ms) +
-          " ms"
-      : "웹 화면 평가를 기다리는 중입니다.",
+    "scoreLabel",
+    highlight ? "학습 중 최근 " + fmt(t.recent_games) + "판 평균 점수" : "웹 화면 플레이 평균 점수",
   )
+  put("peakLabel", highlight ? "누적 투하" : "해당 평가 최고점")
+  put("peakUnit", highlight ? "회" : "점")
+  put("completedLabel", highlight ? "누적 완주" : "완주")
+  put("errorLabel", highlight ? "물리 오류" : "잘못된 투하")
+  if (highlight) {
+    put("average", fmt(t.recent_score))
+    put("peak", fmt(t.decisions))
+    put("episodes", fmt(t.total_episodes))
+    put("illegal", fmt(t.errors))
+    put("scoreInfo", "시뮬레이터 학습 기록 · 최근 최대 30개 구간")
+  } else {
+    put("average", fmt(w?.score_mean))
+    put("peak", fmt(w?.score_max))
+    put("episodes", fmt(w?.terminal))
+    put("illegal", fmt(w?.illegal))
+    put(
+      "scoreInfo",
+      w
+        ? (w.episodes === 1 ? "단일 게임 평가" : "최근 " + fmt(w.episodes) + "판 전체 완주") +
+            " · 판단 지연 p95 " +
+            fmt(w.decision_p95_ms) +
+            " ms"
+        : "웹 화면 평가를 기다리는 중입니다.",
+    )
+  }
+  const statsAvailable = Number.isFinite(t?.training_peak) && Number.isFinite(t?.top_tier_games)
+  el("trainingTotal").hidden = !statsAvailable
+  if (statsAvailable)
+    put(
+      "trainingTotal",
+      "학습 최고 " +
+        fmt(t.training_peak) +
+        "점 · 수박을 만든 판 " +
+        fmt(t.top_tier_games) +
+        " / " +
+        fmt(t.total_episodes) +
+        "판",
+    )
   jobs(d)
   const f = r.film
   el("film").hidden = !f
@@ -394,7 +440,7 @@ function render(d) {
   }
   el("stats").replaceChildren(...stats)
   put("stamp", clock(d.at))
-  put("status", "실시간")
+  put("status", learning ? "학습 중" : "실시간")
   el("dot").classList.remove("off")
 }
 async function refresh() {

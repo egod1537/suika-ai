@@ -184,3 +184,46 @@ def test_only_four_get_resources(tmp_path):
         with pytest.raises(WebSocketDisconnect):
             with client.websocket_connect("/ws"):
                 pass
+
+
+def test_training_average_weights_games_and_avoids_duplicate_telemetry(tmp_path):
+    from research_dashboard.public import training_progress
+
+    with closing(Store(tmp_path)) as db:
+        for decisions, games, score in [(10, 4, 400), (20, 9, 450), (20, 1, 300)]:
+            metrics = dict(
+                decisions=decisions,
+                episodes=games,
+                score_sum=score,
+                samples_s=500,
+                seed=200,
+                training_peak=330,
+                top_tier_games=0,
+                total_episodes=5,
+                errors=0,
+            )
+            db.db.execute(
+                "insert into events(job,at,kind,body) values(?,?,?,?)",
+                (
+                    "training",
+                    decisions,
+                    "metric",
+                    json.dumps(
+                        dict(
+                            stage="epoch",
+                            metrics={k: dict(value=x) for k, x in metrics.items()},
+                        )
+                    ),
+                ),
+            )
+        assert training_progress(db.db, "training") == dict(
+            decisions=20,
+            total_episodes=5,
+            errors=0,
+            recent_games=5,
+            recent_score=140,
+            samples_s=500,
+            training_peak=330,
+            top_tier_games=0,
+        )
+        assert training_progress(db.db, "missing") == {}

@@ -619,3 +619,21 @@ td:nth-child(3) {
   font-size: 13px;
   color: var(--muted);
 }
+.summaryLine {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--green);
+}
+@media (max-width: 520px) {
+  .summary .grade .numbers {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+  .numbers h3 {
+    font-size: 12px;
+  }
+  .summary .grade .numbers b {
+    font-size: clamp(15px, 4.2vw, 20px);
+    margin-right: 2px;
+  }
+}

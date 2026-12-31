@@ -111,6 +111,60 @@ def curve(db, j):
     ]
 
 
+def training_progress(db, job):
+    """A completed game has unit weight even as the rollout length changes."""
+    raw = db.execute(
+        """
+        SELECT body FROM events WHERE job=? AND kind='metric'
+        AND json_extract(body, '$.stage')='epoch'
+        ORDER BY seq DESC LIMIT 60
+    """,
+        (job,),
+    )
+    recent = {}
+    for (body,) in raw:
+        row = select(
+            body,
+            "decisions total_episodes errors episodes score_sum score_mean samples_s training_peak top_tier_games",
+        )
+        if row.get("decisions", 0) > 0:
+            recent.setdefault(row["decisions"], row)
+        if len(recent) == 30:
+            break
+    if not recent:
+        return {}
+    latest = recent[max(recent)]
+    summary = {
+        k: latest[k]
+        for k in (
+            "decisions",
+            "total_episodes",
+            "errors",
+            "training_peak",
+            "top_tier_games",
+        )
+        if k in latest
+    }
+    valid = [
+        r
+        for r in recent.values()
+        if type(r.get("episodes")) is int
+        and r["episodes"] > 0
+        and ("score_sum" in r or "score_mean" in r)
+    ]
+    games = sum(r["episodes"] for r in valid)
+    if games:
+        score = sum(
+            r["score_sum"] if "score_sum" in r else r["score_mean"] * r["episodes"]
+            for r in valid
+        )
+        summary.update(recent_games=games, recent_score=num(score / games))
+    rates = [r["samples_s"] for r in recent.values() if r.get("samples_s", 0) > 0]
+    if rates:
+        summary.update(samples_s=num(sum(rates) / len(rates)))
+    return summary
+
+
 def completed_progress(db, j):
     # Earlier jobs averaged partial games as well. Never show a partial mean
     # unless the worker provides an explicit completed count.
@@ -288,6 +342,7 @@ def snapshot(db):
         queued=queue,
         results=results,
         curve=curve(db, chart) if chart else [],
+        training=training_progress(db, chart) if chart else {},
         recent=history,
     )
 

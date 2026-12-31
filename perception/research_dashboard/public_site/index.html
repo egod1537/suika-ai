@@ -44,20 +44,20 @@
       </div>
       <div class="summary">
         <section class="grade">
-          <h2>웹 화면 플레이 평균 점수</h2>
+          <h2 id="scoreLabel">웹 화면 플레이 평균 점수</h2>
           <div class="bigline"><strong id="average">—</strong>점</div>
           <p class="detail" id="scoreInfo">완주 결과를 불러오는 중입니다.</p>
           <div class="numbers">
             <div>
-              <h3>해당 평가 최고점</h3>
-              <b id="peak">—</b>점
+              <h3 id="peakLabel">해당 평가 최고점</h3>
+              <b id="peak">—</b><span id="peakUnit">점</span>
             </div>
             <div>
-              <h3>완주</h3>
+              <h3 id="completedLabel">완주</h3>
               <b id="episodes">—</b>판
             </div>
             <div>
-              <h3>잘못된 투하</h3>
+              <h3 id="errorLabel">잘못된 투하</h3>
               <b id="illegal">—</b>회
             </div>
           </div>
@@ -87,6 +87,7 @@
             aria-label="학습한 투하 횟수에 따른 구간 평균 점수와 중간 검증 점수"
           ></svg>
           <div class="legend"><span>구간 평균</span><span>중간 검증</span></div>
+          <p class="summaryLine" id="trainingTotal" hidden></p>
           <p class="small">시뮬레이터가 제공한 과일 위치와 종류를 사용한 학습 기록입니다.</p>
         </section>
         <section>
