@@ -12,7 +12,7 @@ from experiment_runtime.contracts import (
     metric,
 )
 from experiment_runtime.paths import confined, init
-from experiment_runtime.profiles import plan
+from experiment_runtime.profiles import RECIPES, input_kinds, plan
 from experiment_runtime.scheduler import Scheduler
 from experiment_runtime.store import Blocked, Conflict, Store
 from experiment_runtime.supervisor import admission
@@ -236,3 +236,37 @@ def test_browser_jobs_run_alone_even_if_initial_memory_looks_sufficient():
             assert (
                 admission(browser, host | dict(pressure=2), [gpu]) == "warning_pressure"
             )
+
+
+@pytest.mark.parametrize("stage", ["smoke", "pilot", "long"])
+def test_measured_ppo_reuses_cpu_schedule_with_exclusive_mps(stage):
+    key = f"web-ppo-mps-noise-{stage}"
+    item = RECIPES[key]
+    cpu = RECIPES[f"web-ppo-cpu-noise-{stage}"]
+    assert item["options"] == cpu["options"] | dict(device="mps", partner=None)
+    assert item["limits"] == cpu["limits"]
+    assert item["resumable"] and item["options"]["measured"]
+    assert input_kinds(item) == {
+        "dataset": "noise-profile",
+        "checkpoint": "search-model",
+    }
+    form = Selection(config_id=key, idempotency_key="noise", seed=113)
+    with pytest.raises(ValueError, match="dataset selection"):
+        plan(form, "cli", "1" * 40, "j")
+    form = form.model_copy(update={"dataset_id": "noise"})
+    with pytest.raises(ValueError, match="checkpoint selection"):
+        plan(form, "cli", "1" * 40, "j")
+    form = form.model_copy(update={"checkpoint_id": "policy"})
+    req = plan(form, "cli", "1" * 40, "j")
+    assert req.job_type == "rl_train" and req.profile_id == "classic512"
+    assert req.seed == 113 and req.resources.gpu_slots == 1
+    browser = plan(
+        Selection(config_id="web-camera-check", idempotency_key="browser"),
+        "cli",
+        "1" * 40,
+        "b",
+    )
+    host = dict(pressure=1, disk=40 * GIB, swap=0, ram_available=6 * GIB)
+    assert admission(req, host, []) is None
+    assert admission(req, host, [browser]) == "slots_busy"
+    assert admission(browser, host, [req]) == "slots_busy"

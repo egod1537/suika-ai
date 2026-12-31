@@ -960,32 +960,36 @@ register(
 )
 
 
-for stage, steps in (("smoke", 5), ("pilot", 98), ("long", 489)):
-    register(
-        f"web-ppo-cpu-noise-{stage}",
-        "rl_train",
-        profile="classic512",
-        workers=4,
-        rss=1040,
-        disk=210,
-        seconds=3600,
-        steps=steps,
-        seed=41,
-        requires="noise-both",
-        device="cpu",
-        envs=16,
-        horizon=64 if stage != "long" else 128,
-        head="surface",
-        updates=4,
-        minibatch=128,
-        reward_scale=48.0,
-        val_games=10,
-        lr=1e-4,
-        measured=True,
-        stage=stage,
-        resumable=True,
-        partner="web-ppo",
-    )
+for device in ("cpu", "mps"):
+    for stage, steps in (("smoke", 5), ("pilot", 98), ("long", 489)):
+        register(
+            f"web-ppo-{device}-noise-{stage}",
+            "rl_train",
+            profile="classic512",
+            workers=4,
+            rss=1040,
+            disk=210,
+            seconds=3600,
+            steps=steps,
+            seed=41,
+            requires="noise-both",
+            device=device,
+            gpu=device == "mps",
+            driver=1300,
+            envs=16,
+            horizon=64 if stage != "long" else 128,
+            head="surface",
+            updates=4,
+            minibatch=128,
+            reward_scale=48.0,
+            val_games=10,
+            lr=1e-4,
+            measured=True,
+            stage=stage,
+            resumable=True,
+            partner="web-ppo" if device == "cpu" else None,
+        )
+
 register(
     "web-actor-measured",
     "rl_eval",
