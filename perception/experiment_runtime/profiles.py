@@ -906,7 +906,7 @@ for stage in ("validation", "promotion", "test"):
     )
 
 
-for variant, speed in (("typical", 1), ("high", 1), ("quick", 2)):
+for variant, speed in (("typical", 1), ("high", 1), ("quick", 2), ("preview", 1)):
     register(
         "web-film-" + variant,
         "policy_closed_loop_eval",

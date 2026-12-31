@@ -16,9 +16,15 @@ FPS = 25
 
 
 def select_episode(source, variant):
-    if variant not in ("high", "quick", "typical"):
+    if variant not in ("high", "quick", "typical", "preview"):
         raise ValueError("full episodes only")
-    rows = source["episodes"]
+    episodes = source["episodes"]
+    indices = [
+        i
+        for i, row in enumerate(episodes)
+        if variant != "preview" or (row["terminal"] and not row["error"])
+    ]
+    rows = [episodes[i] for i in indices]
     if (
         source["format"] != "web-actions-v1"
         or not rows
@@ -32,12 +38,12 @@ def select_episode(source, variant):
         )
     ):
         raise ValueError("need complete RGB-only episodes")
-    if variant == "high":
+    if variant in ("high", "preview"):
         i = max(range(len(rows)), key=lambda j: rows[j]["score"])
     else:
         middle = median(r["score"] for r in rows)
         i = min(range(len(rows)), key=lambda j: abs(rows[j]["score"] - middle))
-    return i, rows[i]
+    return indices[i], rows[i]
 
 
 def replay(c, view, row, speed):
@@ -171,6 +177,10 @@ def record(c):
     part.replace(target)
     meta = dict(
         selection=variant,
+        source_episodes=len(trace["episodes"]),
+        completed_episodes=sum(
+            bool(r["terminal"] and not r["error"]) for r in trace["episodes"]
+        ),
         episode=idx,
         score=row["score"],
         verified_decisions=row["length"],

@@ -111,6 +111,7 @@ def admission(req, s, active=(), previous=None):
                 "web-film-typical",
                 "web-film-quick",
                 "web-film-high",
+                "web-film-preview",
             )
             and learner.profile_id == producer.profile_id == "classic512"
             and producer.job_type == "policy_closed_loop_eval"

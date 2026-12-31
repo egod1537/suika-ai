@@ -28,7 +28,7 @@ RECIPES = {
     "random": r"web-random-(?:smoke|validation|promotion|test)",
     "actor": r"web-actor-(?:smoke|validation|promotion|test)",
     "rgb": r"web-rgb-(?:cpu|mps)-(?:smoke|pilot|validation|promotion|test|(?:validation|promotion|test)-[1-5])",
-    "film": r"web-film-(?:clip|typical|high|quick)",
+    "film": r"web-film-(?:clip|typical|high|quick|preview)",
     "export": r"web-export",
 }
 SUMMARY = {
