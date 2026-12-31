@@ -196,6 +196,7 @@ def compare_runs(db, ids, split):
         raise ValueError("choose distinct completed runs")
     rows = []
     reference = None
+    initial = {}
     output = []
     for j in ids:
         if db.job(j)["state"] != "succeeded":
@@ -217,6 +218,10 @@ def compare_runs(db, ids, split):
         e = study["experiment"]
         if e["kind"] not in ("ppo", "search", "actor"):
             raise ValueError("not a game evaluation")
+        if e.get("initialization") == "ppo":
+            source = m["inputs"]["checkpoint"]["hash"]
+            if initial.setdefault(m["request"]["seed"], source) != source:
+                raise ValueError("incomparable PPO parent checkpoints")
         evaluation_mode = e.get("validation_observation", study["model"]["observation"])
         conditions = [
             e["stage"],

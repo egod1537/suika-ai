@@ -13,6 +13,31 @@ from .studies import fingerprint
 from .worker import read
 
 
+def trial_inputs(opts, recipe):
+    kind = recipe["options"]["study"]["experiment"]["kind"]
+    seeds = opts.train_seeds if kind in ("ppo", "imitation") else None
+    seeds = seeds or [recipe["seed"]]
+    checkpoints = getattr(opts, "checkpoint_ids", None)
+    if not checkpoints:
+        return [(s, opts.checkpoint_id) for s in seeds]
+    if (
+        "checkpoint" not in input_kinds(recipe)
+        or opts.checkpoint_id
+        or len(checkpoints) != len(set(checkpoints))
+        or len(checkpoints) > 32
+    ):
+        raise ValueError("expected distinct, applicable checkpoint IDs")
+    if kind in ("actor", "response") and not opts.train_seeds:
+        # Same fixed evaluation cohort for every submitted policy.
+        return [(recipe["seed"], x) for x in checkpoints]
+    if kind == "ppo" and len(seeds) == len(checkpoints) == len(set(seeds)):
+        # Match the PPO or BC parent to the corresponding training seed.
+        return list(zip(seeds, checkpoints, strict=True))
+    raise ValueError(
+        "require one parent per distinct training seed, or one fixed evaluation cohort"
+    )
+
+
 def preview(opts, sha):
     items = []
     for name in opts.matrix:
@@ -22,17 +47,12 @@ def preview(opts, sha):
         study = recipe["options"]["study"]
         spec = study["experiment"]
         required = input_kinds(recipe)
-        seeds = (
-            (opts.train_seeds or [recipe["seed"]])
-            if spec["kind"] in ("ppo", "imitation")
-            else [recipe["seed"]]
-        )
-        for seed in seeds:
+        for seed, parent in trial_inputs(opts, recipe):
             missing = []
             slots = {}
             for slot in required:
                 key = slot + "_id"
-                value = getattr(opts, key)
+                value = parent if slot == "checkpoint" else getattr(opts, key)
                 if value is None:
                     missing.append(required[slot])
                 slots[key] = value or "pending"
@@ -66,6 +86,7 @@ def preview(opts, sha):
                     limits=req.limits.model_dump(),
                     resources=req.resources.model_dump(),
                     required_inputs=required,
+                    input_ids=slots,
                     missing=missing,
                     config_hash=req.config_hash,
                     depends_on=req.depends_on,
@@ -75,7 +96,12 @@ def preview(opts, sha):
             )
     if len(items) > 32:
         raise ValueError("split the plan into at most 32 jobs")
-    if len({(i["config_id"], i["seed"]) for i in items}) != len(items):
+    if len(
+        {
+            (i["config_id"], i["seed"], i["input_ids"].get("checkpoint_id"))
+            for i in items
+        }
+    ) != len(items):
         raise ValueError("duplicate trial")
     return dict(
         count=len(items),
@@ -116,7 +142,13 @@ def main(argv):
         q.add_argument("--matrix", nargs="+", required=True)
         q.add_argument("--train-seeds", nargs="+", type=int)
         q.add_argument("--after", nargs="+", default=[])
-        q.add_argument("--checkpoint-id")
+        inputs = q.add_mutually_exclusive_group()
+        inputs.add_argument("--checkpoint-id")
+        inputs.add_argument(
+            "--checkpoint-ids",
+            nargs="+",
+            help="evaluate several sealed actors, or pair one parent to each --train-seeds entry",
+        )
         q.add_argument("--dataset-id")
         q.add_argument("--dry-run", action="store_true")
     q = commands.add_parser("report")
