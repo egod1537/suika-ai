@@ -64,6 +64,7 @@ def sample(name, rows=(0, 1, 9), motion=None):
         "h03",
         "l01",
         "l02",
+        "v01",
     ],
 )
 def test_network_public_contract(tmp_path, name):
@@ -157,3 +158,43 @@ def test_invalid_and_unknown_are_not_zero_velocity():
     b["objects"][0, 0, 0] = np.nan
     with pytest.raises(ValueError):
         visible(b, spec)
+
+
+def test_surface_value_is_a_critic_only_residual():
+    from planning.contours import ProfileValue
+
+    spec, _, batch = sample("v01")
+    x = tensor_inputs(batch)
+    torch.manual_seed(173)
+    net = ActorCritic(spec)
+    torch.manual_seed(173)
+    baseline = ActorCritic(spec.original())
+    with torch.no_grad():
+        q = net.surface_features(x)
+    base_logits, base_value = baseline(x)
+    logits, value = net(x, queries=q)
+    torch.testing.assert_close(logits, base_logits)
+    torch.testing.assert_close(value, base_value)
+    value.sum().backward()
+    assert net.critic.weight.grad.abs().sum() > 0
+    with torch.no_grad():
+        net.critic.weight.fill_(0.1)
+    logits, value = net(x)
+    torch.testing.assert_close(logits, base_logits)
+    assert not torch.allclose(value, base_value)
+    torch.testing.assert_close(net(x, queries=q)[1], value)
+
+    mask = x["action_mask"].clone()
+    mask[0].fill_(False)
+    mask[1, 5:].fill_(False)
+    clean = ProfileValue.summary(q, mask)
+    assert clean.shape == (3, 51) and not clean[0].any()
+    torch.testing.assert_close(
+        clean, ProfileValue.summary(q.masked_fill(~mask[..., None], float("nan")), mask)
+    )
+    torch.testing.assert_close(clean[1, :17], q[1, :5].mean(0))
+    old = asdict(spec)
+    old.pop("value_context")
+    assert spec_from_dict(old).value_context == "pooled"
+    with pytest.raises(ValueError):
+        replace(spec, value_context="hidden")

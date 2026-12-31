@@ -15,6 +15,7 @@ def policy_for(study):
         and model["feature_set"] == "F1"
         and model["strategy"] == "S0"
         and model["auxiliary"] == "H0"
+        and model.get("value_context", "pooled") == "pooled"
         and env["hold_mode"] == "fixed_drop"
     ):
         return spec_for(model["head"])
@@ -33,6 +34,7 @@ def policy_for(study):
     base.pop("head")
     return StudySpec(
         **base,
+        value_context=model.get("value_context", "pooled"),
         **{
             k: model[k]
             for k in (

@@ -98,3 +98,37 @@ def flank_features(spec, basic, x, curr, size, active, dx, contour, exposed):
             ]
         )
     return torch.stack(fields, -1)
+
+
+class ProfileValue(nn.Module):
+    """A critic-only residual for the current range of visible drop options.
+
+    A zero initial residual preserves the original actor, value and initialization
+    RNG. The policy itself never consumes the pooled surface or learned weights.
+    """
+
+    channels = 17
+
+    def __init__(self, width):
+        super().__init__()
+        self.pooled = nn.Linear(width, 1)
+        self.weight = nn.Parameter(torch.zeros(self.channels * 3, 1))
+
+    def reset_parameters(self):
+        self.pooled.reset_parameters()
+        nn.init.zeros_(self.weight)
+
+    @staticmethod
+    def summary(queries, legal):
+        valid = legal[:, :512, None]
+        q = queries[:, :, : ProfileValue.channels]
+        denom = valid.float().sum(1)
+        zero = q.new_zeros(())
+        mean = torch.where(valid, q, zero).sum(1) / denom.clamp_min(1)
+        low = q.masked_fill(~valid, 1e4).amin(1)
+        high = q.masked_fill(~valid, -1e4).amax(1)
+        bounds = torch.where(denom > 0, torch.cat((low, high), -1), zero)
+        return torch.cat((mean, bounds), -1)
+
+    def forward(self, h, queries, legal):
+        return self.pooled(h) + self.summary(queries, legal) @ self.weight

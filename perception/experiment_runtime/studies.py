@@ -224,6 +224,11 @@ def resolve(m, name, stage):
             or not 0 < exp["lr"] <= 0.01
         ):
             raise ValueError("invalid imitation settings")
+    value_context = data["model"].get("value_context", "pooled")
+    if value_context not in ("pooled", "surface") or (
+        value_context == "surface" and data["model"]["encoder"] != "existing"
+    ):
+        raise ValueError("surface value requires a spatial policy")
     if exp["kind"] == "ppo":
         if name in m.get("ppo_finetune", []):
             model = data["model"]

@@ -114,6 +114,7 @@ class StudySpec(PolicySpec):
     contact_gap: float = 0.06
     danger_line: float = 7.979
     auxiliary: str = "H0"
+    value_context: str = "pooled"
 
     def __post_init__(self):
         for k in ("radii", "x_bounds", "wait_ticks"):
@@ -132,6 +133,11 @@ class StudySpec(PolicySpec):
             or self.feature_set not in ("F0", "F1", "F2", "F3", "F4")
             or self.strategy not in ("S0", "S1", "S2", "S3", "S4")
             or self.auxiliary not in ("H0", "H1", "H2", "H3")
+            or self.value_context not in ("pooled", "surface")
+            or (
+                self.value_context == "surface"
+                and (self.encoder != "existing" or self.head not in STUDY_FEATURES)
+            )
         ):
             raise ValueError("unrecognized public features")
         if (
@@ -557,12 +563,20 @@ class Actor(nn.Module):
 class ActorCritic(Actor):
     def __init__(self, spec):
         super().__init__(spec)
-        self.critic = nn.Linear(spec.hidden, 1)
+        self.profile_value = getattr(spec, "value_context", "pooled") == "surface"
+        if self.profile_value:
+            from .contours import ProfileValue
+
+            self.critic = ProfileValue(spec.hidden)
+        else:
+            self.critic = nn.Linear(spec.hidden, 1)
         if getattr(spec, "auxiliary", "H0") != "H0":
             self.auxiliary = nn.Linear(spec.hidden, 2)
 
     def forward(self, b, *, queries=None, labels=False):
         h = None if hasattr(self, "controller") else self.encode(b)
+        if self.profile_value and queries is None:
+            queries = self.surface_features(b)
         # Only a learner can reuse geometry. A deployed actor always recomputes
         # it from the current observation, even for untrusted input dictionaries.
         if h is None:
@@ -579,7 +593,12 @@ class ActorCritic(Actor):
             ):
                 raise ValueError("cached spatial feature shape")
             logits = self.surface_scores(queries, h)
-        result = (logits, self.critic(h).squeeze(-1))
+        value = (
+            self.critic(h, queries, b["action_mask"])
+            if self.profile_value
+            else self.critic(h)
+        )
+        result = (logits, value.squeeze(-1))
         return (*result, self.auxiliary(h)) if labels else result
 
 

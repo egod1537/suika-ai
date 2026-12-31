@@ -135,7 +135,8 @@
       85,
       120
     ],
-    "late_interval": 10
+    "late_interval": 10,
+    "value_context": "pooled"
   },
   "reward": {
     "name": "R0",
@@ -345,6 +346,9 @@
     },
     "w03d": {
       "ppo.gae_lambda": 0.6
+    },
+    "v01": {
+      "model.value_context": "surface"
     }
   },
   "enabled": [
