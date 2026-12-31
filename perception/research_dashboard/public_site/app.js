@@ -405,13 +405,7 @@ function render(d) {
   if (statsAvailable)
     put(
       "trainingTotal",
-      "학습 최고 " +
-        fmt(t.training_peak) +
-        "점 · 수박을 만든 판 " +
-        fmt(t.top_tier_games) +
-        " / " +
-        fmt(t.total_episodes) +
-        "판",
+      "학습 최고 " + fmt(t.training_peak) + "점 · 수박 달성 " + fmt(t.top_tier_games) + "판",
     )
   jobs(d)
   const f = r.film
