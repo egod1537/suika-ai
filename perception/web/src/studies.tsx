@@ -248,6 +248,10 @@ const columns = {
     ["simulations_s", "탐색/s"],
     ["mean_depth", "깊이"],
     ["t.teacher_samples", "BC 샘플"],
+    ["t.val_decisions", "BC 검증"],
+    ["t.val_ce", "검증 CE"],
+    ["t.top1", "Top 1"],
+    ["t.top3", "Top 3"],
     ["p95_ms", "p95 ms"],
     ["elapsed", "경과"],
   ],
@@ -459,6 +463,9 @@ export function Studies({ ctx, studies: { rows, error, loaded, truncated } }: Pr
       (!status || r.state === status) &&
       (tab !== "search" ||
         r.config?.kind === "search" ||
+        r.config?.kind === "teacher" ||
+        r.config?.kind === "imitation" ||
+        r.name.includes("-i01-") ||
         !!r.train.teacher_samples ||
         r.name.includes("-a00-")) &&
       [r.name, r.id, r.seed, r.config?.model, r.config?.strategy, r.config?.encoder, r.actor]

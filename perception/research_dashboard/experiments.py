@@ -15,7 +15,7 @@ TRAIN = """epoch epochs step decisions total_ticks total_updates total_drops tot
 total_removals top_tier_games training_average training_peak errors params samples_s action_bins
 entropy actor_loss critic_loss loss kl grad_norm clip_fraction gae_std gae_mean reward raw_reward
 raw_score score_mean score_median score_per_drop return_mae val_score val_mean val_p95_ms
-val_success_rate seconds wait_score teacher_samples""".split()
+val_success_rate seconds wait_score teacher_samples top1 top3 val_ce train_decisions val_decisions examples""".split()
 EVAL = """n scored_n natural_n mean_final_score mean_score median_score max_score score_per_drop
 score_q1 score_q3 complete_rate failure_rate gameover_rate success_rate repeat_rate conditional_repeat_rate
 illegal errors mean_drops mean_ticks max_tier top_rate double_removals removals_per_1000 max_streak
@@ -93,9 +93,11 @@ def config(study):
         action=safe_name(env["hold_mode"]),
         observation=safe_name(model["observation"]),
         search=safe_name(e.get("criterion", study["search"]["kind"]))
-        if e["kind"] == "search"
+        if e["kind"] in ("search", "teacher")
         else None,
-        simulations=study["search"]["simulations"] if e["kind"] == "search" else None,
+        simulations=study["search"]["simulations"]
+        if e["kind"] in ("search", "teacher")
+        else None,
     )
 
 
@@ -195,8 +197,15 @@ def snapshot(db, j):
         runs["config"] = config(study)
         result = body["result"]
         runs.update(numbers(body, ("elapsed",)))
-        if runs["config"]["kind"] == "ppo":
+        if runs["config"]["kind"] in ("ppo", "teacher", "imitation"):
             runs["train"].update(numbers(result, TRAIN))
+            if runs["config"]["kind"] == "teacher":
+                runs["train"].update(
+                    numbers(
+                        dict(teacher_samples=result.get("train_decisions")),
+                        ("teacher_samples",),
+                    )
+                )
         runs["evaluation"] = evaluation(result.get("validation", result))
         runs["verified"] = True
         runs["actor"] = next(
