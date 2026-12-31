@@ -418,14 +418,23 @@ def test_history_before_is_exclusive_and_does_not_hide_later_updates(root):
     with session(root) as (c, _):
         assert c.get(url + "?before=50").status_code == 401
         headers = login(c, root)
-        for i, key in enumerate(("nm-a00-pilot", "nm-c01-pilot", "nm-w01a-pilot")):
+        # Curriculum requires a sealed dataset. A missing one must not add a row.
+        assert (
+            c.post(
+                "/api/v1/jobs",
+                headers=headers,
+                json={"config_id": "nm-c01-pilot", "idempotency_key": "once"},
+            ).status_code
+            == 422
+        )
+        for i, key in enumerate(("nm-a00-pilot", "nm-h03-pilot", "nm-w01a-pilot")):
             nonce = f"job{i}"
             response = c.post(
                 "/api/v1/jobs",
                 headers=headers | {"idempotency-key": nonce},
                 json={"config_id": key, "idempotency_key": nonce},
             )
-            assert response.status_code == 202
+            assert response.status_code == 202, key
         assert c.get(url + "?since=1&before=3").status_code == 422
         assert c.get(url + "?before=-1").status_code == 422
         recent = c.get(url + "?limit=2").json()
@@ -433,10 +442,23 @@ def test_history_before_is_exclusive_and_does_not_hide_later_updates(root):
         early = c.get(url + f"?before={recent['items'][-1]['seq']}&limit=2").json()
         assert [r["name"] for r in recent["items"] + early["items"]] == [
             "nm-w01a-pilot",
-            "nm-c01-pilot",
+            "nm-h03-pilot",
             "nm-a00-pilot",
         ]
         assert not early["truncated"] and not early["more"]
         assert c.get(url + f"?since={recent['cursor']}").json()["items"] == []
         for row in early["items"]:
             assert "inputs" not in row and "artifacts" not in row
+        oldest = early["items"][0]["id"]
+        assert (
+            c.post(
+                f"/api/v1/jobs/{oldest}/stop",
+                headers=headers | {"idempotency-key": "stop1"},
+                json={"idempotency_key": "stop1"},
+            ).json()["state"]
+            == "stopped"
+        )
+        updated = c.get(url + f"?since={recent['cursor']}").json()
+        assert [r["id"] for r in updated["items"]] == [oldest]
+        assert updated["cursor"] > recent["cursor"]
+        assert updated["items"][0]["state"] == "stopped"
