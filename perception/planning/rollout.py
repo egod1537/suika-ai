@@ -281,6 +281,9 @@ def collect(
                 top_games += int(reached_top)
                 scores.append(score)
                 lengths.append(length)
+        # Value bootstraps below are not action decisions. Only count sensor
+        # errors applied to observations the policy actually played from.
+        sensor = perturb.counts.copy() if cfg.get("noise_profile") else {}
         end_input = pack(worlds.obs, observable=cfg.get("observable", False))
         if perturb:
             end_input = perturb(end_input)
@@ -338,6 +341,7 @@ def collect(
     ticks = int(raw["ticks"].sum())
     cache_bytes = queries.numel() * queries.element_size() if queries is not None else 0
     metrics = dict(
+        **sensor,
         cache_bytes=cache_bytes,
         collect_s=duration,
         actor_ms=inference * 1000 / T,

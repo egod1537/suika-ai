@@ -117,6 +117,13 @@ class MeasuredNoise:
         self.prob = probability
         self.rng = np.random.default_rng(seed)
         self.previous = None
+        self.counts = dict(
+            perturbed_inputs=0,
+            perturbed_objects=0,
+            missed_objects=0,
+            relabeled_objects=0,
+            inserted_objects=0,
+        )
 
     def calibrate(self, raw):
         return self.confidence[np.clip((np.asarray(raw) * 10).astype(np.int32), 0, 9)]
@@ -134,6 +141,7 @@ class MeasuredNoise:
         if self.previous is not None and self.previous.shape == counts.shape:
             recent = (counts > 0) & (counts <= self.previous)
         self.previous = counts
+        self.counts["perturbed_inputs"] += int(active.sum())
         if not active.any():
             return b
         b["globals"][active, -3] = np.clip(
@@ -152,6 +160,9 @@ class MeasuredNoise:
         residual = self.samples[key, rng.integers(self.sizes[key])]
         cls = (rng.random((len(obj), 1)) >= self.cdf[types]).sum(1)
         seen = cls < self.spec.types
+        self.counts["perturbed_objects"] += len(rows)
+        self.counts["missed_objects"] += int((~seen).sum())
+        self.counts["relabeled_objects"] += int(((cls != types) & seen).sum())
         obj[:, :4] += np.nan_to_num(residual[:, :4])
         obj[:, :2] = np.clip(obj[:, :2], 0.0, 1.0)
         obj[:, 4:] = 0.0
@@ -172,6 +183,7 @@ class MeasuredNoise:
             x, y, k, conf = self.extra[rng.integers(len(self.extra))]
             if k not in range(self.spec.types):
                 raise ValueError("unknown extra type")
+            self.counts["inserted_objects"] += 1
             mask[i, j] = True
             b["objects"][i, j] = 0.0
             b["objects"][i, j, :2] = (x, y)

@@ -220,6 +220,10 @@ def train(c):
         learned = update(t, batch_data, version, pulse)
         data = batch_data.metrics
         steps = time.perf_counter() - before
+        if perturb:
+            for name in perturb.counts:
+                key = "total_" + name
+                counters[key] = counters.get(key, 0) + data[name]
         counters["decisions"] += batch
         counters["total_ticks"] += data["physics_ticks"]
         counters["errors"] += data["invalid"]

@@ -58,11 +58,19 @@ def test_validation_only_and_sensor_validity(tmp_path):
     copy = {k: v.copy() for k, v in obs.items()}
     noise.reset(44, 0.0)
     result = noise(obs)
+    assert not any(noise.counts.values())
     assert all(np.array_equal(result[k], v) for k, v in copy.items())
     noise.reset(44)
     first = noise(obs)
     noise.reset(44)
     again = noise(obs)
+    assert noise.counts == dict(
+        perturbed_inputs=2,
+        perturbed_objects=2,
+        missed_objects=1,
+        relabeled_objects=1,
+        inserted_objects=0,
+    )
     assert all(np.array_equal(again[k], v) for k, v in first.items())
     assert all(np.array_equal(obs[k], v) for k, v in copy.items())
     assert np.array_equal(first["action_mask"], obs["action_mask"])
@@ -75,7 +83,9 @@ def test_validation_only_and_sensor_validity(tmp_path):
     d["extra_objects"] = [[0.2, 0.5, 1, 0.94]]
     d["class_confusion"]["extra"] = {"1": 1}
     write_json(f, d)
-    augmented = MeasuredNoise(f, spec)(obs)
+    with_extras = MeasuredNoise(f, spec)
+    augmented = with_extras(obs)
+    assert with_extras.counts["inserted_objects"] == 2
     assert augmented["object_mask"].sum() == 3
     assert not augmented["feature_valid"][1, 0, 2:4].any()
     for key, value in (("split", "test"), ("calibrated", False), ("profile", "other")):
@@ -86,3 +96,36 @@ def test_validation_only_and_sensor_validity(tmp_path):
     write_json(f, d)
     with pytest.raises(ValueError):
         MeasuredNoise(f, spec)
+
+
+def test_rollout_counts_only_played_observations(tmp_path):
+    from planning.policy import ActorCritic
+    from planning.rollout import Worlds, collect, spec_for
+
+    spec = spec_for("surface")
+    d = sample()
+    d.update(
+        profile=spec.profile_id,
+        support={str(i): 1 for i in range(spec.types)},
+        class_confusion={str(i): {str(i): 1} for i in range(spec.types)},
+    )
+    path = tmp_path / "fixture.json"
+    write_json(path, d)
+    perturb = MeasuredNoise(path, spec)
+    cfg = dict(
+        gamma=0.995,
+        gae_lambda=0.95,
+        reward_scale=48.0,
+        observable=True,
+        noise_profile="test",
+    )
+    worlds = Worlds(2, 1, 744, spec=spec)
+    result = collect(worlds, ActorCritic(spec), 4, 0, cfg, perturb=perturb)
+    assert perturb.counts["perturbed_inputs"] == 10
+    assert result.metrics["perturbed_inputs"] == 8
+    assert result.metrics["perturbed_objects"] > 0
+    assert result.metrics["inserted_objects"] == 0
+    assert (
+        not result.metrics["relabeled_objects"] and not result.metrics["missed_objects"]
+    )
+    assert "perturbed_inputs" not in result.inputs
