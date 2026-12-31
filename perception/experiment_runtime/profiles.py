@@ -703,6 +703,7 @@ def input_kinds(item):
         "search-model": {"checkpoint": "search-model"},
         "actor-model": {"checkpoint": "actor"},
         "rgb-both": {"dataset": "vision-model", "checkpoint": "actor"},
+        "training-games": {"dataset": "training-games"},
         "noise-actor": {"dataset": "noise-profile", "checkpoint": "actor"},
         "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
         "bundle-model": {"checkpoint": "policy-bundle"},

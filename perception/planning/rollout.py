@@ -78,7 +78,9 @@ def spec_for(head="flat"):
 class Worlds:
     """C++ BatchSimulator with exact public-history replay at optimizer boundaries."""
 
-    def __init__(self, count, workers, seed, previous=None, *, spec=None, study=None):
+    def __init__(
+        self, count, workers, seed, previous=None, *, spec=None, study=None, starts=None
+    ):
         from merge_sim import BatchSimulator
 
         self.count = count
@@ -106,8 +108,17 @@ class Worlds:
         self.games = TrainingGames() if self.web else None
         self.reached_top = [False] * count
         self.obs, _ = self.env.reset(self.seeds)
+        self.curriculum = None
+        if starts is not None:
+            from .curriculum import Curriculum
+
+            self.curriculum = Curriculum(
+                study, spec, starts, seed, self.accounting.profile
+            )
         if previous:
             self.restore(previous)
+        elif self.curriculum:
+            self.curriculum.reset(self, list(range(self.count)))
 
     def step(self, actions, replay=False):
         if self.accounting:
@@ -125,6 +136,7 @@ class Worlds:
             reached_top=self.reached_top.copy(),
             games=self.games.state() if self.web else None,
             hashes=self.env.state_hashes(),
+            **(dict(curriculum=self.curriculum.state()) if self.curriculum else {}),
             **(dict(intervals=self.accounting.state()) if self.accounting else {}),
         )
 
@@ -133,18 +145,22 @@ class Worlds:
         # discarded by reset_at before replay begins for each shorter history.
         if len(state["history"]) != self.count:
             raise ValueError("slot count")
-        length = max(map(len, state["history"]))
+        histories = state["history"]
+        if self.curriculum:
+            self.curriculum.restore(state["curriculum"])
+            histories = [
+                (self.curriculum.prefix(i) or {}).get("history", []) + h
+                for i, h in enumerate(histories)
+            ]
+        length = max(map(len, histories))
         for t in range(length + 1):
-            reset = [i for i, h in enumerate(state["history"]) if len(h) == length - t]
+            reset = [i for i, h in enumerate(histories) if len(h) == length - t]
             if reset:
                 values, _ = self.env.reset_at(reset, [state["seeds"][i] for i in reset])
                 for k, v in values.items():
                     self.obs[k][reset] = v
             if t < length:
-                a = [
-                    h[t - length] if len(h) >= length - t else 0
-                    for h in state["history"]
-                ]
+                a = [h[t - length] if len(h) >= length - t else 0 for h in histories]
                 self.obs, *_ = self.step(a, replay=True)
         if self.env.state_hashes() != state["hashes"]:
             raise ValueError("inexact environment resume")
@@ -194,7 +210,11 @@ class Worlds:
                     or info["final_observation"]["action_mask"].any()
                 ):
                     raise ValueError("final state missing")
-                if term[i] and valid[i]:
+                if (
+                    term[i]
+                    and valid[i]
+                    and not (self.curriculum and self.curriculum.prefix(i))
+                ):
                     ended.append((self.scores[i], info["turn"], self.reached_top[i]))
                     if self.web:
                         self.games.finish(
@@ -211,6 +231,8 @@ class Worlds:
                 self.scores[i] = 0
                 self.history[i] = []
         self.obs = ob
+        if self.curriculum:
+            self.curriculum.reset(self, np.flatnonzero(term | trunc).tolist())
         return r.astype(np.float32), term, trunc, valid, details, ended
 
 
@@ -483,4 +505,8 @@ def collect(
                 ok = samples["aux_valid"][:, i]
                 metrics[key + "_labels"] = int(ok.sum())
                 metrics[key + "_positives"] = int(samples["aux_target"][:, i][ok].sum())
+    if getattr(worlds, "curriculum", None):
+        metrics.update(
+            {"starts_" + k: int(v) for k, v in worlds.curriculum.counts.items()}
+        )
     return Rollout(selected, samples, version, raw, finals, metrics, queries)

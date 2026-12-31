@@ -129,7 +129,13 @@
     ],
     "contact_gap": 0.06,
     "confidence_floor": 0,
-    "imitation": false
+    "imitation": false,
+    "mid_turns": [
+      50,
+      85,
+      120
+    ],
+    "late_interval": 10
   },
   "reward": {
     "name": "R0",
@@ -333,7 +339,8 @@
     "s02",
     "s03",
     "s04",
-    "neighbors"
+    "neighbors",
+    "c01"
   ],
   "measurements": {
     "b01": {

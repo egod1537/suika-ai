@@ -160,6 +160,8 @@ def train(c):
     target = study["experiment"]["budget"] if study else rounds * batch
     teacher = c.req.checkpoint_id
     perturb = None
+    if study and study["model"]["curriculum"] == "C1":
+        cfg["start_manifest"] = digest(c.input("dataset"))
     if teacher:
         cfg["initial_model"] = digest(c.input("checkpoint"))
     if opts.get("measured"):
@@ -204,6 +206,9 @@ def train(c):
         t.extra.get("worlds"),
         spec=spec,
         study=study,
+        starts=c.input("dataset")
+        if study and study["model"]["curriculum"] == "C1"
+        else None,
     )
     counters = t.extra.get(
         "counters",
@@ -402,6 +407,8 @@ def train(c):
         worlds.games.export(
             c, t.identity, cfg["horizon"], counters, version_ends=version_ends
         )
+    if worlds.curriculum:
+        worlds.curriculum.export(c)
     if study:
         log.finish(worlds, selected)
     sha = t.export(use_best=math.isfinite(t.best))

@@ -149,7 +149,9 @@ def register_studies(register):
                 steps=e["rollouts"],
                 seed=m["seeds"]["train"][0],
                 resumable=True,
-                requires="noise-both" if measured else None,
+                requires="noise-both"
+                if measured
+                else ("training-games" if model["curriculum"] == "C1" else None),
                 study=study,
                 device=r["device"],
                 head=model["head"],

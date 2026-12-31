@@ -144,3 +144,52 @@ def test_calibration_ties_and_missing_success():
     assert a["auroc"] == a["average_precision"] == 1.0
     assert binary_summary(np.array([0.5, 0.5]), np.array([1.0, 0.0]))["auroc"] == 0.5
     assert binary_summary(np.array([0.2]), np.array([0.0]))["auroc"] is None
+
+
+def test_snapshot_training_excludes_past_points_and_restores_exactly(tmp_path):
+    from dataclasses import asdict
+
+    from merge_sim import Simulator
+
+    from experiment_runtime.contracts import digest_obj
+    from experiment_runtime.studies import CLASSIC
+    from perception.data.schemas import write_json
+
+    source = tmp_path / "games.json"
+    m = matrix()
+    study = resolve(m, "c01", "smoke")
+    study["model"].update(mixture=[0, 1, 0], mid_turns=[5, 10])
+    study["ppo"]["envs"] = 2
+    spec = policy_for(study)
+    env = Simulator(CLASSIC)
+    env.reset(8901)
+    actions = []
+    for i in range(1000):
+        actions.append(245)
+        _, _, term, trunc, d = env.step_classic_interval(drop_bin=245, hold_ticks=16)
+        if term or trunc:
+            break
+    assert term and not trunc
+    r = dict(seed=8901, actions=actions, score=d["score"])
+    item = dict(
+        format="ppo-training-games-v1",
+        source="on-policy",
+        action_mode="sample",
+        job="training",
+        games=dict(peak=r | dict(sha256=digest_obj(r))),
+        identity=dict(seed=41, spec=asdict(spec)),
+    )
+    write_json(source, item)
+    w = Worlds(2, 1, 41, spec=spec, study=study, starts=source)
+    assert min(w.accounting.drops) >= 5
+    score = w.scores.copy()
+    rewards, _, _, _, info, _ = w.advance(np.array([22, 342]))
+    assert [
+        row["score"] - old for row, old in zip(info, score, strict=True)
+    ] == rewards.tolist()
+    state = w.state()
+    other = Worlds(2, 2, 41, state, spec=spec, study=study, starts=source)
+    assert other.state() == state
+    write_json(source, item | dict(source="test_locked"))
+    with pytest.raises(ValueError):
+        Worlds(2, 1, 41, spec=spec, study=study, starts=source)

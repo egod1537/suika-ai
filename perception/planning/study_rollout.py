@@ -166,6 +166,15 @@ class Accounting:
                     log.episode + self.n, version, self.profile, self.env
                 )
             for row in log.rows[at:]:
+                if worlds.curriculum:
+                    row.update(
+                        start_kind=(worlds.curriculum.prefix(i) or {}).get(
+                            "kind", "empty"
+                        ),
+                        left_censored=bool(
+                            worlds.curriculum.prefix(i) and row["cycle_id"] == 0
+                        ),
+                    )
                 self.boundaries.append(
                     row | dict(seed=worlds.seeds[i], slot=i, policy_version=version)
                 )
