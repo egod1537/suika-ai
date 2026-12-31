@@ -31,10 +31,16 @@ class Predictor:
         panel="auto",
         source_size=(384, 576),
         refine=False,
+        confidence_map=None,
     ):
         self.model, self.device = model.to(device).eval(), device
         self.geometry = Geometry(profile, tuple(size))
         self.refine = refine
+        self.confidence_map = confidence_map
+        if confidence_map is not None and (
+            len(confidence_map) != 10 or any(not 0 <= z <= 1 for z in confidence_map)
+        ):
+            raise ValueError("invalid confidence bins")
         self.camera_geometry = Geometry(profile, tuple(source_size))
         if panel not in ("auto", "cnn", "template"):
             raise ValueError("unknown UI reader")
@@ -155,6 +161,20 @@ class Predictor:
                 if key == "current_type":
                     estimates["drop_x"] = None
         ui.update(estimates)
+        if self.templates and not objects and regions is not None:
+            from ..adapters.display import BOARD
+
+            # Certified exact display background is an observable empty board.
+            # A dark or corrupted frame must still abstain.
+            if np.array_equal(regions.board[0, 0], BOARD) and np.all(
+                regions.board == regions.board[0, 0]
+            ):
+                quality["low_confidence"] = False
+        if self.confidence_map is not None:
+            for obj in objects:
+                raw = obj["confidence"]
+                obj["raw_confidence"] = raw
+                obj["confidence"] = self.confidence_map[min(9, int(raw * 10))]
         flags.update(quality, ui_confidence=conf)
         c = perf_counter()
         obs["objects"] = self.stream.tracker.update(objects, view.timestamp)

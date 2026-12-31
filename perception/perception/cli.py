@@ -199,8 +199,20 @@ def main(argv=None):
                 profile,
                 base["size"],
                 args.device,
-                base["threshold"],
+                state.get("inference", {}).get("threshold", base["threshold"]),
                 base["ui_threshold"],
+                **{
+                    k: v
+                    for k, v in state.get("inference", {}).items()
+                    if k
+                    in (
+                        "calibrated",
+                        "refine",
+                        "panel",
+                        "confidence_map",
+                        "source_size",
+                    )
+                },
             )
             for filename, t in zip(args.frames, args.timestamps):
                 with Image.open(filename) as im:

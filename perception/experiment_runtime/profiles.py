@@ -313,6 +313,23 @@ for suite in ("validation", "test"):
         )
 
 
+for variant in ("test", "blur", "contrast", "jpeg", "occlusion"):
+    register(
+        "cnn-" + variant,
+        "perception_eval",
+        threads=2,
+        rss=820,
+        profile="display-v2",
+        seconds=1800,
+        disk=192,
+        requires="vision-both",
+        split="test" if variant == "test" else "val",
+        resumable=True,
+        distortion="clean" if variant == "test" else variant,
+        limit=1000 if variant == "test" else 240,
+    )
+
+
 def recipes():
     return list(RECIPES.values())
 
