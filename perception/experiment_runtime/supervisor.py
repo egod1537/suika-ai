@@ -57,21 +57,23 @@ def host():
         return {"pressure": 0, "at": time.time()}
 
 
-def reserve_for(req):
-    """The same additional headroom applies at admission and throughout the run."""
-    floor = (
-        30 * GIB
-        if req.config_id.startswith("nm-")
-        or req.config_id in ("native-incremental", "web-film-study")
-        else 0
+def reserve_for(req, active=()):
+    """Reserve each working set and the strictest free-space floor exactly once."""
+    group = [req, *active]
+    study = any(
+        item.config_id.startswith(("nm-", "web-rgb-", "web-film-", "web-compare-"))
+        or item.config_id
+        in ("native-incremental", "ui-production", "web-export", "web-recheck")
+        for item in group
     )
-    return req.resources.estimated_disk_bytes + max(0, floor - MIN_FREE)
+    extra = max(0, 30 * GIB - MIN_FREE) if study else 0
+    return sum(item.resources.estimated_disk_bytes for item in group) + extra
 
 
 def admission(req, s, active=(), previous=None):
     if reason := preflight_reason(
         s,
-        reserve_for(req) + sum(r.resources.estimated_disk_bytes for r in active),
+        reserve_for(req, active),
     ):
         return reason
     if previous and s["swap"] - previous.get("swap", s["swap"]) >= GIB:

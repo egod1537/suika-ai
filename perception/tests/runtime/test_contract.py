@@ -338,6 +338,51 @@ def test_study_reserve(db):
     )
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "ui-production",
+        "web-export",
+        "web-recheck",
+        "web-film-high",
+        "web-rgb-cpu-smoke",
+        "web-rgb-mps-test-3",
+        "web-compare-promotion",
+    ],
+)
+def test_shared_milestone_profiles_protect_disk_in_either_order(name):
+    from experiment_runtime.supervisor import reserve_for
+    from perception.training.resource_guard import MIN_FREE
+
+    def task(config):
+        inputs = {slot + "_id": "a" for slot in input_kinds(RECIPES[config])}
+        if RECIPES[config]["options"].get("comparison"):
+            inputs["depends_on"] = ["run1", "run2"]
+        return plan(
+            Selection(config_id=config, idempotency_key="disk", **inputs),
+            "cli",
+            "1" * 40,
+            "dry",
+            "0" * 64 if "dataset_id" in inputs else None,
+        )
+
+    req, other = task(name), task("continuity")
+    sample = dict(pressure=1, disk=30 * GIB, swap=0)
+    assert admission(req, sample) == "low_disk"
+    headroom = max(30 * GIB, MIN_FREE)
+    size = req.resources.estimated_disk_bytes
+    group = size + other.resources.estimated_disk_bytes
+    assert not admission(req, sample | dict(disk=headroom + size + 1))
+    assert (
+        reserve_for(other, [req])
+        == reserve_for(req, [other])
+        == group + headroom - MIN_FREE
+    )
+    assert (
+        admission(other, sample | dict(disk=headroom + group - 1), [req]) == "low_disk"
+    )
+
+
 def test_study_registry_and_duplicate_run(db):
     from experiment_runtime.studies import fingerprint, matrix, resolve
 
