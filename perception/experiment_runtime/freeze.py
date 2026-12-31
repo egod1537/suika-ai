@@ -191,7 +191,9 @@ def verify(c):
         or c.req.limits.max_wall_seconds != seconds
         or c.req.limits.max_episodes != e["n"]
         or c.req.seed != study["seeds"][e["split"]]
-        or original["model"] != study["model"]
+        # Earlier matched validation manifests predate the optional critic
+        # residual. They always used the original pooled value layer.
+        or ({"value_context": "pooled"} | original["model"]) != study["model"]
         or original["env"] | limits != study["env"]
         or original["selection"] != study["selection"]
     ):

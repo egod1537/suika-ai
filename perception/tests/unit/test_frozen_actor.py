@@ -16,7 +16,7 @@ A = "a" + "3" * 24
 SHA = "9" * 40
 
 
-def cohort(root):
+def cohort(root, legacy=False):
     run = root / "runs" / V
     train = root / "runs" / T
     run.mkdir(parents=True)
@@ -24,6 +24,8 @@ def cohort(root):
     src = train / "actor.weights.pt"
     src.write_bytes(b"pinned")
     study = resolve(matrix(), "val100-a00", "benchmark")
+    if legacy:
+        del study["model"]["value_context"]
     checkpoint = dict(id=A, hash=digest(src), job=T, kind="actor", path=src.name)
     q = plan(
         Selection(config_id="nm-val100-a00", idempotency_key="val", checkpoint_id=A),
@@ -76,8 +78,9 @@ def cohort(root):
     )
 
 
-def test_freeze_compares_validation_actor_and_registry(tmp_path, monkeypatch):
-    db = cohort(tmp_path)
+@pytest.mark.parametrize("legacy", (True, False))
+def test_freeze_compares_validation_actor_and_registry(tmp_path, monkeypatch, legacy):
+    db = cohort(tmp_path, legacy=legacy)
     import experiment_runtime.store
 
     monkeypatch.setattr(experiment_runtime.store, "Store", lambda **kw: db)
@@ -115,6 +118,9 @@ def test_freeze_compares_validation_actor_and_registry(tmp_path, monkeypatch):
             input=lambda k: tmp_path / "runs" / T / "actor.weights.pt",
         )
         verify(c)
+        other = resolved | dict(model=resolved["model"] | dict(value_context="surface"))
+        with pytest.raises(ValueError, match="changed"):
+            verify(SimpleNamespace(req=req, options=dict(study=other), input=c.input))
         with pytest.raises(ValueError, match="locked"):
             plan(form.model_copy(update={"checkpoint_id": "another"}), "cli", SHA, "j4")
         with pytest.raises(ValueError, match="locked"):
