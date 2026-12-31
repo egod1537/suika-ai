@@ -23,6 +23,11 @@ JobType = Literal[
     "policy_train",
     "policy_eval",
     "expert_iteration",
+    "rl_train",
+    "rl_eval",
+    "imitation_train",
+    "policy_export",
+    "policy_closed_loop_eval",
     "profile_capture",
 ]
 State = Literal[

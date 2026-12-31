@@ -160,6 +160,71 @@ register(
 )
 
 
+for n in (1000, 10000):
+    register(
+        f"capture-public-{n}",
+        "perception_capture",
+        workers=2,
+        rss=570,
+        profile="display-v2",
+        seed=54191,
+        seconds=1800,
+        disk=256 if n == 1000 else 1150,
+        windows=n,
+        episodes=n // 20,
+        resumable=True,
+        independent=True,
+    )
+register("planning-check", "test", threads=1, rss=600, seconds=300, suite="planning")
+register("sim-contract", "mcts_benchmark", seconds=300, mode="verify", rss=220)
+for w in (1, 2, 4, 6, 8):
+    register(
+        f"sim-sweep-{w}",
+        "mcts_benchmark",
+        workers=w,
+        seconds=300,
+        rss=100 + 80 * w,
+        mode="sweep",
+    )
+    register(
+        f"root-sweep-{w}",
+        "mcts_benchmark",
+        workers=w,
+        seconds=300,
+        rss=100 + 90 * w,
+        mode="roots",
+    )
+for name in ("random", "heuristic", "greedy", "mc2", "mcts"):
+    register(
+        "smoke-" + name,
+        "mcts_benchmark",
+        workers=2,
+        rss=340,
+        seconds=1200,
+        episodes=20,
+        mode="score",
+        agent=name,
+        resumable=True,
+        budget=16,
+        width=8,
+        horizon=2,
+    )
+    register(
+        "validate-" + name,
+        "mcts_benchmark",
+        workers=2,
+        rss=340,
+        seconds=3600,
+        episodes=100,
+        mode="score",
+        agent=name,
+        resumable=True,
+        budget=16,
+        width=8,
+        horizon=2,
+    )
+
+
 def recipes():
     return list(RECIPES.values())
 

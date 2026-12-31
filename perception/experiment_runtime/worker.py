@@ -199,6 +199,11 @@ def build(c):
     pkg = target / "merge_sim"
     for f in (REPO / "python/merge_sim").glob("*.py"):
         shutil.copyfile(f, pkg / f.name)
+    assets = pkg / "web_assets"
+    if not assets.exists():
+        assets.symlink_to(
+            REPO / "python/merge_sim/web_assets", target_is_directory=True
+        )
     result = dict(
         full=full, sha256=digest(next(pkg.glob("_core*.so"))), commit=c.req.git_commit
     )
@@ -276,6 +281,8 @@ def capture(c):
 
     settings = yaml.safe_load((PROJECT / "configs/dataset_actual.yaml").read_bytes())
     settings.update(out=str(c.path / "data"), seed=c.req.seed)
+    if c.options.get("independent"):
+        settings["simulator"] = "../configs/default.json"
     result = generate_parallel(
         settings,
         c.options["windows"],
