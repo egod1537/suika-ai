@@ -112,12 +112,14 @@ rt resume "$JOB_ID"
 
 ```sh
 rt experiments resources --runs "$CONTROL_ID" "$TRIAL_ID"
+rt experiments ledger --runs "$CONTROL_PPO_ID" "$TRIAL_PPO_ID"
 rt experiments run --matrix nm-audit-fixed --dataset-id "$VAL_SCORES_ID"
 rt experiments run --matrix nm-web-audit --checkpoint-id "$WEB_TRACES_ID"
 rt experiments run --matrix nm-screen-motion --dataset-id "$DECISION_CAMERA_ID" --checkpoint-id "$VISION_MODEL_ID"
 rt experiments run --matrix nm-screen-fields --dataset-id "$MOTION_STATES_ID" --checkpoint-ids "$F02_ACTOR_ID" "$F03_ACTOR_ID"
 ```
 
+- `ledger`는 완료된 실험용 PPO 작업 1∼512개의 등록 자료에서 검증한 학습량과 네 가지 체크포인트 해시를 돌려준다. 기존 512칸과 대기 포함 517개 행동을 구분한다. `complete`에는 복원한 보드에서 종료한 경기도 포함된다. 빈 보드 출발은 `ordinary_games`, 복원 출발은 `restored_games`, 진행 중인 꼬리는 `partial`이다. `valid`는 예산 충족·오류 없음·검증 완주 여부이며 모델 채택은 `select` 결과와 별도로 판정한다. 파일이 바뀌거나 학습과 회계가 맞지 않으면 실패한다. 가중치 파일은 해시만 확인한다.
 - `resources`는 종료된 작업별 원자료를 집계한다. 메모리와 디스크 단위는 바이트이며 시간은 초다. CPU는 코어 하나가 100%다. 관측하지 못한 값과 마지막 미완성 줄은 별도로 표시한다. 실행이 끝난 후 계산한 감시 기록 해시와 등록 시 저장한 결과·설정 해시를 구분한다.
 - `nm-audit-fixed`는 고정 투하 검증의 `scores`를 읽는다. 대기 학습에는 `nm-audit-wait`를 사용한다. `nm-web-audit`는 실제 브라우저 검증의 `web-traces`에서 투하 가능 시점, 추가로 흐른 틱, 그 사이의 합성과 소거를 복기한다.
 - `nm-screen-motion`은 등록한 30판의 관측에서 4장의 공개 화면으로 운동을 추정한다. 명시된 데이터와 모델의 SHA가 다르면 거부한다. `nm-screen-fields`는 같은 화면에서 회전·가속도 입력만 가렸을 때의 행동도 남긴다. 이 명령은 화면 정책에 실험용 정답 상태를 전달하지 않는다.

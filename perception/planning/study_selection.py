@@ -6,6 +6,7 @@ from collections import defaultdict
 import numpy as np
 
 from experiment_runtime.paths import confined, run_dir
+from experiment_runtime.training_report import reconcile, verify_starts
 from perception.data.schemas import digest
 
 from .study_stats import compare_runs, mean, quantiles
@@ -174,11 +175,20 @@ def select(db, ids):
         curve = [
             json.loads(line) for line in verified("metrics").read_text().splitlines()
         ]
-        if curve[-1]["decisions"] != spec["budget"] or any(
-            q["policy_version"] != i or not np.isfinite(q["loss"]) or q.get("invalid")
-            for i, q in enumerate(curve)
-        ):
-            raise ValueError("invalid or stale rollout " + j)
+        tails, _ = verify_starts(
+            study,
+            json.loads(verified("censored").read_bytes()),
+            json.loads(verified("curriculum").read_bytes())
+            if "curriculum" in artifacts
+            else None,
+        )
+        reconcile(
+            curve,
+            result,
+            [json.loads(line) for line in verified("cycles").read_text().splitlines()],
+            tails,
+            study["env"],
+        )
         curves[j] = curve
         rss = db.db.execute(
             """select max(json_extract(body,'$.metrics.max_rss.value')) from events

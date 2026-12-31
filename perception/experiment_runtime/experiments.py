@@ -155,6 +155,8 @@ def main(argv):
     q.add_argument("--validation", required=True)
     q = commands.add_parser("report")
     q.add_argument("--run", required=True)
+    q = commands.add_parser("ledger")
+    q.add_argument("--runs", required=True, nargs="+")
     q = commands.add_parser("resources")
     q.add_argument("--runs", required=True, nargs="+")
     q = commands.add_parser("select")
@@ -181,6 +183,7 @@ def main(argv):
         "motion-compare",
         "freeze",
         "resources",
+        "ledger",
     ):
         db = Store(readonly=True)
         try:
@@ -188,6 +191,10 @@ def main(argv):
                 from .freeze import recipes
 
                 result = recipes(db, opts.validation)
+            elif opts.action == "ledger":
+                from .training_report import ledger
+
+                result = ledger(db, opts.runs)
             elif opts.action == "resources":
                 from .resource_report import resources
 
