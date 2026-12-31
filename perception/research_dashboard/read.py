@@ -210,7 +210,7 @@ def roots(db, j, episode, step):
     d = run_dir(j, db.root)
     if step is None:
         latest = validated(d, "live.json", 131072)
-        if latest and episode == 0:
+        if latest and episode == 0 and not (d / "roots-0.json").exists():
             return dict(
                 root=latest,
                 live=db.job(j)["state"] == "running",
