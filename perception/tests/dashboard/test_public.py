@@ -215,6 +215,11 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
         assert b"456123" not in data and b"nm-" not in data
         for i, (variant, label) in enumerate(
             [
+                ("a00p", "pooled"),
+                ("a01s", "set_surface"),
+                ("a02s", "attention_surface"),
+                ("a03s", "query_surface"),
+                ("a04s", "graph_surface"),
                 ("l01", "flanks"),
                 ("l02", "profile"),
                 ("v01", "value_surface"),
@@ -229,6 +234,42 @@ def test_only_completed_public_numbers_and_current_progress(tmp_path):
             data = collect(tmp_path / "jobs.sqlite3")
             assert json.loads(data)["training_mode"] == label
             assert b"456123" not in data and b"nm-" not in data
+
+        db.db.execute("update jobs set state='stopped' where state='running'")
+        insert(50, "nm-a00s-smoke", "queued", {})
+        insert(51, "nm-a01p-pilot", "queued", {})
+        insert(52, "nm-a04s-confirm", "queued", {})
+        insert(53, "nm-a00p-smoke", "queued", {})
+        insert(54, "nm-a02s-pilot", "queued", {}, "independent64")
+        insert(55, "nm-mps-check", "queued", dict(score=58912), "independent64")
+        assert json.loads(collect(tmp_path / "jobs.sqlite3"))["queued"] == 6
+        db.db.execute("update jobs set state='running' where id='private-job-55'")
+        raw = collect(tmp_path / "jobs.sqlite3")
+        assert json.loads(raw)["active"][0]["kind"] == "study_check"
+        assert b"58912" not in raw and b"private" not in raw and b"nm-" not in raw
+        for i, steps in enumerate((999424, 997376), 56):
+            insert(i, "nm-a00-long", "succeeded", dict(decisions=steps))
+            db.db.execute(
+                "insert into events(job,at,kind,body) values(?,?,?,?)",
+                (
+                    f"private-job-{i}",
+                    100 + i,
+                    "metric",
+                    json.dumps(
+                        dict(
+                            stage="epoch",
+                            metrics=dict(
+                                decisions=dict(value=steps),
+                                episodes=dict(value=2),
+                                score_sum=dict(value=2400),
+                            ),
+                        )
+                    ),
+                ),
+            )
+        records = json.loads(collect(tmp_path / "jobs.sqlite3"))["completed_training"]
+        assert records[0]["decisions"] == 999424 and records[0]["recent_score"] == 1200
+        assert all(r["decisions"] != 997376 for r in records)
 
 
 def test_only_four_get_resources(tmp_path):

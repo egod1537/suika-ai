@@ -20,12 +20,13 @@ FILES = {
 RECIPES = {
     "data": r"web-capture-(?:100|1000|10000|mixed-100|mixed-10000)",
     "camera": r"web-camera-check",
+    "study_check": r"nm-mps-check",
     "training": r"web-cnn-(?:train|256|pilot|batch|100)",
     "val": r"web-cnn-val",
     "test": r"web-cnn-test",
     "learning": (
         r"web-ppo-(?:cpu|mps)-(?:noise-|cache-|neighbors-(?:noise-)?)?(?:batch|100|smoke|pilot|long)"
-        r"|nm-(?:a0[0-4]|t0[1-4]|l0[12]|v01|f0[0-4]|w0(?:1[abc]|2[ab]|3[a-f]|4)|r0[1-3]|s0[1-4]|h0[1-3]|c0[12]|i01|z0[0-2]|o0[1-3]|(?:clean|noise)(?:-s02)?|neighbors)-(?:smoke|pilot|confirm|long)"
+        r"|nm-(?:a0[0-4]|a00p|a0[1-4]s|t0[1-4]|l0[12]|v01|f0[0-4]|w0(?:1[abc]|2[ab]|3[a-f]|4)|r0[1-3]|s0[1-4]|h0[1-3]|c0[12]|i01|z0[0-2]|o0[1-3]|(?:clean|noise)(?:-s02)?|neighbors)-(?:smoke|pilot|confirm|long)"
     ),
     "recheck": r"web-recheck",
     "random": r"web-random-(?:smoke|validation|promotion|test)",
@@ -241,6 +242,8 @@ def snapshot(db):
     rows = db.execute("""SELECT j.id,json_extract(r.body,'$.config_id'),j.state,j.stage,j.progress,j.updated,j.reason
       FROM jobs j JOIN requests r ON j.id=r.id
       WHERE json_extract(r.body,'$.profile_id')='classic512'
+         OR (json_extract(r.body,'$.profile_id')='independent64'
+             AND json_extract(r.body,'$.config_id')='nm-mps-check')
       ORDER BY j.updated DESC LIMIT 256""").fetchall()
     active = []
     results = {}
@@ -307,6 +310,8 @@ def snapshot(db):
                 stage,
                 "score decisions end_to_end_ms no_action score_mean errors terminal",
             )
+            if category == "study_check":
+                live = {}
             if category == "rgb":
                 live.pop("score_mean", None)
                 if stage == "web_rgb":
@@ -343,8 +348,10 @@ def snapshot(db):
             and len(completed_training) < 6
         ):
             summary = training_progress(db, j)
+            # 488 complete PPO rollouts of 2,048 decisions each in the study.
+            threshold = 999_424 if key.startswith("nm-") else 1_000_000
             if (
-                summary.get("decisions", 0) >= 1_000_000
+                summary.get("decisions", 0) >= threshold
                 and summary.get("recent_games", 0) > 0
             ):
                 completed_training.append(

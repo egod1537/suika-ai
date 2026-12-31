@@ -17,6 +17,7 @@ const clock = (x) =>
 const labels = {
   data: "웹 화면 수집",
   camera: "브라우저 검증",
+  study_check: "학습 전 GPU 검사",
   recheck: "멈춘 장면 재검증",
   training: "화면 인식 학습",
   val: "화면 인식 검증",
@@ -41,7 +42,7 @@ const policyNames = {
   flanks: "양옆 착지 공간",
   profile: "보드 높이 분포",
   value_surface: "가치망의 보드 높이 정보",
-  pooled: "기존 인코더 · 위치별 출력",
+  pooled: "기존 인코더 · 위치 특징 제외",
   set_surface: "Deep Sets · 투하 지형",
   attention_surface: "Transformer · 투하 지형",
   query_surface: "Action Query · 투하 지형",
