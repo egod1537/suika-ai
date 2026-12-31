@@ -290,75 +290,127 @@ function Comparison({ ctx, j }: { ctx: Context; j: Job }) {
         첫 실행 {short(data.reference)}과 같은 시드에서 정상 종료된 게임만 짝지었습니다. 평균 차이의
         95% 신뢰구간은 3,000회 복원 추출로 계산했습니다.
       </p>
-      <Table
-        headers={[
-          "방법 / 학습 시드",
-          "실행 / 관측",
-          "평균 / 중앙값",
-          "점수 차이 · 95% 구간",
-          "비교 쌍 / 승률",
-          "실패 / 잘림",
-          "p95 · ms",
-          "탐색 / 결정",
-          "학습 결정 / 시간",
-          "평가 시간",
-        ]}
-      >
-        {data.rows.map((r, i) => (
-          <tr key={r.job}>
-            <td>
-              <b>
-                {r.group}
-                {r === chosen ? " ✓" : ""}
-              </b>
-              <small>
-                {r.training_job ? (
+      <div className="paired-comparison">
+        <div className="paired-list">
+          {data.rows.map((r, i) => (
+            <details key={r.job}>
+              <summary>
+                <span>
+                  <b>
+                    {r.group}
+                    {r === chosen ? " ✓" : ""}
+                  </b>{" "}
+                  · {r.source ?? r.config} {r.training_seed}
+                  <small>
+                    {i === 0
+                      ? "기준"
+                      : "평균 차이 " +
+                        fmt(r.paired.mean_delta, 1) +
+                        "점 · 95% 구간 " +
+                        (r.paired.ci95?.map((v) => fmt(v, 1)).join(" ~ ") ?? "—")}
+                  </small>
+                </span>
+                <strong>{fmt(r.score_mean)}</strong>
+              </summary>
+              <Facts
+                record={{
+                  관측: r.observation,
+                  중앙값: r.score_median,
+                  "비교 쌍": r.paired.pairs,
+                  "승률 (%)": i !== 0 && r.paired.win_rate != null ? r.paired.win_rate * 100 : null,
+                  "p95 (ms)": r.decision_p95_ms,
+                  에러: r.errors,
+                  잘림: r.truncated,
+                  "탐색 횟수": r.simulations,
+                  "결정 수": r.decisions,
+                  "학습 결정": r.training_decisions,
+                  "학습 시간": duration(r.training_s),
+                  "평가 시간": duration(r.eval_s),
+                }}
+              />
+              <div className="row wrap">
+                <button className="link" onClick={() => ctx.open(r.job)}>
+                  평가 {short(r.job)}
+                </button>
+                {r.training_job && (
                   <button className="link" onClick={() => ctx.open(r.training_job!)}>
-                    {r.source} · {r.training_seed}
+                    학습 {short(r.training_job)}
                   </button>
-                ) : (
-                  r.config
                 )}
-              </small>
-            </td>
-            <td>
-              <button className="link" title={r.job} onClick={() => ctx.open(r.job)}>
-                {short(r.job)}
-              </button>
-              <small>
-                {r.observation} · {r.action_mode ?? "기준"}
-              </small>
-            </td>
-            <td>
-              <b>{fmt(r.score_mean)}</b> / {fmt(r.score_median)}
-            </td>
-            <td>
-              {i === 0 ? (
-                "기준"
-              ) : (
-                <>
-                  <b>{fmt(r.paired.mean_delta)}</b>
-                  <small>{r.paired.ci95?.map((v) => fmt(v, 1)).join(" ~ ") ?? "—"}</small>
-                </>
-              )}
-            </td>
-            <td>
-              {r.paired.pairs} /{" "}
-              {i !== 0 && r.paired.win_rate != null ? fmt(r.paired.win_rate * 100, 1) + "%" : "—"}
-            </td>
-            <td>
-              {r.errors} / {r.truncated}
-            </td>
-            <td>{fmt(r.decision_p95_ms, 3)}</td>
-            <td>{fmt(r.decisions ? r.simulations / r.decisions : null, 1)}</td>
-            <td>
-              {fmt(r.training_decisions)}
-              <small>{duration(r.training_s)}</small>
-            </td>
-            <td>{duration(r.eval_s)}</td>
-          </tr>
-        ))}
-      </Table>
+              </div>
+            </details>
+          ))}
+        </div>
+        <Table
+          headers={[
+            "방법 / 학습 시드",
+            "실행 / 관측",
+            "평균 / 중앙값",
+            "점수 차이 · 95% 구간",
+            "비교 쌍 / 승률",
+            "실패 / 잘림",
+            "p95 · ms",
+            "탐색 / 결정",
+            "학습 결정 / 시간",
+            "평가 시간",
+          ]}
+        >
+          {data.rows.map((r, i) => (
+            <tr key={r.job}>
+              <td>
+                <b>
+                  {r.group}
+                  {r === chosen ? " ✓" : ""}
+                </b>
+                <small>
+                  {r.training_job ? (
+                    <button className="link" onClick={() => ctx.open(r.training_job!)}>
+                      {r.source} · {r.training_seed}
+                    </button>
+                  ) : (
+                    r.config
+                  )}
+                </small>
+              </td>
+              <td>
+                <button className="link" title={r.job} onClick={() => ctx.open(r.job)}>
+                  {short(r.job)}
+                </button>
+                <small>
+                  {r.observation} · {r.action_mode ?? "기준"}
+                </small>
+              </td>
+              <td>
+                <b>{fmt(r.score_mean)}</b> / {fmt(r.score_median)}
+              </td>
+              <td>
+                {i === 0 ? (
+                  "기준"
+                ) : (
+                  <>
+                    <b>{fmt(r.paired.mean_delta)}</b>
+                    <small>{r.paired.ci95?.map((v) => fmt(v, 1)).join(" ~ ") ?? "—"}</small>
+                  </>
+                )}
+              </td>
+              <td>
+                {r.paired.pairs} /{" "}
+                {i !== 0 && r.paired.win_rate != null ? fmt(r.paired.win_rate * 100, 1) + "%" : "—"}
+              </td>
+              <td>
+                {r.errors} / {r.truncated}
+              </td>
+              <td>{fmt(r.decision_p95_ms, 3)}</td>
+              <td>{fmt(r.decisions ? r.simulations / r.decisions : null, 1)}</td>
+              <td>
+                {fmt(r.training_decisions)}
+                <small>{duration(r.training_s)}</small>
+              </td>
+              <td>{duration(r.eval_s)}</td>
+            </tr>
+          ))}
+        </Table>
+      </div>
       <p className="hint">
         학습 시간은 해당 가중치를 만든 작업의 실행 시간입니다. 교사 생성과 사전학습을 포함한 비용은
         연결된 학습 기록에서 확인하세요.

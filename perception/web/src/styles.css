@@ -1402,3 +1402,59 @@ figcaption {
     font-size: 11px;
   }
 }
+.paired-list {
+  display: none;
+}
+@media (max-width: 760px) {
+  .paired-comparison .tablewrap {
+    display: none;
+  }
+  .paired-list {
+    display: block;
+  }
+  .paired-list details {
+    border-top: 1px solid var(--line);
+  }
+  .paired-list summary {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px var(--pad);
+    font-size: 13px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .paired-list summary::-webkit-details-marker {
+    display: none;
+  }
+  .paired-list summary small {
+    display: block;
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 11px;
+  }
+  .paired-list summary b {
+    color: var(--mint);
+  }
+  .paired-list summary strong {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .paired-list summary strong::after {
+    content: " ＋";
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .paired-list details[open] summary strong::after {
+    content: " −";
+  }
+  .paired-list details[open] {
+    background: var(--raised);
+  }
+  .paired-list details > .row {
+    padding: 0 var(--pad) var(--pad);
+  }
+}
