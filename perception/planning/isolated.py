@@ -23,6 +23,7 @@ SOURCES = (
     "planning/proposal",
     "planning/policy",
     "planning/public_state",
+    "planning/contours",
     "planning/token_features",
     "planning/set_network",
     "perception/__init__",

@@ -80,7 +80,7 @@ class Predictor:
         return self._predict(view, regions, issue, start)
 
     @torch.inference_mode()
-    def from_regions(self, frame, timestamp, session):
+    def from_regions(self, frame, timestamp, session, *, saved_cue=False):
         """Offline crops only. Never accepts a label or a simulator object."""
         start = perf_counter()
         if (
@@ -100,9 +100,9 @@ class Predictor:
         view = PublicView(
             frame.board, timestamp, session, self.geometry.profile.profile_id
         )
-        return self._predict(view, frame, None, start)
+        return self._predict(view, frame, None, start, saved_cue=saved_cue)
 
-    def _predict(self, view, regions, issue, start):
+    def _predict(self, view, regions, issue, start, *, saved_cue=False):
         p = self.geometry.profile
         ui = {
             k: None
@@ -175,7 +175,9 @@ class Predictor:
                 conf["current_type"] = 0.0
         self.cnn_ui = dict(estimates)
         if self.web:
-            web_panel.check_panel(regions.ui, estimates, conf, view.rgb)
+            web_panel.check_panel(
+                regions.ui, estimates, conf, view.rgb, saved_cue=saved_cue
+            )
         if self.score_reader is not None:
             estimates["score"], conf["score"] = self.score_reader(regions.ui[2])
         if self.templates:

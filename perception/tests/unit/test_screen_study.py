@@ -136,3 +136,48 @@ def test_conditional_statistics_report_wait_switches_and_missing_windows():
     assert r["within"] == 0.5 and r["delta_x"] == pytest.approx(2.58)
     assert r["episode_ci"]["wait_flip"]["n"] == 3
     assert r["episode_ci"]["delta_x"]["n"] == 2
+
+
+def test_saved_partial_guide_requires_two_dark_sides_and_several_rows():
+    from perception.inference.web_panel import check_panel, crop_line
+
+    board = np.full((371, 256, 3), 125, np.uint8)
+    assert not crop_line(board)
+    board[100:108, 127:129] = 255
+    assert crop_line(board)
+    state_ui = np.full((4, 64, 192, 3), 145, np.uint8)
+    values, conf = dict(current_type=3), {}
+    check_panel(state_ui, values, conf, board)
+    assert values["can_drop"] is False
+    values.update(current_type=3)
+    check_panel(state_ui, values, conf, board, saved_cue=True)
+    assert values["can_drop"] and values["current_type"] == 3
+    assert not crop_line(np.roll(board, 2, axis=1)) and not crop_line(board[:-1])
+    board[100:108, 131] = 254
+    assert not crop_line(board)
+    board[:] = 80
+    board[100:156:2, 127:129] = 255
+    assert not crop_line(board)
+    assert not crop_line(np.full_like(board, 255))
+    check_panel(
+        state_ui, values, conf, np.zeros((1080, 1920, 3), np.uint8), saved_cue=True
+    )
+    assert not values["can_drop"] and values["current_type"] is None
+
+
+def test_inference_archive_keeps_alternate_spatial_heads_without_trainer(tmp_path):
+    import zipfile
+
+    from planning.isolated import archive
+    from planning.rgb_worker import FORBIDDEN
+
+    path = tmp_path / "infer.pyz"
+    assert len(archive(path)) == 64
+    with zipfile.ZipFile(path) as bundle:
+        names = set(bundle.namelist())
+        assert {"planning/contours.py", "planning/policy.py", "__main__.py"} <= names
+        for name in FORBIDDEN:
+            prefix = name.replace(".", "/")
+            assert not any(
+                k == prefix + ".py" or k.startswith(prefix + "/") for k in names
+            )

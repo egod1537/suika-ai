@@ -35,6 +35,22 @@ def visible_line(rgb):
     return bool(visible[:35].sum() >= 8 or visible.sum() >= 20)
 
 
+def crop_line(board):
+    """Independent check for saved 256 by 371 web crops, after bilinear resizing."""
+    if board.shape != (371, 256, 3) or board.dtype != np.uint8:
+        return False
+    strip = board[64:368, 124:132]
+    # The two central pixels map to the centre of the eight-pixel aiming stripe.
+    # Require both darker shoulders, several consecutive rows and enough total span.
+    center = strip[:, 3:5].min(axis=(1, 2)) >= 250
+    edges = (strip[:, [0, 7]].min(axis=2) < 243).all(axis=1)
+    hit = center & edges
+    return bool(
+        hit.sum() >= 8
+        and np.any(np.convolve(hit, np.ones(5, dtype=np.int16), mode="valid") == 5)
+    )
+
+
 def empty(board):
     """Test the visible floor, excluding the fixed guide and the edges of the box."""
     height, width = board.shape[:2]
@@ -53,9 +69,9 @@ def empty(board):
     )
 
 
-def check_panel(ui, estimates, confidence, rgb):
+def check_panel(ui, estimates, confidence, rgb, *, saved_cue=False):
     """Read a cue from the panel. The network still supplies both piece labels."""
-    ready = guide(ui[3]) or visible_line(rgb)
+    ready = guide(ui[3]) or visible_line(rgb) or (saved_cue and crop_line(rgb))
     estimates["can_drop"] = ready
     estimates["drop_x"] = 0.5 if ready else None
     confidence["drop_x"] = float(ready)

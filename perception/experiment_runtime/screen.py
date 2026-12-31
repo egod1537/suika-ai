@@ -77,7 +77,59 @@ def check(ds, e):
         seen.add(ep["seed"])
 
 
-def predict(net, frames, session):
+def audit_guide(c, e):
+    """Include both ready and not-ready frames before admitting the saved-crop cue."""
+    from contextlib import closing
+
+    from perception.inference.web_panel import crop_line, guide, is_web
+
+    from .holdout import parent
+    from .store import Store
+
+    with closing(Store(readonly=True)) as db:
+        src, _ = parent(
+            db, e["control"], "vision-dataset", e.get("ordinary", e["source"])
+        )
+    audit = {}
+    for split in ("train", "val"):
+        ds = WindowDataset(src.parent, split, [128, 192])
+        if (
+            not is_web(ds.profile)
+            or ds.manifest["board_size"] != [256, 384]
+            or not len(ds)
+            or any(r["split"] != split for r in ds.episodes)
+        ):
+            raise ValueError("ordinary camera split required")
+        counts = Counter()
+        for i in range(len(ds)):
+            if c.stopping():
+                raise InterruptedError
+            frame, row = ds.raw(i)[-1]
+            first = guide(frame.ui[3])
+            recovered = not first and crop_line(frame.board)
+            legal = row["ui"]["can_drop"]
+            if not isinstance(legal, bool):
+                raise ValueError("unknown release")
+            counts.update(
+                ready=int(legal),
+                locked=int(not legal),
+                previous_misses=int(legal and not first),
+                misses=int(legal and not first and not recovered),
+                recovered=int(legal and recovered),
+                false_ready=int(not legal and (first or recovered)),
+            )
+            c.progress("check_guide", i + 1, len(ds), "windows")
+        audit[split] = dict(counts)
+    write_json(c.path / "guide.json", audit)
+    c.output("guide-report", "guide.json")
+    if any(
+        min(x["ready"], x["locked"]) < 1 or x["false_ready"] for x in audit.values()
+    ):
+        raise ValueError("unverified readiness cue")
+    return audit
+
+
+def predict(net, frames, session, *, saved_cue=False):
     """Use the same four-image temporal forward as the RGB proposal worker."""
     net.stream.reset()
     if len(frames) != 4:
@@ -86,7 +138,7 @@ def predict(net, frames, session):
     for crop, t in frames[:-1]:
         view = PublicView(crop.board, t, session, p.profile_id, dpr=p.dpr)
         net.stream.append(view, crop)
-    return net.from_regions(*frames[-1], session)
+    return net.from_regions(*frames[-1], session, saved_cue=saved_cue)
 
 
 def sensor(c, e):
@@ -99,6 +151,8 @@ def sensor(c, e):
     check(ds, e)
     if ds.profile != p or state["identity"]["dataset_hash"] != e["source"]:
         raise ValueError("camera identity mismatch")
+    saved_cue = e.get("saved_cue", False)
+    control = audit_guide(c, e) if saved_cue else None
     net = predictor(cnn, p, base, state, ds, "cpu")
     packed = defaultdict(list)
     records = []
@@ -115,7 +169,7 @@ def sensor(c, e):
             ):
                 raise ValueError("camera cadence")
             begin = time.perf_counter()
-            pred = predict(net, frames, ep["episode_id"])
+            pred = predict(net, frames, ep["episode_id"], saved_cue=saved_cue)
             estimate, confidence, issue = public_input(pred, p)
             ms = (time.perf_counter() - begin) * 1000.0
             # Observe labels only after the camera response has been fixed.
@@ -165,8 +219,11 @@ def sensor(c, e):
         split="val",
         seed=e["collection_seed"],
         detector=e["detector"],
+        saved_cue=saved_cue,
     )
     result = dict(
+        saved_cue=saved_cue,
+        control=control,
         windows=len(records),
         episodes=e["n"],
         eligible=valid,

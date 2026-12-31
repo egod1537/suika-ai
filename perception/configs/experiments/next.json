@@ -895,6 +895,26 @@
         "model.head": "profile",
         "model.observation": "noisy_oracle"
       }
+    },
+    "screen-guide": {
+      "kind": "sensor",
+      "n": 30,
+      "per": 12,
+      "collection_seed": 452923,
+      "split": "val",
+      "workers": 1,
+      "changes": {
+        "model.observation": "estimated"
+      },
+      "seconds": 420,
+      "detector": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df",
+      "source": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde",
+      "previous_seed": 379753,
+      "previous_n": 20,
+      "holdout_seed": 1093781,
+      "holdout_n": 40,
+      "saved_cue": true,
+      "control": "ac482b45acc3022d401280882"
     }
   },
   "motion": {
