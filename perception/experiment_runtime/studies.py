@@ -262,7 +262,10 @@ def register_studies(register):
         study = resolve(m, name, "benchmark")
         e = study["experiment"]
         kind = e["kind"]
-        if kind == "diagnostics":
+        if kind in ("diagnostics", "web_diagnostics"):
+            browser = kind == "web_diagnostics"
+            if browser and (e["suite"] != "web-validation" or e["suite_seed"] != 28131):
+                raise ValueError("unexpected web cohort")
             if (
                 e["split"] != "val"
                 or e["workers"] != 1
@@ -281,8 +284,9 @@ def register_studies(register):
                 episodes=e["max_games"],
                 seed=m["seeds"][e["split"]],
                 study=study,
-                requires="study-trace",
+                requires="web-record" if browser else "study-trace",
                 trace_diagnostics=True,
+                browser_diagnostics=browser,
             )
             continue
         if kind == "teacher":

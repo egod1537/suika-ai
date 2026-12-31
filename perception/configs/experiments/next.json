@@ -915,6 +915,15 @@
       "holdout_n": 40,
       "saved_cue": true,
       "control": "ac482b45acc3022d401280882"
+    },
+    "web-audit": {
+      "kind": "web_diagnostics",
+      "split": "val",
+      "workers": 1,
+      "seconds": 480,
+      "max_games": 100,
+      "suite": "web-validation",
+      "suite_seed": 28131
     }
   },
   "motion": {
