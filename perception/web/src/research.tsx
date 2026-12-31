@@ -195,7 +195,7 @@ function Scores({ ctx, list, group }: { ctx: Context; list: Job[]; group: Group 
                     {fmt(m.errors)} / {fmt(m.truncated)}
                   </td>
                   <td>{fmt(m.decision_p95_ms, 3)}</td>
-                  <td>{fmt(m.simulations ?? m.search_calls)}</td>
+                  <td>{fmt(m.simulations ?? m.mcts_calls)}</td>
                   <td>{duration(v.elapsed)}</td>
                 </tr>
               )
@@ -245,7 +245,7 @@ function Policy({ ctx, j, list, events }: DetailProps) {
             "samples_s",
             "physics_ticks_s",
             "update_samples_s",
-            "search_calls",
+            "mcts_calls",
             "illegal",
             "decision_p95_ms",
             "val_score",
@@ -284,7 +284,7 @@ function Policy({ ctx, j, list, events }: DetailProps) {
               "terminal_accuracy",
               "illegal",
               "confidence",
-              "search_calls",
+              "mcts_calls",
               "decision_p95_ms",
             ]}
           />
@@ -370,6 +370,10 @@ function Diff({ left, list }: { left: Job; list: Job[] }) {
   )
 }
 function Profiling({ ctx, j, events, list }: DetailProps) {
+  const profile = j.artifacts?.find((a) => a.kind === "profile")
+  const { data: trace } = useRead<{ functions: Values[]; phases: Values[] }>(
+    profile && "artifacts/" + profile.id,
+  )
   const history = useRead<History>(
     "runs/" + j.job_id + "/metrics?kind=progress&limit=340",
     busy(j) ? 7000 : 0,
