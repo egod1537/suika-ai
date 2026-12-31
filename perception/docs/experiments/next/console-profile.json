@@ -1,0 +1,175 @@
+{
+  "revision": "8ef2b2450441ffc6c136f5ee4023e809dcccaeb1",
+  "asset_sha256": {
+    "index.html": "4a363dfbcfb73b228cb0b689b1dd54488e40f70209a03f04ed2d591b9d294e8f",
+    "assets/allPaths-BzoZ_5ZO.js": "ef04b79a85ba209a2535a5a82368ff0b5610063973ac1286c87a176bee26a14c",
+    "assets/allPathsLoader-CDJmwXnl.js": "f4a7bafe9a9a0c70be505e3b74e66fa40419d51c3b87e7225c4e5c6a48fbd11b",
+    "assets/index-B7rQ2Dg8.css": "06b3ae4e73fb8df6a54cea2336823fbfbc0c45f290d963c3b20159c7feb94bc4",
+    "assets/index-Bck4KEe_.js": "cca1b5e7ce9f6311948829e4a0da93d6b824b3b3f5f60093362e0f65d468f02b",
+    "assets/index-COYRPDFg.js": "de9d88bd65eaec4de485ab183c7cd9ab918a2f3a23251398bf246e2ba5f8cb7c",
+    "assets/index-W58HgMhY.js": "a777bc1c4060d6ba2ac490056abbe7105dbca56446028e2f9d402e99f38a6fda",
+    "assets/splitPathsBySizeLoader-C9s6ndO5.js": "315a3672c90e31d97801a59ac81e466d07eba5c384059fea1836d34a654a3b12"
+  },
+  "initial": {
+    "restricted": 401,
+    "health": 200,
+    "login": 200,
+    "assets": [
+      373995,
+      518017
+    ],
+    "initial": {
+      "raw_bytes": 334019,
+      "ms": 128.26
+    },
+    "visible": 160,
+    "unverified": [],
+    "delta": {
+      "raw_bytes": 58,
+      "ms": 2.28
+    },
+    "changed": 0,
+    "overview": {
+      "raw_bytes": 13631,
+      "ms": 24.11
+    },
+    "stale": false,
+    "compact": {
+      "raw_bytes": 289026,
+      "ms": 13.2
+    },
+    "configs": 480,
+    "auth_health": {
+      "connected": true,
+      "stop_latched": false,
+      "viewers": 0,
+      "rss": 87080960,
+      "cpu_one_core": 20.2,
+      "api_p95_ms": 157.49020781368017
+    },
+    "csrf_required": 403,
+    "logout": 200
+  },
+  "reader_during_rgb": {
+    "elapsed_s": 54.009,
+    "first": {
+      "overview": {
+        "ms": 41.269,
+        "decoded_bytes": 25463
+      },
+      "experiments": {
+        "ms": 172.191,
+        "decoded_bytes": 303173
+      },
+      "profiles": {
+        "ms": 15.629,
+        "decoded_bytes": 289026
+      }
+    },
+    "decoded_bytes": {
+      "ws": {
+        "n": 44,
+        "mean": 2019.091,
+        "p50": 1725,
+        "p95": 2922,
+        "peak": 2923
+      },
+      "overview": {
+        "n": 9,
+        "mean": 25451.778,
+        "p50": 25450,
+        "p95": 25466,
+        "peak": 25466
+      },
+      "experiments": {
+        "n": 6,
+        "mean": 58,
+        "p50": 58,
+        "p95": 58,
+        "peak": 58
+      },
+      "health": {
+        "n": 5,
+        "mean": 269,
+        "p50": 269,
+        "p95": 269,
+        "peak": 269
+      }
+    },
+    "ms": {
+      "event_age": {
+        "n": 59,
+        "mean": 428.321,
+        "p50": 435.587,
+        "p95": 827.597,
+        "peak": 867.479
+      },
+      "overview": {
+        "n": 9,
+        "mean": 86.969,
+        "p50": 50.565,
+        "p95": 178.774,
+        "peak": 178.774
+      },
+      "experiments": {
+        "n": 6,
+        "mean": 6.724,
+        "p50": 6.276,
+        "p95": 8.329,
+        "peak": 8.329
+      },
+      "health": {
+        "n": 5,
+        "mean": 78.433,
+        "p50": 36.616,
+        "p95": 150.109,
+        "peak": 150.109
+      }
+    },
+    "metrics": {
+      "stale": {
+        "n": 9,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "peak": 0
+      },
+      "changed": {
+        "n": 6,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "peak": 0
+      },
+      "cpu_one_core": {
+        "n": 5,
+        "mean": 2.5,
+        "p50": 2.7,
+        "p95": 3.6,
+        "peak": 3.6
+      },
+      "rss": {
+        "n": 5,
+        "mean": 51816038.4,
+        "p50": 52199424,
+        "p95": 52264960,
+        "peak": 52264960
+      },
+      "viewers": {
+        "n": 5,
+        "mean": 1,
+        "p50": 1,
+        "p95": 1,
+        "peak": 1
+      },
+      "disconnected": {
+        "n": 5,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "peak": 0
+      }
+    },
+    "payload_bytes_s": 5917.531
+  }
+}
