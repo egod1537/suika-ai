@@ -51,7 +51,41 @@ def test_no_failed_episode_is_reclassified():
     assert summary["hold_over"] == 1 and summary["hold_exact"] == 1
 
 
-def test_whole_browser_game_hash_and_open_turn_accounting():
+def test_recorded_positions_replay_both_roundings_without_new_bins():
+    import struct
+
+    Simulator = pytest.importorskip("merge_sim").Simulator
+    env, witness = (Simulator(CLASSIC, debug_events=True) for _ in range(2))
+    lo, hi = env.action_position(0), env.action_position(511)
+    distinct = 0
+    for a in range(512):
+        native = env.action_position(a)
+        x = lo + (hi - lo) * (a / 511)
+        distinct += struct.pack("f", native) != struct.pack("f", x)
+        env.reset(a)
+        witness.reset(a)
+        before = env.state_hash()
+        # Even positions inside the old action tolerance must match a real mapping.
+        for invalid in (float("nan"), float("inf"), native + 1.8e-6):
+            with pytest.raises(ValueError, match="position"):
+                env.replay_classic_drop(a, invalid)
+            assert env.state_hash() == before
+        _, _, _, _, info = env.replay_classic_drop(a, x)
+        witness.begin_desktop_decision_at_position(a, x)
+        while not witness.can_drop() and not witness.is_finished():
+            witness.tick()
+        assert witness.state_hash() == env.state_hash()
+        assert info["total_physics_ticks"] == witness.frame_state()["total_ticks"]
+        witness.reset(a)
+        env.reset(a)
+        witness.step_classic_interval(drop_bin=a)
+        env.replay_classic_drop(a, native)
+        assert witness.state_hash() == env.state_hash()
+    assert distinct > 0
+
+
+@pytest.mark.parametrize("web", [True, False])
+def test_whole_browser_game_hash_and_open_turn_accounting(web):
     Simulator = pytest.importorskip("merge_sim").Simulator
     env, witness = (Simulator(CLASSIC, debug_events=True) for _ in range(2))
     p = Profile.of(env, CLASSIC, classic=True)
@@ -62,9 +96,11 @@ def test_whole_browser_game_hash_and_open_turn_accounting():
     pauses = []
     while not env.is_finished() and len(cmds) < 200:
         now = env.frame_state()["total_ticks"]
-        x = env.action_position(228)
-        env.begin_desktop_decision_at_position(228, x)
-        cmds.append(dict(action=228, position=x, tick=now, after=env.state_hash()))
+        a = 437 if web else 228
+        lo, hi = env.action_position(0), env.action_position(511)
+        x = lo + (hi - lo) * (a / 511) if web else env.action_position(a)
+        env.begin_desktop_decision_at_position(a, x)
+        cmds.append(dict(action=a, position=x, tick=now, after=env.state_hash()))
         while not env.is_finished() and not env.can_drop():
             env.tick()
         pauses.append([16, 22, 70][len(cmds) % 3])

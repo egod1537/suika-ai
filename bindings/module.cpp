@@ -284,6 +284,9 @@ PYBIND11_MODULE(_core, module) {
         .def("step_classic", [](sim::Simulator& env, int64_t bin, int64_t hold) {
             return Result(env.StepClassic({Action(bin), Action(hold)}), env);
         }, "action"_a, "hold_ticks"_a)
+        .def("replay_classic_drop", [](sim::Simulator& env, int64_t bin, float position) {
+            return Result(env.ReplayClassicDrop(Action(bin), position), env);
+        }, "action"_a, "position"_a)
         .def("step_classic_interval", [](sim::Simulator& env, std::optional<int64_t> drop,
                                          std::optional<int64_t> wait, int64_t hold, bool labels) {
             return Result(env.StepClassicInterval(Classic(drop, wait, hold, labels)), env);

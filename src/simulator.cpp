@@ -106,13 +106,32 @@ void Simulator::ValidateClassicInterval(const ClassicInterval& action) const {
 }
 
 StepResult Simulator::StepClassicInterval(const ClassicInterval& action) {
+    ValidateClassicInterval(action);
+    const auto* drop = std::get_if<ClassicDrop>(&action);
+    return AdvanceClassicInterval(action, drop ? ActionPosition(drop->bin) : 0.0f);
+}
+
+StepResult Simulator::ReplayClassicDrop(uint32_t bin, float position) {
+    const ClassicDrop drop{bin, 0};
+    ValidateClassic(drop);
+    // Browser actors interpolate the two calibrated float endpoints in double
+    // precision before conversion to the recorded float. Do not round a second
+    // time via the native float fraction, or allow any new aiming positions.
+    if (config_.action_bins != 512) throw std::invalid_argument("expected 512 Classic bins");
+    const double lo = ActionPosition(0), hi = ActionPosition(511);
+    const float web = static_cast<float>(lo + (hi - lo) * (static_cast<double>(bin) / 511.0));
+    if (position != ActionPosition(bin) && position != web)
+        throw std::invalid_argument("recorded position does not match bin");
+    return AdvanceClassicInterval(drop, position);
+}
+
+StepResult Simulator::AdvanceClassicInterval(const ClassicInterval& action, float position) {
     // A wait just lets the open aiming interval run. The existing command
     // journal already represents such a pause by the exact number of ticks.
-    ValidateClassicInterval(action);
     const auto score = Info().score;
     const auto tick = Info().total_physics_ticks;
     const auto* drop = std::get_if<ClassicDrop>(&action);
-    if (drop) BeginDesktopDecisionAtPosition(drop->bin, ActionPosition(drop->bin));
+    if (drop) BeginDesktopDecisionAtPosition(drop->bin, position);
     const auto merges = Info().merges.size();
     const auto contacts = Info().contacts.size();
     const auto debug = Info().debug_events.size();

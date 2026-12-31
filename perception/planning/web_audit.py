@@ -84,7 +84,9 @@ def replay(index, row, bundle, cfg, env, witness, p, stopping):
             if witness.is_finished():
                 raise ValueError("advance after termination")
             witness.tick()
-        _, _, term, trunc, info = env.step_classic_interval(drop_bin=a)
+        # The recorded float can differ from a recomputed bin by a few ULPs.
+        # Replay accepts only the calibrated web or native rounding for this bin.
+        _, _, term, trunc, info = env.replay_classic_drop(a, x)
         ledger.step(info, i)
         release = tick = info["total_physics_ticks"]
         if tick > goal:

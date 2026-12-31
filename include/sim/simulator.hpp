@@ -158,6 +158,8 @@ public:
     StepResult StepClassic(const ClassicDrop& action);
     void ValidateClassicInterval(const ClassicInterval& action) const;
     StepResult StepClassicInterval(const ClassicInterval& action);
+    // Replay an existing 512-bin command with the recording's exact rounding.
+    StepResult ReplayClassicDrop(uint32_t bin, float recorded_position);
     void ValidateTimed(const TimedAction& action) const;
     void BeginTimed(const TimedAction& action);
     StepResult StepTimed(const TimedAction& action);
@@ -208,6 +210,7 @@ private:
     Simulator(const SimulatorConfig& config, bool initialize);
     enum class DropMode { Discrete, Positioned, Live, Timed };
     void StartDrop(uint32_t action, float position, DropMode mode);
+    StepResult AdvanceClassicInterval(const ClassicInterval& action, float position);
     SimulatorConfig config_;
     std::string config_hash_;
     std::unique_ptr<Runtime> run_;
