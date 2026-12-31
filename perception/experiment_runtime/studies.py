@@ -252,6 +252,18 @@ def resolve(m, name, stage):
     ):
         raise ValueError("surface value requires a spatial policy")
     if exp["kind"] == "ppo":
+        mass = ppo.get("initial_wait_mass", 0)
+        if not 0 <= mass <= 0.25 or (
+            mass
+            and (
+                env["hold_mode"] != "drop_wait"
+                or data["model"]["imitation"]
+                or name in m.get("ppo_finetune", [])
+            )
+        ):
+            raise ValueError(
+                "initial wait mass requires an uninitialized drop/wait model"
+            )
         if name in m.get("ppo_finetune", []):
             model = data["model"]
             if (

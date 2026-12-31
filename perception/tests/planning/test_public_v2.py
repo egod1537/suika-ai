@@ -198,3 +198,28 @@ def test_surface_value_is_a_critic_only_residual():
     assert spec_from_dict(old).value_context == "pooled"
     with pytest.raises(ValueError):
         replace(spec, value_context="hidden")
+
+
+def test_wait_initialization_changes_only_the_five_learnable_biases():
+    from planning.ppo import initialize_wait
+
+    m = matrix()
+    study = resolve(m, "t03", "pilot")
+    spec, _, batch = sample("t03")
+    net = ActorCritic(spec)
+    initial = {k: v.clone() for k, v in net.state_dict().items()}
+    initialize_wait(net, study["ppo"]["initial_wait_mass"])
+    assert [
+        k for k, v in net.state_dict().items() if not torch.equal(v, initial[k])
+    ] == ["wait.bias"]
+    z = torch.cat((torch.zeros(512), net.wait.bias))
+    assert torch.softmax(z, 0)[-5:].sum().item() == pytest.approx(0.1)
+    x = tensor_inputs(batch)
+    drop = net(x)[0]
+    p = distribution(drop, x["action_mask"])[0]
+    assert p[0, 512:].sum() == 0.0 and 0.09 < p[1, 512:].sum() < 0.11
+    assert resolve(m, "t02", "pilot")["ppo"]["discount"] == "time"
+    assert policy_for(resolve(m, "t02", "pilot")) == spec.original()
+    m["variants"]["t02"]["ppo.initial_wait_mass"] = 0.1
+    with pytest.raises(ValueError, match="wait mass"):
+        resolve(m, "t02", "pilot")

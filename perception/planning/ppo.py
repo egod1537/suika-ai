@@ -16,6 +16,18 @@ from .state import seed_for
 from .train_utils import Training, initialize
 
 
+def initialize_wait(model, mass):
+    """Set a prior on the initial wait bias. No logit adjustment at sampling or evaluation."""
+    if mass == 0:
+        return
+    if not 0 < mass <= 0.25 or not getattr(model.spec, "wait_ticks", ()):
+        raise ValueError("initial wait mass")
+    waits = len(model.spec.wait_ticks)
+    drops = model.spec.actions - waits
+    bias = math.log((drops / waits) * mass / (1 - mass))
+    torch.nn.init.constant_(model.wait.bias, bias)
+
+
 def update(t, batch, version, pulse=lambda: None):
     if batch.version != version or (batch.raw["policy_version"] != version).any():
         raise ValueError("policy_version leak")
@@ -235,6 +247,8 @@ def train(c):
             raise ValueError(
                 "robustness fine-tuning requires a PPO model in compatible units"
             )
+    if study and not teacher and not c.resume:
+        initialize_wait(t.model, study["ppo"].get("initial_wait_mass", 0))
     t.optimizer(cfg["update_epochs"] * math.ceil(target / cfg["minibatch"]))
     old = ActorCritic(spec)
     t.resume()

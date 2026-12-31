@@ -103,7 +103,8 @@
     "cycle_tail": 64,
     "interval_recheck": 32,
     "cycle_aware": false,
-    "reference_source": "jf91defbbaa984a7c"
+    "reference_source": "jf91defbbaa984a7c",
+    "initial_wait_mass": 0
   },
   "model": {
     "head": "surface",
@@ -349,6 +350,14 @@
     },
     "v01": {
       "model.value_context": "surface"
+    },
+    "t02": {
+      "ppo.discount": "time"
+    },
+    "t03": {
+      "env.hold_mode": "drop_wait",
+      "ppo.discount": "time",
+      "ppo.initial_wait_mass": 0.1
     }
   },
   "enabled": [
