@@ -327,6 +327,10 @@ def games(c):
 
 
 def execute(c):
+    if c.req.job_type == "policy_export":
+        from .export import export
+
+        return export(c)
     if c.req.job_type == "rl_train":
         from .ppo import train
 

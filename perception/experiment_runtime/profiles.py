@@ -350,6 +350,16 @@ register(
 )
 
 
+register(
+    "rgb-export",
+    "policy_export",
+    profile="display-v2",
+    rss=720,
+    seconds=120,
+    requires="rgb-both",
+)
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

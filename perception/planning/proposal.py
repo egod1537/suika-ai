@@ -1,0 +1,227 @@
+"""Public inference API. Only RGB, capture times and calibration cross this boundary."""
+
+import hashlib
+import math
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Literal
+
+import numpy as np
+import torch
+
+from perception.adapters.external_observation import PublicView, view_issue
+from perception.adapters.policy_state import policy_state
+from perception.contracts import SIM_SCHEMA, Profile
+from perception.data.regions import extract
+from perception.inference.predictor import Predictor, sync
+from perception.models.model import PerceptionModel
+
+from .policy import Actor, PolicySpec, distribution, pack, tensor_inputs
+
+FORMAT = "rgb-actor-v1"
+MAX_AGE_S = 0.25
+
+
+@dataclass(frozen=True)
+class ActionProposal:
+    profile_id: str
+    policy_id: str
+    observation_timestamp: float | None
+    action_type: Literal["none", "drop", "wait"] = "none"
+    action_bin: int | None = None
+    normalized_x: float | None = None
+    world_x: float | None = None
+    screen_x: float | None = None
+    wait_ticks: int | None = None
+    confidence: float | None = None  # probability of the chosen action
+    observation_confidence: float | None = None  # required UI confidence
+    valid_until: float | None = None
+    policy_ready: bool = False
+    rejection_reason: str | None = None
+    schema_version: str = "proposal-v1"
+
+    def as_dict(self):
+        return asdict(self)
+
+
+def compatible(p, spec):
+    """Relate the camera's native profile ID to the actor's public coordinates."""
+    if (
+        p.schema != SIM_SCHEMA
+        or p.profile_id != spec.profile_id
+        or p.profile_id != "instrument-1-" + p.config_hash
+        or (p.hz, p.action_bins, p.types, p.spawnable, p.max_objects)
+        != (spec.hz, spec.actions, spec.types, spec.spawnable, spec.cap)
+        or not np.allclose(
+            [p.width, p.height, p.velocity_reference, *p.radii],
+            [spec.width, spec.height, spec.velocity_reference, *spec.radii],
+            rtol=1e-6,
+            atol=1e-7,
+        )
+    ):
+        raise ValueError("camera, vocabulary or action decoder mismatch")
+
+
+def load_bundle(path, sha256, device="cpu"):
+    with Path(path).open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != sha256:
+            raise ValueError("bundle checksum")
+        f.seek(0)
+        s = torch.load(f, map_location="cpu", weights_only=True)
+    if s["format"] != FORMAT or device not in ("cpu", "mps"):
+        raise ValueError("unsupported model")
+    spec = PolicySpec(**s["spec"])
+    p = Profile(**s["camera"])
+    compatible(p, spec)
+    if s["decoder"] != {
+        "type": "drop",
+        "bins": spec.actions,
+        "epsilon": spec.epsilon,
+        "origin": "bottom-left",
+        "wait": False,
+    }:
+        raise ValueError("unexpected action contract")
+    if s["normalization"] != {
+        "position": [spec.width, spec.height],
+        "velocity": spec.velocity_reference,
+        "private_timers": False,
+    }:
+        raise ValueError("unexpected normalization")
+    actor = Actor(spec)
+    vision = PerceptionModel(p)
+    for key, model in (("model", actor), ("vision", vision)):
+        model.load_state_dict(s[key], strict=True)
+        if not all(torch.isfinite(a).all().item() for a in model.state_dict().values()):
+            raise ValueError("non-finite parameters")
+        model.eval()
+    cfg = s["inference"]
+    if cfg.get("calibrated") is not True or not 0 < cfg["threshold"] < 1:
+        raise ValueError("requires calibrated perception")
+    predictor = Predictor(vision, p, s["size"], device=device, **cfg)
+    return Proposer(predictor, actor.to(device), s["identity"]["actor_sha256"])
+
+
+class Proposer:
+    """One instance per stream. Timestamps and now must use the same seconds clock."""
+
+    def __init__(self, predictor, actor, policy_id):
+        self.predictor = predictor
+        self.camera = predictor.geometry.profile
+        self.actor = actor.eval()
+        self.device = predictor.device
+        compatible(self.camera, self.actor.spec)
+        self.policy_id = policy_id
+        self.timings = {}
+        self.observation = None
+
+    @torch.inference_mode()
+    def propose(self, views, *, now):
+        t = time.perf_counter()
+        self.observation = None
+        self.timings = {}
+        frame_time = None
+        p = self.camera
+
+        def reject(reason):
+            self.predictor.stream.reset()
+            self.timings["total_ms"] = 1000 * (time.perf_counter() - t)
+            return ActionProposal(
+                p.profile_id, self.policy_id, frame_time, rejection_reason=reason
+            )
+
+        if len(views) != 4 or not all(isinstance(v, PublicView) for v in views):
+            return reject("four_rgb_frames_required")
+        for v in views:
+            if issue := view_issue(v, p):
+                return reject(issue)
+        frame_time = float(views[-1].timestamp)
+        if not math.isfinite(now) or not 0 <= now - frame_time <= MAX_AGE_S:
+            return reject("stale_or_future")
+        if any(v.session != views[-1].session for v in views):
+            return reject("session_change")
+        if any(
+            not 0 < b.timestamp - a.timestamp <= self.predictor.stream.tracker.horizon
+            for a, b in zip(views, views[1:])
+        ):
+            return reject("timestamp_gap")
+        # Crop each input once. The temporal network uses all four images in one forward.
+        crops = [extract(v.rgb, self.predictor.camera_geometry) for v in views]
+        for v, roi in zip(views[:-1], crops[:-1]):
+            self.predictor.stream.append(v, roi)
+        a = time.perf_counter()
+        self.timings["roi_ms"] = 1000 * (a - t)
+        obs = self.observation = self.predictor._predict(views[-1], crops[-1], None, a)
+        self.timings.update(
+            {k + "_ms": 1000 * v for k, v in self.predictor.timings.items()}
+        )
+        b = time.perf_counter()
+        if obs["global"]["gameplay_state"] == "game_over":
+            return reject("terminal")
+        if obs["global"]["can_drop"] is False:
+            return reject("not_ready")
+        if not obs["validity"]["policy_ready"]:
+            return reject(obs["validity"].get("reason") or "uncertain_observation")
+        state = policy_state([obs], p)
+        if not state["policy_ready"][0]:
+            return reject("missing_public_state")
+        batch = pack(state, estimated=True)
+        if not batch["action_mask"].any():
+            return reject("empty_mask")
+        x = tensor_inputs(batch, self.device)
+        sync(self.device)
+        c = time.perf_counter()
+        logits = self.actor(x)
+        sync(self.device)
+        d = time.perf_counter()
+        if not torch.isfinite(logits).all().item():
+            return reject("nonfinite_policy")
+        probs = distribution(logits, x["action_mask"])[0][0]
+        action = int(probs.argmax().item())
+        probability = float(probs[action].item())
+        if not batch["action_mask"][0, action] or not 0 < probability <= 1:
+            return reject("illegal_policy_output")
+        e = time.perf_counter()
+        spec = self.actor.spec
+        current = obs["global"]["current_type"]
+        world = spec.x(current, action)
+        normalized = world / spec.width
+        left, _, right, _ = p.rect(p.board)
+        screen = left + normalized * (right - left)
+        conf = obs["validity"]["ui_confidence"]
+        confidence = min(
+            float(conf[k])
+            for k in (
+                "current_type",
+                "next_type",
+                "can_drop",
+                "gameplay_state",
+                "drop_x",
+            )
+        )
+        if not 0.65 <= confidence <= 1.00001:
+            return reject("uncertain_ui")
+        complete = time.perf_counter()
+        self.timings.update(
+            state_ms=1000 * (c - b),
+            actor_ms=1000 * (d - c),
+            legal_ms=1000 * (e - d),
+            action_decode_ms=1000 * (complete - e),
+            total_ms=1000 * (complete - t),
+        )
+        if now + complete - t > frame_time + MAX_AGE_S:
+            return reject("expired_during_inference")
+        return ActionProposal(
+            p.profile_id,
+            self.policy_id,
+            frame_time,
+            action_type="drop",
+            action_bin=action,
+            normalized_x=normalized,
+            world_x=world,
+            screen_x=screen,
+            confidence=probability,
+            observation_confidence=min(1.0, confidence),
+            valid_until=frame_time + MAX_AGE_S,
+            policy_ready=True,
+        )
