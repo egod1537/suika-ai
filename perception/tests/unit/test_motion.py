@@ -249,3 +249,50 @@ def test_frozen_web_measurement(monkeypatch, tmp_path):
     m["measurements"]["p-test"]["changes"]["motion.train"] = True
     with pytest.raises(ValueError, match="invalid motion"):
         resolve(m, "p-test", "benchmark")
+
+
+def test_common_body_comparison_does_not_favor_missing_tracks():
+    from experiment_runtime.compare_motion import measurements
+
+    def frame(i, value=None, gt=-3.14, tick=32):
+        return json.dumps(
+            dict(
+                episode="e" + str(i),
+                frame=3,
+                tick=tick,
+                samples=[
+                    dict(
+                        id=1,
+                        type=2,
+                        gt=dict(theta=gt),
+                        estimates={}
+                        if value is None
+                        else dict(direct=dict(theta=value)),
+                    )
+                ],
+            )
+        )
+
+    def compare(a, b):
+        return measurements(
+            [a, b], ["p03", "p04"], ["direct", "direct"], seed=5, draws=100
+        )
+
+    first = [frame(i, 3.14) for i in range(3)]
+    second = [frame(0, -3.04), frame(1), frame(2, -2.94)]
+    r = compare(first, second)["rows"]
+    assert all(
+        (a["common"], a["valid"], a["episodes"]) == (2, 3, 2) and a["limited"]
+        for a in r
+    )
+    assert (
+        r[0]["mae"] < 0.004
+        and r[1]["mae"] == pytest.approx(0.15)
+        and r[2]["mae"] == pytest.approx(3.14)
+    )
+    assert r[1]["ci95"][0] > 0
+    for bad in (frame(0, 2, 1), frame(0, 3, tick=34)):
+        with pytest.raises(ValueError):
+            compare(first, [bad, *second[1:]])
+    with pytest.raises(ValueError):
+        compare(first, second[:1])

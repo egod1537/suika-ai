@@ -123,15 +123,28 @@ def main(argv):
     q.add_argument("--run", required=True)
     q = commands.add_parser("select")
     q.add_argument("--runs", required=True, nargs="+")
+    q = commands.add_parser("motion-compare")
+    q.add_argument("--runs", required=True, nargs="+")
+    q.add_argument(
+        "--methods",
+        nargs="+",
+        choices=("cnn", "track", "difference", "fit4", "fit8", "direct"),
+    )
     q = commands.add_parser("compare")
     q.add_argument("--runs", required=True, nargs="+")
     q.add_argument("--split", choices=("val", "test_locked", "stress"), default="val")
     opts = p.parse_args(argv)
-    if opts.action in ("report", "compare", "select"):
+    if opts.action in ("report", "compare", "select", "motion-compare"):
         db = Store(readonly=True)
         try:
             if opts.action == "report":
                 result = summarize(db, opts.run)
+            elif opts.action == "motion-compare":
+                from .compare_motion import compare
+
+                result = compare(
+                    db, opts.runs, opts.methods or ["direct"] * len(opts.runs)
+                )
             elif opts.action == "select":
                 from planning.study_selection import select
 
