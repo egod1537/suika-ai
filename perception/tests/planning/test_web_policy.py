@@ -1,14 +1,16 @@
 """The 512-way actor uses only the camera contract and public coordinates."""
 
 import numpy as np
+import pytest
 import torch
 
 from planning.policy import Actor, distribution, pack, tensor_inputs
 from planning.rollout import Worlds, spec_for
 
 
-def test_web_head_is_full_resolution_permutation_invariant_and_public():
-    spec = spec_for("surface")
+@pytest.mark.parametrize("head", ["surface", "neighbors"])
+def test_web_head_is_full_resolution_permutation_invariant_and_public(head):
+    spec = spec_for(head)
     assert spec.actions == 512 and spec.hold_ticks == 16
     assert len({round(960 + 108 * (spec.x(0, a) - 3.104)) for a in range(512)}) == 512
     assert spec.x(0, 1) == spec.x(4, 1)
@@ -40,8 +42,6 @@ def test_web_head_is_full_resolution_permutation_invariant_and_public():
 
 def test_web_camera_and_guide_are_distinct_from_flat_or_off_center_views():
     from dataclasses import replace
-
-    import pytest
 
     from perception.data.provider_web import web_profile
     from perception.inference.web_panel import empty, guide
@@ -136,3 +136,64 @@ def test_unfinished_high_tier_game_keeps_its_counter_on_restore():
     b = Worlds(1, 1, 913, before, spec=spec)
     assert b.state() == before
     assert "reached_top" not in pack(b.obs, observable=True)
+
+
+def test_neighbor_queries_describe_visible_higher_tiers_only():
+    spec = spec_for("neighbors")
+    actor = Actor(spec).eval()
+    base = Actor(spec_for("surface")).eval()
+    worlds = Worlds(1, 1, 817, spec=spec)
+    data = tensor_inputs(pack(worlds.obs, observable=True), trim=False)
+    x = data["objects"]
+    x.zero_()
+    data["globals"].zero_()
+    data["globals"][0, 0] = 1
+    r = spec.radii
+    a = 210
+    center = spec.x(0, a)
+    for i, pos in enumerate(
+        [center, center + r[0] + r[1], center + r[0] + 2 * r[1] + r[2]]
+    ):
+        x[0, i, 0] = pos / spec.width
+        x[0, i, 1] = 2 / spec.height
+        x[0, i, 4 + i] = 1
+        data["object_mask"][0, i] = True
+        data["feature_valid"][0, i] = True
+        data["confidence"][0, i] = 1
+    f = actor.surface_features(data)
+    assert f.shape == (1, 512, 32)
+    torch.testing.assert_close(f[:, :, :17], base.surface_features(data))
+    assert f[0, a, 17] > 0.99 and f[0, a, 18] > 0.99
+    # An occluded fruit cannot complete the visible path, even if the
+    # detector left stale values behind in an unused slot.
+    data["object_mask"][0, 2] = False
+    x[0, 2, :] = float("nan")
+    data["confidence"][0, 2] = float("nan")
+    changed = actor.surface_features(data)
+    assert changed[0, a, 17] > 0.99 and changed[0, a, 18] == 0
+    assert torch.isfinite(actor(data)).all()
+    data["feature_valid"][0, 1, 0] = False
+    assert actor.surface_features(data)[0, a, 17] == 0
+
+
+def test_neighbors_do_not_cross_the_walls_or_relabel_an_old_checkpoint():
+    from dataclasses import replace
+
+    spec = spec_for("neighbors")
+    with pytest.raises(ValueError):
+        replace(spec_for("flat"), head="neighbors")
+    with pytest.raises(ValueError):
+        replace(spec, head="query")
+    with pytest.raises(RuntimeError):
+        Actor(spec).load_state_dict(Actor(spec_for("surface")).state_dict())
+    actor = Actor(spec)
+    world = Worlds(1, 1, 922, spec=spec)
+    x = tensor_inputs(pack(world.obs, observable=True))
+    x["objects"].zero_()
+    x["objects"][0, 0, 0] = spec.x(0, 0) / spec.width
+    x["objects"][0, 0, 1] = 0.39
+    x["objects"][0, 0, 4] = 1
+    x["object_mask"][0, 0] = True
+    x["feature_valid"][0, 0] = True
+    f = actor.surface_features(x)
+    assert f[0, 0, 5] > 0 and not f[0, -1, 5:].any()

@@ -10,12 +10,19 @@ import torch
 
 from .highlights import TrainingGames
 from .learning import gae, normalize
-from .policy import WEB_VERSION, PolicySpec, distribution, pack, tensor_inputs
+from .policy import (
+    WEB_FEATURES,
+    WEB_VERSION,
+    PolicySpec,
+    distribution,
+    pack,
+    tensor_inputs,
+)
 from .state import CONFIG, Profile, environment, seed_for
 
 
 def environment_for(head):
-    if head == "surface":
+    if head in WEB_FEATURES:
         from merge_sim import Simulator
 
         from perception.adapters.web import CLASSIC
@@ -29,7 +36,7 @@ def environment_for(head):
 def spec_for(head="flat"):
     env, p = environment_for(head)
     kw = {}
-    if head == "surface":
+    if head in WEB_FEATURES:
         from perception.data.provider_web import CLASSIC, HOLD, web_profile
 
         api = web_profile()

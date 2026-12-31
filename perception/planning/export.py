@@ -29,7 +29,7 @@ def export(c):
 
         from .rollout import spec_for
 
-        if p != web_profile() or spec != spec_for("surface"):
+        if not spec.x_bounds or p != web_profile() or spec != spec_for(spec.head):
             raise ValueError(
                 "camera and policy must match the deployed web configuration"
             )

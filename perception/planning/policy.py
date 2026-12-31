@@ -10,6 +10,7 @@ from torch import nn
 
 SCHEMA = "public-drop-bins-v1"
 WEB_VERSION = "classic-public-512-v1"
+WEB_FEATURES = {"surface": 17, "neighbors": 32}
 
 
 @dataclass(frozen=True)
@@ -42,14 +43,14 @@ class PolicySpec:
                 or not 0 <= self.x_bounds[0] < self.x_bounds[1] <= self.width
                 or type(self.hold_ticks) is not int
                 or not 0 <= self.hold_ticks <= self.hz
-                or self.head != "surface"
+                or self.head not in WEB_FEATURES
             ):
                 raise ValueError("invalid web action contract")
         elif (
             self.version != SCHEMA
             or self.x_bounds
             or self.hold_ticks
-            or self.head == "surface"
+            or self.head in WEB_FEATURES
         ):
             raise ValueError("unexpected action contract")
         if (
@@ -57,7 +58,7 @@ class PolicySpec:
             or not 2 <= self.actions <= 512
             or not 0 < self.spawnable <= self.types
             or not 1 <= self.cap <= 512
-            or self.head not in ("flat", "query", "surface")
+            or self.head not in ("flat", "query", *WEB_FEATURES)
             or self.hidden not in (64, 128, 192)
             or not all(
                 np.isfinite(x) and x > 0
@@ -195,9 +196,9 @@ class Actor(nn.Module):
                 ),
             )
             self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
-            if spec.head == "surface":
+            if spec.head in WEB_FEATURES:
                 self.context = nn.Linear(h, 32)
-                self.spatial = nn.Linear(17, 32)
+                self.spatial = nn.Linear(WEB_FEATURES[spec.head], 32)
                 self.actor = nn.Sequential(
                     nn.SiLU(), nn.Linear(32, 24), nn.SiLU(), nn.Linear(24, 1)
                 )
@@ -240,7 +241,9 @@ class Actor(nn.Module):
         s = self.spec.spawnable
         g = torch.where(b["global_valid"], b["globals"], 0.0)
         curr = g[:, :s]
-        x = torch.where(b["feature_valid"], b["objects"], 0.0)
+        x = torch.where(
+            b["feature_valid"] & b["object_mask"].unsqueeze(-1), b["objects"], 0.0
+        )
         ok = b["object_mask"] & b["feature_valid"][:, :, :2].all(-1)
         pos = self.points[0][None, :].expand(x.shape[0], -1)
         radius = x[:, :, 4:] @ self.radii
@@ -265,7 +268,7 @@ class Actor(nn.Module):
         target = (contour * same).amax(-1)
         others = (contour * (1.0 - same)).amax(-1)
         margin = torch.minimum(pos, 1.0 - pos) - size
-        return torch.stack(
+        basic = torch.stack(
             (
                 pos,
                 1.0 - pos,
@@ -288,13 +291,79 @@ class Actor(nn.Module):
             dim=-1,
         )
 
+        if self.spec.head == "surface":
+            return basic
+        extra = self.neighbor_features(
+            b, x, curr, valid, scale, dx, radius, same, nxt, peak, exposed
+        )
+        return torch.cat((basic, extra), dim=-1)
+
+    def neighbor_features(
+        self, b, x, curr, valid, scale, dx, radius, same, nxt, peak, exposed
+    ):
+        """Relative sizes and distances between currently visible fruits.
+
+        A directed edge links a fruit to a nearby fruit one tier larger. Long
+        gaps have weight zero. No search, collision step or hidden object ID
+        is available here.
+        """
+        aspect = self.spec.width / self.spec.height
+        visible = valid.transpose(1, 2)
+        kinds = torch.where(visible, x[:, :, 4:], 0.0)
+        centers = torch.where(visible, x[:, :, :2], 0.0)
+        radii = torch.where(valid[:, 0], radius, 0.0)
+        xy = centers[:, :, None, :] - centers[:, None, :, :]
+        distance = (xy[..., 0].square() + (xy[..., 1] / aspect).square()).sqrt()
+        span = (radii[:, :, None] + radii[:, None, :]).clamp_min(1e-4)
+        links = (kinds[:, :, :-1] @ kinds[:, :, 1:].transpose(1, 2)) * (
+            3.0 - 2.0 * distance / span
+        ).clamp(0, 1)
+        one = links.amax(-1)[:, None, :]
+        two = (links * one).amax(-1)[:, None, :]
+        pad = self.spec.types - self.spec.spawnable
+        current = torch.nn.functional.pad(curr, (0, pad))[:, None, :]
+        higher = (kinds[:, :, 1:] * current[:, :, :-1]).sum(-1)[:, None, :]
+        second = (kinds[:, :, 2:] * current[:, :, :-2]).sum(-1)[:, None, :]
+        lower = (kinds[:, :, :-1] * current[:, :, 1:]).sum(-1)[:, None, :]
+        dy = (peak[:, :, None] - centers[:, None, :, 1]) / (scale * aspect)
+        adjacent = torch.where(
+            valid, (3.0 - 2.0 * (dx.square() + dy.square()).sqrt()).clamp(0, 1), 0.0
+        )
+        confidence = torch.where(valid[:, 0], b["confidence"], 0.0)[:, None, :]
+        neighbors = [
+            (exposed * same * one).amax(-1),
+            (exposed * same * two).amax(-1),
+            (exposed * nxt * one).amax(-1),
+            (exposed * higher).amax(-1),
+            (exposed * lower).amax(-1),
+            (adjacent * same).amax(-1),
+            (adjacent * higher).amax(-1),
+            (adjacent * second).amax(-1),
+            (adjacent * lower).amax(-1),
+            (adjacent * nxt).amax(-1),
+            (exposed * confidence).amax(-1),
+        ]
+        # Height differences in both directions at two distances. Clamp at
+        # the walls and never wrap a left-edge observation to the right edge.
+        low, high = self.spec.x_bounds
+        for offset in (0.42, 0.84):
+            steps = min(
+                self.spec.actions - 1,
+                max(1, round(offset * (self.spec.actions - 1) / (high - low))),
+            )
+            left = torch.cat((peak[:, :1].expand(-1, steps), peak[:, :-steps]), dim=1)
+            right = torch.cat((peak[:, steps:], peak[:, -1:].expand(-1, steps)), dim=1)
+            neighbors.append(((peak - torch.minimum(left, right)) * 5.0).clamp(-1, 1))
+            neighbors.append(((peak - torch.maximum(left, right)) * 5.0).clamp(-1, 1))
+        return torch.stack(neighbors, dim=-1)
+
     def surface_scores(self, query, h):
         return self.actor(self.spatial(query) + self.context(h)[:, None, :]).squeeze(-1)
 
     def logits(self, b, h):
         if self.spec.head == "flat":
             return self.actor(h)
-        if self.spec.head == "surface":
+        if self.spec.head in WEB_FEATURES:
             return self.surface_scores(self.surface_features(b), h)
         s = self.spec.spawnable
         g = torch.where(b["global_valid"], b["globals"], 0.0)

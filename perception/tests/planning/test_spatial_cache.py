@@ -26,7 +26,7 @@ def learner(net, cfg):
     )
 
 
-@pytest.mark.parametrize("head", ["surface"])
+@pytest.mark.parametrize("head", ["surface", "neighbors"])
 def test_cached_spatial_features_reproduce_rollout_and_gradients(head):
     torch.manual_seed(311)
     spec = spec_for(head)

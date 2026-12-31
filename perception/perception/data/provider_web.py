@@ -88,7 +88,11 @@ def capture_actor(settings, profile):
     actor = load_actor(Path(settings["capture_actor"]), settings["actor_sha256"])
     # The policy identifies the exact configuration file. The camera identifies
     # the native configuration with debug events enabled for labelling.
-    if profile != web_profile() or actor.spec != spec_for("surface"):
+    if (
+        not actor.spec.x_bounds
+        or profile != web_profile()
+        or actor.spec != spec_for(actor.spec.head)
+    ):
         raise ValueError("capture actor does not match the web profile")
 
     @torch.inference_mode()
