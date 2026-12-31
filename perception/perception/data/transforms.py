@@ -3,6 +3,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 from PIL import Image, ImageEnhance
 
+from .regions import Regions
+
 
 @dataclass(frozen=True)
 class Geometry:
@@ -30,10 +32,12 @@ class Geometry:
         ) * self.profile.height
 
     def board_image(self, image, flip=False):
+        return self.fit(image.crop(self.profile.rect(self.profile.board)), flip)
+
+    def fit(self, crop, flip=False):
         left, top, w, h = self.box
-        crop = image.crop(self.profile.rect(self.profile.board)).resize(
-            (w, h), Image.Resampling.BILINEAR
-        )
+        if crop.size != (w, h):
+            crop = crop.resize((w, h), Image.Resampling.BILINEAR)
         if flip:
             crop = crop.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         canvas = Image.new("RGB", self.size)
@@ -62,19 +66,23 @@ def inputs(frames, times, geometry, flip=False, brightness=1.0):
         raise ValueError("expected one through four timestamped frames")
     if np.any(np.diff(times) <= 0):
         raise ValueError("timestamps must increase")
-    images = [Image.fromarray(f) for f in frames]
+    packed = isinstance(frames[-1], Regions)
+    images = [Image.fromarray(f.board if packed else f) for f in frames]
     if brightness != 1.0:
         images = [ImageEnhance.Brightness(i).enhance(brightness) for i in images]
-    board = [geometry.board_image(i, flip) for i in images]
+    convert = geometry.fit if packed else geometry.board_image
+    board = [convert(i, flip) for i in images]
     pad = 4 - len(board)
     board = [np.zeros_like(board[0]) for _ in range(pad)] + board
     ui = []
     for index, roi in enumerate(geometry.profile.ui):
-        crop = (
-            images[-1]
-            .crop(geometry.profile.rect(roi))
-            .resize((96, 32), Image.Resampling.BILINEAR)
-        )
+        if packed:
+            crop = Image.fromarray(frames[-1].ui[index])
+            if brightness != 1.0:
+                crop = ImageEnhance.Brightness(crop).enhance(brightness)
+        else:
+            crop = images[-1].crop(geometry.profile.rect(roi))
+        crop = crop.resize((96, 32), Image.Resampling.BILINEAR)
         if flip and index == 0:
             crop = crop.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         ui.append(np.array(crop))

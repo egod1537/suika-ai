@@ -17,6 +17,13 @@ def main(argv=None):
     gen = sub.add_parser("generate")
     gen.add_argument("--config", default="configs/dataset_synthetic.yaml")
     gen.add_argument("--windows", type=int, default=1000)
+    gen.add_argument("--workers", type=int)
+    gen.add_argument("--out")
+    gen.add_argument("--storage", choices=["npz", "mmap"])
+    gen.add_argument("--seed", type=int)
+    gen.add_argument("--resume", action="store_true")
+    check = sub.add_parser("validate-data")
+    check.add_argument("--dataset", required=True)
     train = sub.add_parser("train")
     train.add_argument("--config", required=True)
     train.add_argument("--resume")
@@ -60,6 +67,10 @@ def main(argv=None):
             mps_built=torch.backends.mps.is_built() if torch else None,
             free_disk=shutil.disk_usage(".").free,
         )
+    elif args.action == "validate-data":
+        from .data.validate import validate
+
+        result = validate(args.dataset)
     elif args.action in ("make-mock", "generate"):
         from .data.generator import generate
 
@@ -73,6 +84,15 @@ def main(argv=None):
             import yaml
 
             c = yaml.safe_load(Path(args.config).read_text())
+            if c.get("provider") == "merge_sim":
+                from .data.parallel import generate_parallel
+
+                for key in ("out", "storage", "seed"):
+                    if getattr(args, key) is not None:
+                        c[key] = getattr(args, key)
+                result = generate_parallel(c, args.windows, args.workers, args.resume)
+                print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+                return
             if not c.get("provider"):
                 p.error(
                     "P1 needs a synthetic rollout provider with atomic RGB + labels; see DATA_FORMAT.md"
