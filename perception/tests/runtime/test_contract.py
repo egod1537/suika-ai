@@ -377,3 +377,32 @@ def test_study_registry_and_duplicate_run(db):
             "a" * 40,
             "wrong",
         )
+
+
+def test_transient_storage_reservation_waits_without_reducing_free_space():
+    from experiment_runtime.scheduler import waiting_for_capacity
+    from experiment_runtime.supervisor import reserve_for
+    from perception.training.resource_guard import MIN_FREE
+
+    def task(name, **slots):
+        return plan(
+            Selection(config_id=name, idempotency_key="trial", **slots),
+            "cli",
+            "1" * 40,
+            "dry",
+        )
+
+    capture = task("nm-web-holdout")
+    decision = task("nm-screen-capture", checkpoint_id="a1")
+    capacity = MIN_FREE + reserve_for(decision)
+    sample = dict(pressure=1, disk=capacity + 128 * 1024**2, swap=0)
+    # Both reservations do not fit. The queued one will fit by itself.
+    assert admission(decision, sample, [capture]) == "low_disk"
+    assert waiting_for_capacity(decision, sample, [capture])
+    assert not waiting_for_capacity(decision, sample, [])
+    assert not admission(decision, sample)
+    # Insufficient space even after release still blocks at preflight.
+    low = sample | dict(disk=capacity - 1)
+    assert not waiting_for_capacity(decision, low, [capture])
+    assert admission(decision, low) == "low_disk"
+    assert not waiting_for_capacity(decision, sample | dict(pressure=2), [capture])

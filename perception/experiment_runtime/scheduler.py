@@ -18,6 +18,18 @@ from .telemetry import metrics, system
 from .worker import read
 
 
+def waiting_for_capacity(req, sample, active):
+    """Defer only reservations that could clear when a running job finishes."""
+    if not active:
+        return False
+    reason = admission(req, sample, active)
+    if reason == "low_disk":
+        # The worker never starts on this path. The next attempt still needs a
+        # fresh preflight including all other reservations and the disk floor.
+        return admission(req, sample) is None
+    return reason in ("slots_busy", "insufficient_headroom")
+
+
 class Scheduler:
     def __init__(self, store):
         self.db = store
@@ -412,10 +424,7 @@ class Scheduler:
                 with self.db.atomic():
                     self.db.transition(j, "blocked", dep)
                 continue
-            if active and admission(req, self.sample, active) in (
-                "slots_busy",
-                "insufficient_headroom",
-            ):
+            if waiting_for_capacity(req, self.sample, active):
                 continue
             try:
                 self.start(req, active)
