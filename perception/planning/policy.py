@@ -1,0 +1,277 @@
+"""Torch / NumPy only. No environment, search or training imports in the actor."""
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
+SCHEMA = "public-drop-bins-v1"
+
+
+@dataclass(frozen=True)
+class PolicySpec:
+    profile_id: str
+    config_hash: str
+    actions: int
+    types: int
+    spawnable: int
+    cap: int
+    width: float
+    height: float
+    velocity_reference: float
+    radii: tuple
+    epsilon: float
+    hz: int
+    hidden: int = 128
+    head: str = "flat"
+    version: str = SCHEMA
+
+    def __post_init__(self):
+        object.__setattr__(self, "radii", tuple(self.radii))
+        if (
+            self.version != SCHEMA
+            or len(self.radii) != self.types
+            or not 2 <= self.actions <= 256
+            or not 0 < self.spawnable <= self.types
+            or not 1 <= self.cap <= 512
+            or self.head not in ("flat", "query")
+            or self.hidden not in (64, 128, 192)
+            or not all(
+                np.isfinite(x) and x > 0
+                for x in (
+                    *self.radii,
+                    self.width,
+                    self.height,
+                    self.velocity_reference,
+                    self.hz,
+                )
+            )
+            or self.epsilon < 0
+            or 2 * (max(self.radii[: self.spawnable]) + self.epsilon) >= self.width
+        ):
+            raise ValueError("invalid public action profile")
+
+    @property
+    def features(self):
+        return self.types + 4
+
+    @property
+    def globals(self):
+        return 2 * self.spawnable + 3
+
+    def x(self, kind, action):
+        if kind not in range(self.spawnable) or action not in range(self.actions):
+            raise ValueError("out of range")
+        low = self.radii[kind] + self.epsilon
+        return low + (self.width - 2 * low) * (action / (self.actions - 1))
+
+
+def pack(ob, *, estimated=False, observable=False):
+    """Convert public GT or calibrated perception tensors to the identical actor inputs."""
+    mask = np.asarray(ob["object_mask"], bool)
+    objects = np.asarray(ob["objects"], np.float32)
+    g = np.asarray(ob["global_features" if estimated else "global"], np.float32)
+    valid = np.asarray(
+        ob.get("feature_valid", np.broadcast_to(mask[..., None], objects.shape)), bool
+    )
+    gv = np.asarray(ob.get("global_valid", np.ones_like(g, bool)), bool).copy()
+    conf = np.asarray(ob.get("confidence", mask), np.float32)
+    # Deployable baseline omits private timers even in GT evaluations.
+    gv[..., -1] = False
+    d = np.zeros(mask.shape[:-1], np.float32)
+    dv = np.zeros_like(d, bool)
+    actions = np.asarray(ob["action_mask"], bool)
+    if observable:
+        actions = np.broadcast_to(
+            ((g[..., -2] > 0.5) & gv[..., -2])[..., None], actions.shape
+        ).copy()
+    elif estimated:
+        actions = actions & np.asarray(ob["action_valid"], bool)
+    return dict(
+        objects=objects,
+        object_mask=mask,
+        feature_valid=valid,
+        confidence=conf,
+        globals=g,
+        global_valid=gv,
+        danger=d,
+        danger_valid=dv,
+        action_mask=actions,
+    )
+
+
+def tensor_inputs(batch, device="cpu", trim=True):
+    obj = batch["objects"]
+    if obj.ndim != 3:
+        raise ValueError("expected batched objects")
+    x = batch
+    if trim:
+        # Find the last occupied column. Do not assume contiguous detection slots.
+        nonempty = np.flatnonzero(batch["object_mask"].any(0))
+        cap = int(nonempty[-1]) + 1 if nonempty.size else 1
+        x = {
+            k: (
+                v[:, :cap]
+                if k in ("objects", "object_mask", "feature_valid", "confidence")
+                else v
+            )
+            for k, v in batch.items()
+        }
+    return {
+        k: torch.as_tensor(np.ascontiguousarray(v), device=device) for k, v in x.items()
+    }
+
+
+def distribution(logits, legal, check=True):
+    if logits.shape != legal.shape or legal.dtype != torch.bool:
+        raise ValueError("action shape")
+    if check and (
+        not legal.any(-1).all().item() or not torch.isfinite(logits).all().item()
+    ):
+        raise ValueError("no legal action or nonfinite logits")
+    z = logits.masked_fill(~legal, torch.finfo(logits.dtype).min)
+    lp = torch.log_softmax(z, -1)
+    p = lp.exp().masked_fill(~legal, 0.0)
+    ent = -(p * lp.masked_fill(~legal, 0.0)).sum(-1)
+    return p, lp, ent
+
+
+class Actor(nn.Module):
+    def __init__(self, spec):
+        super().__init__()
+        self.spec = spec
+        h = spec.hidden
+        self.object_encoder = nn.Sequential(
+            nn.Linear(spec.features * 2 + 1, h), nn.GELU(), nn.Linear(h, h), nn.GELU()
+        )
+        self.global_encoder = nn.Sequential(
+            nn.Linear(spec.globals * 2 + 2, h), nn.GELU()
+        )
+        self.fuse = nn.Sequential(
+            nn.Linear(4 * h, 2 * h),
+            nn.LayerNorm(2 * h),
+            nn.GELU(),
+            nn.Linear(2 * h, h),
+            nn.GELU(),
+        )
+        if spec.head == "flat":
+            self.actor = nn.Linear(h, spec.actions)
+        else:
+            # Per-bin queries attend to nearby visible tokens. The tensors contain
+            # relative position and token identity only. No dynamics or lookahead.
+            self.register_buffer(
+                "points",
+                torch.tensor(
+                    [
+                        [spec.x(k, a) / spec.width for a in range(spec.actions)]
+                        for k in range(spec.spawnable)
+                    ]
+                ),
+            )
+            self.register_buffer("radii", torch.tensor(spec.radii) / spec.width)
+            self.actor = nn.Sequential(
+                nn.Linear(h + 10, 64), nn.GELU(), nn.Linear(64, 1)
+            )
+        last = self.actor if spec.head == "flat" else self.actor[-1]
+        nn.init.normal_(last.weight, std=0.01)
+        nn.init.zeros_(last.bias)
+
+    def encode(self, b):
+        m = b["object_mask"]
+        v = b["feature_valid"] & m.unsqueeze(-1)
+        x = torch.where(v, b["objects"], 0.0)
+        conf = torch.where(m, b["confidence"], 0.0)
+        emb = self.object_encoder(torch.cat((x, v.float(), conf.unsqueeze(-1)), dim=-1))
+        count = m.float().sum(1, keepdim=True)
+        total = (emb * m.unsqueeze(-1)).sum(1)
+        avg = total / count.clamp_min(1.0)
+        peak = emb.masked_fill(~m.unsqueeze(-1), -1.0e6).amax(1)
+        peak = torch.where(count > 0, peak, 0.0)
+        gv = b["global_valid"]
+        g = torch.where(gv, b["globals"], 0.0)
+        dv = b["danger_valid"]
+        d = torch.where(dv, b["danger"], 0.0)
+        glob = self.global_encoder(
+            torch.cat((g, gv.float(), d[:, None], dv[:, None].float()), -1)
+        )
+        return self.fuse(torch.cat((total / 8.0, avg, peak, glob), -1))
+
+    def logits(self, b, h):
+        if self.spec.head == "flat":
+            return self.actor(h)
+        s = self.spec.spawnable
+        g = torch.where(b["global_valid"], b["globals"], 0.0)
+        curr = g[:, :s]
+        pos = curr @ self.points
+        x = torch.where(b["feature_valid"], b["objects"], 0.0)
+        ok = b["object_mask"][:, None, :]
+        radius = x[:, :, 4:] @ self.radii
+        distance = (pos[:, :, None] - x[:, None, :, 0]).abs()
+        scale = radius[:, None, :] + (curr @ self.radii[:s])[:, None, None]
+        rel = distance / scale.clamp_min(0.001)
+        same = (x[:, :, 4 : 4 + s] * curr[:, None, :]).sum(-1)
+        nxt = (x[:, :, 4 : 4 + s] * g[:, None, s : 2 * s]).sum(-1)
+        height = x[:, None, :, 1] + radius[:, None, :] * (
+            self.spec.width / self.spec.height
+        )
+
+        def maxobj(u):
+            return torch.where(ok, u, 0.0).amax(-1)
+
+        nearness = (1.0 - rel).clamp_min(0.0)
+        above = (rel < 1.0).float()
+        tops = maxobj(above * height)
+        related = maxobj(above * height * same[:, None, :])
+        query = torch.stack(
+            [
+                pos,
+                1.0 - pos,
+                tops,
+                related,
+                related - tops,
+                maxobj(nearness * same[:, None, :]),
+                maxobj(nearness * nxt[:, None, :]),
+                maxobj(nearness * height),
+                maxobj(above * radius[:, None, :]),
+                maxobj(
+                    above
+                    * same[:, None, :]
+                    * (height >= tops[:, :, None] - 0.0001).float()
+                ),
+            ],
+            -1,
+        )
+        return self.actor(
+            torch.cat((h[:, None, :].expand(-1, self.spec.actions, -1), query), -1)
+        ).squeeze(-1)
+
+    def forward(self, b):
+        return self.logits(b, self.encode(b))
+
+
+class ActorCritic(Actor):
+    def __init__(self, spec):
+        super().__init__(spec)
+        self.critic = nn.Linear(spec.hidden, 1)
+
+    def forward(self, b):
+        h = self.encode(b)
+        return self.logits(b, h), self.critic(h).squeeze(-1)
+
+
+def load_actor(path, expected_sha256, device="cpu"):
+    with Path(path).open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected_sha256:
+            raise ValueError("actor hash mismatch")
+        stream.seek(0)
+        state = torch.load(stream, map_location="cpu", weights_only=True)
+    if state["format"] != "actor-only-v1":
+        raise ValueError("actor format")
+    net = Actor(PolicySpec(**state["spec"]))
+    net.load_state_dict(state["model"], strict=True)
+    if not all(torch.isfinite(a).all() for a in net.parameters()):
+        raise ValueError("nonfinite weights")
+    return net.to(device).eval()

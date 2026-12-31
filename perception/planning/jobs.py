@@ -327,6 +327,14 @@ def games(c):
 
 
 def execute(c):
+    if c.req.job_type == "rl_train":
+        from .ppo import train
+
+        return train(c)
+    if c.req.job_type == "rl_eval":
+        from .evaluation import evaluate
+
+        return evaluate(c)
     if c.req.job_type == "mcts_benchmark":
         mode = c.options["mode"]
         if mode == "verify":

@@ -1,0 +1,257 @@
+"""Synchronous clipped PPO, true on-policy old probabilities and step discounts."""
+
+import math
+import time
+
+import numpy as np
+import torch
+
+from .evaluation import actor_copy, actor_scores
+from .learning import loss
+from .policy import ActorCritic, tensor_inputs
+from .rollout import Worlds, collect, spec_for
+from .train_utils import Training, initialize
+
+
+def update(t, batch, version, pulse=lambda: None):
+    if batch.version != version or (batch.raw["policy_version"] != version).any():
+        raise ValueError("policy_version leak")
+    x = tensor_inputs(batch.inputs, t.device)
+    outputs = {k: v.to(t.device) for k, v in batch.samples.items()}
+    m = len(outputs["actions"])
+    rows = []
+    count = 0
+    stopped = False
+    start = time.perf_counter()
+    t.model.train()
+    for _ in range(t.cfg["update_epochs"]):
+        epoch = []
+        for idx in torch.randperm(m).split(t.cfg["minibatch"]):
+            pulse()
+            ids = idx.to(t.device)
+            mini = {k: a.index_select(0, ids) for k, a in x.items()}
+            targets = {k: a.index_select(0, ids) for k, a in outputs.items()} | dict(
+                action_mask=mini["action_mask"], version=batch.version
+            )
+            t.opt.zero_grad(set_to_none=True)
+            logits, values = t.model(mini)
+            objective, stats = loss(
+                logits,
+                values,
+                targets,
+                version=version,
+                clip=t.cfg["clip"],
+                value_coef=t.cfg["value_coef"],
+                entropy_coef=t.cfg["entropy_coef"],
+            )
+            if not torch.isfinite(stats).all().item():
+                raise FloatingPointError("non-finite PPO loss")
+            objective.backward()
+            grad = torch.nn.utils.clip_grad_norm_(
+                t.model.parameters(), t.cfg["grad_clip"], error_if_nonfinite=True
+            )
+            t.opt.step()
+            t.schedule.step()
+            t.step += 1
+            value = stats.cpu().tolist() + [grad.item()]
+            epoch.append(value)
+            count += len(idx)
+        rows.extend(epoch)
+        if np.mean(epoch, axis=0)[4] > t.cfg["target_kl"]:
+            stopped = True
+            break
+    duration = time.perf_counter() - start
+    keys = (
+        "loss",
+        "actor_loss",
+        "critic_loss",
+        "entropy",
+        "kl",
+        "clip_fraction",
+        "grad_norm",
+    )
+    return dict(zip(keys, map(float, np.mean(rows, axis=0)), strict=True)) | dict(
+        early_kl=stopped,
+        learner_s=duration,
+        update_samples_s=count / duration,
+        updates=len(rows),
+        update_samples=count,
+        lr=t.opt.param_groups[0]["lr"],
+    )
+
+
+def train(c):
+    opts = c.options
+    device = opts["device"]
+    initialize(c.req.seed, device)
+    cfg = dict(
+        device=device,
+        envs=opts.get("envs", 8),
+        horizon=opts.get("horizon", 128),
+        update_epochs=opts.get("updates", 4),
+        minibatch=opts.get("minibatch", 128),
+        gamma=opts.get("gamma", 0.995),
+        gae_lambda=0.95,
+        clip=0.2,
+        reward_scale=32.0,
+        value_coef=0.5,
+        entropy_coef=opts.get("entropy", 0.01),
+        lr=opts.get("lr", 0.0003),
+        grad_clip=0.5,
+        target_kl=0.02,
+        observable=True,
+        time_limit_bootstrap=True,
+    )
+    spec = spec_for(opts.get("head", "flat"))
+    batch = cfg["envs"] * cfg["horizon"]
+    rounds = c.req.limits.max_steps
+    target = rounds * batch
+    teacher = c.req.checkpoint_id
+    t = Training(c, cfg, spec, "ppo-teacher" if teacher else "ppo", data_hash=teacher)
+    if teacher:
+        raw = torch.load(c.input("checkpoint"), map_location="cpu", weights_only=True)
+        if raw["format"] != "policy-value-v1" or raw["spec"] != t.identity["spec"]:
+            raise ValueError("teacher identity")
+        t.model.load_state_dict(raw["model"])
+        # A teacher's standardized value is in other units. Keep its actor and
+        # shared encoder. Initialize the critic and optimizer afresh.
+        t.model.critic.reset_parameters()
+    t.optimizer(rounds * cfg["update_epochs"] * math.ceil(batch / cfg["minibatch"]))
+    t.resume()
+    worlds = Worlds(
+        cfg["envs"], c.req.resources.cpu_workers, c.req.seed, t.extra.get("worlds")
+    )
+    old = ActorCritic(spec)
+    counters = t.extra.get(
+        "counters",
+        dict(
+            decisions=0,
+            total_episodes=0,
+            total_ticks=0,
+            errors=0,
+            raw_reward=0.0,
+            total_updates=0,
+        ),
+    )
+    starting = next(t.model.parameters()).detach().cpu().clone()
+
+    def save(best=False):
+        t.save(dict(worlds=worlds.state(), counters=counters), best=best)
+
+    if not c.resume:
+        save()
+    result = t.extra.get("metrics", {})
+    while t.epoch < rounds:
+        if c.stopping():
+            raise InterruptedError
+        # Immutable CPU actor. No optimizer update until this rollout is fully closed.
+        old.load_state_dict(t.model.state_dict())
+        old.requires_grad_(False)
+        before = time.perf_counter()
+        version = t.epoch
+
+        def collecting(phase, i, n):
+            if c.stopping():
+                raise InterruptedError
+            t.beat(phase, counters["decisions"] + i * worlds.count, target)
+
+        batch_data = collect(
+            worlds, old, cfg["horizon"], version, cfg, progress=collecting
+        )
+
+        def pulse():
+            if c.stopping():
+                raise InterruptedError
+            t.beat("learn", counters["decisions"] + batch, target)
+
+        learned = update(t, batch_data, version, pulse)
+        data = batch_data.metrics
+        steps = time.perf_counter() - before
+        counters["decisions"] += batch
+        counters["total_ticks"] += data["physics_ticks"]
+        counters["errors"] += data["invalid"]
+        counters["total_episodes"] += data["episodes"]
+        counters["raw_reward"] += float(
+            batch_data.raw["reward"][batch_data.raw["valid"]].sum()
+        )
+        counters["total_updates"] += learned["updates"]
+        del batch_data
+        t.epoch += 1
+        validate = t.epoch in (1, rounds) or t.epoch % max(10, rounds // 5) == 0
+        best = False
+        val_score = None
+        if validate:
+
+            def pulse_eval(i, n):
+                if c.stopping():
+                    raise InterruptedError
+                t.beat("validation", counters["decisions"], target)
+
+            _, result = actor_scores(
+                actor_copy(t.model), opts.get("val_games", 8), pulse=pulse_eval
+            )
+            val_score = result.get("score_mean")
+            if (
+                val_score is not None
+                and result["illegal"] == 0
+                and not result["errors"]
+                and result["decision_p95_ms"] < 40
+                and val_score > t.best
+            ):
+                t.best = val_score
+                best = True
+        throughput = batch / steps
+        m = (
+            data
+            | learned
+            | counters
+            | dict(
+                epoch=t.epoch,
+                step=t.step,
+                policy_version=version,
+                samples_s=throughput,
+                seconds_per_100k=100000 / throughput,
+                val_score=val_score,
+                wall_seconds=t.elapsed(),
+                device=device,
+                algorithm=t.algorithm,
+            )
+        )
+        t.log(m)
+        t.beat(
+            "ppo_train",
+            counters["decisions"],
+            target,
+            force=True,
+            samples_s=throughput,
+            score_mean=m["score_mean"],
+            loss=m["loss"],
+            eta=(target - counters["decisions"]) / throughput,
+            kl=m["kl"],
+            entropy=m["entropy"],
+        )
+        save(best)
+        if c.stopping() and t.epoch < rounds:
+            raise InterruptedError
+    delta = float((next(t.model.parameters()).detach().cpu() - starting).abs().max())
+    if not c.resume and not delta > 0:
+        raise FloatingPointError("unchanged PPO parameters")
+    sha = t.export(use_best=math.isfinite(t.best))
+    return dict(
+        **counters,
+        algorithm=t.algorithm,
+        device=device,
+        epochs=t.epoch,
+        step=t.step,
+        seconds=t.elapsed(),
+        gamma=cfg["gamma"],
+        samples_s=counters["decisions"] / t.elapsed(),
+        params=t.params,
+        actor_sha256=sha,
+        best_val=t.best if math.isfinite(t.best) else None,
+        final_validation=result,
+        max_weight_delta=delta,
+        teacher=teacher,
+        optimizer_reset=True,
+        search_calls=0,
+    )

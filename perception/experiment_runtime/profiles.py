@@ -225,6 +225,52 @@ for name in ("random", "heuristic", "greedy", "mc2", "mcts"):
     )
 
 
+for device in ("cpu", "mps"):
+    for stage in ("batch", "smoke", "100", "pilot", "query", "teacher"):
+        is_batch = stage == "batch"
+        is_smoke = stage == "smoke"
+        is_short = stage == "100"
+        # Steps in the PPO recipe are complete policy versions. Each full
+        # rollout contains 8 x 128 transitions, yielding 100352 at 98 versions.
+        register(
+            "ppo-" + device + "-" + stage,
+            "rl_train",
+            workers=2,
+            threads=1,
+            gpu=device == "mps",
+            rss=810,
+            driver=420,
+            disk=180,
+            seconds=180 if is_batch else 600 if is_smoke or is_short else 3600,
+            steps=1 if is_batch else 4 if is_smoke else 5 if is_short else 98,
+            seed=41,
+            resumable=True,
+            requires="search-model" if stage == "teacher" else None,
+            head="query" if stage in ("query", "teacher") else "flat",
+            device=device,
+            envs=8,
+            horizon=16 if is_batch else 80 if is_short else 128,
+            updates=1 if is_batch else 4,
+            val_games=4 if is_batch else 8,
+            stage=stage,
+        )
+for suite in ("validation", "test"):
+    for variant in ("observable", "oracle", "sample"):
+        register(
+            "actor-" + suite + "-" + variant,
+            "rl_eval",
+            workers=1,
+            rss=570,
+            seconds=600,
+            episodes=100,
+            resumable=True,
+            requires="actor-model",
+            suite=suite,
+            observable=variant != "oracle",
+            stochastic=variant == "sample",
+        )
+
+
 def recipes():
     return list(RECIPES.values())
 

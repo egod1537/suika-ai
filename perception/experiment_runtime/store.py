@@ -237,7 +237,12 @@ class Store:
                 a = self.artifact(aid)
                 family = "vision" if recipe["profile_id"] == "display-v2" else "search"
                 if (
-                    a["kind"] != family + "-" + typ
+                    a["kind"]
+                    != (
+                        "actor"
+                        if recipe["requires"] == "actor-model"
+                        else family + "-" + typ
+                    )
                     or self.job(a["job"])["state"] != "succeeded"
                 ):
                     raise Conflict("incompatible artifact")

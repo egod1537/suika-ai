@@ -1,0 +1,267 @@
+"""Bounded vector rollout. The simulator remains on the collection side."""
+
+import json
+import time
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+
+from .learning import gae, normalize
+from .policy import PolicySpec, distribution, pack, tensor_inputs
+from .state import CONFIG, Profile, environment, seed_for
+
+
+def spec_for(head="flat"):
+    env = environment()
+    p = Profile.of(env)
+    d = json.loads(CONFIG.read_bytes())
+    spec = PolicySpec(
+        "instrument-1-" + env.config_hash,
+        p.config_hash,
+        p.actions,
+        p.K,
+        p.S,
+        p.cap,
+        p.width,
+        p.height,
+        p.velocity,
+        p.radii,
+        d["drop_epsilon"],
+        p.hz,
+        head=head,
+    )
+    for i in range(64):
+        o, _ = env.reset(i)
+        kind = int(o["global"][: p.S].argmax())
+        for a in range(p.actions):
+            if abs(spec.x(kind, a) - env.action_position(a)) > 2e-6:
+                raise ValueError("unverified action decoder")
+    return spec
+
+
+class Worlds:
+    """C++ BatchSimulator with exact public-history replay at optimizer boundaries."""
+
+    def __init__(self, count, workers, seed, previous=None):
+        from merge_sim import BatchSimulator
+
+        self.count = count
+        self.env = BatchSimulator(count, str(CONFIG), workers=workers, auto_reset=True)
+        self.seeds = [seed_for("ppo-environment", seed, i) for i in range(count)]
+        self.history = [[] for _ in range(count)]
+        self.scores = [0] * count
+        self.episodes = [0] * count
+        self.obs, _ = self.env.reset(self.seeds)
+        if previous:
+            self.restore(previous)
+
+    def state(self):
+        return dict(
+            seeds=self.seeds,
+            history=self.history,
+            scores=self.scores,
+            episodes=self.episodes,
+            hashes=self.env.state_hashes(),
+        )
+
+    def restore(self, state):
+        # Restore all slots at the same right edge. Earlier dummy steps are
+        # discarded by reset_at before replay begins for each shorter history.
+        if len(state["history"]) != self.count:
+            raise ValueError("slot count")
+        length = max(map(len, state["history"]))
+        for t in range(length + 1):
+            reset = [i for i, h in enumerate(state["history"]) if len(h) == length - t]
+            if reset:
+                values, _ = self.env.reset_at(reset, [state["seeds"][i] for i in reset])
+                for k, v in values.items():
+                    self.obs[k][reset] = v
+            if t < length:
+                a = [
+                    h[t - length] if len(h) >= length - t else 0
+                    for h in state["history"]
+                ]
+                self.obs, *_ = self.env.step(a)
+        if self.env.state_hashes() != state["hashes"]:
+            raise ValueError("inexact environment resume")
+        self.seeds, self.history, self.scores, self.episodes = (
+            state[k] for k in ("seeds", "history", "scores", "episodes")
+        )
+
+    def advance(self, actions):
+        if not self.obs["action_mask"][np.arange(self.count), actions].all():
+            raise ValueError("illegal command")
+        ob, r, term, trunc, details = self.env.step(actions.tolist())
+        valid = np.array([not x["error"] for x in details], bool)
+        ended = []
+        for i, info in enumerate(details):
+            if valid[i] and int(r[i]) != int(info["score"]) - self.scores[i]:
+                raise ValueError("reward is not a score delta")
+            self.history[i].append(int(actions[i]))
+            self.scores[i] = int(info["score"])
+            if term[i] or trunc[i]:
+                if (
+                    "final_observation" not in info
+                    or info["final_observation"]["action_mask"].any()
+                ):
+                    raise ValueError("final state missing")
+                if term[i] and valid[i]:
+                    ended.append((self.scores[i], info["turn"]))
+                self.seeds[i] = int(info["reset_seed"])
+                self.episodes[i] += 1
+                self.scores[i] = 0
+                self.history[i] = []
+        self.obs = ob
+        return r.astype(np.float32), term, trunc, valid, details, ended
+
+
+@dataclass
+class Rollout:
+    inputs: dict
+    samples: dict
+    version: int
+    raw: dict
+    finals: dict
+    metrics: dict
+
+
+def collect(
+    worlds, net, horizon, version, cfg, *, progress=lambda *_: None, perturb=None
+):
+    start = time.perf_counter()
+    net.eval()
+    e = worlds.count
+    T = horizon
+    raw = {
+        k: np.zeros((T, e), dtype=d)
+        for k, d in (
+            ("reward", np.float32),
+            ("actions", np.int64),
+            ("old_logp", np.float32),
+            ("old_value", np.float32),
+            ("terminated", bool),
+            ("truncated", bool),
+            ("valid", bool),
+            ("episode_id", np.int64),
+            ("ticks", np.int32),
+            ("policy_version", np.int64),
+        )
+    }
+    raw["policy_version"].fill(version)
+    inputs = {}
+    finals = {}
+    scores = []
+    lengths = []
+    inference = physics = 0.0
+    # The published CPU actor is immutable until every slot's rollout has sealed.
+    with torch.inference_mode():
+        for t in range(T):
+            progress("collect", t, T)
+            b = pack(worlds.obs, observable=cfg.get("observable", False))
+            if perturb:
+                b = perturb(b)
+            if not inputs:
+                inputs = {
+                    k: np.empty((T,) + v.shape, dtype=v.dtype) for k, v in b.items()
+                }
+            for k, v in b.items():
+                inputs[k][t] = v
+            now = time.perf_counter()
+            x = tensor_inputs(b)
+            logits, value = net(x)
+            prob, lp, _ = distribution(logits, x["action_mask"])
+            acts = torch.multinomial(prob, 1)
+            raw["actions"][t] = acts[:, 0].numpy()
+            raw["old_logp"][t] = lp.gather(-1, acts)[:, 0].numpy()
+            raw["old_value"][t] = value.numpy()
+            raw["episode_id"][t] = np.asarray(worlds.episodes) * e + np.arange(e)
+            inference += time.perf_counter() - now
+            now = time.perf_counter()
+            reward, term, trunc, valid, info, ended = worlds.advance(raw["actions"][t])
+            physics += time.perf_counter() - now
+            raw["reward"][t] = reward
+            raw["terminated"][t] = term
+            raw["truncated"][t] = trunc
+            raw["valid"][t] = valid
+            raw["ticks"][t] = [v["physics_ticks"] for v in info]
+            for i in np.flatnonzero(term | trunc):
+                finals[(t, int(i))] = info[i]["final_observation"]
+            for score, length in ended:
+                scores.append(score)
+                lengths.append(length)
+        end_input = pack(worlds.obs)
+        if perturb:
+            end_input = perturb(end_input)
+        _, boundary = net(tensor_inputs(end_input))
+        following = np.roll(raw["old_value"], -1, axis=0)
+        following[-1] = boundary.numpy()
+        # Never read the value of the reset observation as a time-limit bootstrap.
+        for (t, i), final in finals.items():
+            if (
+                raw["truncated"][t, i]
+                and raw["valid"][t, i]
+                and cfg.get("time_limit_bootstrap", True)
+            ):
+                v = {k: np.expand_dims(a, 0) for k, a in final.items()}
+                _, last = net(tensor_inputs(pack(v)))
+                following[t, i] = last.item()
+            else:
+                following[t, i] = 0
+    if not np.all(raw["policy_version"] == version):
+        raise ValueError("mixed rollout")
+    if not raw["valid"].any():
+        raise RuntimeError("no physical transitions")
+    tr = {k: torch.from_numpy(v) for k, v in raw.items()}
+    adv, target = gae(
+        tr["reward"] / cfg["reward_scale"],
+        tr["old_value"],
+        torch.from_numpy(following),
+        tr["terminated"],
+        tr["truncated"],
+        tr["valid"],
+        gamma=cfg["gamma"],
+        lam=cfg["gae_lambda"],
+    )
+    keep = tr["valid"].reshape(-1)
+    samples = {k: tr[k].reshape(-1)[keep] for k in ("actions", "old_logp", "old_value")}
+    samples["advantage"] = normalize(adv.reshape(-1)[keep])
+    samples["target"] = target.reshape(-1)[keep]
+    selected = {
+        k: v.reshape((-1,) + v.shape[2:])[keep.numpy()] for k, v in inputs.items()
+    }
+    duration = time.perf_counter() - start
+    var = samples["target"].var(unbiased=False)
+    ev = (
+        None
+        if var < 1e-8
+        else float(
+            1 - (samples["target"] - samples["old_value"]).var(unbiased=False) / var
+        )
+    )
+    ticks = int(raw["ticks"].sum())
+    metrics = dict(
+        collect_s=duration,
+        actor_ms=inference * 1000 / T,
+        physics_s=physics,
+        actor_s=inference,
+        rollout_bytes=sum(
+            a.nbytes for a in (*inputs.values(), *raw.values(), *selected.values())
+        )
+        + sum(np.asarray(a).nbytes for ob in finals.values() for a in ob.values()),
+        physics_ticks=ticks,
+        physics_ticks_s=ticks / duration,
+        env_decisions_s=T * e / duration,
+        reward=float(raw["reward"][raw["valid"]].mean()),
+        invalid=int((~raw["valid"]).sum()),
+        truncated=int(raw["truncated"].sum()),
+        episodes=len(scores),
+        score_mean=float(np.mean(scores)) if scores else None,
+        score_median=float(np.median(scores)) if scores else None,
+        episode_length=float(np.mean(lengths)) if lengths else None,
+        explained_variance=ev,
+        histogram=np.bincount(
+            samples["actions"].numpy(), minlength=net.spec.actions
+        ).tolist(),
+    )
+    return Rollout(selected, samples, version, raw, finals, metrics)

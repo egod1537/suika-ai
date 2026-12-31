@@ -155,6 +155,9 @@ def preflight(req, active, previous):
         "mcts_benchmark",
         "mcts_rollout",
         "policy_eval",
+        "rl_train",
+        "rl_eval",
+        "policy_closed_loop_eval",
         "expert_iteration",
     ) and not any(
         (ROOT / "build" / k / "built.json").is_file() for k in ("complete", "core")
