@@ -123,7 +123,8 @@ class StudySpec(PolicySpec):
             self.version != V2
             or self.actions != 512 + len(self.wait_ticks)
             or self.wait_ticks not in ((), (3, 5, 13, 25, 50))
-            or self.hold_ticks != (0 if self.wait_ticks else 16)
+            or type(self.hold_ticks) is not int
+            or self.hold_ticks not in ((0,) if self.wait_ticks else (16, 50))
             or self.hz != 50
             or self.max_waits != 2
         ):

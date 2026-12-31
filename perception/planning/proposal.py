@@ -94,6 +94,8 @@ def screen_x(p, world_x):
 def compatible(p, spec):
     """Relate the camera's native profile ID to the actor's public coordinates."""
     if spec.version == V2:
+        if not spec.wait_ticks and spec.hold_ticks != 16:
+            raise ValueError("research timing control is not deployable")
         if spec.feature_set in ("F2", "F3"):
             raise ValueError("motion oracle is not a deployable sensor")
         spec = spec.original()

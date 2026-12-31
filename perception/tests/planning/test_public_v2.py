@@ -54,6 +54,7 @@ def sample(name, rows=(0, 1, 9), motion=None):
         "a03",
         "a04",
         "t01",
+        "t04",
         "f00",
         "f02",
         "f03",
@@ -223,3 +224,23 @@ def test_wait_initialization_changes_only_the_five_learnable_biases():
     m["variants"]["t02"]["ppo.initial_wait_mass"] = 0.1
     with pytest.raises(ValueError, match="wait mass"):
         resolve(m, "t02", "pilot")
+
+
+def test_long_fixed_wait_is_a_non_deployable_control():
+    from perception.data.provider_web import web_profile
+    from planning.proposal import compatible
+
+    spec, _, batch = sample("t04")
+    assert spec.actions == 512 and spec.hold_ticks == 50 and not spec.wait_ticks
+    assert batch["action_mask"].shape == (3, 512)
+    normal = replace(spec, hold_ticks=16)
+    assert preprocessing_hash(spec) != preprocessing_hash(normal)
+    compatible(web_profile(), normal)
+    with pytest.raises(ValueError, match="timing control"):
+        compatible(web_profile(), spec)
+    with pytest.raises(ValueError):
+        replace(spec, hold_ticks=0)
+    m = matrix()
+    m["variants"]["t04"]["env.hold_mode"] = "drop_wait"
+    with pytest.raises(ValueError):
+        resolve(m, "t04", "pilot")

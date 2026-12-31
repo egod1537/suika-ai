@@ -37,6 +37,7 @@ const policyNames = {
   wait: "투하와 대기",
   timed: "고정 대기 · 시간 할인",
   wait_bias: "대기 탐색",
+  long_hold: "고정 대기 50틱",
   flanks: "양옆 착지 공간",
   profile: "보드 높이 분포",
   value_surface: "가치망의 보드 높이 정보",

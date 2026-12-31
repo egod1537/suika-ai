@@ -25,7 +25,7 @@ RECIPES = {
     "test": r"web-cnn-test",
     "learning": (
         r"web-ppo-(?:cpu|mps)-(?:noise-|cache-|neighbors-(?:noise-)?)?(?:batch|100|smoke|pilot|long)"
-        r"|nm-(?:a0[0-4]|t0[1-3]|l0[12]|v01|f0[0-4]|w0(?:1[abc]|2[ab]|3[a-d]|4)|r0[1-3]|s0[1-4]|h0[1-3]|c01|i01|z0[0-2]|o0[1-3]|(?:clean|noise)(?:-s02)?|neighbors)-(?:smoke|pilot|confirm|long)"
+        r"|nm-(?:a0[0-4]|t0[1-4]|l0[12]|v01|f0[0-4]|w0(?:1[abc]|2[ab]|3[a-f]|4)|r0[1-3]|s0[1-4]|h0[1-3]|c01|i01|z0[0-2]|o0[1-3]|(?:clean|noise)(?:-s02)?|neighbors)-(?:smoke|pilot|confirm|long)"
     ),
     "recheck": r"web-recheck",
     "random": r"web-random-(?:smoke|validation|promotion|test)",
@@ -127,6 +127,7 @@ def learning_mode(key):
             "t01": "wait",
             "t02": "timed",
             "t03": "wait_bias",
+            "t04": "long_hold",
             "l01": "flanks",
             "l02": "profile",
             "v01": "value_surface",

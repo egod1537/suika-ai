@@ -38,6 +38,8 @@ def preprocessing_hash(spec):
         strategy=spec.strategy,
         contact_gap=spec.contact_gap,
     )
+    if spec.hold_ticks == 50:
+        desc["research_hold_ticks"] = 50
     if getattr(spec, "head", None) in ("flanks", "profile"):
         desc["surface_context"] = spec.head + "-v1"
     return hashlib.sha256(json.dumps(desc, sort_keys=True).encode()).hexdigest()

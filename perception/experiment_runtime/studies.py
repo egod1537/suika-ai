@@ -78,6 +78,20 @@ def resolve(m, name, stage):
         != [(ms * env["hz"] + 500) // 1000 for ms in env["nominal_wait_ms"]]
     ):
         raise ValueError("fixed action mapping")
+    if type(env["fixed_hold_ticks"]) is not int or env["fixed_hold_ticks"] not in (
+        16,
+        50,
+    ):
+        raise ValueError("unexpected fixed hold")
+    if env["fixed_hold_ticks"] != 16 and (
+        exp["kind"] != "ppo"
+        or env["hold_mode"] != "fixed_drop"
+        or ppo["discount"] != "time"
+        or data["model"]["curriculum"] != "C0"
+        or data["model"]["imitation"]
+        or name in m.get("ppo_finetune", [])
+    ):
+        raise ValueError("long fixed hold is a training-only timing control")
     if (
         env["hold_mode"] not in ("fixed_drop", "drop_wait")
         or min(env["max_consecutive_waits"], env["max_decisions"], env["max_ticks"]) < 1

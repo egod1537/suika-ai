@@ -358,6 +358,16 @@
       "env.hold_mode": "drop_wait",
       "ppo.discount": "time",
       "ppo.initial_wait_mass": 0.1
+    },
+    "w03e": {
+      "ppo.gae_lambda": 0.3
+    },
+    "w03f": {
+      "ppo.gae_lambda": 0
+    },
+    "t04": {
+      "ppo.discount": "time",
+      "env.fixed_hold_ticks": 50
     }
   },
   "enabled": [
@@ -403,7 +413,10 @@
     "w03d",
     "v01",
     "t02",
-    "t03"
+    "t03",
+    "w03e",
+    "w03f",
+    "t04"
   ],
   "measurements": {
     "b01": {

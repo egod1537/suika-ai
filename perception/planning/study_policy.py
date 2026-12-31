@@ -17,6 +17,7 @@ def policy_for(study):
         and model["auxiliary"] == "H0"
         and model.get("value_context", "pooled") == "pooled"
         and env["hold_mode"] == "fixed_drop"
+        and env["fixed_hold_ticks"] == 16
     ):
         return spec_for(model["head"])
     base = asdict(spec_for("surface"))
