@@ -65,17 +65,18 @@ def browser_input(route, site, visuals):
         route.continue_()
 
 
-PIXELS = """async () => {
+PIXELS = """async (publicOnly) => {
  const d=document.body.dataset, c=document.getElementById("board");
  const box=c.getBoundingClientRect();
  if (d.raster!=="canvas" || !document.getElementById('playfield').hidden ||
      c.width!==1920 || c.height!==1080 || box.width!==1920 || box.height!==1080 ||
      box.x!==0 || box.y!==0 || devicePixelRatio!==1 || d.muted!=="true" ||
-     !document.getElementById("loading").hidden || !document.getElementById("menu").hidden)
+     !document.getElementById("loading").hidden || (!publicOnly && !document.getElementById("menu").hidden))
    throw Error("Unexpected web viewport or overlay");
  const v=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
  const r=await fetch("/_pixels",{method:"POST",body:new Blob([v])});
  if(!r.ok) throw Error("pixel readback rejected");
+ if(publicOnly) return null;
  return [+d.renderTick,+d.simTicks,+d.simTurn];
 }"""
 
@@ -115,6 +116,19 @@ class BrowserView:
 
     def advance(self, ticks):
         self.page.evaluate("n=>classic.advance(n).then(()=>null)", int(ticks))
+
+    def present(self, ticks):
+        self.page.evaluate("n=>classic.present(n)", int(ticks))
+
+    def public_rgb(self):
+        """Only the visible canvas. Menus stay in the image."""
+        self.server.pixels = None
+        self.page.evaluate(PIXELS, True)
+        data = self.server.pixels
+        self.server.pixels = None
+        if not data:
+            raise ValueError("missing pixels")
+        return np.frombuffer(data, np.uint8).reshape(H, W, 4)[:, :, :3]
 
     def rgb(self):
         before = self.env.state_hash()

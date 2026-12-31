@@ -833,6 +833,34 @@ register(
 )
 
 
+for device in ("cpu", "mps"):
+    for stage, suite, n in (
+        ("smoke", "web-validation", 1),
+        ("pilot", "web-validation", 20),
+        ("validation", "web-validation", 100),
+        ("promotion", "web-promotion", 100),
+    ):
+        register(
+            f"web-rgb-{device}-{stage}",
+            "policy_closed_loop_eval",
+            profile="classic512",
+            workers=1,
+            threads=4,
+            rss=3150,
+            driver=720,
+            gpu=device == "mps",
+            disk=250,
+            episodes=n,
+            seconds=600 if n == 1 else 1800 if n == 20 else 3600,
+            requires="bundle-model",
+            resumable=True,
+            suite=suite,
+            seed=28131,
+            device=device,
+            web_view=True,
+        )
+
+
 def recipes():
     return list(RECIPES.values())
 

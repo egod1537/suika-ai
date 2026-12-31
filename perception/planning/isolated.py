@@ -121,11 +121,15 @@ class CameraClient:
             self.last = now
         return event
 
-    def predict(self, frames, display):
+    def predict(self, frames, display=None):
         t = time.perf_counter()
         stamps = []
         for i, (stamp, state) in enumerate(frames):
-            rgb = display.render(state, visibility=False)[0]
+            rgb = (
+                state if display is None else display.render(state, visibility=False)[0]
+            )
+            if rgb.shape != self.pixels.shape[1:] or rgb.dtype != np.uint8:
+                raise ValueError("invalid RGB array")
             self.pixels[i] = rgb
             stamps.append(stamp)
         a = time.perf_counter()

@@ -1,0 +1,350 @@
+"""Replayable RGB-only play on the existing Classic site.
+
+The page controller can click, move time forward and look at pixels. The
+scorer checks proposals, records outcomes and pairs them with a separate
+public-state run. No scorer observations go back into the camera.
+"""
+
+import time
+from functools import partial
+
+import numpy as np
+import torch
+
+from experiment_runtime.worker import read
+from perception.adapters.web import browser
+from perception.data.provider_web import web_profile
+from perception.data.schemas import digest, write_json
+from perception.inference.web_panel import result_screen
+
+from .closed import reports
+from .evaluation import actor_scores
+from .isolated import camera
+from .policy import Actor, PolicySpec
+from .proposal import compatible
+from .state import seed_for
+
+# Inspect drawn pixels only. Advance by small clock increments until the
+# recentered guide is visible, or until a visible dialog covers the board.
+FOLLOW = """async () => {
+  const ctx = document.getElementById("board").getContext("2d");
+  let ticks = 0;
+  for (let i=0; i<78; ++i) {
+    const dt = i ? 4 : 8;
+    await classic.present(dt);
+    ticks += dt;
+    const v = ctx.getImageData(958,215,4,20).data;
+    let clear = 0;
+    for(let j=0;j<v.length;j+=4) {
+      if(Math.min(v[j],v[j+1],v[j+2])>=249) ++clear;
+    }
+    if (clear>=60 || ctx.getImageData(25,25,1,1).data[0]<145) return ticks;
+  }
+  return ticks;
+}"""
+
+
+def window(view, t, *, advance):
+    values = []
+    for i in range(4):
+        if i and advance:
+            view.present(2)
+        before = time.perf_counter()
+        values.append(((t + 2 * i) / 50, view.public_rgb()))
+    return values, before
+
+
+def predict(client, frames, before):
+    data = client.predict(frames)
+    total = 1000 * (time.perf_counter() - before)
+    metrics = data["timing"]
+    metrics["readback_ms"] = max(0, total - metrics["end_to_end_ms"])
+    metrics["end_to_end_ms"] = total
+    return data
+
+
+def apply(view, x):
+    view.page.evaluate(
+        """async x=>{
+        await classic.aim(x);
+        await classic.drop();
+        await classic.aim(3.104);
+    }""",
+        x,
+    )
+
+
+def score(row, view):
+    env = view.env
+    state = env.frame_state()
+    row.update(
+        score=int(env.score),
+        game_ticks=state["total_ticks"],
+        terminal=bool(env.is_finished()),
+        reason=state["termination_reason"],
+    )
+    for o in state["objects"]:
+        row["max_tier"] |= o["type"] == 10
+        row["tier_peak"] = max(row["tier_peak"], o["type"] + 1)
+    if row["length"]:
+        _, _, term, trunc, info = env.last_result()
+        row.update(terminal=term, truncated=trunc)
+        if info["error"]:
+            row.update(error=True, reason="physics_error")
+    return state
+
+
+def play(c, client, view, idx, n, suite):
+    begin = time.perf_counter()
+    seed = seed_for("game", suite, c.req.seed, idx)
+    view.reset(seed)
+    row = dict(
+        episode=idx,
+        seed=seed,
+        score=0,
+        length=0,
+        game_ticks=0,
+        terminal=False,
+        truncated=False,
+        error=False,
+        max_tier=False,
+        tier_peak=0,
+        reason=None,
+        illegal=0,
+        no_action=0,
+        inputs=0,
+        terminal_checks=0,
+        terminal_correct=0,
+        terminal_hits=0,
+        confidence=[],
+        ui=[],
+        misses=[],
+        latency=[],
+        stages=[],
+        rejections=[],
+        actions=[],
+        commands=[],
+        verified_ui=0,
+    )
+    elapsed = 0
+    t = 0
+    for turn in range(2001):
+        if c.stopping():
+            raise InterruptedError
+        if turn:
+            elapsed = view.page.evaluate(FOLLOW)
+            view.present(10)
+            t += elapsed + 10
+        issue = None
+        for attempt in range(3):
+            frames, before = window(view, t, advance=bool(turn))
+            result = predict(client, frames, before)
+            latest = frames[-1]
+            t += 6
+            timing = result["timing"]
+            a = result["proposal"]
+            # Scoring starts after the evaluation of the four public frames.
+            state = score(row, view)
+            done = row["terminal"] or row["truncated"]
+            row["terminal_checks"] += 1
+            row["terminal_correct"] += int(
+                result["phase"] == ("game_over" if done else "playing")
+            )
+            ready = a["action_type"] == "drop" and a["policy_ready"]
+            if done != result_screen(latest[1]):
+                row.update(
+                    error=True,
+                    reason="result_screen_mismatch",
+                    illegal=int(done and ready),
+                )
+                break
+            if result_screen(latest[1]):
+                row["terminal_hits"] = int(result["phase"] == "game_over" and not ready)
+                if ready:
+                    row.update(error=True, illegal=1, reason="terminal_proposal")
+                break
+            if turn == 2000:
+                row.update(truncated=True, reason="decision_cap")
+                break
+            row["inputs"] += 1
+            row["stages"].append(timing)
+            row["latency"].append(timing["end_to_end_ms"])
+            if result["objects"] is not None:
+                row["misses"].append(abs(len(state["objects"]) - result["objects"]))
+            if ready and time.perf_counter() - before <= a["valid_until"] - latest[0]:
+                break
+            row["no_action"] += 1
+            reason = a.get("rejection_reason") or "transport_expiry"
+            row["rejections"].append(reason)
+            issue = dict(
+                reason=reason,
+                ui=result["predicted_ui"],
+                flags=result["flags"],
+                objects=result["objects"],
+                timing=timing,
+            )
+            if attempt < 2:
+                view.present(4)
+                t += 4
+        else:
+            row.update(error=True, reason="reobservation_exhausted", last_failure=issue)
+        if row["error"] or row["terminal"] or row["truncated"]:
+            if row["error"]:
+                write_json(
+                    c.path / f"reject-{idx}.json",
+                    dict(result=result, clocks=t, state=state["can_drop"]),
+                )
+            break
+        action = a["action_bin"]
+        x = a["world_x"]
+        if (
+            type(action) is not int
+            or not 0 <= action < 512
+            or not state["can_drop"]
+            or abs(view.env.action_position(action) - x) > 2e-6
+            or latest[0] != a["observation_timestamp"]
+        ):
+            row.update(error=True, illegal=1, reason="invalid_proposal")
+            break
+        apply(view, x)
+        if view.session.action != action or view.env.frame_state()["turn"] != turn + 1:
+            row.update(error=True, illegal=1, reason="unconfirmed_drop")
+            break
+        predicted = result["predicted_ui"]
+        row["verified_ui"] += int(
+            predicted["current_type"] == state["current_token"]
+            and predicted["next_type"] == state["next_token"]
+        )
+        row["confidence"].append(a["confidence"])
+        row["ui"].append(a["observation_confidence"])
+        row["actions"].append(action)
+        row["length"] += 1
+        row["commands"].append(
+            dict(
+                tick=state["total_ticks"],
+                action=action,
+                position=x,
+                after=view.env.state_hash(),
+            )
+        )
+        c.progress(
+            "web_rgb",
+            idx,
+            n,
+            "episodes",
+            score=row["score"],
+            decisions=row["length"],
+            end_to_end_ms=timing["end_to_end_ms"],
+            actor_ms=timing.get("actor_ms"),
+            no_action=row["no_action"],
+        )
+    row["final_hash"] = view.env.state_hash()
+    row["wall_seconds"] = time.perf_counter() - begin
+    return row
+
+
+def evaluate(c):
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
+    n = c.req.limits.max_episodes
+    bundle = c.input("checkpoint")
+    device = c.options["device"]
+    suite = c.options["suite"]
+    s = torch.load(bundle, map_location="cpu", weights_only=True)
+    spec = PolicySpec(**s["spec"])
+    compatible(web_profile(), spec)
+    actor = Actor(spec)
+    actor.load_state_dict(s["model"])
+    path = c.path / "gt.json"
+    if not path.exists():
+        gt, _ = actor_scores(
+            actor,
+            n,
+            suite=suite,
+            base=c.req.seed,
+            pulse=partial(c.progress, "gt_only", unit="episodes"),
+        )
+        write_json(path, gt)
+    gt = read(path)
+    del actor, s
+    rows = []
+    warm = []
+    with browser() as view, camera(c, bundle, device) as client:
+        view.reset(seed_for("warmup", c.req.seed))
+        for i in range(5):
+            result = predict(client, *window(view, i * 10, advance=False))
+            warm.append(result["timing"]["end_to_end_ms"])
+        c.checkpoint("web_rgb", dict(next=0))
+        for i in range(n):
+            path = c.path / f"rgb-{i:04}.json"
+            if not path.exists():
+                write_json(path, play(c, client, view, i, n, suite))
+            row = read(path)
+            if row["seed"] != gt[i]["seed"] or row["episode"] != i:
+                raise ValueError("unpaired evaluation")
+            rows.append(row)
+            c.checkpoint("web_rgb", dict(next=i + 1))
+            c.progress(
+                "web_rgb",
+                i + 1,
+                n,
+                "episodes",
+                force=True,
+                score_mean=float(np.mean([r["score"] for r in rows])),
+                errors=sum(r["error"] for r in rows),
+            )
+            if c.stopping():
+                raise InterruptedError
+    stats, info = reports(rows, gt, sum(r["wall_seconds"] for r in rows), device, suite)
+    stats.update(
+        web_view=True,
+        action_bins=512,
+        score_max=max(r["score"] for r in rows),
+        decision_ui_accuracy=sum(r["verified_ui"] for r in rows)
+        / max(1, sum(r["length"] for r in rows)),
+    )
+    info.update(
+        warmup_ms=warm, summary=stats, isolation=read(c.path / "isolation.json")
+    )
+    write_json(c.path / "evaluation.json", info)
+    c.output("evaluation", "evaluation.json", True)
+    traces = []
+    for r, g in zip(rows, gt, strict=True):
+        traces.append(
+            {
+                k: r[k]
+                for k in (
+                    "seed",
+                    "score",
+                    "length",
+                    "game_ticks",
+                    "final_hash",
+                    "error",
+                    "terminal",
+                    "commands",
+                )
+            }
+        )
+        for k in (
+            "stages",
+            "ui",
+            "latency",
+            "confidence",
+            "misses",
+            "actions",
+            "commands",
+            "last_failure",
+            "final_hash",
+        ):
+            r.pop(k, None)
+        r["gt_score"] = g["score"]
+    write_json(c.path / "scores.json", rows)
+    c.output("scores", "scores.json", True)
+    write_json(
+        c.path / "traces.json",
+        dict(
+            format="web-actions-v1", bundle=digest(bundle), suite=suite, episodes=traces
+        ),
+    )
+    c.output("web-traces", "traces.json")
+    return stats

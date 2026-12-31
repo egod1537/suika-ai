@@ -103,6 +103,8 @@ def main():
             timing=proposer.timings,
             objects=len(obs["objects"]) if obs else None,
             phase=obs["global"]["gameplay_state"] if obs else None,
+            predicted_ui=obs["global"] if obs else None,
+            flags=obs["validity"] if obs else None,
             memory=memory(device, torch),
         )
     pool.shutdown(wait=True)

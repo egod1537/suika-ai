@@ -50,3 +50,15 @@ def check_panel(ui, estimates, confidence):
     if not ready:
         estimates["current_type"] = None
         confidence["current_type"] = 0.0
+
+
+def result_screen(rgb):
+    """A dimmed surround and the large light book of the existing results dialog."""
+    if rgb.shape != (1080, 1920, 3):
+        return False
+    corners = rgb[10:55:8, 20:90:10]
+    return bool(
+        50 < corners[..., 0].mean() < 145
+        and corners[..., 1].mean() < 115
+        and rgb[240:800:16, 520:1400:16, 0].mean() > 150
+    )

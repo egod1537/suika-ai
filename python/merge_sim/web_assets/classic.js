@@ -375,6 +375,13 @@ async function advancePlayer(dt) {
   } finally { advancing = false; }
 }
 
+function presentEnding() {
+  if (endedAt === null || !menu.hidden) return;
+  const age = ui.time - endedAt;
+  state.objects.forEach((o, i) => { if (age >= i * 0.018) ui.sad.add(o.id); });
+  if (age > 1.4) showMenu();
+}
+
 function frame(timestamp) {
   if (!running) return;
   // A queued animation timestamp can predate the initial shader compilation
@@ -384,11 +391,7 @@ function frame(timestamp) {
   if (!document.hidden && menu.hidden) {
     ui.time += dt;
     if (ui.intro && ui.time >= introLength) ui.intro = false;
-    if (endedAt !== null) {
-      const age = ui.time - endedAt;
-      state.objects.forEach((o, i) => { if (age >= i * 0.018) ui.sad.add(o.id); });
-      if (age > 1.4) showMenu();
-    }
+    presentEnding();
     if (isPlaying()) advancePlayer(dt).catch(fail);
     draw();
   }
@@ -457,6 +460,17 @@ async function start() {
         }
         draw();
         return structuredClone(state);
+      },
+      // Present the same ending as the interactive player. No response
+      // state is returned to a caller following only the public canvas.
+      async present(ticks) {
+        if (!Number.isSafeInteger(ticks) || ticks < 0 || ticks > 32) throw Error("Invalid presentation span");
+        if (isPlaying()) await this.advance(ticks);
+        else if (menu.hidden) ui.time += ticks / state.physics_hz;
+        if (endedAt !== null && menu.hidden) {
+          presentEnding();
+          draw();
+        }
       },
       export: () => command({command: "export"}),
     };

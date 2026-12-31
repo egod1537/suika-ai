@@ -385,7 +385,10 @@ def execute(c):
 
         return compare(c)
     if c.req.job_type == "policy_closed_loop_eval":
-        from .closed import evaluate
+        if c.req.profile_id == "classic512":
+            from .web_closed import evaluate
+        else:
+            from .closed import evaluate
 
         return evaluate(c)
     if c.req.job_type == "policy_export":

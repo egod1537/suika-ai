@@ -183,6 +183,14 @@ class Predictor:
                     estimates["can_drop"] = None
                 if key == "current_type":
                     estimates["drop_x"] = None
+        if self.web and web_panel.result_screen(view.rgb):
+            estimates.update(
+                gameplay_state="game_over",
+                can_drop=False,
+                current_type=None,
+                drop_x=None,
+            )
+            conf.update(gameplay_state=1.0, can_drop=1.0, current_type=0.0, drop_x=0.0)
         ui.update(estimates)
         if (
             self.web
