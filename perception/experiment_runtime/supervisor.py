@@ -83,16 +83,23 @@ def admission(req, s, active=(), previous=None):
     ):
         return "insufficient_headroom"
     if active:
-        # Only a named, measured overlap experiment can share the MPS learner.
-        if (
-            len(active) != 1
-            or sum(x.gpu_slots for x in r) != 1
-            or not all(
-                RECIPES[x.config_id]["options"].get("overlap", False) for x in allreq
-            )
-        ):
+        if len(active) != 1 or sum(x.gpu_slots for x in r) != 1:
             return "slots_busy"
-        if any(x.cpu_workers > 2 for x in r if not x.gpu_slots):
+        learner, producer = sorted(allreq, key=lambda x: -x.resources.gpu_slots)
+        a, b = (RECIPES[x.config_id]["options"] for x in (learner, producer))
+        capture_pair = (
+            a.get("overlap")
+            and b.get("overlap")
+            and producer.resources.cpu_workers <= 2
+        )
+        independent = (
+            a.get("partner") == b.get("partner") == "independent-teacher"
+            and learner.job_type == "rl_train"
+            and producer.job_type == "mcts_rollout"
+            and producer.resources.cpu_workers <= 4
+            and not producer.checkpoint_id
+        )
+        if not (capture_pair or independent):
             return "slots_busy"
     return None
 

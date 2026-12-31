@@ -410,12 +410,48 @@ for device in ("cpu", "mps"):
     )
 
 
-for name, n, w in (("smoke", 10, 2), ("pilot", 100, 3), ("scale", 1000, 4)):
+# Admission permits exactly one independent CPU producer alongside the learner.
+# Each learner first seals the complete on-policy vector before any gradient step.
+for stage, steps in (("pilot", 25), ("long", 245), ("scale", 733)):
+    register(
+        "ppo-mps-vector-" + stage,
+        "rl_train",
+        workers=4,
+        threads=1,
+        gpu=True,
+        rss=1280,
+        driver=1000,
+        disk=256,
+        seconds=600 if stage == "pilot" else 3600,
+        steps=steps,
+        seed=41,
+        resumable=True,
+        head="query",
+        device="mps",
+        envs=32,
+        horizon=128,
+        minibatch=512,
+        updates=4,
+        val_games=8 if stage == "pilot" else 24,
+        stage="vector-" + stage,
+        partner="independent-teacher",
+    )
+
+
+for name, n, w in (
+    ("smoke", 10, 2),
+    ("pilot", 100, 3),
+    ("scale", 1000, 4),
+    ("paired-2", 30, 2),
+    ("paired-4", 64, 4),
+    ("paired-scale", 1000, 4),
+):
     register(
         "teacher-" + name,
         "mcts_rollout",
         workers=w,
-        rss=180 + w * 120,
+        rss=192 + w * 148,
+        partner="independent-teacher" if name.startswith("paired-") else None,
         disk=128 + n // 2,
         seconds=180 if n <= 10 else 600 if n <= 100 else 3600,
         episodes=n,

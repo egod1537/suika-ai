@@ -177,3 +177,17 @@ def test_overlap_is_restricted_to_the_fixed_work_pair():
     assert admission(cpu, host | dict(pressure=2), [gpu]) == "warning_pressure"
     assert admission(cpu, host | dict(disk=20 * GIB), [gpu]) == "low_disk"
     assert admission(cpu, host, [make("cnn-tune-b4-w2", True)]) == "slots_busy"
+    vector = make("ppo-mps-vector-pilot")
+    large = make("teacher-paired-4")
+    for teacher in (make("teacher-paired-2"), large):
+        assert admission(vector, host, [teacher]) is None
+        assert admission(teacher, host, [vector]) is None
+        assert admission(teacher, host, [gpu]) == "slots_busy"
+        assert admission(vector, host, [teacher, cpu]) == "slots_busy"
+        assert (
+            admission(vector, host | {"pressure": 2}, [teacher]) == "warning_pressure"
+        )
+    assert admission(vector, host, [make("teacher-scale")]) == "slots_busy"
+    assert admission(vector, host, [cpu]) == "slots_busy"
+    assert admission(large, host, [make("ppo-mps-query")]) == "slots_busy"
+    assert admission(large, host, [vector], host | {"swap": -2 * GIB}) == "swap_growth"
