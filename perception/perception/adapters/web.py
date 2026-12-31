@@ -88,14 +88,15 @@ class BrowserView:
 
     def reset(self, seed):
         if self.session is not None:
-            self.server.sessions.clear()
-        port = self.server.server_port
-        url = f"http://127.0.0.1:{port}/?manual&mute&raster=canvas&seed={int(seed)}"
-        self.page.goto(url, wait_until="load")
-        self.page.wait_for_function(
-            "() => !!window.classic || document.getElementById('loading').textContent.includes('오류')",
-            timeout=45000,
-        )
+            self.page.evaluate("s=>classic.reset(s)", str(seed))
+        else:
+            port = self.server.server_port
+            url = f"http://127.0.0.1:{port}/?manual&mute&raster=canvas&seed={int(seed)}"
+            self.page.goto(url, wait_until="load")
+            self.page.wait_for_function("() => !!window.classic", timeout=45000)
+            # Keep the multi-megabyte readback on localhost. Interception would
+            # also base64-encode every POST for transit through the CDP pipe.
+            self.page.unroute_all(behavior="wait")
         self.page.evaluate("classic.time(0.15)")
         self.session = next(iter(self.server.sessions.values()))
         self.env = self.session.env
@@ -239,6 +240,10 @@ def audit(c):
             c.progress("web_capture", k + 1, 4, "decisions", force=True)
         if env.is_finished() or len(set(hashes)) != 4:
             raise ValueError("unexpected web trajectory")
+        view.reset(c.req.seed)
+        view.aim(env.action_position(0))
+        if view.verify()[1] != hashes[0] or view.env.frame_state()["turn"] != 0:
+            raise ValueError("web reset drift")
         info = dict(
             actions=env.schema()["actions"],
             view=token,

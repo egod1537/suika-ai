@@ -418,6 +418,14 @@ async function start() {
     // can change a board. Clock controls affect presentation, never physics.
     window.classic = {
       state: () => structuredClone(state),
+      // A clean new episode without reloading the public client. The displayed
+      // next token can lag the underlying queue by one presented frame.
+      async reset(seed) {
+        await commands.idle();
+        await command({command: "reset", seed: String(seed)});
+        initRound();
+      },
+      display: () => ({x: ui.x, next: nextPanel.token, preview: state.show_preview}),
       time(value, cloudStart = ui.cloudStart ?? 0.1522, introTime = null) {
         if (![value, cloudStart, introTime ?? 0].every(t => Number.isFinite(t) && t >= 0)) {
           throw Error("Invalid animation clock");

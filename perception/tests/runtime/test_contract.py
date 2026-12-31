@@ -191,3 +191,8 @@ def test_overlap_is_restricted_to_the_fixed_work_pair():
     assert admission(vector, host, [cpu]) == "slots_busy"
     assert admission(large, host, [make("ppo-mps-query")]) == "slots_busy"
     assert admission(large, host, [vector], host | {"swap": -2 * GIB}) == "swap_growth"
+    # A queued exclusive build should remain queued while a browser owns RAM.
+    assert (
+        admission(make("native-check"), host, [make("web-camera-check")])
+        == "slots_busy"
+    )

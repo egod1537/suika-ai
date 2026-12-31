@@ -77,11 +77,6 @@ def admission(req, s, active=(), previous=None):
         or sum(x.estimated_rss_bytes for x in r) > 8 * GIB
     ):
         return "slots_busy"
-    if (
-        s.get("ram_available", 8 * GIB)
-        < sum(x.estimated_rss_bytes for x in r) + 512 * 1024**2
-    ):
-        return "insufficient_headroom"
     if active:
         if len(active) != 1 or sum(x.gpu_slots for x in r) != 1:
             return "slots_busy"
@@ -101,6 +96,11 @@ def admission(req, s, active=(), previous=None):
         )
         if not (capture_pair or independent):
             return "slots_busy"
+    if (
+        s.get("ram_available", 8 * GIB)
+        < sum(x.estimated_rss_bytes for x in r) + 512 * 1024**2
+    ):
+        return "insufficient_headroom"
     return None
 
 
