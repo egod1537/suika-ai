@@ -101,7 +101,21 @@ def admission(req, s, active=(), previous=None):
             and b.get("device") == "cpu"
             and producer.resources.cpu_workers <= 4
         )
-        if not (capture_pair or independent or web_learning):
+        # Only the pilot and private replay may overlap the separately
+        # supervised GPU learner. Validation and final tests run alone.
+        web_pilot = (
+            learner.config_id in ("web-ppo-mps-pilot", "web-ppo-mps-long")
+            and producer.config_id
+            in (
+                "web-rgb-cpu-pilot",
+                "web-film-typical",
+                "web-film-quick",
+                "web-film-high",
+            )
+            and learner.profile_id == producer.profile_id == "classic512"
+            and producer.job_type == "policy_closed_loop_eval"
+        )
+        if not (capture_pair or independent or web_learning or web_pilot):
             return "slots_busy"
     if (
         s.get("ram_available", 8 * GIB)

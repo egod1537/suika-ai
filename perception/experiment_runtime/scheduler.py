@@ -412,7 +412,10 @@ class Scheduler:
                 with self.db.atomic():
                     self.db.transition(j, "blocked", dep)
                 continue
-            if active and admission(req, self.sample, active) == "slots_busy":
+            if active and admission(req, self.sample, active) in (
+                "slots_busy",
+                "insufficient_headroom",
+            ):
                 continue
             try:
                 self.start(req, active)

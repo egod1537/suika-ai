@@ -203,3 +203,31 @@ def test_overlap_is_restricted_to_the_fixed_work_pair():
     assert admission(cnn, host, [make("web-ppo-mps-pilot")]) == "slots_busy"
     assert admission(cnn, host, [large]) == "slots_busy"
     assert admission(policy, host, [vector]) == "slots_busy"
+
+
+def test_web_pilot_has_room_for_one_learner_but_final_tests_are_exclusive():
+    def make(name):
+        return plan(
+            Selection(
+                config_id=name,
+                idempotency_key="key",
+                checkpoint_id="a" if "ppo" not in name else None,
+            ),
+            "cli",
+            "1" * 40,
+            "j",
+        )
+
+    host = dict(pressure=1, disk=40 * GIB, swap=0, ram_available=6 * GIB)
+    gpu = make("web-ppo-mps-pilot")
+    play = make("web-rgb-cpu-pilot")
+    assert admission(play, host, [gpu]) is None
+    assert (
+        admission(play, host | dict(ram_available=4 * GIB), [gpu])
+        == "insufficient_headroom"
+    )
+    assert admission(play, host | dict(pressure=2), [gpu]) == "warning_pressure"
+    assert admission(gpu, host, [make("web-film-high")]) is None
+    assert admission(gpu, host, [make("web-rgb-cpu-test-1")]) == "slots_busy"
+    assert admission(gpu, host, [make("web-rgb-cpu-validation-1")]) == "slots_busy"
+    assert admission(gpu, host, [make("web-rgb-mps-pilot")]) == "slots_busy"
