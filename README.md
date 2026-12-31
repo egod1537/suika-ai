@@ -1,10 +1,12 @@
 # Merge Simulator
 
-독립적인 2D 원형 토큰 합성 퍼즐 환경이다. C++17 코어는 Box2D로 고정 시간 간격의 물리를 실행한다. Python에서 단일·배치 환경, NumPy 관측, 스냅샷, JSONL 리플레이를 사용할 수 있다. 기본 물리와 규칙은 [configs/default.json](configs/default.json)에 있다.
+독립적인 2D 원형 토큰 합성 퍼즐 환경이다. C++17 코어의 기본 환경은 Box2D를, [클래식 싱글플레이](docs/CLASSIC.md)는 PhysX를 사용한다. Python에서 단일·배치 환경, NumPy 관측, 스냅샷, JSONL 리플레이를 사용할 수 있다. 기본 물리와 규칙은 [configs/default.json](configs/default.json)에 있다.
+
+클래식 웹 화면은 [로컬 리소스를 준비한 뒤](docs/CLASSIC.md) 저장소 루트에서 `docker compose -f compose.classic.yaml up -d --build`로 실행한다. [게임 열기](http://127.0.0.1:8781/) · [조작법과 전체 화면 픽셀 비교](docs/CLASSIC.md)
 
 ## 빌드
 
-macOS Apple Silicon에서는 arm64 Python 3.11 이상, Xcode Command Line Tools, CMake 3.22 이상을 사용한다. Linux에서는 CMake 3.22 이상, C17/C++17을 지원하는 GCC 또는 Clang, Python 3.11 이상을 사용한다. Windows에서는 Visual Studio 2022 C++ Build Tools를 사용한다. 최초 CMake 구성에는 고정된 Box2D 3.2.0과 nlohmann/json 3.11.3 다운로드가 필요하다.
+macOS Apple Silicon에서는 arm64 Python 3.11 이상, Xcode Command Line Tools, CMake 3.22 이상을 사용한다. Linux에서는 CMake 3.22 이상, C17/C++17을 지원하는 GCC 또는 Clang, Python 3.11 이상을 사용한다. Windows에서는 Visual Studio 2022 C++ Build Tools를 사용한다. 최초 CMake 구성에는 버전이 고정된 Box2D 3.2.0, nlohmann/json 3.11.3, PhysX 4.1.2 다운로드가 필요하다. 클래식 없이 빌드할 때는 `-DMERGE_SIM_PHYSX=OFF`를 지정해 PhysX를 생략할 수 있다.
 
 macOS 및 Linux의 Release 빌드
 

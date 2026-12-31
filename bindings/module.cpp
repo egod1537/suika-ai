@@ -53,6 +53,8 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
                   "total_physics_ticks"_a=data.total_physics_ticks, "merge_count"_a=data.merges.size(),
                   "decision_timeout"_a=data.decision_timeout, "termination_reason"_a=Reason(data.termination_reason),
                   "merge_events"_a=merges, "error"_a=error);
+    if (data.cancelled_drops) info["cancelled_drops"] = data.cancelled_drops;
+    if (!data.frame_steps.empty()) info["frame_steps"] = data.frame_steps;
     if (debug || !data.debug_events.empty()) {
         py::list events;
         for (const auto& event : data.debug_events) {
@@ -139,19 +141,39 @@ uint32_t Action(int64_t action) {
     return static_cast<uint32_t>(action);
 }
 
+py::dict RenderBody(const sim::RenderObject& object, bool classic) {
+    py::dict body("id"_a=object.id, "type"_a=object.type, "x"_a=object.x, "y"_a=object.y,
+                  "vx"_a=object.vx, "vy"_a=object.vy, "angle"_a=object.angle);
+    if (classic) body["landed"] = object.landed;
+    return body;
+}
+
 py::dict RenderState(const sim::Simulator& env) {
     const auto state = env.GetRenderState();
     py::list objects;
-    for (const auto& object : state.objects) {
-        objects.append(py::dict("id"_a=object.id, "type"_a=object.type, "x"_a=object.x, "y"_a=object.y,
-            "vx"_a=object.vx, "vy"_a=object.vy, "angle"_a=object.angle));
-    }
-    return py::dict("objects"_a=objects, "contacts"_a=Contacts(state.contacts), "board_width"_a=state.board_width,
+    for (const auto& object : state.objects) objects.append(RenderBody(object, env.Config().IsClassic()));
+    py::dict result("objects"_a=objects, "contacts"_a=Contacts(state.contacts), "board_width"_a=state.board_width,
                     "board_height"_a=state.board_height, "drop_height"_a=state.drop_height,
                     "danger_line"_a=state.danger_line, "drop_x"_a=state.drop_x, "radii"_a=state.radii,
                     "current_token"_a=state.current_token, "next_token"_a=state.next_token,
                     "score"_a=state.score, "turn"_a=state.turn, "can_drop"_a=state.can_drop,
                     "termination_reason"_a=Reason(state.termination_reason));
+    if (env.Config().IsClassic()) {
+        if (!state.has_current) result["current_token"] = py::none();
+        py::list effects;
+        for (const auto& m : env.Info().merges) {
+            effects.append(py::dict("tick"_a=m.tick, "x"_a=m.x, "y"_a=m.y,
+                "level"_a=m.input_type, "points"_a=m.points, "first"_a=m.first, "second"_a=m.second));
+        }
+        result["merge_effects"] = effects;
+        py::list eliminating;
+        for (const auto& m : state.eliminating) {
+            eliminating.append(py::dict("tick"_a=m.tick, "result"_a=m.result_id,
+                "first"_a=RenderBody(m.first, true), "second"_a=RenderBody(m.second, true)));
+        }
+        result["eliminating"] = eliminating;
+    }
+    return result;
 }
 
 }  // namespace
@@ -199,11 +221,15 @@ PYBIND11_MODULE(_core, module) {
         .def("reseed_future", &sim::Simulator::ReseedFuture, "seed"_a)
         .def("set_public_opening_tokens", &sim::Simulator::SetPublicOpeningTokens, "tokens"_a)
         .def("is_finished", &sim::Simulator::IsFinished)
+        .def("can_drop", &sim::Simulator::CanDrop)
         .def("is_terminated", &sim::Simulator::IsTerminated)
         .def("is_truncated", &sim::Simulator::IsTruncated)
         .def("state_hash", &sim::Simulator::StateHash)
         .def_property_readonly("config_hash", &sim::Simulator::ConfigHash)
         .def_property_readonly("physics_hz", [](const sim::Simulator& env) { return env.Config().physics_hz; })
+        .def_property_readonly("is_classic", [](const sim::Simulator& env) { return env.Config().IsClassic(); })
+        .def_property_readonly("engine", &sim::Simulator::Engine)
+        .def("player_position", &sim::Simulator::PlayerPosition, "position"_a, "axis"_a = 0, "seconds"_a = 0)
         .def("action_position", [](const sim::Simulator& env, int64_t action) {
             return env.ActionPosition(Action(action));
         }, "action"_a)
@@ -215,6 +241,7 @@ PYBIND11_MODULE(_core, module) {
             env.BeginDesktopDecisionAtPosition(Action(action), position);
         }, "action"_a, "position"_a)
         .def("tick", &sim::Simulator::AdvanceTick)
+        .def("advance_frame", &sim::Simulator::AdvanceFrame, "ticks"_a)
         .def("decision_active", &sim::Simulator::DecisionActive)
         .def("last_result", [](const sim::Simulator& env) { return Result(env.LastResult(), env); })
         .def("render_state", &RenderState)

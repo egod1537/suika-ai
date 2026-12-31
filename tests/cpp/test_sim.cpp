@@ -25,6 +25,9 @@ void TestConfig(const sim::SimulatorConfig& c) {
     CHECK(c.physics_substeps == 4 && c.Ticks(c.minimum_drop_interval) == 36);
     CHECK(c.Ticks(c.settlement_time) == 30 && c.Ticks(c.max_decision_duration) == 600);
     CHECK(c.Hash() == c.Hash());
+    auto resisted = c;
+    resisted.floor_rolling_resistance = 0.08f;
+    CHECK(resisted.Hash() != c.Hash());
     Throws([] { sim::SimulatorConfig::FromJson("{\"board_width\":0}"); });
     const auto reject = [&](auto mutate) {
         auto invalid = c;
@@ -36,6 +39,8 @@ void TestConfig(const sim::SimulatorConfig& c) {
     reject([](auto& x) { x.tokens[0].radius = 4; });
     reject([](auto& x) { x.tokens[0].density = -1; });
     reject([](auto& x) { x.restitution = 2; });
+    reject([](auto& x) { x.floor_rolling_resistance = -0.01f; });
+    reject([](auto& x) { x.floor_rolling_resistance = 1.01f; });
     reject([](auto& x) { x.spawn_distribution[0] = 0; });
     reject([](auto& x) { x.action_bins = 1; });
     reject([](auto& x) { x.physics_hz = 0; });
@@ -79,10 +84,11 @@ void TestPhysics(const sim::SimulatorConfig& c) {
     world.Collect(events, false);
     CHECK(events.empty());
 
-    const auto trial = [c](float friction, float restitution, bool rotation) {
+    const auto trial = [c](float friction, float restitution, bool rotation, float resistance = 0) {
         auto cfg = c;
         cfg.friction = friction;
         cfg.restitution = restitution;
+        cfg.floor_rolling_resistance = resistance;
         sim::TokenConfig material{0.24f, 1, friction, restitution};
         PhysicsWorld test(cfg);
         sim::ObjectState state;
@@ -102,9 +108,12 @@ void TestPhysics(const sim::SimulatorConfig& c) {
     };
     const auto [slick, slick_bounce] = trial(0, 0, true);
     const auto [rough, rough_bounce] = trial(0.8f, 0, true);
+    const auto resisted = trial(0.8f, 0, true, 0.08f).first;
     const auto [locked, locked_bounce] = trial(0.8f, 0, false);
     const auto [bouncy, max_bounce] = trial(0, 0.9f, true);
     CHECK(slick.vx > rough.vx && std::abs(rough.angular_velocity) > 0.1f);
+    CHECK(resisted.vx < rough.vx && resisted.x < rough.x);
+    CHECK(std::abs(resisted.angular_velocity) < std::abs(rough.angular_velocity));
     CHECK(locked.angular_velocity == 0 && locked.angle == 0);
     CHECK(max_bounce > 1 && max_bounce > slick_bounce);
     CHECK(sim::detail::CheckObject(ball, c) == sim::TerminationReason::None);

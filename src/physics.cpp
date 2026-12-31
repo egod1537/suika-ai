@@ -37,8 +37,7 @@ PhysicsWorld::PhysicsWorld(const SimulatorConfig& config) {
     const auto wall_def = b2DefaultBodyDef();
     const auto wall = b2CreateBody(world_, &wall_def);
     auto shape = b2DefaultShapeDef();
-    // Cocos' public board uses friction 0.2 and no bounce on its static
-    // frame. Fruit fixtures retain their configured material below.
+    // Keep frame friction independent of the token material in the web profile.
     shape.material.friction = config.public_opening_sequence ? 0.2f : config.friction;
     shape.material.restitution = config.public_opening_sequence ? 0.0f : config.restitution;
 
@@ -51,7 +50,9 @@ PhysicsWorld::PhysicsWorld(const SimulatorConfig& config) {
                                       {-padding / 2, height / 2}, b2Rot_identity);
     const auto right = b2MakeOffsetBox(padding / 2, height / 2 + padding,
                                        {width + padding / 2, height / 2}, b2Rot_identity);
+    shape.material.rollingResistance = config.floor_rolling_resistance;
     b2CreatePolygonShape(wall, &shape, &floor);
+    shape.material.rollingResistance = 0;
     b2CreatePolygonShape(wall, &shape, &left);
     b2CreatePolygonShape(wall, &shape, &right);
 }
@@ -68,12 +69,16 @@ PhysicsWorld::~PhysicsWorld() {
 }
 
 Body PhysicsWorld::Spawn(const TokenConfig& token, const ObjectState& state, bool rotation, bool bullet,
-                         bool dynamic, float shape_scale) {
+                         bool dynamic, float shape_scale, bool enabled,
+                         float linear_damping, float angular_damping) {
     auto def = b2DefaultBodyDef();
     def.type = dynamic ? b2_dynamicBody : b2_staticBody;
+    def.isEnabled = enabled;
     def.position = {state.x, state.y};
     def.rotation = b2MakeRot(state.angle);
     if (dynamic) def.linearVelocity = {state.vx, state.vy};
+    def.linearDamping = linear_damping;
+    def.angularDamping = angular_damping;
     def.angularVelocity = rotation ? state.angular_velocity : 0;
     def.motionLocks.angularZ = !rotation;
     def.isBullet = bullet;
@@ -97,7 +102,8 @@ void PhysicsWorld::SetRadius(Body body, float radius) {
 }
 
 void PhysicsWorld::Activate(Body body, float vx, float vy) {
-    b2Body_SetType(body.id, b2_dynamicBody);
+    if (!b2Body_IsEnabled(body.id)) b2Body_Enable(body.id);
+    else b2Body_SetType(body.id, b2_dynamicBody);
     b2Body_SetLinearVelocity(body.id, {vx, vy});
     b2Body_SetAwake(body.id, true);
 }

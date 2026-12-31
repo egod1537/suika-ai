@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from . import Simulator
-from .replay import check_decision, load
+from .replay import ReplayTurn, check_decision, load
 
 
 def _pygame():
@@ -90,6 +90,7 @@ class Viewer:
         self.action = self.env.schema()["actions"] // 2
         self.rows = None
         self.replay_index = 0
+        self.replay_turn = None
         self.paused = False
         self.collisions = False
         self.velocities = False
@@ -112,6 +113,7 @@ class Viewer:
         env.reset(seed)
         self.env, self.seed, self.rows = env, seed, rows
         self.replay_index = 0
+        self.replay_turn = None
         self.paused = True
         self.credit = 0.0
         self.message = f"Replay loaded · {len(rows)} turns"
@@ -119,27 +121,39 @@ class Viewer:
     def reset(self):
         self.env.reset(self.seed)
         self.replay_index = 0
+        self.replay_turn = None
         self.credit = 0.0
 
+    def active(self):
+        if self.rows is not None:
+            return self.replay_turn is not None and self.replay_turn.active()
+        return self.env.decision_active()
+
     def begin(self):
-        if self.env.decision_active() or self.env.is_finished():
+        if self.active() or self.env.is_finished():
             return
         if self.rows is None:
             self.env.begin_decision(self.action)
         elif self.replay_index < len(self.rows):
-            self.env.begin_decision(self.rows[self.replay_index]["action"])
+            self.replay_turn = ReplayTurn(self.env, self.rows[self.replay_index])
+            if not self.replay_turn.active():
+                self.finish_replay_turn()
+
+    def finish_replay_turn(self):
+        try:
+            check_decision(self.env, self.rows[self.replay_index], self.env.last_result())
+            self.replay_index += 1
+        except ValueError as error:
+            self.message = str(error)
+            self.paused = True
 
     def tick(self):
-        if not self.env.decision_active():
+        if not self.active():
             return
-        active = self.env.tick()
-        if not active and self.rows is not None:
-            try:
-                check_decision(self.env, self.rows[self.replay_index], self.env.last_result())
-                self.replay_index += 1
-            except ValueError as error:
-                self.message = str(error)
-                self.paused = True
+        if self.rows is None:
+            self.env.tick()
+        elif not self.replay_turn.tick():
+            self.finish_replay_turn()
 
     def handle(self, pg, event):
         if event.type == pg.MOUSEMOTION and event.pos[0] < 360:
@@ -186,7 +200,7 @@ class Viewer:
         elif key == pg.K_RETURN:
             self.paused = True
             self.begin()
-            while self.env.decision_active():
+            while self.active():
                 self.tick()
         elif key == pg.K_r:
             self.reset()
@@ -215,10 +229,11 @@ class Viewer:
         state = self.env.render_state()
         surface.fill((25, 32, 47))
         board = surface.subsurface((0, 0, 360, surface.get_height()))
-        action = self.action
+        preview = self.env.action_position(self.action)
         if self.rows is not None and self.replay_index < len(self.rows):
-            action = self.rows[self.replay_index]["action"]
-        _draw(pg, board, state, font, preview=self.env.action_position(action),
+            row = self.rows[self.replay_index]
+            preview = row.get("position", self.env.action_position(row["action"]))
+        _draw(pg, board, state, font, preview=preview,
               collisions=self.collisions, velocities=self.velocities)
 
         def label(text, x, y, color=(224, 231, 245)):

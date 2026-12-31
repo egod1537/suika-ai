@@ -25,6 +25,7 @@ struct MergeEvent {
     int32_t result_type{-1};
     int64_t points{};
     bool position_corrected{};
+    float x{}, y{};
 };
 
 struct ContactEvent {
@@ -43,7 +44,10 @@ struct StepInfo {
     uint64_t total_physics_ticks{};
     bool decision_timeout{};
     TerminationReason termination_reason{};
+    uint32_t cancelled_drops{};
     std::vector<MergeEvent> merges;
+    // Multi-step Classic updates as (tick offset in this turn, step count).
+    std::vector<std::array<uint32_t, 2>> frame_steps;
     std::vector<ContactEvent> contacts;
     std::vector<DebugEvent> debug_events;
 };
@@ -69,10 +73,17 @@ struct RenderObject {
     uint64_t id;
     uint16_t type;
     float x, y, vx, vy, angle;
+    bool landed{};
+};
+
+struct MergeVisual {
+    uint64_t tick, result_id;
+    RenderObject first, second;
 };
 
 struct RenderState {
     std::vector<RenderObject> objects;
+    std::vector<MergeVisual> eliminating;
     std::vector<ContactEvent> contacts;
     float board_width{}, board_height{}, drop_height{}, danger_line{}, drop_x{};
     std::vector<float> radii;
@@ -80,6 +91,7 @@ struct RenderState {
     int64_t score{};
     uint32_t turn{};
     bool can_drop{};
+    bool has_current{true};
     TerminationReason termination_reason{};
 };
 
@@ -134,6 +146,7 @@ public:
     bool IsTerminated() const;
     bool IsTruncated() const;
     bool IsFinished() const;
+    bool CanDrop() const;
     bool DecisionActive() const;
     InternalState InspectState() const;
     RenderState GetRenderState() const;
@@ -141,15 +154,20 @@ public:
     const SimulatorConfig& Config() const { return config_; }
     const std::string& ConfigHash() const { return config_hash_; }
     static BuildInfo GetBuildInfo();
+    const char* Engine() const;
     std::string StateHash() const;
 
     // These operations are also used by Step so the viewer runs the same tick pipeline.
     void ValidateAction(uint32_t action) const;
     float ActionPosition(uint32_t action) const;
+    float PlayerPosition(float position, float axis, float seconds) const;
     void BeginDecision(uint32_t action);
     void BeginDecisionAtPosition(uint32_t action, float position);
     void BeginDesktopDecisionAtPosition(uint32_t action, float position);
     bool AdvanceTick();
+    // Run one interactive player update, including all fixed steps due in
+    // that frame. The Classic director processes the collision queue once.
+    bool AdvanceFrame(uint32_t ticks);
     StepResult LastResult() const;
     const StepInfo& Info() const;
 
@@ -160,8 +178,8 @@ public:
 private:
     struct Runtime;
     Simulator(const SimulatorConfig& config, bool initialize);
-    void BeginDecisionAtPosition(uint32_t action, float position, bool initial_impulse,
-                                 bool allow_active = false);
+    enum class DropMode { Discrete, Positioned, Live };
+    void StartDrop(uint32_t action, float position, DropMode mode);
     SimulatorConfig config_;
     std::string config_hash_;
     std::unique_ptr<Runtime> run_;

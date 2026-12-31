@@ -15,14 +15,14 @@ def _header(env, seed):
         "replay_version": VERSION,
         "config_hash": env.config_hash,
         "seed": seed,
-        "engine": build_info()["engine"],
+        "engine": env.engine,
         "build": build_info()["build"],
     }
 
 
-def decision_row(env, action, result):
+def decision_row(env, action, result, *, positioned=False):
     _, reward, terminated, truncated, info = result
-    return {
+    row = {
         "turn": info["turn"],
         "action": action,
         "ticks": info["physics_ticks"],
@@ -35,6 +35,11 @@ def decision_row(env, action, result):
         "truncated": truncated,
         "state_hash": env.state_hash(),
     }
+    if positioned:
+        row["position"] = env.render_state()["drop_x"]
+    if "frame_steps" in info:
+        row["frame_steps"] = info["frame_steps"]
+    return row
 
 
 def record(path, env, seed, actions):
@@ -63,11 +68,28 @@ def parse(lines, env):
     for key, value in _header(env, seed).items():
         if header.get(key) != value:
             raise ValueError(f"incompatible replay {key}")
+    board_width = env.render_state()["board_width"]
     for turn, row in enumerate(rows[1:], 1):
         if (not isinstance(row, dict) or row.get("turn") != turn
                 or type(row.get("action")) is not int
-                or not 0 <= row["action"] < env.schema()["actions"]):
+                or not 0 <= row["action"] < env.schema()["actions"]
+                or type(row.get("ticks")) is not int or row["ticks"] < 0):
             raise ValueError(f"invalid replay row at turn {turn}")
+        if "position" in row:
+            x = row["position"]
+            if type(x) not in (float, int) or not 0 <= x <= board_width:
+                raise ValueError(f"invalid replay position at turn {turn}")
+        if "frame_steps" in row:
+            frames = row["frame_steps"]
+            if not env.is_classic or "position" not in row or not isinstance(frames, list) or not frames:
+                raise ValueError(f"invalid frame steps at turn {turn}")
+            end = 0
+            for frame in frames:
+                if (not isinstance(frame, list) or len(frame) != 2 or any(type(x) is not int for x in frame)
+                        or frame[0] < end or not 2 <= frame[1] <= (env.physics_hz + 2) // 3
+                        or frame[0] + frame[1] > row["ticks"]):
+                    raise ValueError(f"invalid frame range at turn {turn}")
+                end = frame[0] + frame[1]
     return seed, rows[1:]
 
 
@@ -77,17 +99,49 @@ def load(path, env):
 
 
 def check_decision(env, row, result):
-    actual = decision_row(env, row["action"], result)
+    actual = decision_row(env, row["action"], result, positioned="position" in row)
     if actual != row:
         fields = sorted(key for key in row.keys() | actual.keys() if row.get(key) != actual.get(key))
         raise ValueError(f"replay diverged at turn {actual['turn']} ({', '.join(fields)})")
 
 
+class ReplayTurn:
+    """A web drop can end a turn before continuous physics stops."""
+
+    def __init__(self, env, row):
+        self.env = env
+        self.remaining = row["ticks"]
+        self.ticks = row["ticks"]
+        self.frames = dict(row.get("frame_steps", ()))
+        if "position" in row:
+            env.begin_desktop_decision_at_position(row["action"], row["position"])
+        else:
+            env.begin_decision(row["action"])
+
+    def active(self):
+        return self.remaining > 0 and self.env.decision_active()
+
+    def tick(self):
+        n = self.frames.get(self.ticks - self.remaining, 1)
+        self.remaining -= n
+        active = self.env.tick() if n == 1 else self.env.advance_frame(n)
+        return active and self.remaining > 0
+
+
 def verify(path, env):
     seed, rows = load(path, env)
     env.reset(seed=seed)
+    # A positioned drop can also interrupt the preceding discrete action.
+    timed = any("position" in row for row in rows)
     for row in rows:
-        check_decision(env, row, env.step(row["action"]))
+        if timed:
+            turn = ReplayTurn(env, row)
+            while turn.active():
+                turn.tick()
+            result = env.last_result()
+        else:
+            result = env.step(row["action"])
+        check_decision(env, row, result)
     return len(rows)
 
 

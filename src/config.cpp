@@ -49,10 +49,14 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
         c.board_width = read_float("board_width");
         c.board_height = read_float("board_height");
         c.drop_height = read_float("drop_height");
+        c.drop_release_delay = j.value("drop_release_delay", 0.0);
+        c.drop_speed = j.value("drop_speed", 8.0f);
         c.danger_line = read_float("danger_line");
         const auto& gravity = j.at("gravity");
         Require(gravity.is_array() && gravity.size() == 2, "gravity");
         c.gravity = {gravity.at(0).get<float>(), gravity.at(1).get<float>()};
+        c.linear_damping = j.value("linear_damping", 0.0f);
+        c.angular_damping = j.value("angular_damping", 0.0f);
         c.physics_hz = read_uint("physics_hz");
         c.physics_substeps = read_uint("physics_substeps");
         c.contact_hertz = read_float("contact_hertz");
@@ -62,6 +66,7 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
         c.bullet_tokens = j.at("bullet_tokens").get<bool>();
         c.friction = read_float("friction");
         c.restitution = read_float("restitution");
+        c.floor_rolling_resistance = j.value("floor_rolling_resistance", 0.0f);
         const float density = read_float("density");
         Require(InRange(density, 0.0001, 10000), "density");
         c.rotation = j.at("rotation").get<bool>();
@@ -73,7 +78,8 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
         for (const auto& token : tokens) {
             c.tokens.push_back({token.at("radius").get<float>(), token.value("density", density),
                                 token.value("friction", c.friction),
-                                token.value("restitution", c.restitution)});
+                                token.value("restitution", c.restitution),
+                                token.value("center_x", 0.f), token.value("center_y", 0.f)});
         }
         if (j.contains("public_opening_tokens")) {
             Require(j.at("public_opening_tokens").is_array(), "public_opening_tokens");
@@ -100,7 +106,11 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
         const auto rule = j.at("maximum_type_rule").get<std::string>();
         Require(rule == "remove" || rule == "keep", "maximum_type_rule");
         c.maximum_type_rule = rule == "remove" ? MaximumTypeRule::Remove : MaximumTypeRule::Keep;
+        const auto random_mode = j.value("random_mode", std::string("splitmix64"));
+        Require(random_mode == "splitmix64" || random_mode == "steam_classic", "random_mode");
+        c.random_mode = random_mode == "steam_classic" ? RandomMode::SteamClassic : RandomMode::SplitMix64;
         c.merge_overlap_limit = read_float("merge_overlap_limit");
+        c.merge_delay = j.value("merge_delay", 0.0);
         c.merge_search_radius = read_float("merge_search_radius");
         c.overlap_recovery_interval = read_double("overlap_recovery_interval");
         c.overlap_recovery_limit = read_float("overlap_recovery_limit");
@@ -122,14 +132,17 @@ SimulatorConfig SimulatorConfig::FromJson(std::string_view text) {
 void SimulatorConfig::Validate() const {
     Require(InRange(board_width, 0.05, 1000) && InRange(board_height, 0.05, 1000), "board size");
     Require(InRange(drop_height, 0.01, board_height), "drop_height");
+    Require(InRange(drop_speed, 0, 1000), "drop_speed");
     Require(InRange(danger_line, 0.01, board_height), "danger_line");
     Require(InRange(gravity[0], -1000, 1000) && InRange(gravity[1], -1000, 1000), "gravity");
+    Require(InRange(linear_damping, 0, 1000) && InRange(angular_damping, 0, 1000), "body damping");
     Require(physics_hz >= 30 && physics_hz <= 2000 && physics_substeps >= 1 &&
             physics_substeps <= 64, "physics_hz / physics_substeps");
     Require(InRange(contact_hertz, 1, 1000) && InRange(contact_damping_ratio, 0, 100) &&
             InRange(contact_push_speed, 0.01, 100) && InRange(contact_recycle_distance, 0, 1),
             "contact solver parameters");
     Require(InRange(friction, 0, 10) && InRange(restitution, 0, 1), "wall material");
+    Require(InRange(floor_rolling_resistance, 0, 1), "floor_rolling_resistance");
     Require(InRange(drop_epsilon, 0, board_width / 2), "drop_epsilon");
     Require(!tokens.empty() && tokens.size() <= 256, "token type count");
     for (const auto& token : tokens) {
@@ -137,6 +150,8 @@ void SimulatorConfig::Validate() const {
                 token.radius + drop_epsilon < board_width / 2, "token radius");
         Require(InRange(token.density, 0.0001, 10000) && InRange(token.friction, 0, 10) &&
                 InRange(token.restitution, 0, 1), "token material");
+        Require(std::hypot(token.center_x, token.center_y) <= token.radius &&
+                (IsClassic() || (token.center_x == 0 && token.center_y == 0)), "token center");
     }
     Require(public_opening_tokens.size() <= max_episode_turns, "public_opening_tokens");
     for (const auto token : public_opening_tokens) {
@@ -155,6 +170,8 @@ void SimulatorConfig::Validate() const {
     Require(InRange(minimum_drop_interval, 0, 60) && InRange(settlement_time, 0, 60) &&
             InRange(max_decision_duration, 1.0 / physics_hz, 60) &&
             max_decision_duration >= minimum_drop_interval, "decision timing");
+    Require(InRange(drop_release_delay, 0, max_decision_duration) &&
+            Ticks(drop_release_delay) < Ticks(max_decision_duration), "drop_release_delay");
     Require(InRange(danger_line_timeout, 1.0 / physics_hz, 60) &&
             InRange(free_fall_timeout, 1.0 / physics_hz, 60), "danger/free fall timeout");
     Require(InRange(linear_velocity_threshold, 0, 1000) &&
@@ -165,8 +182,16 @@ void SimulatorConfig::Validate() const {
     Require(max_observed_objects >= 1 && max_observed_objects <= 4096, "max_observed_objects");
     Require(maximum_type_rule == MaximumTypeRule::Remove || maximum_type_rule == MaximumTypeRule::Keep,
             "maximum_type_rule");
+    Require(random_mode == RandomMode::SplitMix64 || random_mode == RandomMode::SteamClassic, "random_mode");
+    if (IsClassic()) {
+        Require(tokens.size() == 11 && spawn_distribution.size() == 5, "Classic fruit definitions");
+        Require(board_width > 5.32f && physics_substeps == 1 && drop_speed == 0 &&
+                drop_release_delay == 0 && minimum_drop_interval == 0 && merge_delay == 0,
+                "Classic board and timing");
+    }
     Require(InRange(merge_overlap_limit, 0, 1) && InRange(merge_search_radius, 0, 4),
             "merge placement parameters");
+    Require(InRange(merge_delay, 0, max_decision_duration), "merge_delay");
     Require(InRange(overlap_recovery_interval, 0, 60) && InRange(overlap_recovery_limit, 0, 1) &&
             InRange(overlap_recovery_radius, 0, 4), "overlap recovery parameters");
     // A site-specific score table may retain entries when a smaller custom
@@ -185,8 +210,12 @@ std::string SimulatorConfig::Hash() const {
     Json token_data = Json::array();
     for (const auto& t : tokens) {
         token_data.push_back({t.radius, t.density, t.friction, t.restitution});
+        if (IsClassic()) {
+            token_data.back().push_back(t.center_x);
+            token_data.back().push_back(t.center_y);
+        }
     }
-    const Json data = {board_width, board_height, drop_height, danger_line, gravity, physics_hz,
+    Json data = {board_width, board_height, drop_height, danger_line, gravity, physics_hz,
         physics_substeps, contact_hertz, contact_damping_ratio, contact_push_speed,
         contact_recycle_distance, bullet_tokens,
         friction, restitution, rotation, sleeping, token_data, public_opening_tokens, spawn_distribution,
@@ -194,8 +223,16 @@ std::string SimulatorConfig::Hash() const {
         angular_velocity_threshold, max_decision_duration, danger_line_timeout, free_fall_timeout,
         out_of_bounds_margin, max_episode_turns, max_observed_objects, velocity_reference,
         static_cast<int>(maximum_type_rule), merge_overlap_limit, merge_search_radius,
-        overlap_recovery_interval, overlap_recovery_limit, overlap_recovery_radius,
+        static_cast<int>(random_mode), overlap_recovery_interval, overlap_recovery_limit, overlap_recovery_radius,
         score_scale, score_table, debug_events, public_opening_sequence};
+    if (floor_rolling_resistance != 0) data.push_back(floor_rolling_resistance);
+    if (linear_damping != 0 || angular_damping != 0) {
+        data.push_back({"body_damping", linear_damping, angular_damping});
+    }
+    if (merge_delay != 0) data.push_back({"merge_delay", merge_delay});
+    if (drop_release_delay != 0 || drop_speed != 8.0f) {
+        data.push_back({drop_release_delay, drop_speed});
+    }
     detail::Fingerprint hash;
     hash.Text(data.dump());
     return hash.Hex();

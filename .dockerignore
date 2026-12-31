@@ -1,12 +1,18 @@
-.git
-.venv
-build
-dist
-.pytest_cache
-__pycache__
-*.egg-info
-test-results
-benchmarks
-assets
-cdp-*.mjs
-record-compare.mjs
+# Keep local recoveries, VM disks, captures and repository archives off the
+# Docker build context, even when they are created in the project root.
+**
+!CMakeLists.txt
+!README.md
+!pyproject.toml
+!cmake/
+!cmake/**/*.cmake
+!cmake/**/CMakeLists.txt
+!configs/*.json
+!include/**/*.hpp
+!bindings/*.cpp
+!src/*.cpp
+!src/*.hpp
+!python/merge_sim/
+!python/merge_sim/**
+**/__pycache__/
+**/*.pyc

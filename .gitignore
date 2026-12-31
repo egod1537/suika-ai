@@ -6,3 +6,9 @@ __pycache__/
 *.py[cod]
 *.prof
 /dist/
+
+# Classic artwork, audio and manifests are generated from local inputs.
+/analysis/recovered-*/
+/python/merge_sim/web_assets/classic/*
+!/python/merge_sim/web_assets/classic/llvmpipe.json
+/python/merge_sim/web_assets/steam_classic/

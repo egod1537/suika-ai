@@ -22,6 +22,7 @@ merge-sim-replay = "merge_sim.replay:main"
 merge-sim-benchmark = "merge_sim.benchmark:main"
 merge-sim-smoke = "merge_sim.smoke_test:main"
 merge-sim-web = "merge_sim.web:main"
+merge-sim-classic = "merge_sim.web:classic_main"
 merge-sim-classic-benchmark = "classic_benchmark.__main__:main"
 
 [tool.scikit-build]

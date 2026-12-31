@@ -25,7 +25,8 @@ public:
     PhysicsWorld& operator=(const PhysicsWorld&) = delete;
 
     Body Spawn(const TokenConfig& token, const ObjectState& state, bool rotation, bool bullet = true,
-               bool dynamic = true, float shape_scale = 1.0f);
+               bool dynamic = true, float shape_scale = 1.0f, bool enabled = true,
+               float linear_damping = 0.0f, float angular_damping = 0.0f);
     void SetRadius(Body body, float radius);
     void Activate(Body body, float vx, float vy);
     void Destroy(Body body);
