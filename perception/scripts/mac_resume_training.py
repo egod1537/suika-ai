@@ -10,6 +10,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from contextlib import ExitStack, closing
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def review_training(db, job, notice, checkpoint):
         and req.dataset_id is None,
         "only a standalone PPO training run can be approved",
     )
-    evidence = report(db, job)
+    evidence = report(db, job, marker=BLOCK)
     folder = run_dir(job, db.root)
     require(
         notice == evidence["notice_sha256"] == digest(folder / "guard.json")
@@ -41,6 +42,19 @@ def review_training(db, job, notice, checkpoint):
         "review does not match this job and checkpoint",
     )
     return req, evidence
+
+
+def take_lock(path, *, retiring=False):
+    # launchctl can return before the idle controller releases its file lock.
+    # Only allow a short grace period. Never interrupt a holder.
+    deadline = time.monotonic() + (3 if retiring else 0)
+    while True:
+        require(not path.is_symlink(), "unexpected lock path")
+        lock = lock_available(path)
+        if lock is not None:
+            return lock
+        require(time.monotonic() < deadline, "controller or learner is still running")
+        time.sleep(0.1)
 
 
 def requeue(job, notice, checkpoint):
@@ -53,10 +67,9 @@ def requeue(job, notice, checkpoint):
             BLOCK.parent / "native.lock",
             run_dir(job) / "guard.lock",
         ):
-            require(not path.is_symlink(), "unexpected lock path")
-            lock = lock_available(path)
-            require(lock is not None, "controller or learner is still running")
-            locks.enter_context(lock)
+            locks.enter_context(
+                take_lock(path, retiring=path == ROOT / "controller.lock")
+            )
         with closing(Store(ROOT)) as db:
             archived = None
             try:
