@@ -117,6 +117,15 @@ def trained_with_noise(fraction, counters):
     return fraction >= 0.8 and counters.get("total_perturbed_objects", 0) > 0
 
 
+def same_ppo_source(raw, seed, reward_scale):
+    return (
+        raw["identity"]["seed"] == seed
+        and raw["identity"]["algorithm"] == "ppo"
+        and raw["normalization"]["reward_scale"] == reward_scale
+        and raw["normalization"].get("value_mean", 0.0) == 0.0
+    )
+
+
 def train(c):
     opts = c.options
     device = opts["device"]
@@ -160,6 +169,9 @@ def train(c):
     target = study["experiment"]["budget"] if study else rounds * batch
     teacher = c.req.checkpoint_id
     perturb = None
+    finetune = bool(study and study["experiment"].get("initialization") == "ppo")
+    if finetune and not teacher:
+        raise ValueError("PPO initialization is required")
     if study and study["model"]["curriculum"] == "C1":
         cfg["start_manifest"] = digest(c.input("dataset"))
     if teacher:
@@ -172,7 +184,15 @@ def train(c):
         cfg["mixture"] = "clean-10%,ramp-40%,measured-80/clean-20"
         cfg["select_after_ramp"] = True
         perturb = MeasuredNoise(path, spec)
-    algorithm = "ppo-noise" if perturb else "ppo-teacher" if teacher else "ppo"
+    algorithm = (
+        "ppo-noise"
+        if perturb
+        else "ppo-clean"
+        if finetune
+        else "ppo-teacher"
+        if teacher
+        else "ppo"
+    )
     t = Training(
         c,
         cfg,
@@ -203,7 +223,10 @@ def train(c):
         t.model.load_state_dict(raw["model"])
         # A teacher's standardized value is in other units. Keep its actor and
         # shared encoder. Initialize the critic and optimizer afresh.
-        if not perturb:
+        if finetune:
+            if not same_ppo_source(raw, c.req.seed, cfg["reward_scale"]):
+                raise ValueError("require the matched PPO seed and score normalization")
+        elif not perturb:
             t.model.critic.reset_parameters()
         elif (
             not raw["identity"]["algorithm"].startswith("ppo")
@@ -334,6 +357,9 @@ def train(c):
         # Earlier clean and ramp checkpoints remain in the training log.
         # Only a policy that experienced the full mixture can win a noise run.
         eligible = not perturb or trained_with_noise(fraction, counters)
+        if finetune:
+            # Give both the clean and perturbed arms the same selection window.
+            eligible = eligible and 2 * version >= rounds
         val_score = None
         if validate:
 

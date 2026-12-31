@@ -217,13 +217,15 @@ def compare_runs(db, ids, split):
         e = study["experiment"]
         if e["kind"] not in ("ppo", "search", "actor"):
             raise ValueError("not a game evaluation")
+        evaluation_mode = e.get("validation_observation", study["model"]["observation"])
         conditions = [
             e["stage"],
+            e.get("initialization"),
             e.get("budget"),
             e.get("val_games", e.get("n")),
-            study["model"]["observation"],
+            evaluation_mode,
             m["inputs"]["dataset"]["hash"]
-            if study["model"]["observation"] == "noisy_oracle"
+            if evaluation_mode == "noisy_oracle"
             else None,
             m["environment_sha256"],
             study["seeds"][split],

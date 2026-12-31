@@ -26,6 +26,7 @@ type Config = {
   search: string | null
   simulations: number | null
   within_world?: number | null
+  initialization?: string | null
 }
 export type Trial = {
   id: string
@@ -121,6 +122,7 @@ function groupTitle(c: Config) {
     c.phase,
     c.split,
     c.observation,
+    c.initialization && "PPO 추가학습",
     c.budget && fmt(c.budget) + "회",
     c.target && fmt(c.target) + "판",
     "시드 " + fmt(c.eval_seed),

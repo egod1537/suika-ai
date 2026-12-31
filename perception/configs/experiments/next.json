@@ -312,6 +312,18 @@
     "i00": {},
     "i01": {
       "model.imitation": true
+    },
+    "clean": {
+      "ppo.lr": 0.0001
+    },
+    "noise-s02": {
+      "model.observation": "noisy_oracle",
+      "ppo.lr": 0.0001,
+      "model.strategy": "S2"
+    },
+    "clean-s02": {
+      "ppo.lr": 0.0001,
+      "model.strategy": "S2"
     }
   },
   "enabled": [
@@ -344,7 +356,10 @@
     "f02",
     "f03",
     "noise",
-    "i01"
+    "i01",
+    "clean",
+    "noise-s02",
+    "clean-s02"
   ],
   "measurements": {
     "b01": {
@@ -761,5 +776,11 @@
     "lr": 0.0015,
     "decay": 0.0003,
     "grad_clip": 2
-  }
+  },
+  "ppo_finetune": [
+    "clean",
+    "noise",
+    "clean-s02",
+    "noise-s02"
+  ]
 }

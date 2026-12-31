@@ -65,12 +65,14 @@ def config(study):
     )
     seed = e.get("collection_seed", study["seeds"].get(split))
     screen = e["kind"] in ("decisions", "sensor", "response")
+    evaluation_mode = e.get("validation_observation", model["observation"])
     condition = [
         split,
+        e.get("initialization"),
         seed,
         ("screen", e["per"]) if screen else None,
         n,
-        model["observation"],
+        evaluation_mode,
         e.get("budget"),
         e["stage"],
         {k: env[k] for k in keys},
@@ -96,7 +98,8 @@ def config(study):
         strategy=safe_name(model["strategy"]),
         reward=safe_name(study["reward"]["name"]),
         action=safe_name(env["hold_mode"]),
-        observation=safe_name(model["observation"]),
+        observation=safe_name(evaluation_mode),
+        initialization=safe_name(e.get("initialization")),
         search=safe_name(e.get("criterion", study["search"]["kind"]))
         if e["kind"] in ("search", "teacher")
         else None,

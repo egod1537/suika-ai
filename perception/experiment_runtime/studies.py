@@ -162,6 +162,15 @@ def resolve(m, name, stage):
         ):
             raise ValueError("invalid imitation settings")
     if exp["kind"] == "ppo":
+        if name in m.get("ppo_finetune", []):
+            model = data["model"]
+            if (
+                model["imitation"]
+                or model["curriculum"] != "C0"
+                or model["observation"] not in ("oracle", "noisy_oracle")
+            ):
+                raise ValueError("incompatible PPO initialization")
+            exp.update(initialization="ppo", validation_observation="oracle")
         if data["model"]["imitation"] and (
             data["model"]["observation"] != "oracle"
             or data["model"]["curriculum"] != "C0"
@@ -365,6 +374,7 @@ def register_studies(register):
                 resumable=True,
                 requires="search-model"
                 if model["imitation"]
+                or (e.get("initialization") == "ppo" and not measured)
                 else "noise-both"
                 if measured
                 else ("training-games" if model["curriculum"] == "C1" else None),

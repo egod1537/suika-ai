@@ -143,3 +143,44 @@ def test_noise_checkpoint_selection_requires_real_exposure(rounds):
         assert trained_with_noise(p, {"total_perturbed_objects": 204}) == (
             2 * i >= rounds
         )
+
+
+def test_finetune_requires_matched_ppo_and_clean_validation():
+    from experiment_runtime.profiles import RECIPES, input_kinds
+    from planning.ppo import same_ppo_source
+
+    for suffix in ("", "-s02"):
+        a, b = (RECIPES[f"nm-{name}{suffix}-pilot"] for name in ("clean", "noise"))
+        assert input_kinds(a) == {"checkpoint": "search-model"}
+        assert input_kinds(b) == {
+            "checkpoint": "search-model",
+            "dataset": "noise-profile",
+        }
+        clean, noisy = (r["options"]["study"] for r in (a, b))
+        assert clean["ppo"] == noisy["ppo"]
+        assert clean["reward"] == noisy["reward"]
+        assert clean["env"] == noisy["env"]
+        assert clean["model"] == dict(noisy["model"], observation="oracle")
+        for arm in (clean, noisy):
+            assert arm["experiment"]["initialization"] == "ppo"
+            assert arm["experiment"]["validation_observation"] == "oracle"
+    raw = dict(
+        identity=dict(seed=73, algorithm="ppo"), normalization=dict(reward_scale=48.0)
+    )
+    assert same_ppo_source(raw, 73, 48.0)
+    assert not same_ppo_source(raw, 41, 48.0)
+    assert not same_ppo_source(raw, 73, 32.0)
+    raw["identity"]["algorithm"] = "imitation"
+    assert not same_ppo_source(raw, 73, 48.0)
+
+
+def test_camera_finetune_reuses_native_action_spec():
+    pytest.importorskip("merge_sim")
+    from experiment_runtime.studies import matrix, resolve
+    from planning.study_policy import policy_for
+
+    m = matrix()
+    for name, suffix in (("a00", ""), ("s02", "-s02")):
+        source = policy_for(resolve(m, name, "confirm"))
+        for prefix in ("noise", "clean"):
+            assert policy_for(resolve(m, prefix + suffix, "smoke")) == source
