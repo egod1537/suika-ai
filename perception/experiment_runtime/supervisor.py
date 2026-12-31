@@ -79,7 +79,7 @@ def admission(req, s, active=(), previous=None):
         return "slots_busy"
     if (
         s.get("ram_available", 8 * GIB)
-        < req.resources.estimated_rss_bytes + 512 * 1024**2
+        < sum(x.estimated_rss_bytes for x in r) + 512 * 1024**2
     ):
         return "insufficient_headroom"
     if active:

@@ -537,6 +537,83 @@ for mode in ("describe", "search", "policy"):
     register("compare-" + mode, "policy_eval", rss=230, seconds=90, comparison=mode)
 
 
+# Fixed work and effective batch for comparisons. Reserve the loader pool
+# separately from the three compute threads, rounding up to whole slots.
+for micro, loaders in ((2, 0), (4, 0), (8, 0), (4, 1), (4, 2), (8, 1), (8, 2)):
+    register(
+        f"cnn-tune-b{micro}-w{loaders}",
+        "perception_train",
+        threads=3,
+        workers=2 if loaders else 1,
+        gpu=True,
+        rss=880 + micro * 52 + loaders * 410,
+        driver=620 + micro * 68,
+        disk=320,
+        seconds=300,
+        steps=40,
+        epochs=2,
+        profile="display-v2",
+        seed=41,
+        stage="pilot",
+        requires="vision-data",
+        loader_workers=loaders,
+        batch=micro,
+        small_only=True,
+    )
+for w in (1, 2, 4, 6, 8):
+    register(
+        "public-sweep-" + str(w),
+        "perception_capture",
+        profile="display-v2",
+        workers=w,
+        rss=215 + 125 * w,
+        disk=180,
+        seconds=180,
+        windows=480,
+        episodes=24,
+        seed=9372,
+        independent=True,
+        resumable=True,
+    )
+for parallel in (False, True):
+    prefix = "overlap-" if parallel else "serial-"
+    register(
+        prefix + "producer",
+        "perception_capture",
+        profile="display-v2",
+        workers=1,
+        rss=420,
+        disk=300,
+        seconds=180,
+        windows=1000,
+        episodes=50,
+        seed=95621,
+        independent=True,
+        resumable=True,
+        overlap=parallel,
+    )
+    register(
+        prefix + "learner",
+        "perception_train",
+        profile="display-v2",
+        threads=3,
+        gpu=True,
+        rss=1020,
+        driver=756,
+        disk=320,
+        seconds=300,
+        steps=40,
+        epochs=2,
+        seed=41,
+        stage="pilot",
+        requires="vision-data",
+        loader_workers=0,
+        batch=2,
+        small_only=True,
+        overlap=parallel,
+    )
+
+
 def input_kinds(item):
     """Catalog, preflight and store must agree on the artifact type in each slot."""
     return {

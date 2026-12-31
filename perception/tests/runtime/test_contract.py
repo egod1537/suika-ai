@@ -149,3 +149,31 @@ def test_limits_and_metrics():
             kind="resource",
             metrics={},
         )
+
+
+def test_overlap_is_restricted_to_the_fixed_work_pair():
+    def make(recipe, data=False):
+        return plan(
+            Selection(
+                config_id=recipe, idempotency_key="k", dataset_id="a1" if data else None
+            ),
+            "cli",
+            "3" * 40,
+            "j",
+        )
+
+    host = {"pressure": 1, "disk": 40 * GIB, "swap": 200, "ram_available": 4 * GIB}
+    gpu = make("overlap-learner", True)
+    cpu = make("overlap-producer")
+    assert admission(cpu, host, [gpu]) is None
+    assert admission(gpu, host, [cpu]) is None
+    assert admission(gpu, host, [make("serial-producer")]) == "slots_busy"
+    assert admission(cpu, host, [cpu]) == "slots_busy"
+    assert admission(gpu, host, [gpu]) == "slots_busy"
+    assert admission(gpu, host, [cpu, cpu]) == "slots_busy"
+    assert (
+        admission(cpu, host | dict(ram_available=GIB), [gpu]) == "insufficient_headroom"
+    )
+    assert admission(cpu, host | dict(pressure=2), [gpu]) == "warning_pressure"
+    assert admission(cpu, host | dict(disk=20 * GIB), [gpu]) == "low_disk"
+    assert admission(cpu, host, [make("cnn-tune-b4-w2", True)]) == "slots_busy"

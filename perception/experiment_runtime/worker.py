@@ -322,6 +322,11 @@ def train(c):
     for k in ("size", "augment", "batch", "workers", "preflight_steps"):
         if k in c.options:
             config[k] = c.options[k]
+    if "loader_workers" in c.options:
+        config["workers"] = c.options["loader_workers"]
+    allocated = c.req.resources.cpu_workers * c.req.resources.cpu_threads_per_worker
+    if 3 + config["workers"] > allocated or config["batch"] not in (1, 2, 4, 8, 16):
+        raise ValueError("unbudgeted learner configuration")
     config["accumulate"] = 16 // config["batch"]
     if (
         c.options.get("small_only")
@@ -349,7 +354,13 @@ def train(c):
         c.output("vision-model", "best.weights.pt")
     if result["status"] == "stopped" and c.stopping():
         raise InterruptedError
-    return result
+    return result | dict(
+        microbatch=config["batch"],
+        effective_batch=config["batch"] * config["accumulate"],
+        data_workers=config["workers"],
+        wait_fraction=result.get("timing", {}).get("io_wait_ratio"),
+        step_ms=result.get("timing", {}).get("step_ms"),
+    )
 
 
 def execute(c):
