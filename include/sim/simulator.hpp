@@ -43,7 +43,7 @@ struct DebugEvent {
 // opportunity. A wait advances the same world without consuming a token.
 struct DropAction { uint32_t bin; };
 struct WaitAction { uint32_t ticks; };
-struct ClassicDrop { uint32_t bin, hold_ticks; };
+struct ClassicDrop { uint32_t bin, hold_ticks; bool training_labels{}; };
 using TimedAction = std::variant<DropAction, WaitAction>;
 using ClassicInterval = std::variant<ClassicDrop, WaitAction>;
 
@@ -66,6 +66,8 @@ struct StepInfo {
     std::vector<DebugEvent> debug_events;
     bool classic_interval{};
     std::vector<RemovalBoard> removals;
+    // Optional two-tick motion labels in observation order. No identifiers.
+    std::vector<std::array<float, 7>> training_motion;
 };
 
 struct ObservationSchema {

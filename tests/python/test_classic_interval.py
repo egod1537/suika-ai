@@ -180,3 +180,58 @@ def test_motion_labels_align_with_current_visible_pose_and_leave_hash_unchanged(
         for (i, theta, omega, birth), obj in zip(labels, frame["objects"], strict=True):
             assert i == obj["id"] and theta == obj["angle"] and np.isfinite(omega)
             assert birth <= frame["total_ticks"]
+
+
+def test_motion_interval_labels_use_two_ticks_without_changing_actions():
+    ref, instrumented = Simulator(CFG), Simulator(CFG)
+    ref.reset(7101)
+    instrumented.reset(7101)
+    with pytest.raises(ValueError):
+        instrumented.step_classic_interval(
+            drop_bin=40, hold_ticks=1, training_labels=True
+        )
+    observed = 0
+    for i in range(50):
+        a = (109 * i) % 512
+        *_, info = instrumented.step_classic_interval(
+            drop_bin=a, hold_ticks=16, training_labels=True
+        )
+        ref.step_classic(a, 14)
+        prior = {
+            o["id"]: (o["vx"], o["vy"], w)
+            for o, (_, _, w, _) in zip(
+                ref.frame_state()["objects"], ref.training_motion(), strict=True
+            )
+        }
+        if not ref.is_finished():
+            ref.tick()
+        if not ref.is_finished():
+            ref.tick()
+        assert ref.state_hash() == instrumented.state_hash()
+        rows = info.get("training_motion", [])
+        assert "training_motion" not in ref.last_result()[-1]
+        for o, (j, a0, w, _), row in zip(
+            ref.frame_state()["objects"], ref.training_motion(), rows, strict=True
+        ):
+            assert len(row) == 7
+            if row[-1]:
+                observed += 1
+                x, y, z = prior[j]
+                np.testing.assert_allclose(
+                    row[:6],
+                    [
+                        np.sin(a0),
+                        np.cos(a0),
+                        w,
+                        (o["vx"] - x) * 25,
+                        (o["vy"] - y) * 25,
+                        (w - z) * 25,
+                    ],
+                    atol=1e-4,
+                    rtol=1.0e-5,
+                )
+            else:
+                assert row == [0.0] * 7
+        if ref.is_finished():
+            break
+    assert observed > 20

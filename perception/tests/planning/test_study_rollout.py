@@ -49,7 +49,9 @@ def test_waits_are_decisions_and_deadline_is_a_truncation():
     assert w.state() == other.state()
 
 
-@pytest.mark.parametrize("name", ["a00", "t01", "a03", "a04", "s02", "h03", "r02"])
+@pytest.mark.parametrize(
+    "name", ["a00", "t01", "a03", "a04", "s02", "h03", "r02", "f02", "f03"]
+)
 def test_study_rollout_update_on_cpu(name):
     torch.manual_seed(71)
     w, net, study = setup(name)
@@ -73,6 +75,9 @@ def test_study_rollout_update_on_cpu(name):
         )
         assert batch.inputs["action_mask"].shape == (16, 517)
         assert not batch.inputs["action_mask"][:2, -5:].any()
+    if name in ("f02", "f03"):
+        assert batch.inputs["motion_valid"][..., 0].any()
+        assert bool(batch.inputs["motion_valid"][..., 3:].any()) == (name == "f03")
     if name == "a00":
         np.testing.assert_array_equal(batch.raw["reward"], batch.raw["raw_score"])
     if name == "r02":
@@ -198,3 +203,31 @@ def test_snapshot_training_excludes_past_points_and_restores_exactly(tmp_path):
     write_json(source, item | dict(source="test_locked"))
     with pytest.raises(ValueError):
         Worlds(2, 1, 41, spec=spec, study=study, starts=source)
+
+
+def test_motion_state_resume_and_policy_boundary():
+    from planning.study_rollout import oracle_motion
+
+    w, net, study = setup("f03")
+    for _ in range(10):
+        w.advance(np.array([1, 415]))
+    restored = Worlds(2, 2, 41, w.state(), spec=net.spec, study=study)
+    x = w.accounting.inputs(pack(w.obs, observable=True), net.spec)
+    y = restored.accounting.inputs(pack(restored.obs, observable=True), net.spec)
+    assert x.keys() == y.keys() and not {
+        "entity_id",
+        "seed",
+        "training_motion",
+    }.intersection(x)
+    for key in x:
+        np.testing.assert_array_equal(x[key], y[key])
+    assert x["motion_valid"].sum() > 0
+    with pytest.raises(ValueError):
+        oracle_motion([[], []], x["object_mask"])
+    study["env"]["decision_limit_eval"] = 4
+    import time
+
+    from planning.evaluation import actor_copy
+
+    row = play((study, 0, "test", time.monotonic() + 5), actor=actor_copy(net))
+    assert row["termination_reason"] == "decision_limit" and row["illegal"] == 0

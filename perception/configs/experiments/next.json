@@ -340,7 +340,9 @@
     "s03",
     "s04",
     "neighbors",
-    "c01"
+    "c01",
+    "f02",
+    "f03"
   ],
   "measurements": {
     "b01": {

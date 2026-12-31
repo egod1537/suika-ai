@@ -64,6 +64,7 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
             boards.append(py::dict("tick"_a=r.tick, "objects"_a=r.objects));
         }
         info["removal_boards"] = std::move(boards);
+        if (!data.training_motion.empty()) info["training_motion"] = data.training_motion;
     }
     if (data.cancelled_drops) info["cancelled_drops"] = data.cancelled_drops;
     if (!data.frame_steps.empty()) info["frame_steps"] = data.frame_steps;
@@ -161,10 +162,12 @@ sim::TimedAction Timed(std::optional<int64_t> drop, std::optional<int64_t> wait)
     return sim::WaitAction{Action(*wait)};
 }
 
-sim::ClassicInterval Classic(std::optional<int64_t> drop, std::optional<int64_t> wait, int64_t hold) {
+sim::ClassicInterval Classic(std::optional<int64_t> drop, std::optional<int64_t> wait, int64_t hold,
+                             bool training_labels) {
+    if (wait && training_labels) throw std::invalid_argument("motion labels require a fixed interval");
     if (drop.has_value() == wait.has_value() || (wait && hold))
         throw std::invalid_argument("specify a Classic drop or a standalone wait");
-    if (drop) return sim::ClassicDrop{Action(*drop), Action(hold)};
+    if (drop) return sim::ClassicDrop{Action(*drop), Action(hold), training_labels};
     return sim::WaitAction{Action(*wait)};
 }
 
@@ -282,9 +285,10 @@ PYBIND11_MODULE(_core, module) {
             return Result(env.StepClassic({Action(bin), Action(hold)}), env);
         }, "action"_a, "hold_ticks"_a)
         .def("step_classic_interval", [](sim::Simulator& env, std::optional<int64_t> drop,
-                                         std::optional<int64_t> wait, int64_t hold) {
-            return Result(env.StepClassicInterval(Classic(drop, wait, hold)), env);
-        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none(), "hold_ticks"_a=0)
+                                         std::optional<int64_t> wait, int64_t hold, bool labels) {
+            return Result(env.StepClassicInterval(Classic(drop, wait, hold, labels)), env);
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none(), "hold_ticks"_a=0,
+           "training_labels"_a=false)
         .def("step_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
             return Result(env.StepTimed(Timed(drop, wait)), env);
         }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
@@ -395,17 +399,18 @@ PYBIND11_MODULE(_core, module) {
             }
             return StepBatch(rows, batch);
         }, "actions"_a, "hold_ticks"_a)
-        .def("step_classic_interval", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices, int64_t hold) {
+        .def("step_classic_interval", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices,
+                                          int64_t hold, bool labels) {
             std::vector<sim::ClassicInterval> actions;
             actions.reserve(choices.size());
-            for (const auto& choice : choices) actions.push_back(Classic(choice.first, choice.second, hold));
+            for (const auto& choice : choices) actions.push_back(Classic(choice.first, choice.second, hold, labels));
             std::vector<sim::BatchStepResult> rows;
             {
                 py::gil_scoped_release release;
                 rows = batch.StepClassicInterval(actions);
             }
             return StepBatch(rows, batch);
-        }, "actions"_a, "hold_ticks"_a=0)
+        }, "actions"_a, "hold_ticks"_a=0, "training_labels"_a=false)
         .def("step_timed", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices) {
             std::vector<sim::TimedAction> actions;
             actions.reserve(choices.size());

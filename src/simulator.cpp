@@ -77,6 +77,8 @@ float Simulator::PlayerPosition(float position, float axis, float seconds) const
 
 void Simulator::ValidateClassic(const ClassicDrop& action) const {
     if (!config_.IsClassic()) throw std::logic_error("Classic web profile required");
+    if (action.training_labels && action.hold_ticks < 2)
+        throw std::invalid_argument("motion labels require at least two hold ticks");
     if (action.hold_ticks > config_.physics_hz) throw std::invalid_argument("aiming duration exceeds one second");
     ValidateAction(action.bin);
 }
@@ -135,7 +137,17 @@ StepResult Simulator::StepClassicInterval(const ClassicInterval& action) {
     };
     if (drop) while (!CanDrop() && !IsFinished()) advance();
     const auto ticks = drop ? drop->hold_ticks : std::get<WaitAction>(action).ticks;
-    for (uint32_t i = 0; i < ticks && !IsFinished(); ++i) advance();
+    std::vector<ObjectState> previous;
+    uint64_t at{};
+    const bool observe = drop && drop->training_labels;
+    for (uint32_t i = 0; i < ticks && !IsFinished(); ++i) {
+        if (observe && i + 2 == ticks) {
+            at = Info().total_physics_ticks;
+            previous.reserve(run_->ObjectCount());
+            for (size_t k = 0; k < run_->ObjectCount(); ++k) previous.push_back(run_->ObjectAt(k));
+        }
+        advance();
+    }
 
     // Slice a copy, never reset the open turn's score, timeout or event log.
     auto result = LastResult();
@@ -147,6 +159,25 @@ StepResult Simulator::StepClassicInterval(const ClassicInterval& action) {
     info.physics_ticks = static_cast<uint32_t>(info.total_physics_ticks - tick);
     info.classic_interval = true;
     info.removals = std::move(residual);
+    if (observe) {
+        // Training-only diagnostics on the returned copy. Physics, flags and
+        // the replay journal are identical whether enabled or disabled.
+        const float inv_dt = static_cast<float>(config_.physics_hz) / 2;
+        info.training_motion.reserve(run_->ObjectCount());
+        for (size_t k = 0; k < run_->ObjectCount(); ++k) {
+            const auto& o = run_->ObjectAt(k);
+            const auto prior = std::find_if(previous.begin(), previous.end(), [&](const auto& p) {
+                return p.id == o.id && p.type == o.type;
+            });
+            std::array<float, 7> values{};
+            if (prior != previous.end() && info.total_physics_ticks == at + 2 && o.birth_tick < at) {
+                values = {std::sin(o.angle), std::cos(o.angle), o.angular_velocity,
+                          (o.vx - prior->vx) * inv_dt, (o.vy - prior->vy) * inv_dt,
+                          (o.angular_velocity - prior->angular_velocity) * inv_dt, 1.f};
+            }
+            info.training_motion.push_back(values);
+        }
+    }
     result.reward = info.score - score;
     return result;
 }

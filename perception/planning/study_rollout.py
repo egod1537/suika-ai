@@ -16,6 +16,26 @@ def slot(ob, i):
     return {k: v[i] for k, v in ob.items()}
 
 
+def oracle_motion(rows, mask):
+    # The native observer emits no IDs or privileged game context. Keep
+    # diagnostics outside the actor and in the same order as Observe().
+    if len(rows) != len(mask):
+        raise ValueError("motion batch")
+    x = np.zeros(mask.shape + (6,), np.float32)
+    ok = np.zeros_like(x, bool)
+    for i, labels in enumerate(rows):
+        if len(labels) != int(mask[i].sum()):
+            raise ValueError("motion row count")
+        if not labels:
+            continue
+        data = np.asarray(labels, dtype=np.float32)
+        if data.shape != (len(labels), 7) or not np.isin(data[:, 6], (0, 1)).all():
+            raise ValueError("motion labels")
+        x[i, mask[i]] = data[:, :6]
+        ok[i, mask[i]] = data[:, 6, None].astype(bool)
+    return x, ok
+
+
 class Accounting:
     def __init__(self, worlds, study):
         from merge_sim import Simulator
@@ -28,9 +48,17 @@ class Accounting:
         self.waits = [0] * self.n
         self.ticks = [0] * self.n
         self.boundaries = []
+        self.measure = study["model"]["feature_set"] in ("F2", "F3")
+        if self.measure and (
+            study["model"]["observation"] != "oracle"
+            or study["model"]["curriculum"] != "C0"
+            or self.env["hold_mode"] != "fixed_drop"
+        ):
+            raise ValueError("motion oracle needs the fixed, unperturbed interval")
+        self.labels = [[] for _ in range(self.n)]
         self.logs = [Cycles(i, 0, self.profile, self.env) for i in range(self.n)]
 
-    def inputs(self, batch, spec, final=False):
+    def inputs(self, batch, spec, final=False, labels=None):
         if not hasattr(spec, "wait_ticks"):
             return batch
         return visible(
@@ -38,12 +66,16 @@ class Accounting:
             spec,
             armed=False if final else np.array(self.drops) > 0,
             successive=0 if final else self.waits,
+            motion=oracle_motion(labels if final else self.labels, batch["object_mask"])
+            if self.measure
+            else None,
             allow_empty_mask=final,
         )
 
     def state(self):
         return deepcopy(
             dict(
+                **(dict(motion=self.labels) if self.measure else {}),
                 drops=self.drops,
                 waits=self.waits,
                 ticks=self.ticks,
@@ -63,6 +95,8 @@ class Accounting:
         )
 
     def restore(self, stored):
+        if self.measure:
+            self.labels = deepcopy(stored["motion"])
         for k in ("drops", "waits", "ticks"):
             if len(stored[k]) != self.n:
                 raise ValueError("slot mismatch")
@@ -92,7 +126,9 @@ class Accounting:
                 self.env,
             )
         return worlds.env.step_classic_interval(
-            choices, hold_ticks=worlds.spec.hold_ticks
+            choices,
+            hold_ticks=worlds.spec.hold_ticks,
+            training_labels=self.measure and not replay,
         )
 
     def apply(self, worlds, actions, ob, reward, term, trunc, details, version, values):
@@ -153,6 +189,8 @@ class Accounting:
             # The native adapter emits disjoint tick slices. Forget old IDs at the next boundary.
             log.seen.clear()
             ended = term[i] or trunc[i]
+            if self.measure:
+                self.labels[i] = [] if ended else info.get("training_motion", [])
             if ended:
                 log.finish(
                     tick,

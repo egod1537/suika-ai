@@ -287,6 +287,7 @@ def collect(
     raw["policy_version"].fill(version)
     inputs = {}
     finals = {}
+    final_labels = {}
     scores = []
     lengths = []
     top_games = 0
@@ -350,6 +351,8 @@ def collect(
                         raw[k][t, i] = item[k]
             for i in np.flatnonzero(term | trunc):
                 finals[(t, int(i))] = info[i]["final_observation"]
+                if accounting and accounting.measure and trunc[i]:
+                    final_labels[t, int(i)] = [info[i].get("training_motion", [])]
             for score, length, reached_top in ended:
                 top_games += int(reached_top)
                 scores.append(score)
@@ -398,7 +401,12 @@ def collect(
                 if perturb:
                     final_input = perturb(final_input)
                 if accounting:
-                    final_input = accounting.inputs(final_input, net.spec, final=True)
+                    final_input = accounting.inputs(
+                        final_input,
+                        net.spec,
+                        final=True,
+                        labels=final_labels.get((t, i)),
+                    )
                 _, last = net(tensor_inputs(final_input))
                 following[t, i] = last.item()
             else:

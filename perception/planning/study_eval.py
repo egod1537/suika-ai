@@ -24,7 +24,9 @@ def check_env(env, settings):
     return p
 
 
-def decision(actor, batch, device="cpu", *, armed=False, successive=0, noise=None):
+def decision(
+    actor, batch, device="cpu", *, armed=False, successive=0, noise=None, motion=None
+):
     import torch
 
     from .policy import distribution, pack, tensor_inputs
@@ -36,7 +38,9 @@ def decision(actor, batch, device="cpu", *, armed=False, successive=0, noise=Non
         if hasattr(actor.spec, "wait_ticks"):
             from .public_state import visible
 
-            b = visible(b, actor.spec, armed=armed, successive=successive)
+            b = visible(
+                b, actor.spec, armed=armed, successive=successive, motion=motion
+            )
         inputs = tensor_inputs(b, device)
         prob = distribution(actor(inputs), inputs["action_mask"])[0]
         return prob.argmax(-1).cpu().numpy()
@@ -84,6 +88,19 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
         wait_score=0,
     )
     reason = None
+    measure = actor is not None and getattr(actor.spec, "feature_set", None) in (
+        "F2",
+        "F3",
+    )
+    if measure:
+        if (
+            noise is not None
+            or study["model"]["observation"] != "oracle"
+            or config["hold_mode"] != "fixed_drop"
+        ):
+            raise ValueError("motion oracle evaluation only")
+        from .study_rollout import oracle_motion
+    labels = []
     successive = 0
     if noise is not None:
         noise.reset(seed_for("nm-sensor", split, study["seeds"][split], idx))
@@ -108,6 +125,9 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
                     armed=row["drops"] > 0,
                     successive=successive,
                     noise=noise,
+                    motion=oracle_motion([labels], batch["object_mask"])
+                    if measure
+                    else None,
                 )[0]
             )
         row["latency_ms"].append((time.perf_counter() - start) * 1000.0)
@@ -125,8 +145,10 @@ def play(args, *, actor=None, pulse=lambda *_: None, noise=None):
                 config["fixed_hold_ticks"] if config["hold_mode"] == "fixed_drop" else 0
             )
             ob, reward, term, trunc, info = env.step_classic_interval(
-                drop_bin=action, hold_ticks=hold
+                drop_bin=action, hold_ticks=hold, training_labels=measure
             )
+            if measure:
+                labels = info.get("training_motion", [])
         else:
             ticks = config["wait_ticks"][action - p.actions]
             ob, reward, term, trunc, info = env.step_classic_interval(wait_ticks=ticks)
