@@ -130,7 +130,8 @@ class CameraClient:
             )
             if rgb.shape != self.pixels.shape[1:] or rgb.dtype != np.uint8:
                 raise ValueError("invalid RGB array")
-            self.pixels[i] = rgb
+            if not np.shares_memory(rgb, self.pixels[i]):
+                self.pixels[i] = rgb
             stamps.append(stamp)
         a = time.perf_counter()
         self.proc.stdin.write(struct.pack("!4d", *stamps))

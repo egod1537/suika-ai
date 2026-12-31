@@ -44,20 +44,24 @@ FOLLOW = """async () => {
 }"""
 
 
-def window(view, t, *, advance):
+def window(client, view, t, *, advance):
     values = []
+    started = time.perf_counter()
     for i in range(4):
         if i and advance:
             view.present(2)
         before = time.perf_counter()
-        values.append(((t + 2 * i) / 50, view.public_rgb()))
-    return values, before
+        target = client.pixels[i]
+        target[:] = view.public_rgb()
+        values.append(((t + 2 * i) / 50, target))
+    return values, before, started
 
 
-def predict(client, frames, before):
+def predict(client, frames, before, started):
     data = client.predict(frames)
     total = 1000 * (time.perf_counter() - before)
     metrics = data["timing"]
+    metrics["window_ms"] = 1000 * (time.perf_counter() - started)
     metrics["readback_ms"] = max(0, total - metrics["end_to_end_ms"])
     metrics["end_to_end_ms"] = total
     return data
@@ -137,12 +141,17 @@ def play(c, client, view, idx, n, suite):
             t += elapsed + 10
         issue = None
         for attempt in range(3):
-            frames, before = window(view, t, advance=bool(turn))
-            result = predict(client, frames, before)
+            frames, before, started = window(client, view, t, advance=bool(turn))
+            result = predict(client, frames, before, started)
             latest = frames[-1]
             t += 6
             timing = result["timing"]
             a = result["proposal"]
+            # A guide can disappear during the hold. Wait for pixels of the
+            # next preview or the result dialog before scoring this frame.
+            if a["rejection_reason"] == "not_ready" and attempt < 2:
+                t += view.page.evaluate(FOLLOW)
+                continue
             # Scoring starts after the evaluation of the four public frames.
             state = score(row, view)
             done = row["terminal"] or row["truncated"]
@@ -190,6 +199,7 @@ def play(c, client, view, idx, n, suite):
             row.update(error=True, reason="reobservation_exhausted", last_failure=issue)
         if row["error"] or row["terminal"] or row["truncated"]:
             if row["error"]:
+                view.page.screenshot(path=str(c.path / f"reject-{idx}.png"))
                 write_json(
                     c.path / f"reject-{idx}.json",
                     dict(result=result, clocks=t, state=state["can_drop"]),
@@ -272,7 +282,7 @@ def evaluate(c):
     with browser() as view, camera(c, bundle, device) as client:
         view.reset(seed_for("warmup", c.req.seed))
         for i in range(5):
-            result = predict(client, *window(view, i * 10, advance=False))
+            result = predict(client, *window(client, view, i * 10, advance=False))
             warm.append(result["timing"]["end_to_end_ms"])
         c.checkpoint("web_rgb", dict(next=0))
         for i in range(n):

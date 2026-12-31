@@ -682,6 +682,7 @@ def input_kinds(item):
         "noise-actor": {"dataset": "noise-profile", "checkpoint": "actor"},
         "noise-both": {"dataset": "noise-profile", "checkpoint": "search-model"},
         "bundle-model": {"checkpoint": "policy-bundle"},
+        "web-record": {"checkpoint": "web-traces"},
     }[item["requires"]]
 
 
@@ -859,6 +860,25 @@ for device in ("cpu", "mps"):
             device=device,
             web_view=True,
         )
+
+
+for variant, speed in (("clip", 1), ("typical", 1), ("high", 1), ("quick", 2)):
+    register(
+        "web-film-" + variant,
+        "policy_closed_loop_eval",
+        profile="classic512",
+        workers=2,
+        threads=2,
+        rss=2940,
+        disk=520,
+        seconds=1800,
+        episodes=1,
+        requires="web-record",
+        record=True,
+        selection=variant,
+        speed=speed,
+        web_view=True,
+    )
 
 
 def recipes():
