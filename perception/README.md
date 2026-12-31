@@ -68,4 +68,4 @@ AdamW, cosine decay, 최대 500 step 또는 전체 optimizer step의 5%까지 wa
 | 시간 | 1 batch 최대 3분, 100 steps와 pilot 각각 최대 10분, 본 학습 최대 60분. 재시작은 명시적인 실행 명령으로 수행한다. |
 | Docker CPU | `run_cpu_container.sh`는 ARM64 이미지와 Compose를 사용한다. CPU 3, RAM 및 RAM+swap 각각 4GiB, PIDs 256, non-root, 읽기 전용 소스와 루트, 쓰기 가능한 runtime 및 제한된 임시 공간을 사용한다. inspect, stats, 종료 코드와 OOMKilled를 점검한다. Mac 호스트의 Docker VM 설정은 별도로 관리한다. [Docker 자원 설정](https://docs.docker.com/desktop/settings-and-maintenance/settings/) · [Docker GPU 지원 범위](https://docs.docker.com/desktop/features/gpu/) |
 
-현재 Mac에서는 메모리 압력으로 native batch 진입이 차단됐다. [실행 상태와 다음 인수 조건](docs/STATUS.md)
+P0 당시의 메모리 경고와 이후 조치는 [실행 이력](docs/STATUS.md)에 기록했다. 현재 Mac에서는 [512개 위치 선택 신경망의 MPS 학습](docs/experiments/PPO_512.md)을 단독 실행할 수 있다.

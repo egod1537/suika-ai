@@ -1,6 +1,6 @@
 # 개발 상태 · Mac 단독 운영
 
-[최신 실험 기록](experiments/MAC_PILOTS.md) · [운영과 선정 규칙](MAC_RUNTIME.md) · [SSH 대시보드](DASHBOARD.md) · [관측과 탐색 자료형](DATA_FORMAT.md)
+[512개 위치 정책 학습](experiments/PPO_512.md) · [초기 실험 기록](experiments/MAC_PILOTS.md) · [운영과 선정 규칙](MAC_RUNTIME.md) · [SSH 대시보드](DASHBOARD.md) · [관측과 탐색 자료형](DATA_FORMAT.md)
 
 2026-12-31부터 [Classic 웹 화면 실험](experiments/WEB_512.md)에서 512개 위치와 실제 브라우저 RGB를 사용한다. [현황판](https://suika.mangagaki.net)에서 최신 진행 상황을 확인할 수 있다. `feature/mac-standalone-runtime`에서 새 실행을 관리한다. 아래는 초기 진단부터 시간순으로 기록한 이력이다. P0 당시의 자원 차단과 이전 컴퓨터 구성은 과거 상태다.
 
