@@ -57,12 +57,41 @@ def archive(path):
     return digest(path)
 
 
+def camera_heartbeat(pid, device_pid, memory, now, samples, elapsed):
+    """The exact trainer wire format consumed by the independent MPS watchdog."""
+    keys = {
+        "current_allocated_memory",
+        "driver_allocated_memory",
+        "recommended_max_memory",
+    }
+    if (
+        set(memory) != keys
+        or any(type(v) is not int or v < 0 for v in memory.values())
+        or memory["recommended_max_memory"] == 0
+    ):
+        raise ValueError("missing device telemetry")
+    return dict(
+        pid=pid,
+        device_pid=device_pid,
+        phase="rgb",
+        at=now,
+        step=samples,
+        epoch=0,
+        samples_s=samples / max(1.0e-6, elapsed),
+        queue_depth=0,
+        eta=None,
+        **memory,
+    )
+
+
 class CameraClient:
     def __init__(self, c, proc, region):
         self.c = c
         self.proc = proc
         self.pixels = np.ndarray((4, 1080, 1920, 3), np.uint8, buffer=region)
         self.last = 0.0
+        self.started = time.monotonic()
+        self.samples = 0
         self.header = self.receive()
         if self.header.get("ready") is not True or not self.header.get("unavailable"):
             raise RuntimeError("unverified actor process")
@@ -75,21 +104,19 @@ class CameraClient:
             raise RuntimeError("inference worker closed unexpectedly")
         event = json.loads(data)
         now = time.time()
+        self.samples += int("proposal" in event)
         # Relay the isolated worker's measured MPS counters to the existing owner
         # heartbeat. The watchdog also measures the entire process tree.
         if self.c.req.resources.gpu_slots and now - self.last >= 1:
-            if not event["memory"]:
-                raise ValueError("missing device measurements")
-            write_json(
-                self.c.path / "trainer.json",
-                dict(
-                    pid=os.getpid(),
-                    device_pid=self.proc.pid,
-                    phase="rgb",
-                    at=now,
-                    **event["memory"],
-                ),
+            payload = camera_heartbeat(
+                os.getpid(),
+                self.proc.pid,
+                event["memory"],
+                now,
+                self.samples,
+                time.monotonic() - self.started,
             )
+            write_json(self.c.path / "trainer.json", payload)
             self.last = now
         return event
 
@@ -97,7 +124,7 @@ class CameraClient:
         t = time.perf_counter()
         stamps = []
         for i, (stamp, state) in enumerate(frames):
-            rgb = display.render(state)[0]
+            rgb = display.render(state, visibility=False)[0]
             self.pixels[i] = rgb
             stamps.append(stamp)
         a = time.perf_counter()

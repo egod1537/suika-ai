@@ -159,13 +159,13 @@ class Display:
             anchor="lt",
         )
 
-    def render(self, state):
+    def render(self, state, *, visibility=True):
         p = self.profile
         w, h = self.size
         board = Image.new("RGB", self.size, BOARD)
-        owners = Image.new("L", self.size)
+        owners = Image.new("L", self.size) if visibility else None
         ink = ImageDraw.Draw(board)
-        ids = ImageDraw.Draw(owners)
+        ids = ImageDraw.Draw(owners) if visibility else None
         areas = []
         for i, obj in enumerate(state["objects"], 1):
             x = round(obj["x"] / p.width * w - 0.5)
@@ -173,10 +173,11 @@ class Display:
             k = obj["type"]
             radius = round(p.radii[k] * w / p.width)
             circle(ink, x, y, radius, k)
-            ids.ellipse((x - radius, y - radius, x + radius, y + radius), fill=i)
-            areas.append(disc_area(radius))
+            if visibility:
+                ids.ellipse((x - radius, y - radius, x + radius, y + radius), fill=i)
+                areas.append(disc_area(radius))
         # Count clipped and covered pixels after z compositing. The mask never enters RGB.
-        hist = owners.histogram()
+        hist = owners.histogram() if visibility else None
         visible = [hist[i] / area for i, area in enumerate(areas, 1)]
         image = self.base.copy()
         image.paste(board, self.origin)

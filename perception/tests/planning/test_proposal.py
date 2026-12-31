@@ -119,3 +119,26 @@ def test_reject_unverified_bytes(tmp_path):
     p.write_bytes(b"invalid")
     with pytest.raises(ValueError, match="checksum"):
         proposal.load_bundle(p, "0" * 64)
+
+
+def test_camera_heartbeat_satisfies_native_watchdog(tmp_path):
+    from perception.data.schemas import write_json
+    from perception.training.resource_guard import read_heartbeat
+    from planning.isolated import camera_heartbeat
+
+    sample = {
+        "current_allocated_memory": 3703296,
+        "driver_allocated_memory": 71483392,
+        "recommended_max_memory": 12713115648,
+    }
+    for n in (0, 4):
+        msg = camera_heartbeat(100, 101, sample, 10.0, n, 2)
+        write_json(tmp_path / "trainer.json", msg)
+        received = read_heartbeat(tmp_path, 100, 9.0, 10.5)
+        assert received["step"] == n and received["samples_s"] == n / 2
+        assert {k: received[k] for k in sample} == sample
+    for key in sample:
+        with pytest.raises(ValueError, match="telemetry"):
+            camera_heartbeat(
+                100, 101, {k: v for k, v in sample.items() if k != key}, 10, 4, 2
+            )

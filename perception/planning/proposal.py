@@ -117,7 +117,7 @@ class Proposer:
         self.observation = None
 
     @torch.inference_mode()
-    def propose(self, views, *, now):
+    def propose(self, views, *, now, crop_map=map):
         t = time.perf_counter()
         self.observation = None
         self.timings = {}
@@ -147,7 +147,11 @@ class Proposer:
         ):
             return reject("timestamp_gap")
         # Crop each input once. The temporal network uses all four images in one forward.
-        crops = [extract(v.rgb, self.predictor.camera_geometry) for v in views]
+        crops = list(
+            crop_map(
+                lambda view: extract(view.rgb, self.predictor.camera_geometry), views
+            )
+        )
         for v, roi in zip(views[:-1], crops[:-1]):
             self.predictor.stream.append(v, roi)
         a = time.perf_counter()

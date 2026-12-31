@@ -6,6 +6,7 @@ import mmap
 import os
 import struct
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 FORBIDDEN = (
     "merge_sim",
@@ -53,7 +54,7 @@ def main():
 
     from planning.proposal import PublicView, load_bundle
 
-    torch.set_num_threads(1)
+    torch.set_num_threads(2 if device == "cpu" else 1)
     torch.set_num_interop_threads(1)
     if device == "mps":
         if (
@@ -83,6 +84,8 @@ def main():
     # The parent updates a fixed-size read-only pixel mapping, then writes
     # exactly four capture times. There is no pickle, RPC or environment state.
     header = struct.Struct("!4d")
+    # The scheduler reserves two CPU threads. Crop and torch phases never overlap.
+    pool = ThreadPoolExecutor(max_workers=2)
     while True:
         raw = sys.stdin.buffer.read(header.size)
         if not raw:
@@ -92,7 +95,7 @@ def main():
             PublicView(rgb, t, "rgb", profile.profile_id, dpr=profile.dpr)
             for rgb, t in zip(arrays, times, strict=True)
         ]
-        action = proposer.propose(frames, now=times[-1])
+        action = proposer.propose(frames, now=times[-1], crop_map=pool.map)
         obs = proposer.observation
         verify()
         emit(
@@ -102,6 +105,7 @@ def main():
             phase=obs["global"]["gameplay_state"] if obs else None,
             memory=memory(device, torch),
         )
+    pool.shutdown(wait=True)
     verify()
 
 

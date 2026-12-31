@@ -44,6 +44,7 @@ def view_issue(view, profile):
         or not view.session
     ):
         return "invalid_clock_or_session"
-    if np.ptp(view.rgb[::8, ::8], axis=(0, 1)).max() < 3:
+    # Reducing a strided 3-vector by axis triggers an expensive generic loop.
+    if all(np.ptp(view.rgb[::8, ::8, channel]) < 3 for channel in range(3)):
         return "blank_frame"
     return None

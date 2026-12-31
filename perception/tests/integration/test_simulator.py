@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import yaml
 
-from perception.adapters.display import profile_from_env
+from perception.adapters.display import Display, profile_from_env
 from perception.adapters.external_observation import PublicView, view_issue
 from perception.adapters.policy_state import policy_state
 from perception.adapters.simulator import SimulatorAdapter, _check_observation
@@ -62,6 +62,8 @@ def test_active_frame_alignment_and_policy():
     assert b.ui["current_type"] is None and not b.ui["valid"]["current_type"]
     assert len(b.objects) == 1 and b.objects[0].vy < 0 and not b.ui["can_drop"]
     assert e.state_hash() == before and np.array_equal(b.rgb, cam.capture().rgb)
+    image, coverage = Display(p).render(e.frame_state(), visibility=False)
+    assert not coverage and np.array_equal(image, b.rgb)
     for wh in [(128, 192), (256, 384), (384, 576)]:
         g = Geometry(p, wh)
         assert g.project(1, 1)[1] > g.project(1, 2)[1]
