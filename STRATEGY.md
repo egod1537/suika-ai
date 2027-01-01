@@ -199,6 +199,23 @@ python -m planning.spatial.selected
 
 마지막 명령은 저장소에 포함한 단일 선별 사례만 사용한다. 별도 64칸 연구의 원본 표를 가진 경우 `python -m planning.spatial.drop_ancestry "$SCORES_CSV"`로 계보를 재생한다. 원본 표나 가중치가 없을 때는 해당 표본을 새로 만들었다고 간주하지 않는다.
 
+### 한 수 탐색의 독립 검증
+
+기존 여덟 판에서 같은 16칸을 대상으로 공간 평가를 넣고 뺀 차이를 본 뒤, [비교 규칙과 새 시드 64개](perception/configs/experiments/one_step_confirm.json)를 고정했다. [실행기](perception/planning/spatial/one_step_confirm.py)는 같은 과일과 같은 배치에서 후보를 한 번만 물리적으로 시뮬레이션하고, 경로가 갈라지면 각 정책이 매번 새로 선택한다. 512칸 중 고른 16칸에서 현재 과일을 하나만 투하해 보며, 실제 투하 뒤 추가 대기는 16틱이다. 지금 공개된 NEXT는 그 뒤의 첫 과일이다. 그 다음 과일은 평가에서 가린다.
+
+| 조건 | 생존 가능한 후보가 있으면 그 안에서, 없으면 전체에서 고르는 방식 |
+|---|---|
+| one0 | 즉시 점수가 가장 높은 곳 |
+| tie | 최고 즉시 점수끼리만 비교해 공간 평가가 높은 곳 |
+| one1 | 즉시 점수 / 48 + 0.2 × 공간 평가 변화량이 가장 큰 곳 |
+
+나머지 동점에는 공통으로 섞은 첫 후보 순서를 사용한다. 주 비교는 64판의 최종 원점수 평균차 `one1−one0`이다. 동일 시작 시드의 짝을 10,000회 재표집한다. 95% 구간 하한이 양수이고 상대 개선이 5% 이상이며 검열이나 재생 실패가 없을 때만 개선으로 분류한다. `tie`를 포함한 비교는 보조 분석이다. [2,048판의 NEXT 동점 실험](perception/configs/experiments/next_ties.json)은 미리 정한 한 수에서만 공개 NEXT를 실제로 시뮬레이션하는 별도 실험이다.
+
+```sh
+python -m planning.spatial.one_step_confirm --workers 4
+python -m pytest -q tests/planning/test_one_step_confirm.py
+```
+
 ### 점수와 남은 과일의 관계
 
 [점수 검산기](perception/planning/spatial/score_balance.py)는 처음에 비어 있는 Classic 판에서 종류 k의 과일 한 개에 계산용 값 V(k)를 붙인다. 두 과일이 합쳐지는 점수를 p(k)라 하면 `2 V(k) = p(k) + V(k+1)`이다. 수박 두 개는 사라지므로 V(11)=0, V(10)=33이다. 따라서 매 수의 **누적 원점수 = 지금까지 떨어뜨린 과일의 V 합 − 현재 남은 과일의 V 합**이다. 투하할 때 첫 합과 둘째 합이 같이 늘고, 합체할 때 둘째 합에서만 실제 점수가 빠진다. 계산은 1/2,048점 단위 정수로 하며 수박 두 개를 제거한 뒤에도 성립한다. V는 미래 기대 점수나 위치의 평가값이 아니다.
