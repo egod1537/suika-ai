@@ -92,6 +92,7 @@ export type Profiles = { configs: Recipe[]; caps: Record<string, number> }
 export type Page =
   | "overview"
   | "studies"
+  | "strategy"
   | "jobs"
   | "vision"
   | "planning"
@@ -323,6 +324,7 @@ export const titles: Record<Page, string> = {
   overview: "개요",
   jobs: "작업 관리",
   studies: "실험 비교",
+  strategy: "공간 전략 · 장기 PPO",
   vision: "화면 인식",
   planning: "시뮬레이션",
   policy: "정책 학습",

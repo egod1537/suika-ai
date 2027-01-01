@@ -73,6 +73,9 @@ def test_auth(root):
             "jobs/no/logs",
             "profiles",
             "experiments",
+            "strategy",
+            "strategy/jcase",
+            "strategy/jcase/replay",
             "events",
             "artifacts/no",
             "health",
@@ -90,6 +93,9 @@ def test_auth(root):
         ):
             pass
         headers = login(c, root)
+        assert c.get("/api/v1/strategy").json()["items"] == []
+        assert c.get("/api/v1/strategy?limit=201").status_code == 422
+        assert c.get("/api/v1/strategy/jcase/replay?offset=-1").status_code == 422
         assert (
             c.get(
                 "/api/v1/health", headers={"x-forwarded-for": "127.0.0.1"}

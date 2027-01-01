@@ -36,6 +36,7 @@ from experiment_runtime.service import call
 from experiment_runtime.store import Blocked, Conflict
 from experiment_runtime.telemetry import tail
 
+from . import strategy
 from .auth import COOKIE, LIFETIME, Auth
 from .experiments import experiments
 from .read import (
@@ -271,6 +272,28 @@ def create_app(root=ROOT, web=None, ipc=call):
             raise HTTPException(422, "choose_one_cursor")
         with reader(root) as db:
             return experiments(db, since, limit, before)
+
+    def strategy_view(req, fn, *args):
+        if req.state.identity.role != "operator":
+            raise PermissionError("operator only")
+        with reader(root) as db:
+            return fn(db, *args)
+
+    @app.get(prefix + "/strategy")
+    def campaign(
+        req: Request,
+        limit: int = Query(160, ge=1, le=200),
+        before: int = Query(2**53 - 1, ge=1, le=2**53 - 1),
+    ):
+        return strategy_view(req, strategy.listing, limit, before)
+
+    @app.get(prefix + "/strategy/{job_id}")
+    def campaign_job(req: Request, job_id: ID):
+        return strategy_view(req, strategy.details, job_id)
+
+    @app.get(prefix + "/strategy/{job_id}/replay")
+    def campaign_replay(req: Request, job_id: ID, offset: int = Query(0, ge=0, le=599)):
+        return strategy_view(req, strategy.replay, job_id, offset)
 
     @app.get(prefix + "/profiles")
     def profiles(compact: bool = False):

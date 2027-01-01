@@ -6,6 +6,7 @@ import {
   Activity,
   Boxes,
   ChartNoAxesCombined,
+  Waypoints,
   ChevronRight,
   CircleAlert,
   Focus,
@@ -28,6 +29,7 @@ import { Detail, JobsPage, NewJob } from "./jobs"
 import { Home, Safety } from "./overview"
 import { Research } from "./research"
 import { Studies, StudyOverview, useStudies } from "./studies"
+import { Strategy } from "./strategy"
 import "./styles.css"
 import "./console.css"
 
@@ -35,6 +37,7 @@ const pages = {
   overview: House,
   jobs: Layers3,
   studies: ListFilter,
+  strategy: Waypoints,
   vision: Focus,
   planning: Boxes,
   policy: Network,
@@ -248,6 +251,8 @@ function Console() {
             </>
           ) : page === "studies" ? (
             <Studies ctx={ctx} studies={studies} />
+          ) : page === "strategy" ? (
+            <Strategy ctx={ctx} selected={job} />
           ) : page === "jobs" ? (
             <JobsPage ctx={ctx} />
           ) : page === "safety" ? (
