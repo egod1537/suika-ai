@@ -198,8 +198,11 @@ function StageCounts({ record }: { record: Study }) {
   )
 }
 
-function useStudy(job: Run | undefined, revision: number) {
-  const live = job && ["running", "queued", "pausing", "preflight"].includes(job.state)
+type StudyRef = Pick<Run, "id"> & Partial<Pick<Run, "state">>
+
+function useStudy(job: StudyRef | undefined, revision: number) {
+  const live =
+    job && (!job.state || ["running", "queued", "pausing", "preflight"].includes(job.state))
   return useRead<Study>(job ? "strategy/" + job.id : undefined, live ? 15000 : 0, revision)
 }
 
@@ -312,7 +315,7 @@ function StateCard({ ctx, study }: { ctx: Context; study: Study }) {
   )
 }
 
-function Inspector({ ctx, jobs }: { ctx: Context; jobs: Run[] }) {
+function Inspector({ ctx, jobs }: { ctx: Context; jobs: StudyRef[] }) {
   const first = useStudy(jobs[0], ctx.revision)
   const a = useStudy(jobs[1], ctx.revision),
     b = useStudy(jobs[2], ctx.revision),
@@ -374,16 +377,16 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
         .toLowerCase()
         .includes(filterText.trim().toLowerCase()),
   )
+  // History is paginated. A linked checkpoint or a comparison can be outside
+  // the visible page. Keep its identity even while the list refreshes.
+  const reference = (id: string): StudyRef => items.find((r) => r.id === id) ?? { id }
   const first =
-    rows.find((r) => r.id === selected) ??
+    (selected ? reference(selected) : undefined) ??
     rows.find((r) => r.panel === "val" && r.state === "running") ??
     rows.find((r) => r.state === "succeeded") ??
     rows[0]
   const compare = first
-    ? [first, ...pins.flatMap((id) => items.filter((j) => j.id === id && id !== first.id))].slice(
-        0,
-        4,
-      )
+    ? [first, ...pins.filter((id) => id !== first.id).map(reference)].slice(0, 4)
     : []
   const select = (j: Run) => {
     setPins((old) => old.filter((k) => k !== j.id))
@@ -395,11 +398,6 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
         ? old.filter((k) => k !== id)
         : [...old.filter((k) => k !== first?.id).slice(-2), id],
     )
-  const goto = (c: number[]) => {
-    setPages(c)
-    setPins([])
-    ctx.go("strategy")
-  }
   const groups = [...new Set(items.map((r) => r.panel).filter(Boolean))]
   return (
     <div className="st-view">
@@ -506,10 +504,13 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
             <ScanEye size={15} /> 실험명을 선택하고 최대 3개 작업을 추가로 비교할 수 있습니다.
           </span>
           <div className="st-controls">
+            {selected && !rows.some((r) => r.id === selected) && (
+              <button onClick={() => ctx.go("strategy")}>현재 목록에서 선택</button>
+            )}
             {pins.length > 0 && <button onClick={() => setPins([])}>비교 초기화</button>}
-            {!!pages.length && <button onClick={() => goto(pages.slice(0, -1))}>이전</button>}
+            {!!pages.length && <button onClick={() => setPages(pages.slice(0, -1))}>이전</button>}
             {data.next_cursor != null && (
-              <button onClick={() => goto([...pages, data.next_cursor!])}>다음</button>
+              <button onClick={() => setPages([...pages, data.next_cursor!])}>다음</button>
             )}
           </div>
         </div>

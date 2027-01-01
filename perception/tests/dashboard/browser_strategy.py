@@ -53,6 +53,9 @@ def data_for_browser(store):
     other = "j" + "f" * 16
     partner = focus | dict(job=focus["job"] | dict(id=other, config="nm-lh-stage-pair"))
     rows["items"].append(partner["job"])
+    older = "j" + "e" * 16
+    previous = model | dict(job=model["job"] | dict(id=older, config="nm-lh-older"))
+    slow = previous | dict(points=[model["points"][0] | dict(mean=602)])
     return {
         "health": dict(connected=True, role="operator", auth="ssh", stop_latched=False),
         "overview": dict(
@@ -60,7 +63,9 @@ def data_for_browser(store):
         ),
         "profiles": dict(configs=[], caps=dict(gpu=1, cpu=8)),
         "events": dict(events=[], has_more=False, first_available=0),
-        "strategy": rows,
+        "strategy": rows | dict(next_cursor=5),
+        "strategy?before=5": rows | dict(items=[slow["job"]], next_cursor=None),
+        "strategy/" + older: slow,
         "strategy/" + JOB: focus,
         "strategy/" + other: partner,
         "strategy/" + PARENT: model,
@@ -97,6 +102,9 @@ def check(browser, dist, output, data, width):
             and (dist / "assets" / Path(path).name).is_file()
         ):
             return route.fulfill(path=dist / "assets" / Path(path).name)
+        key = path[8:] + "?" + target.query
+        if path.startswith("/api/v1/") and key in data:
+            return route.fulfill(json=data[key])
         if path.startswith("/api/v1/") and path[8:] in data:
             return route.fulfill(json=data[path[8:]])
         if path == "/favicon.ico":
@@ -133,6 +141,21 @@ def check(browser, dist, output, data, width):
     expect(page.locator(".st-plot").first).to_contain_text("누적 물리 틱")
     page.evaluate("window.scrollTo(0,0)")
     capture("learning")
+    page.get_by_role("button", name="다음", exact=True).click()
+    expect(page.get_by_role("button", name="lh-older", exact=True)).to_be_visible()
+    expect(page.locator(".st-figures")).to_contain_text("106")
+    expect(page.get_by_role("button", name="비교 초기화")).to_be_visible()
+    page.get_by_role("button", name="lh-older", exact=True).click()
+    expect(page.locator(".st-figures")).to_contain_text("602")
+    page.get_by_role("button", name="이전", exact=True).click()
+    expect(
+        page.get_by_role("button", name="spatial-b1-pilot", exact=True)
+    ).to_be_visible()
+    expect(page.locator(".st-figures")).to_contain_text("602")
+    page.reload()
+    expect(page.locator(".st-figures")).to_contain_text("602")
+    page.get_by_role("button", name="현재 목록에서 선택").click()
+    expect(page.locator(".st-board")).to_have_count(1)
     assert not issues, issues
     print("offline strategy", width, "OK", flush=True)
     page.close()
