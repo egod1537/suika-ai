@@ -43,9 +43,14 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
             result_type = py::int_(m.result_type);
             result_id = py::int_(m.result_id);
         }
-        merges.append(py::dict("tick"_a=m.tick, "first"_a=m.first, "second"_a=m.second,
+        py::dict item("tick"_a=m.tick, "first"_a=m.first, "second"_a=m.second,
             "result_id"_a=result_id, "input_type"_a=m.input_type, "result_type"_a=result_type,
-            "points"_a=m.points, "position_corrected"_a=m.position_corrected));
+            "points"_a=m.points, "position_corrected"_a=m.position_corrected);
+        if (data.classic_interval) {
+            item["x"] = m.x;
+            item["y"] = m.y;
+        }
+        merges.append(std::move(item));
     }
     const bool error = data.termination_reason == sim::TerminationReason::InvalidPhysicsState ||
                        data.termination_reason == sim::TerminationReason::ObjectOutOfBounds;
@@ -53,6 +58,14 @@ py::dict Info(const sim::StepInfo& data, bool debug = false) {
                   "total_physics_ticks"_a=data.total_physics_ticks, "merge_count"_a=data.merges.size(),
                   "decision_timeout"_a=data.decision_timeout, "termination_reason"_a=Reason(data.termination_reason),
                   "merge_events"_a=merges, "error"_a=error);
+    if (data.classic_interval) {
+        py::list boards;
+        for (const auto& r : data.removals) {
+            boards.append(py::dict("tick"_a=r.tick, "objects"_a=r.objects));
+        }
+        info["removal_boards"] = std::move(boards);
+        if (!data.training_motion.empty()) info["training_motion"] = data.training_motion;
+    }
     if (data.cancelled_drops) info["cancelled_drops"] = data.cancelled_drops;
     if (!data.frame_steps.empty()) info["frame_steps"] = data.frame_steps;
     if (debug || !data.debug_events.empty()) {
@@ -141,6 +154,55 @@ uint32_t Action(int64_t action) {
     return static_cast<uint32_t>(action);
 }
 
+using Choice = std::pair<std::optional<int64_t>, std::optional<int64_t>>;
+
+sim::TimedAction Timed(std::optional<int64_t> drop, std::optional<int64_t> wait) {
+    if (drop.has_value() == wait.has_value()) throw std::invalid_argument("specify exactly one of drop_bin or wait_ticks");
+    if (drop) return sim::DropAction{Action(*drop)};
+    return sim::WaitAction{Action(*wait)};
+}
+
+sim::ClassicInterval Classic(std::optional<int64_t> drop, std::optional<int64_t> wait, int64_t hold,
+                             bool training_labels) {
+    if (wait && training_labels) throw std::invalid_argument("motion labels require a fixed interval");
+    if (drop.has_value() == wait.has_value() || (wait && hold))
+        throw std::invalid_argument("specify a Classic drop or a standalone wait");
+    if (drop) return sim::ClassicDrop{Action(*drop), Action(hold), training_labels};
+    return sim::WaitAction{Action(*wait)};
+}
+
+py::tuple StepBatch(std::vector<sim::BatchStepResult>& rows, const sim::BatchSimulator& batch) {
+    auto obs = BatchObservation(rows.size(), batch.GetSchema(),
+        [&rows](size_t i) -> const sim::Observation& { return rows[i].step.observation; });
+    const auto count = static_cast<py::ssize_t>(rows.size());
+    py::array_t<int64_t> rewards(count);
+    py::array_t<bool> terminated(count), truncated(count);
+    py::list info;
+    for (py::ssize_t i = 0; i < count; ++i) {
+        auto& row = rows[static_cast<size_t>(i)];
+        rewards.mutable_at(i) = row.step.reward;
+        terminated.mutable_at(i) = row.step.terminated;
+        truncated.mutable_at(i) = row.step.truncated;
+        auto item = Info(row.step.info, batch.DebugEvents());
+        if (row.reset_seed) {
+            item["reset_seed"] = *row.reset_seed;
+            item["final_observation"] = Observation(std::move(*row.final_observation), batch.GetSchema());
+        }
+        info.append(std::move(item));
+    }
+    return py::make_tuple(std::move(obs), std::move(rewards), std::move(terminated),
+                          std::move(truncated), std::move(info));
+}
+
+// Training-only labels in the same row order as Observe(). Do not expose InternalState.
+py::list MotionLabels(const std::vector<sim::ObjectState>& objects) {
+    py::list result;
+    for (const auto& o : objects) {
+        result.append(py::make_tuple(o.id, o.angle, o.angular_velocity, o.birth_tick));
+    }
+    return result;
+}
+
 py::dict RenderBody(const sim::RenderObject& object, bool classic) {
     py::dict body("id"_a=object.id, "type"_a=object.type, "x"_a=object.x, "y"_a=object.y,
                   "vx"_a=object.vx, "vy"_a=object.vy, "angle"_a=object.angle);
@@ -219,6 +281,25 @@ PYBIND11_MODULE(_core, module) {
         .def("step", [](sim::Simulator& env, int64_t action) {
             return Result(env.Step(Action(action)), env);
         }, "action"_a)
+        .def("step_classic", [](sim::Simulator& env, int64_t bin, int64_t hold) {
+            return Result(env.StepClassic({Action(bin), Action(hold)}), env);
+        }, "action"_a, "hold_ticks"_a)
+        .def("replay_classic_drop", [](sim::Simulator& env, int64_t bin, float position) {
+            return Result(env.ReplayClassicDrop(Action(bin), position), env);
+        }, "action"_a, "position"_a)
+        .def("step_classic_interval", [](sim::Simulator& env, std::optional<int64_t> drop,
+                                         std::optional<int64_t> wait, int64_t hold, bool labels) {
+            return Result(env.StepClassicInterval(Classic(drop, wait, hold, labels)), env);
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none(), "hold_ticks"_a=0,
+           "training_labels"_a=false)
+        .def("step_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
+            return Result(env.StepTimed(Timed(drop, wait)), env);
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
+        .def("begin_timed", [](sim::Simulator& env, std::optional<int64_t> drop, std::optional<int64_t> wait) {
+            env.BeginTimed(Timed(drop, wait));
+        }, py::kw_only(), "drop_bin"_a=py::none(), "wait_ticks"_a=py::none())
+        .def("can_wait", &sim::Simulator::CanWait)
+        .def("training_motion", [](const sim::Simulator& env) { return MotionLabels(env.InspectState().objects); })
         .def("observe", [](const sim::Simulator& env) { return Observation(env.Observe(), env.GetSchema()); })
         .def("legal_actions", [](const sim::Simulator& env) {
             return OwnedArray(env.GetLegalActions(), py::dtype("bool"),
@@ -285,6 +366,20 @@ PYBIND11_MODULE(_core, module) {
             }
             return ResetBatch(rows, batch);
         }, "indices"_a, "seeds"_a)
+        .def("training_motion", [](const sim::BatchSimulator& batch) {
+            py::list labels;
+            for (const auto& objects : batch.TrainingObjects()) labels.append(MotionLabels(objects));
+            return labels;
+        })
+        .def("restore_at", [](sim::BatchSimulator& batch, const std::vector<size_t>& indices,
+                              const std::vector<sim::Snapshot>& snapshots) {
+            std::vector<sim::ResetResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.RestoreAt(indices, snapshots);
+            }
+            return ResetBatch(rows, batch);
+        }, "indices"_a, "snapshots"_a)
         .def("step", [](sim::BatchSimulator& batch, const std::vector<int64_t>& requested) {
             std::vector<uint32_t> actions;
             actions.reserve(requested.size());
@@ -294,26 +389,41 @@ PYBIND11_MODULE(_core, module) {
                 py::gil_scoped_release release;
                 rows = batch.Step(actions);
             }
-            auto obs = BatchObservation(rows.size(), batch.GetSchema(),
-                [&rows](size_t i) -> const sim::Observation& { return rows[i].step.observation; });
-            const auto count = static_cast<py::ssize_t>(rows.size());
-            py::array_t<int64_t> rewards(count);
-            py::array_t<bool> terminated(count), truncated(count);
-            py::list info;
-            for (py::ssize_t i = 0; i < count; ++i) {
-                auto& row = rows[static_cast<size_t>(i)];
-                rewards.mutable_at(i) = row.step.reward;
-                terminated.mutable_at(i) = row.step.terminated;
-                truncated.mutable_at(i) = row.step.truncated;
-                auto item = Info(row.step.info, batch.DebugEvents());
-                if (row.reset_seed) {
-                    item["reset_seed"] = *row.reset_seed;
-                    item["final_observation"] = Observation(std::move(*row.final_observation), batch.GetSchema());
-                }
-                info.append(std::move(item));
+            return StepBatch(rows, batch);
+        }, "actions"_a)
+        .def("step_classic", [](sim::BatchSimulator& batch, const std::vector<int64_t>& requested, int64_t hold) {
+            std::vector<sim::ClassicDrop> actions;
+            actions.reserve(requested.size());
+            for (const auto bin : requested) actions.push_back({Action(bin), Action(hold)});
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepClassic(actions);
             }
-            return py::make_tuple(std::move(obs), std::move(rewards), std::move(terminated),
-                                  std::move(truncated), std::move(info));
+            return StepBatch(rows, batch);
+        }, "actions"_a, "hold_ticks"_a)
+        .def("step_classic_interval", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices,
+                                          int64_t hold, bool labels) {
+            std::vector<sim::ClassicInterval> actions;
+            actions.reserve(choices.size());
+            for (const auto& choice : choices) actions.push_back(Classic(choice.first, choice.second, hold, labels));
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepClassicInterval(actions);
+            }
+            return StepBatch(rows, batch);
+        }, "actions"_a, "hold_ticks"_a=0, "training_labels"_a=false)
+        .def("step_timed", [](sim::BatchSimulator& batch, const std::vector<Choice>& choices) {
+            std::vector<sim::TimedAction> actions;
+            actions.reserve(choices.size());
+            for (const auto& choice : choices) actions.push_back(Timed(choice.first, choice.second));
+            std::vector<sim::BatchStepResult> rows;
+            {
+                py::gil_scoped_release release;
+                rows = batch.StepTimed(actions);
+            }
+            return StepBatch(rows, batch);
         }, "actions"_a)
         .def("state_hashes", &sim::BatchSimulator::StateHashes, py::call_guard<py::gil_scoped_release>())
         .def("schema", [](const sim::BatchSimulator& batch) { return Schema(batch.GetSchema()); })

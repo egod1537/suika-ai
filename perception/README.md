@@ -1,4 +1,10 @@
-# 합성 퍼즐 Perception
+# Suika AI 연구 환경
+
+[실시간 학습 현황](https://suika.mangagaki.net)은 로그인 없이 열린다. [웹 화면 실험](docs/experiments/WEB_512.md)은 기존 로컬 브라우저에서 512개 위치를 선택하는 신경망을 검증한다. Mac에서 데이터 생성, 정책 학습, 시각 인식과 평가를 실행한다. [SSH 대시보드](docs/DASHBOARD.md), [공통 실행기](docs/MAC_RUNTIME.md)와 [실험 기록](docs/STATUS.md)에서 현재 명령과 측정치를 확인할 수 있다. 최종 제안기는 공개 RGB와 추정된 상태만 사용한다. 탐색은 비교와 교사 데이터 생성에만 사용한다.
+
+아래 P0·P1 명령은 과거 환경의 테스트와 API를 설명한다. 현재 운영 작업은 Mac의 공통 큐에 제출한다. 데스크톱은 개발, Git, 인증된 연결과 브라우저 열람을 담당한다.
+
+## 합성 퍼즐 Perception 초기 API
 
 공개 RGB 프레임에서 객체와 UI를 추정하는 PyTorch 모듈이다. 학습용 캡처와 화면 추론은 별도 API를 사용한다. 독립 도형 mock으로 학습, 체크포인트 재개, 검증, 추론과 정책 배열 변환까지 실행할 수 있다. 2026-12-28 실행 결과와 Mac 장비 상태는 [진행 기록](docs/STATUS.md)에 있다.
 
@@ -51,6 +57,8 @@ AdamW, cosine decay, 최대 500 step 또는 전체 optimizer step의 5%까지 wa
 
 ## Mac mini 운영
 
+신규 실험은 [Mac mini 실행 절차](OPERATION.md)에서 시작한다. [입력·결과 규격](docs/experiments/next/SCHEMAS.md) · [기준선](docs/experiments/next/BASELINE_REPORT.md) · [인식](docs/experiments/next/PERCEPTION_REPORT.md) · [정책](docs/experiments/next/POLICY_EXPERIMENTS.md) · [후보 선택](docs/experiments/next/SELECTION.md)
+
 `scripts/doctor_mac.sh`로 메모리 압력, swap, 디스크, 기존 부하를 확인한다. `bootstrap_mac.sh`는 프로젝트 venv에 잠긴 의존성을 설치한다. `sync_code.sh`는 지정된 origin과 브랜치를 확인하고 깨끗한 checkout에서 fast-forward한다.
 
 | 방식 | 실행·중단 계약 |
@@ -62,4 +70,4 @@ AdamW, cosine decay, 최대 500 step 또는 전체 optimizer step의 5%까지 wa
 | 시간 | 1 batch 최대 3분, 100 steps와 pilot 각각 최대 10분, 본 학습 최대 60분. 재시작은 명시적인 실행 명령으로 수행한다. |
 | Docker CPU | `run_cpu_container.sh`는 ARM64 이미지와 Compose를 사용한다. CPU 3, RAM 및 RAM+swap 각각 4GiB, PIDs 256, non-root, 읽기 전용 소스와 루트, 쓰기 가능한 runtime 및 제한된 임시 공간을 사용한다. inspect, stats, 종료 코드와 OOMKilled를 점검한다. Mac 호스트의 Docker VM 설정은 별도로 관리한다. [Docker 자원 설정](https://docs.docker.com/desktop/settings-and-maintenance/settings/) · [Docker GPU 지원 범위](https://docs.docker.com/desktop/features/gpu/) |
 
-현재 Mac에서는 메모리 압력으로 native batch 진입이 차단됐다. [실행 상태와 다음 인수 조건](docs/STATUS.md)
+P0 당시의 메모리 경고와 이후 조치는 [실행 이력](docs/STATUS.md)에 기록했다. 현재 Mac에서는 [512개 위치 선택 신경망의 MPS 학습](docs/experiments/PPO_512.md)을 단독 실행할 수 있다.

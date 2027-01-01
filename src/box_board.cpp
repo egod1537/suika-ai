@@ -393,13 +393,15 @@ void BoxBoard::UpdateTimers(const SimulatorConfig& config, uint64_t tick, bool c
 
 void BoxBoard::FinishTick(const SimulatorConfig& config) {
     const bool settled = DropReady() && data.timers.stable >= settlement;
-    const bool deadline = game.info.physics_ticks >= max_duration;
+    const bool deadline = !game.wait_ticks && game.info.physics_ticks >= max_duration;
     // Return control to a web policy at the first legal drop tick. Live play
     // keeps simulating while the player waits, without forcing a new drop.
     const bool last_turn = game.info.turn >= config.max_episode_turns;
-    const bool complete = config.public_opening_sequence
+    const bool regular = config.public_opening_sequence
         ? DropReady() && (!game.live || last_turn)
         : settled;
+    const bool complete = game.wait_ticks ? game.info.physics_ticks >= game.wait_ticks
+                         : game.timed ? DropReady() : regular;
     if (!game.Finished() && (deadline || complete)) {
         const auto reason = last_turn ? TerminationReason::MaxTurns : TerminationReason::None;
         game.EndDecision(reason, deadline && !complete && !settled);

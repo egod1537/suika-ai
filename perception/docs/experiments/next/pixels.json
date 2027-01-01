@@ -1,0 +1,128 @@
+{
+  "code": "5889279a53c45f55292de4c732957f7f5fb52240",
+  "image": "sha256:3372447c6088aea994ced0290a2a6d25c37883b4df0d106d1bd50677437a3c9f",
+  "series": [
+    {
+      "raster": "canvas",
+      "chromium": "156.0.8078.159",
+      "profile": "mesa",
+      "platform": "Linux",
+      "frames": 195,
+      "reference_frames": 195,
+      "mean_exact_percent": 99.57853843928062,
+      "minimum_exact_percent": 99.21667631172839,
+      "resolutions": {
+        "1920x1080": {
+          "frames": 119,
+          "minimum": 99.21667631172839,
+          "mean": 99.57371177637722,
+          "maximum": 99.96807484567901
+        },
+        "1280x720": {
+          "frames": 76,
+          "minimum": 99.36566840277777,
+          "mean": 99.58609597724781,
+          "maximum": 99.86686197916667
+        }
+      },
+      "max_original_loss_pp": 0.0,
+      "max_web_change_pp": 0.0,
+      "changed_frames": 0,
+      "failed_frames": 0,
+      "first_divergence": {},
+      "first_state_divergence": {},
+      "replay_differences": {},
+      "ok": true,
+      "run": "classic-7567104388e24a17a547aa022d8803cd",
+      "baseline": "docker-webgl/canvas",
+      "baseline_metrics_sha256": "053c30eefee4bfe8346c9d9b56e9b36b2484381177aded7a988eb03c5a327857",
+      "metrics_sha256": "a7d71dfb98f6b0550fd104d0a6e2d91fd3ce2cc22a626c55c8dd1ad1cacbda94",
+      "comparison_sha256": "c54d7f4e78bf7d513d98347546f425d0b0548f8a318eb3a06ef006064d3e5ad1"
+    },
+    {
+      "raster": "canvas",
+      "chromium": "153.0.8010.12",
+      "profile": "mesa",
+      "platform": "Windows",
+      "frames": 36,
+      "reference_frames": 0,
+      "mean_exact_percent": null,
+      "minimum_exact_percent": null,
+      "resolutions": {},
+      "max_original_loss_pp": null,
+      "max_web_change_pp": 0.0,
+      "changed_frames": 0,
+      "failed_frames": 0,
+      "first_divergence": {},
+      "first_state_divergence": {},
+      "replay_differences": {},
+      "ok": true,
+      "run": "pix36",
+      "baseline": "sim-refactor-1231/final-stress",
+      "baseline_metrics_sha256": "e3466c95115374f385565a12bce071aca87318d5405c888e882457a3816f04a8",
+      "metrics_sha256": "e3466c95115374f385565a12bce071aca87318d5405c888e882457a3816f04a8",
+      "comparison_sha256": "cb09dce452da84e66af638e58c7fafd0122e6bb7ca475ed867ed66f385dcece6"
+    },
+    {
+      "raster": "webgl",
+      "chromium": "153.0.8010.12",
+      "profile": "mesa",
+      "platform": "Windows",
+      "frames": 195,
+      "reference_frames": 195,
+      "mean_exact_percent": 99.57815634645061,
+      "minimum_exact_percent": 99.21648341049382,
+      "resolutions": {
+        "1920x1080": {
+          "frames": 119,
+          "minimum": 99.21648341049382,
+          "mean": 99.57334461562402,
+          "maximum": 99.96354166666667
+        },
+        "1280x720": {
+          "frames": 76,
+          "minimum": 99.36577690972223,
+          "mean": 99.5856905039291,
+          "maximum": 99.86121961805556
+        }
+      },
+      "max_original_loss_pp": 0.0,
+      "max_web_change_pp": 0.0,
+      "changed_frames": 0,
+      "failed_frames": 0,
+      "first_divergence": {},
+      "first_state_divergence": {},
+      "replay_differences": {},
+      "ok": true,
+      "run": "gl195",
+      "baseline": "sim-refactor-1231/final-webgl",
+      "baseline_metrics_sha256": "db75b5d05106bd89dd168370d734619c6e61745b70322f6e77b92afc2e5c6a2e",
+      "metrics_sha256": "db75b5d05106bd89dd168370d734619c6e61745b70322f6e77b92afc2e5c6a2e",
+      "comparison_sha256": "b948abdf409baa2b1c04a06c90c4b1e022cbe2febcba56caf34982efe4d21431"
+    },
+    {
+      "raster": "webgl",
+      "chromium": "153.0.8010.12",
+      "profile": "mesa",
+      "platform": "Windows",
+      "frames": 36,
+      "reference_frames": 0,
+      "mean_exact_percent": null,
+      "minimum_exact_percent": null,
+      "resolutions": {},
+      "max_original_loss_pp": null,
+      "max_web_change_pp": 0.0,
+      "changed_frames": 0,
+      "failed_frames": 0,
+      "first_divergence": {},
+      "first_state_divergence": {},
+      "replay_differences": {},
+      "ok": true,
+      "run": "gl36",
+      "baseline": "sim-refactor-1231/final-stress-webgl",
+      "baseline_metrics_sha256": "3a129c0a27cce627d66e34911defbd987e7833db4a075e821e426f866eeec294",
+      "metrics_sha256": "3a129c0a27cce627d66e34911defbd987e7833db4a075e821e426f866eeec294",
+      "comparison_sha256": "07a8b4d28d5ba1dc75d427205b345da264984052f36ebfeee8082ad230efec07"
+    }
+  ]
+}

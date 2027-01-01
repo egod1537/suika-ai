@@ -16,6 +16,7 @@ def targets(objects, ui, geometry):
         for key, ch in dict(center_offset=2, log_radius=1, velocity=2, omega=1).items()
     }
     counts = torch.zeros(1, h, w)
+    invalid = torch.zeros_like(counts, dtype=torch.bool)
     vel, rot = torch.zeros_like(counts), torch.zeros_like(counts)
     for o in objects:
         u, v = [x / 4 for x in geometry.project(o.x, o.y)]
@@ -32,17 +33,21 @@ def targets(objects, ui, geometry):
         region = hm[o.type_id, t:b, l:rr]
         region.copy_(torch.maximum(region, g))
         counts[0, y, x] += 1
-        if counts[0, y, x] > 1:
+        if not o.regression_valid:
+            invalid[0, y, x] = True
+        if counts[0, y, x] > 1 or not o.regression_valid:
             continue
         data["center_offset"][:, y, x] = torch.tensor([u - x, v - y])
         data["log_radius"][0, y, x] = math.log(o.radius / p.width)
         if o.vx is not None and o.vy is not None:
-            data["velocity"][:, y, x] = torch.tensor([o.vx / 10, o.vy / 10])
+            data["velocity"][:, y, x] = torch.tensor(
+                [o.vx / p.velocity_reference, o.vy / p.velocity_reference]
+            )
             vel[0, y, x] = 1
         if p.rotation_visible and o.omega is not None:
             data["omega"][0, y, x] = o.omega / 10
             rot[0, y, x] = 1
-    valid = counts == 1
+    valid = (counts == 1) & ~invalid
     score = ui.get("score")
     digits = [-1] * DIGITS
     if isinstance(score, int) and 0 <= score < 10**DIGITS:
@@ -53,6 +58,9 @@ def targets(objects, ui, geometry):
         for k in ("current_type", "next_type")
     }
     labels.update(
+        can_drop=torch.tensor(
+            int(ui["can_drop"]) if ui.get("can_drop") is not None else -1
+        ),
         score=torch.tensor(digits),
         gameplay_state=torch.tensor(STATES.index(state) if state in STATES else -1),
         drop_x=torch.tensor(
@@ -75,12 +83,16 @@ def masked_mean(values, mask):
     return (values * mask).sum() / mask.sum().clamp_min(1)
 
 
-def losses(out, target, weights):
+def losses(out, target, weights, *, class_weights=None):
     logits, truth = out["class_center_logits"], target["heatmap"]
     prob = logits.sigmoid()
     pos = truth.eq(1)
     focal = -pos.float() * (1 - prob).square() * F.logsigmoid(logits)
     focal -= (~pos).float() * (1 - truth) ** 4 * prob.square() * F.logsigmoid(-logits)
+    if class_weights is not None:
+        if class_weights.shape != (truth.shape[1],):
+            raise ValueError("wrong number of class weights")
+        focal = focal * class_weights.view(1, -1, 1, 1)
     parts = {"heatmap": focal.sum() / pos.sum().clamp_min(1)}
     for name, head, mask in (
         ("offset", "center_offset", "valid"),

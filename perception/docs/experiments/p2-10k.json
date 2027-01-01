@@ -1,0 +1,85 @@
+{
+  "revision": "835bf82f7779c1ffbc54af189aa2341ceb9b4221",
+  "bytes": 525791541,
+  "bytes_window": 52579.1541,
+  "classes": {
+    "0": 41064,
+    "1": 44229,
+    "2": 37184,
+    "3": 34814,
+    "4": 30090,
+    "5": 21411,
+    "6": 14144,
+    "7": 5444,
+    "8": 1166,
+    "9": 26
+  },
+  "collisions": {
+    "128": 0,
+    "256": 0,
+    "384": 0
+  },
+  "completed": 500,
+  "coverage": {
+    "can_drop": 1518,
+    "dense": 3749,
+    "early": 5453,
+    "empty": 99,
+    "invisible_objects": 28,
+    "late": 5382,
+    "mid": 5165,
+    "moving_objects": 76706,
+    "near_terminal": 944,
+    "occluded_objects": 689,
+    "post_merge": 1770,
+    "pre_merge": 1268,
+    "small_objects": 85293,
+    "static_objects": 152866,
+    "terminal": 118
+  },
+  "cpu_percent": 69.278195,
+  "cpu_temperature_c": null,
+  "episodes": 500,
+  "episodes_s": 5.508671,
+  "failure_ratio": 0,
+  "failures": 0,
+  "frames": 16000,
+  "frames_s": 176.277461,
+  "hash": "99c8d934f1beb41ad21573f6f3e24dc584a51756b875387a6f200cfa35c7e145",
+  "min_available": 14073737216,
+  "peak_active": 6,
+  "peak_rss": 624390144,
+  "peak_waiting": 4,
+  "peak_writing": 2,
+  "policies": {
+    "greedy": 162,
+    "heuristic": 177,
+    "random": 161
+  },
+  "poll_max_ms": 125,
+  "pool_seconds": 75.562,
+  "recovered": 0,
+  "seal_seconds": 15.172,
+  "seconds": 90.766,
+  "smallest_diameter": {
+    "128": 9.484536,
+    "256": 18.969072,
+    "384": 28.453608
+  },
+  "splits": {
+    "test": 1000,
+    "train": 8000,
+    "val": 1000
+  },
+  "timings": {
+    "gt": 14.191412,
+    "prepare": 383.09371,
+    "preprocess": 126.523745,
+    "render": 170.927621,
+    "write": 62.735377,
+    "writer_wait": 3.800738
+  },
+  "windows": 10000,
+  "windows_s": 110.173413,
+  "workers": 6
+}

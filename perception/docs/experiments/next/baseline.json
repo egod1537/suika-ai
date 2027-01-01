@@ -1,0 +1,194 @@
+{
+  "schema": "classic-baseline-v1",
+  "revision": "12465629732c274b95d47951c4d88ee2e502063f",
+  "dirty": false,
+  "origin_main": "b46af47f69aad4b6bf7c80360913462db6a54308",
+  "original_desktop_worktree_dirty": true,
+  "native": {
+    "commit": "c37986e9d19498bf375449ffd43f3e688fb7b000",
+    "full": true,
+    "sha256": "14f8c3fada233819353a575ece16bdd63762a6947f4335a7f32edde709c42ff5"
+  },
+  "host": {
+    "cpu": "Apple M4",
+    "cores": 10,
+    "ram": 17179869184,
+    "macOS": "26.3.1",
+    "arch": "arm64",
+    "python": "3.12.13",
+    "torch": "2.8.0",
+    "uv_lock": "e56b03a7bc3174e0d016ae134e3a1e8ac017d20e3df2d1648a619666e1d5b2ec"
+  },
+  "public_schema": {
+    "actions": 512,
+    "cap": 128,
+    "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+    "epsilon": 0.01,
+    "head": "surface",
+    "height": 8.979,
+    "hidden": 128,
+    "hold_ticks": 16,
+    "hz": 50,
+    "profile_id": "classic-web-512-v1-12cd20e823c6",
+    "radii": [
+      0.23,
+      0.3,
+      0.42,
+      0.48,
+      0.6,
+      0.79,
+      0.9,
+      1.1,
+      1.25,
+      1.52,
+      1.78
+    ],
+    "spawnable": 5,
+    "types": 11,
+    "velocity_reference": 10,
+    "version": "classic-public-512-v1",
+    "width": 6.208,
+    "x_bounds": [
+      0.4440000057220459,
+      5.604000091552734
+    ]
+  },
+  "layout": "12cd20e823c676473b5d4112a9b5d6963da6a1fbedc9a38a1c56fc8aec37299b",
+  "episode_limit": 2000,
+  "limits": {
+    "mps_trainers": 1,
+    "mps_allocator_fraction": 0.4,
+    "driver_gib": 6,
+    "process_gib": 5,
+    "owned_tree_gib": 8,
+    "swap_growth_gib": 1,
+    "minimum_disk_gib": 20,
+    "experiment_disk_reserve_gib": 30,
+    "guard_poll_s": 5,
+    "wall_seconds": 3600,
+    "threads": 1,
+    "workers": 4
+  },
+  "checkpoints": [
+    {
+      "id": "j08727097cf654585",
+      "config": "web-capture-1000",
+      "config_hash": "668643f8c926cf15175dfe14a45b5cfb2f5123d23f4881335212c10203831161",
+      "commit": "31c5c3f3164151d68cc40627618af80fd936788d",
+      "seed": 379753,
+      "state": "succeeded",
+      "hashes": {
+        "vision-dataset": "a8a6e2e55ad67f67e5c01aa431497a17cef63d8ae5540887d7133ec7e78b5cde"
+      },
+      "log_sha256": "708b978fa2161e2803d4ce9642a75a044b6767e47e789944ec0edda34bf56f76"
+    },
+    {
+      "id": "j0078c51766fc4154",
+      "config": "web-cnn-val",
+      "config_hash": "736ae376546d24d681a2891bdbbb5b770dc887c502c167b9e2e5a858c542d261",
+      "commit": "3c0233dd74982f79c9799fd02a62b856c58c33b7",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {
+        "vision-report": "b5bc5e6f4c9c167988e8bd00976097cc6ad529b852a18352f164cdd3925c85ea",
+        "comparison": "4a632bbf072c7dec2a82ac8a17e72d3ef03f3528ae257cc54bd896dfa4b17b43",
+        "labels": "07cbda3eaa1059ef4528786e1680950534483c75e195ae3a97a00f7a989b4659",
+        "board": "99efba5907cab0648185b9e1edf162e0847a42c0fea90257dd729fb89fb4079a",
+        "noise-profile": "751352b82b0574c441da7afd8b853f05cb5f07d055d9f73af3a70ae09173d179",
+        "vision-model": "c5fc8edadb10b07f41a625d5800de1c2545395e562df352811a9b3ad6e7c79df"
+      },
+      "log_sha256": "282a2b8d19b4a33911748f733a46a8a14969a355a25b10e0bc1498b43fc9fff3"
+    },
+    {
+      "id": "j4d5bde659403448c",
+      "config": "web-ppo-mps-pilot",
+      "config_hash": "c71c044bc2e86ca74260ef20eca0d5d3b577ad387f1ba72a1efbb89497e0d95c",
+      "commit": "3c0233dd74982f79c9799fd02a62b856c58c33b7",
+      "seed": 41,
+      "state": "succeeded",
+      "hashes": {
+        "search-model": "d2a44fde85a423273b858c19674914dbdb2cbedf9bd72ed329c0cd46b1b142d4",
+        "actor": "f0968c9d4091a6f68200248bf118e6e8234888e1eb207264270c79d2b3dc5326"
+      },
+      "log_sha256": "da752e59b705b90ac10c28947807b947cdee047d08c15aa3925a53348e816e15"
+    },
+    {
+      "id": "jdd831faa72394ab8",
+      "config": "web-ppo-mps-long",
+      "config_hash": "0b43c260047274d5a0ddf0ff0ce2022f2d973c0cb761d435447c259d9d3fa7f4",
+      "commit": "3c0233dd74982f79c9799fd02a62b856c58c33b7",
+      "seed": 41,
+      "state": "succeeded",
+      "hashes": {
+        "search-model": "56c58ac711a8055d4846fe6d249dd6ba33d0d6fdb75c0142c69796e03a1a73d4",
+        "actor": "0ea6c0d721dceeaa26828b5ed4bbbc4c565b39c6782c4ee08cb6cbc7d0ac7a44"
+      },
+      "log_sha256": "d19c4e4314765609f77b6f28981d8b8eb47680c10190e1c0e4824887b4bd3912"
+    },
+    {
+      "id": "jcd299258b8fb4b50",
+      "config": "web-ppo-mps-long",
+      "config_hash": "0b43c260047274d5a0ddf0ff0ce2022f2d973c0cb761d435447c259d9d3fa7f4",
+      "commit": "fc632f0624a2d499234736971cdafdf9e7a74a31",
+      "seed": 73,
+      "state": "succeeded",
+      "hashes": {
+        "search-model": "9004144e0a69d055fd4baf7d8f85911b5ad99fd61d9d1562d5c33c7af6db36fb",
+        "actor": "338fe9ae3148fc092ffae2bf65b69a70c74d705aed36fea9a4d81908d98c81f1"
+      },
+      "log_sha256": "390146db2109f144eb17e71c29abbb77fa7859d8820cc5854134dc4ab6cd05ce"
+    }
+  ],
+  "tests": [
+    {
+      "id": "jd5594f7d99ef4a14",
+      "config": "runtime-check",
+      "config_hash": "82f87ca2e933523c6f8a8db8160582b0289071efa732387ba1391c46a6d08d18",
+      "commit": "12465629732c274b95d47951c4d88ee2e502063f",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {},
+      "log_sha256": "794a50a77a8dbfe331bd826ca4698f9bb6a6137a52a227a63d11ae42c0fc10cc"
+    },
+    {
+      "id": "jc29cd13e8635450d",
+      "config": "perception-check",
+      "config_hash": "516f81c1d4d7711153cb36814fad637c44765f7e00f61e291502677c7f2422f5",
+      "commit": "12465629732c274b95d47951c4d88ee2e502063f",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {},
+      "log_sha256": "21de375c42849b63457bc056a8fb57ea5a14d92ecc126a7469f816d3e08faa70"
+    },
+    {
+      "id": "j4fa124ba8a424597",
+      "config": "dashboard-check",
+      "config_hash": "2492afd5667e2e7335cd66f0aa892b15c3e096f4ac3bc726e605cf2e8d78f1e8",
+      "commit": "12465629732c274b95d47951c4d88ee2e502063f",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {},
+      "log_sha256": "ad51261a949314e0f5ec7901e3bc3c39e9efe2211f14896a3d705530e4993b74"
+    },
+    {
+      "id": "j4f21800ba3db4dcd",
+      "config": "native-check",
+      "config_hash": "21a282bff38e0192d79e22745acf7b4fb3d5384c16ffe2f855559a118f823e0e",
+      "commit": "12465629732c274b95d47951c4d88ee2e502063f",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {},
+      "log_sha256": "d35d8e96005c11aad7bc86488f2efb6b996eedcc38df9b9dd2862fd286c7f5c0"
+    },
+    {
+      "id": "j39d542c21c95440e",
+      "config": "mps-check",
+      "config_hash": "a97612df7c20aa8d364eac513262aa82c6eceba9380dd210f3d76d4010e82825",
+      "commit": "12465629732c274b95d47951c4d88ee2e502063f",
+      "seed": 28131,
+      "state": "succeeded",
+      "hashes": {},
+      "log_sha256": "2110a68e697cb245863fb95f3e03f42a7d4e835448f57f901f9c57a0b84b57ad"
+    }
+  ]
+}

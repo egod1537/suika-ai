@@ -12,3 +12,7 @@ __pycache__/
 /python/merge_sim/web_assets/classic/*
 !/python/merge_sim/web_assets/classic/llvmpipe.json
 /python/merge_sim/web_assets/steam_classic/
+/runtime/
+/perception/web/node_modules/
+/perception/web/dist/
+/perception/web/*.tsbuildinfo

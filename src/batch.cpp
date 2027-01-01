@@ -8,6 +8,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <thread>
+#include <type_traits>
 
 namespace sim {
 namespace {
@@ -140,15 +141,70 @@ std::vector<ResetResult> BatchSimulator::ResetAt(const std::vector<size_t>& indi
     return results;
 }
 
+std::vector<ResetResult> BatchSimulator::RestoreAt(const std::vector<size_t>& indices,
+                                                   const std::vector<Snapshot>& snapshots) {
+    const std::lock_guard<std::mutex> lock(data_->api_mutex);
+    if (indices.size() != snapshots.size()) throw std::invalid_argument("one snapshot per index is required");
+    std::vector<uint8_t> seen(Size(), 0);
+    for (const auto index : indices) {
+        if (index >= Size()) throw std::out_of_range("batch index is out of range");
+        if (seen[index]++) throw std::invalid_argument("duplicate index in restore_at");
+    }
+    // Validate build, configuration, replay hash and readiness on private worlds.
+    // Never mutate any live slot on a partially valid request.
+    std::vector<std::unique_ptr<Simulator>> staged(indices.size());
+    std::vector<uint64_t> seeds(indices.size());
+    std::vector<ResetResult> result(indices.size());
+    data_->pool.Run(indices.size(), [&](size_t i) {
+        auto& env = staged[i];
+        env = std::make_unique<Simulator>(data_->envs[indices[i]]->Config());
+        env->RestoreSnapshot(snapshots[i]);
+        if (env->IsFinished() || !env->CanDrop()) throw std::invalid_argument("not a live decision snapshot");
+        seeds[i] = env->InspectState().seed;
+        result[i] = {env->Observe(), env->Info()};
+    });
+    for (size_t i = 0; i < indices.size(); ++i) {
+        data_->envs[indices[i]]->run_.swap(staged[i]->run_);
+        data_->seeds[indices[i]] = seeds[i];
+    }
+    return result;
+}
+
 std::vector<BatchStepResult> BatchSimulator::Step(const std::vector<uint32_t>& actions) {
+    return StepImpl(actions);
+}
+
+std::vector<BatchStepResult> BatchSimulator::StepClassic(const std::vector<ClassicDrop>& actions) {
+    return StepImpl(actions);
+}
+
+std::vector<BatchStepResult> BatchSimulator::StepClassicInterval(const std::vector<ClassicInterval>& actions) {
+    return StepImpl(actions);
+}
+
+std::vector<BatchStepResult> BatchSimulator::StepTimed(const std::vector<TimedAction>& actions) {
+    return StepImpl(actions);
+}
+
+template <class Action>
+std::vector<BatchStepResult> BatchSimulator::StepImpl(const std::vector<Action>& actions) {
     const std::lock_guard<std::mutex> lock(data_->api_mutex);
     if (actions.size() != Size()) throw std::invalid_argument("one action per environment is required");
-    for (size_t i = 0; i < Size(); ++i) data_->envs[i]->ValidateAction(actions[i]);
+    // Validate the entire vector before dispatch to avoid a partially advanced batch.
+    for (size_t i = 0; i < Size(); ++i) {
+        if constexpr (std::is_same_v<Action, TimedAction>) data_->envs[i]->ValidateTimed(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicInterval>) data_->envs[i]->ValidateClassicInterval(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicDrop>) data_->envs[i]->ValidateClassic(actions[i]);
+        else data_->envs[i]->ValidateAction(actions[i]);
+    }
     std::vector<BatchStepResult> results(Size());
     data_->pool.Run(Size(), [&](size_t i) {
         auto& env = *data_->envs[i];
         auto& result = results[i];
-        result.step = env.Step(actions[i]);
+        if constexpr (std::is_same_v<Action, TimedAction>) result.step = env.StepTimed(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicInterval>) result.step = env.StepClassicInterval(actions[i]);
+        else if constexpr (std::is_same_v<Action, ClassicDrop>) result.step = env.StepClassic(actions[i]);
+        else result.step = env.Step(actions[i]);
         if (data_->auto_reset && env.IsFinished()) {
             // Use a deterministic per-slot seed sequence. Return the terminal observation as well.
             result.reset_seed = data_->seeds[i] + 0x9e3779b97f4a7c15ULL;
@@ -158,6 +214,14 @@ std::vector<BatchStepResult> BatchSimulator::Step(const std::vector<uint32_t>& a
         }
     });
     return results;
+}
+
+std::vector<std::vector<ObjectState>> BatchSimulator::TrainingObjects() const {
+    const std::lock_guard<std::mutex> lock(data_->api_mutex);
+    std::vector<std::vector<ObjectState>> objects;
+    objects.reserve(Size());
+    for (const auto& env : data_->envs) objects.push_back(env->InspectState().objects);
+    return objects;
 }
 
 std::vector<std::string> BatchSimulator::StateHashes() const {

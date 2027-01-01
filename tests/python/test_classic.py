@@ -253,13 +253,23 @@ def test_classic_assets_and_sessions_are_isolated():
     with WebServer(0, CONFIG) as server:
         assert b'classic.js' in server.assets["/"][0]
         assert b'app.js' in server.assets["/tools"][0]
-        assert len(server.assets["/classic/game_background.bc1"][0]) == 1920 * 1080 // 2
         assert "/classic-webgl.js" in server.assets
         assert not any("reference" in name or "recovered" in name
                        for name in server.assets if name.startswith("/classic/"))
         a, b = (server.dispatch("/api/session", None, {}) for _ in range(2))
         server.dispatch("/api/command", a["session"], {"command": "drop", "position": CENTER, "action": 32})
         assert server.dispatch("/api/command", b["session"], {"command": "advance", "ticks": 2})["turn"] == 0
+
+
+def test_local_classic_background_is_served():
+    # This file is opt-in and ignored by Git. Session isolation above must
+    # still run on a clean headless checkout with no private media.
+    from merge_sim import web
+    asset = Path(web.__file__).parent / "web_assets" / "classic" / "game_background.bc1"
+    if not asset.is_file():
+        pytest.skip("requires the operator's local background fixture")
+    with WebServer(0, CONFIG) as server:
+        assert len(server.assets["/classic/game_background.bc1"][0]) == 1920 * 1080 // 2
 
 
 def test_classic_seed_is_chosen_per_tab_and_can_be_pinned(monkeypatch):

@@ -174,7 +174,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
 
 def classic_main():
-    main("steam-classic.json")
+    main("steam-classic-512.json")
 
 
 def main(default_config="web-desktop.json"):

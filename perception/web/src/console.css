@@ -1,0 +1,384 @@
+/* A compact operator console. Keep our palette, including native dark controls. */
+:root {
+  --side: 192px;
+  --pad: 15px;
+  --gap: 12px;
+}
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--body);
+  font: inherit;
+}
+:root.bp6-dark body {
+  color: var(--body);
+}
+body button,
+body input,
+body select,
+body button.primary {
+  border-radius: 4px;
+  min-height: 31px;
+  padding: 5px 10px;
+}
+body button:focus-visible,
+body input:focus-visible,
+body a:focus-visible,
+body [tabindex]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+aside {
+  padding: 13px 10px;
+}
+aside .brand {
+  font-size: 18px;
+}
+aside nav a {
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-size: 13px;
+  gap: 10px;
+  margin: 1px 0;
+}
+aside nav a:hover {
+  text-decoration: none;
+}
+aside nav h4 {
+  margin: 18px 10px 5px;
+}
+main .bp6-navbar.top {
+  height: 46px;
+  background: var(--nav);
+  color: var(--ink);
+  padding-inline: 20px;
+  box-shadow: none;
+  z-index: 2;
+}
+main .workspace {
+  max-width: 1740px;
+  padding: 15px 20px 42px;
+}
+.workspace .heading {
+  margin: 0;
+}
+.workspace .heading h1 {
+  font-size: 20px;
+  letter-spacing: -0.45px;
+}
+.workspace h2 {
+  font-size: 14px;
+}
+.panel,
+.stat,
+.notice,
+.chip,
+.panel .notice,
+.modal {
+  border-radius: 4px;
+}
+.workspace .stat {
+  padding: 12px 14px 9px;
+}
+.workspace .stat > strong {
+  font-size: 22px;
+}
+.workspace .stat .spark {
+  height: 32px;
+}
+.panel-head {
+  padding: 8px var(--pad);
+  min-height: 42px;
+}
+.panel .tablewrap td,
+.panel .tablewrap th {
+  padding-block: 8px;
+  font-size: 12px;
+}
+.signal i {
+  box-shadow: none;
+}
+.workspace .badge {
+  border-radius: 3px;
+  font-size: 11px;
+}
+.summaryline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 9px var(--pad);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.summaryline small {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 2px;
+  color: var(--muted);
+}
+.summaryline b,
+.summaryline .link {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.summaryline .link {
+  font-family: var(--mono);
+  color: var(--blue);
+}
+.study-board {
+  max-width: 100%;
+}
+.study-board .study-toolbar {
+  padding: 12px var(--pad) 6px;
+  gap: 6px;
+}
+.study-toolbar select,
+.study-toolbar input {
+  font-size: 12px;
+  max-width: 100%;
+}
+.study-toolbar input {
+  width: 176px;
+}
+.study-help,
+.study-chart figcaption {
+  font-size: 12px;
+  color: var(--muted);
+}
+.study-help {
+  padding: 0 var(--pad) 8px;
+}
+.study-board .bp6-tab-list {
+  gap: 18px;
+  overflow: auto;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.study-board .bp6-tab-list .bp6-tab {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--body);
+  margin-right: 0;
+}
+.study-board .bp6-tab-list .bp6-tab[aria-selected="true"] {
+  color: var(--mint);
+  box-shadow: inset 0 -2px var(--mint);
+}
+.study-board .bp6-tab-panel {
+  margin-top: 0;
+}
+.trial-inspect {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px var(--pad);
+  background: var(--raised);
+}
+.trial-detail {
+  flex: 1.2;
+  min-width: 0;
+  font-size: 12px;
+}
+.trial-detail strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.trial-detail dl {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  margin: 8px 0 0;
+  gap: 3px 8px;
+}
+.trial-detail dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.trial-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+.study-chart {
+  flex: 1.4;
+  margin: 0;
+  min-width: 0;
+}
+.study-chart svg {
+  width: 100%;
+  display: block;
+  max-height: 220px;
+}
+.study-chart svg text {
+  font-size: 12px;
+  fill: var(--muted);
+  font-family: var(--mono);
+}
+.study-chart .point {
+  cursor: pointer;
+}
+.study-scroll {
+  overflow: auto;
+  max-height: 60vh;
+  scrollbar-width: thin;
+  min-height: 62px;
+  isolation: isolate;
+  border-top: 1px solid var(--line);
+}
+.study-board table.study-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.study-board table.study-matrix tr > * {
+  vertical-align: middle;
+  padding: 6px 9px;
+  line-height: 1.5;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  text-align: right;
+  color: var(--body);
+}
+.study-board table.study-matrix th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--raised);
+  font-size: 11px;
+}
+.study-board table.study-matrix td:nth-child(n + 3):not(:last-child) {
+  font-family: var(--mono);
+}
+.study-board table.study-matrix tr > *:is(:first-child, :nth-child(2), :last-child) {
+  text-align: left;
+}
+.study-board table.study-matrix tr > *:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 155px;
+  z-index: 1;
+  border-right: 1px solid var(--line);
+}
+.study-board table.study-matrix th:first-child {
+  z-index: 2;
+}
+.study-board table.study-matrix .link {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink);
+  justify-content: flex-end;
+}
+.study-board table.study-matrix th .link {
+  margin-left: auto;
+  opacity: 1;
+  color: var(--muted);
+}
+.study-board table.study-matrix tbody tr:hover > td,
+.study-board table.study-matrix tbody tr[data-selected="true"] > td {
+  background: var(--hover);
+}
+.study-board table.study-matrix tbody tr[data-selected="true"] > td:first-child {
+  box-shadow: inset 3px 0 var(--mint);
+}
+.study-board table.study-matrix tbody tr[data-selected="true"] .link {
+  color: var(--mint);
+}
+@media (max-width: 960px) {
+  .trial-inspect {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .study-chart svg {
+    max-height: 160px;
+  }
+  .study-board .bp6-tab-list {
+    gap: 2px 13px;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+  .study-board .bp6-tab-indicator-wrapper {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --pad: 11px;
+    --gap: 10px;
+  }
+  main .workspace {
+    padding: 12px 10px 36px;
+  }
+  main .bp6-navbar.top {
+    padding-inline: 8px;
+    height: 48px;
+  }
+  .workspace .heading h1 {
+    font-size: 18px;
+  }
+  .summaryline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .summaryline .bp6-button {
+    align-self: flex-end;
+  }
+  .study-toolbar select:first-child {
+    width: 100%;
+  }
+  .study-toolbar input {
+    flex: 1;
+    min-width: 106px;
+  }
+  .study-board .bp6-tab-list .bp6-tab {
+    font-size: 12px;
+  }
+  .trial-detail dl {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .trial-detail dd {
+    font-size: 11px;
+  }
+  .study-board table.study-matrix tr > *:first-child {
+    min-width: 120px;
+  }
+  .study-board table.study-matrix .link {
+    font-size: 11px;
+  }
+  .study-board .study-chart svg text {
+    font-size: 17px;
+  }
+}
+body aside nav a:not([aria-current]) {
+  color: var(--muted);
+}
+body aside nav a[aria-current],
+body aside nav a:hover {
+  color: var(--mint);
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.study-pages {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 var(--pad) 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

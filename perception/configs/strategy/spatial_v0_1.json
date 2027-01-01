@@ -1,0 +1,17 @@
+{
+  "version": "spatial_v0_1",
+  "weights": {"corner": 0.20, "pair": 0.25, "ladder": 0.15, "open": 0.15, "trap_avoid": 0.10, "safety": 0.15},
+  "pair_matching": "greedy",
+  "ray_samples": 64,
+  "corner_side_w": 0.12,
+  "corner_floor_h": 0.18,
+  "pair_radius_scale": 0.75,
+  "blocker_decay": 1.5,
+  "ladder_min_edge": 0.25,
+  "ladder_max_edges": 4,
+  "tolerance": 0.0001,
+  "use_row": false,
+  "use_opposite_corner": false,
+  "potential_scale": 0.2,
+  "diagnostic_log_interval_decisions": 50
+}

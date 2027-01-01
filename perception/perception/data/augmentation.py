@@ -3,8 +3,11 @@
 import io
 import random
 from dataclasses import replace
+
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
+
+from .regions import Regions
 
 
 def jitter(frames, labels, profile):
@@ -18,12 +21,15 @@ def jitter(frames, labels, profile):
     table = [round(255 * (i / 255) ** gamma) for i in range(256)] * 3
     blur = random.uniform(0.1, 0.55) if random.random() < 0.15 else 0
     jpeg = random.randrange(76, 96) if random.random() < 0.15 else None
-    rect = profile.rect(profile.board)
+    packed = isinstance(frames[0], Regions)
+    rect = (
+        (0, 0, *frames[0].board.shape[1::-1]) if packed else profile.rect(profile.board)
+    )
     w, h = rect[2] - rect[0], rect[3] - rect[1]
     affine = (1 / scale, 0, -dx * w / scale, 0, 1 / scale, -dy * h / scale)
     result = []
     for frame in frames:
-        im = Image.fromarray(frame)
+        im = Image.fromarray(frame.board if packed else frame)
         roi = im.crop(rect)
         roi = roi.transform(
             roi.size,
@@ -43,7 +49,7 @@ def jitter(frames, labels, profile):
             buf.seek(0)
             with Image.open(buf) as compressed:
                 im = compressed.convert("RGB")
-        result.append(np.array(im))
+        result.append(Regions(np.array(im), frame.ui) if packed else np.array(im))
     labels = [
         replace(
             o,

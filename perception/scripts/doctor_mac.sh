@@ -10,6 +10,6 @@ ps -A -o pcpu=,rss=,comm= | sort -nr | head -8
 git status --short --branch
 git rev-parse HEAD
 if command -v docker >/dev/null; then
-    docker info --format '{{.OperatingSystem}} {{.Architecture}} CPU={{.NCPU}} RAM={{.MemTotal}}'
+    docker info --format '{{.OperatingSystem}} {{.Architecture}} CPU={{.NCPU}} RAM={{.MemTotal}}' || echo "Docker unavailable"
 fi
 if test -x .venv/bin/python; then .venv/bin/python -m perception.cli doctor; fi

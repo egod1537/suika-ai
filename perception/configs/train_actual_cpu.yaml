@@ -1,0 +1,18 @@
+device: cpu
+dataset: runtime/data/p1-1k
+output: runtime/runs/cpu-1k
+cache: runtime/cache
+model: configs/model_baseline.yaml
+size: [128, 192]
+batch: 4
+accumulate: 4
+workers: 0
+epochs: 4
+patience: 5
+seed: 41
+lr: 0.0003
+weight_decay: 0.0001
+preflight_samples: 32
+preflight_steps: 64
+save_steps: 25
+augment: true

@@ -375,6 +375,13 @@ async function advancePlayer(dt) {
   } finally { advancing = false; }
 }
 
+function presentEnding() {
+  if (endedAt === null || !menu.hidden) return;
+  const age = ui.time - endedAt;
+  state.objects.forEach((o, i) => { if (age >= i * 0.018) ui.sad.add(o.id); });
+  if (age > 1.4) showMenu();
+}
+
 function frame(timestamp) {
   if (!running) return;
   // A queued animation timestamp can predate the initial shader compilation
@@ -384,11 +391,7 @@ function frame(timestamp) {
   if (!document.hidden && menu.hidden) {
     ui.time += dt;
     if (ui.intro && ui.time >= introLength) ui.intro = false;
-    if (endedAt !== null) {
-      const age = ui.time - endedAt;
-      state.objects.forEach((o, i) => { if (age >= i * 0.018) ui.sad.add(o.id); });
-      if (age > 1.4) showMenu();
-    }
+    presentEnding();
     if (isPlaying()) advancePlayer(dt).catch(fail);
     draw();
   }
@@ -418,6 +421,14 @@ async function start() {
     // can change a board. Clock controls affect presentation, never physics.
     window.classic = {
       state: () => structuredClone(state),
+      // A clean new episode without reloading the public client. The displayed
+      // next token can lag the underlying queue by one presented frame.
+      async reset(seed) {
+        await commands.idle();
+        await command({command: "reset", seed: String(seed)});
+        initRound();
+      },
+      display: () => ({x: ui.x, next: nextPanel.token, preview: state.show_preview}),
       time(value, cloudStart = ui.cloudStart ?? 0.1522, introTime = null) {
         if (![value, cloudStart, introTime ?? 0].every(t => Number.isFinite(t) && t >= 0)) {
           throw Error("Invalid animation clock");
@@ -449,6 +460,17 @@ async function start() {
         }
         draw();
         return structuredClone(state);
+      },
+      // Present the same ending as the interactive player. No response
+      // state is returned to a caller following only the public canvas.
+      async present(ticks) {
+        if (!Number.isSafeInteger(ticks) || ticks < 0 || ticks > 32) throw Error("Invalid presentation span");
+        if (isPlaying()) await this.advance(ticks);
+        else if (menu.hidden) ui.time += ticks / state.physics_hz;
+        if (endedAt !== null && menu.hidden) {
+          presentEnding();
+          draw();
+        }
       },
       export: () => command({command: "export"}),
     };

@@ -1,0 +1,20 @@
+source: synthetic
+provider: merge_sim
+out: runtime/data/p1-1k
+simulator: ../configs/steam-classic.json
+seed: 43121
+windows_per_episode: 20
+workers: 4
+storage: npz
+board_size: [384, 576]
+lease_seconds: 120
+min_free_gib: 20
+layout:
+  viewport: [1920, 1080]
+  dpr: 1
+  board_bounds: [576, 28, 1344, 1052]
+  # Pixel edges on the independent instrument display. Board fits without stretching.
+  current: [120, 312, 504, 504]
+  next: [216, 630, 408, 822]
+  score: [1416, 360, 1800, 456]
+  state: [1416, 618, 1800, 810]

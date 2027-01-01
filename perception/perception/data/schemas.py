@@ -16,4 +16,6 @@ def write_json(path, value):
         "w", dir=path.parent, delete=False, encoding="utf8"
     ) as f:
         json.dump(value, f, sort_keys=True, allow_nan=False)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(f.name, path)

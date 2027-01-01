@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace sim {
@@ -38,6 +39,19 @@ struct DebugEvent {
     std::string kind;
 };
 
+// Independent timing protocol. A timed drop returns at the next release
+// opportunity. A wait advances the same world without consuming a token.
+struct DropAction { uint32_t bin; };
+struct WaitAction { uint32_t ticks; };
+struct ClassicDrop { uint32_t bin, hold_ticks; bool training_labels{}; };
+using TimedAction = std::variant<DropAction, WaitAction>;
+using ClassicInterval = std::variant<ClassicDrop, WaitAction>;
+
+struct RemovalBoard {
+    uint64_t tick{};
+    std::vector<std::array<float, 3>> objects;  // World x, y and visible tier, after resolution.
+};
+
 struct StepInfo {
     int64_t score{};
     uint32_t turn{}, physics_ticks{};
@@ -50,6 +64,10 @@ struct StepInfo {
     std::vector<std::array<uint32_t, 2>> frame_steps;
     std::vector<ContactEvent> contacts;
     std::vector<DebugEvent> debug_events;
+    bool classic_interval{};
+    std::vector<RemovalBoard> removals;
+    // Optional two-tick motion labels in observation order. No identifiers.
+    std::vector<std::array<float, 7>> training_motion;
 };
 
 struct ObservationSchema {
@@ -136,6 +154,16 @@ public:
 
     Observation Reset(uint64_t seed);
     StepResult Step(uint32_t action);
+    void ValidateClassic(const ClassicDrop& action) const;
+    StepResult StepClassic(const ClassicDrop& action);
+    void ValidateClassicInterval(const ClassicInterval& action) const;
+    StepResult StepClassicInterval(const ClassicInterval& action);
+    // Replay an existing 512-bin command with the recording's exact rounding.
+    StepResult ReplayClassicDrop(uint32_t bin, float recorded_position);
+    void ValidateTimed(const TimedAction& action) const;
+    void BeginTimed(const TimedAction& action);
+    StepResult StepTimed(const TimedAction& action);
+    bool CanWait() const;
     Observation Observe() const;
     Snapshot CreateSnapshot(SnapshotMode mode = SnapshotMode::Exact) const;
     void RestoreSnapshot(const Snapshot& snapshot);
@@ -177,10 +205,12 @@ public:
     void RunDecision(uint32_t action);
 
 private:
+    friend class BatchSimulator;
     struct Runtime;
     Simulator(const SimulatorConfig& config, bool initialize);
-    enum class DropMode { Discrete, Positioned, Live };
+    enum class DropMode { Discrete, Positioned, Live, Timed };
     void StartDrop(uint32_t action, float position, DropMode mode);
+    StepResult AdvanceClassicInterval(const ClassicInterval& action, float position);
     SimulatorConfig config_;
     std::string config_hash_;
     std::unique_ptr<Runtime> run_;

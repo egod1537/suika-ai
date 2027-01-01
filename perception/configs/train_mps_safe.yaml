@@ -1,5 +1,9 @@
 device: mps
-dataset: runtime/data/mock
+dataset: runtime/data/p1-1k
+cache: runtime/cache
+size: [128, 192]
+workers: 0
+augment: true
 output: runtime/runs/native
 model: configs/model_baseline.yaml
 batch: 4
