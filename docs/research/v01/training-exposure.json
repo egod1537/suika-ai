@@ -4,6 +4,10 @@
       "censored": "0bc91835a274f6b27d6efc2c1cb5c92504e3c9b715a41209cc07090ac8d330d6",
       "cycles": "1d0b85845e2dd0af86a9a0a66db381362fd515e0a56b5245c26cb2456be7af61"
     },
+    "j0a224ff6fcd945aa": {
+      "censored": "5d4f4dc7725797767d899135678f3ff33e461faacac95925134340795b577a6c",
+      "cycles": "9903e3ae691a3467699fd2c1fc26251b453c0f9d22e01d950c9421da6b3dcf22"
+    },
     "j0cc4f90addd74f9c": {
       "censored": "8adc750a8b2889077fac0db7c38a29a29c94d085db0828eb9504f8e699e44305",
       "cycles": "60f92f3da1330e69234606287973d441894eed4f9b505eabad7105347d5d9577"
@@ -12,17 +16,49 @@
       "censored": "bf72b7fba1f7b8c0c67aa63a5f745339aa6e2a9152a10d428e778076a0a20e52",
       "cycles": "96eca7bb92f65eb01e8341c61fd9150270c37fd5281cdf66f0f37ccf5841e9dd"
     },
+    "j3bc82b7ce9c545c7": {
+      "censored": "981dc504bd6c3f81af707bc7ddf88cd650a202901e173d4dd0236060b0d1787b",
+      "cycles": "c32211dbfdafd92f10c2e0a2339a85f93764fee907ca57181f867f56b0d045a5"
+    },
     "j4532b0b8f16349a8": {
       "censored": "1735fd34f3fa16ee5c876fb044ec442973253c5d0d9c4adc2b41b9aee8d4c3a3",
       "cycles": "8c5b4d56c5e959eaa5330e108414784d4ce94fae180d202e74a581f3b66a95b4"
+    },
+    "j56a8e2a37bfb42d9": {
+      "censored": "2218c240da5924b6a3010cf933f77098068efca5d7bf7428cc333d967b3253d0",
+      "cycles": "6900b2f9fb4e2a3a08aaee927702f71eef24f04f85b665683ce402ca781f801c"
+    },
+    "j6a822076775a4112": {
+      "censored": "5bafec54b34793e5b8f9c9aa5e1409eab25b4c7fbfc633a5dace3b375f337f69",
+      "cycles": "5a898c859c48db132923f6aae8b4a0aa4d366239066c965919eab00951b57a3c"
+    },
+    "j8dd85e30cb7843ad": {
+      "censored": "6303e76f10500cc28cd59a0cbc17ea2b85ee829f882ea1d47c1fe85c99ffc62f",
+      "cycles": "bd020b539f693c65ab57ad0f35c1bf857eb23a09c305173bc2c3eaa298d13197"
     },
     "j951161ef0e3743e8": {
       "censored": "67a201788fd508ece9c44f07c09e20678ada6daf77958af13eb773b17f90233a",
       "cycles": "4b08e6b16f3a6706f0bc5060a88cccacccb5d498bd37d3869f3184af3108556c"
     },
+    "j95341243544a4e86": {
+      "censored": "7de04ce7128cac1e776bf0863368b9f6803663177600d8bbd6d8cfcbf8cd6a31",
+      "cycles": "460d048732bf34db47b658ba182936b2b80b4c02783c8c3883e502c09d2d129e"
+    },
+    "j9a0607465b83483c": {
+      "censored": "7209efafa18008e6201265e4a63a14fdc5dcce686d756c57f0edf56101b1f84d",
+      "cycles": "b14960a3640cb06e4fe952927a8e3d4763f60568a1f8349ed17f95b59a5897ca"
+    },
     "j9ad8cb9db2714d64": {
       "censored": "8ef9800af9955427a0b273652ddf49f190c2f762bbf1a73e0ba06393764974ab",
       "cycles": "a21641fc051d94a0535ec5bac3bfb04cea864ed243eb8de718c98e309917446a"
+    },
+    "ja5f3096d68af4a22": {
+      "censored": "b7ee071ff3894f7fdd50cc9f9f0277ddd9473c997212359b27e4f9e562e420eb",
+      "cycles": "d07010db036329eb342ca6b2b452ad6c650962cf1492ae1e74ce7c1357201092"
+    },
+    "jb31d4b8e0e4f4339": {
+      "censored": "5ae964662df00c22a0cd66102e6741397e5ec983cc075be29322d0cba425ffa0",
+      "cycles": "c7823481a44f09c09e946c4046087268901a718faa46ba58b5cd88cbaa04b0eb"
     },
     "jb343dc5f8c414180": {
       "censored": "bc73ae60ef7b8dd1151977a3667c6f40cbd7e174537899a00abc6cff15215a54",
@@ -40,6 +76,18 @@
       "censored": "551049b674e23d3916b07cf536e200ba36df4ca6c377f49056dfbebd7266f5d2",
       "cycles": "da158241724939c5e196e9139b52ad3b31c066af668bd7e9d38c4f6c0fc3de8e"
     },
+    "je3b53faf8fbc4095": {
+      "censored": "690753c32979ca5f40fb9882a532bc16623ee4dab08534a339022edc7573b69e",
+      "cycles": "439a6cb52302c788cb722f7d7a9f7e1eb673f0d05f07cb5064c4b54ac622359b"
+    },
+    "jebc94b9223e9441f": {
+      "censored": "390a8609212155568d9e135f9e7b0c32ef73a27afe7be355dfc78a0ea443b7f5",
+      "cycles": "eced68754b12f0cb36f461f77329f34fe1ee3a7beb324a978295fcfa9e8e9443"
+    },
+    "jedd5639d04604adc": {
+      "censored": "de36d766e12ddb5a175a6a023ab68ae22f6d443367942e14c4b6683a5036fbed",
+      "cycles": "0e1209c7edafa5a304c1474bee941aa30721f34858f9d115ce1bb20134bdfd21"
+    },
     "jf49b5452d2674cac": {
       "censored": "282daef32fdb6297d06e2012627886c029cfbf209b488eee9f9cbcac1af10d5f",
       "cycles": "afba66eebbb218c600dc5e1afcb789bf32c9c23962530774f59a3068265dfe8a"
@@ -52,11 +100,11 @@
   "method": "Actual decisions grouped by segment and pre-drop inventory. Completed games grouped at termination. Carry-in prefixes counted in the original training segment. No removals, no future drops and no policy input.",
   "replay_checks": 6264,
   "replay_sha256": "208f08ccc8290335843f982d9cb668230d94204acc2c94d06b18c431aef4cd0d",
-  "rows_sha256": "24dce9fc3f11532d232f8ae33c039e6dfaafce3c428649328f10ef27f9fe1a40",
+  "rows_sha256": "97e2a6b4a7495fc85f1061f65eb9a8865152aa82af195110c29ea819d89386a8",
   "thresholds": {
     "W": 1024,
     "WM": 1536,
     "WW": 2048
   },
-  "training_sha256": "7a86c05f6430d6a71764a3c8523e7658fdb61b0c83b2fb9380d025f77f68169e"
+  "training_sha256": "3ba3c695e4c3975a7bffa5e2fcd47b43cbabcadea0aff0ae0e6253cf188d32eb"
 }
