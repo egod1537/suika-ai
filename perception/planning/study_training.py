@@ -31,7 +31,7 @@ class StudyLog:
         )
 
     def record(self, worlds, batch, version):
-        if version == 0:
+        if version == self.study.get("design", {}).get("begin_epoch", 0):
             # A bounded reproducibility fixture. Full game actions are stored separately.
             np.savez_compressed(
                 self.audit,

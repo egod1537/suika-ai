@@ -178,6 +178,14 @@ def train(c):
         spec = spec_for(opts.get("head", "flat"))
     batch = cfg["envs"] * cfg["horizon"]
     rounds = c.req.limits.max_steps
+    design = study.get("design") if study else None
+    if design:
+        rounds += design["begin_epoch"]
+        if (
+            rounds != design["end_epoch"]
+            or batch != design["protocol"]["decision_batch"]
+        ):
+            raise ValueError("sealed PPO budget mismatch")
     target = study["experiment"]["budget"] if study else rounds * batch
     teacher = c.req.checkpoint_id
     perturb = None
@@ -202,7 +210,7 @@ def train(c):
         else "ppo-clean"
         if finetune
         else "ppo-teacher"
-        if teacher
+        if teacher and not design
         else "ppo"
     )
     t = Training(
@@ -212,7 +220,7 @@ def train(c):
         algorithm,
         data_hash=cfg.get("noise_profile", cfg.get("initial_model")),
     )
-    if teacher:
+    if teacher and not design:
         raw = torch.load(c.input("checkpoint"), map_location="cpu", weights_only=True)
         if raw["format"] != "policy-value-v1" or spec_from_dict(raw["spec"]) != spec:
             raise ValueError("teacher identity")
@@ -249,9 +257,20 @@ def train(c):
             )
     if study and not teacher and not c.resume:
         initialize_wait(t.model, study["ppo"].get("initial_wait_mass", 0))
-    t.optimizer(cfg["update_epochs"] * math.ceil(target / cfg["minibatch"]))
+    schedule_target = design["schedule_decisions"] if design else target
+    t.optimizer(cfg["update_epochs"] * math.ceil(schedule_target / cfg["minibatch"]))
     old = ActorCritic(spec)
     t.resume()
+    ledger = None
+    tick_origin = 0
+    if design:
+        from .long_horizon.checkpoint_fork import start
+        from .long_horizon.ledger import Ledger
+
+        fork = start(t, study)
+        tick_origin = fork["start_ticks"]
+        if not c.resume and design["initialization"] != "resume":
+            initialize(c.req.seed, device)
     worlds = Worlds(
         cfg["envs"],
         c.req.resources.cpu_workers,
@@ -286,9 +305,11 @@ def train(c):
         from .study_training import StudyLog
 
         log = StudyLog(c, t, study)
+        if design:
+            ledger = Ledger(c, t, study, fork)
     starting = next(t.model.parameters()).detach().cpu().clone()
 
-    def save(best=False):
+    def save(best=False, metrics=None, validation=False):
         extra = dict(worlds=worlds.state(), counters=counters)
         if study:
             extra.update(
@@ -296,13 +317,22 @@ def train(c):
                 selected=selected,
                 journal=log.journal.marker(),
             )
+        if ledger:
+            extra.update(fork=fork, metrics=result)
         t.save(extra, best=best)
+        if ledger:
+            ledger.archive(
+                metrics or counters | dict(wall_seconds=t.elapsed()), validation
+            )
 
+    result = t.extra.get("metrics", {})
     if not c.resume:
         save()
-    result = t.extra.get("metrics", {})
     while t.epoch < rounds and counters["decisions"] < target:
-        if study and counters["total_ticks"] >= study["env"]["train_ticks"]:
+        if (
+            study
+            and counters["total_ticks"] - tick_origin >= study["env"]["train_ticks"]
+        ):
             raise InterruptedError("training tick budget")
         if c.stopping():
             raise InterruptedError
@@ -379,7 +409,19 @@ def train(c):
         del batch_data
         t.epoch += 1
         validate = t.epoch in (1, rounds) or t.epoch % max(10, rounds // 5) == 0
-        if study:
+        if design:
+            validate = t.epoch in design["checkpoints"]
+            rules = design["protocol"]["gates"]
+            counters["kl_streak"] = (
+                counters.get("kl_streak", 0) + 1
+                if learned["kl"] > rules["unstable_kl"]
+                else 0
+            )
+            if counters["kl_streak"] >= rules["unstable_epochs"]:
+                raise FloatingPointError(
+                    "consecutive high KL, keep last safe checkpoint"
+                )
+        elif study:
             validate = log.due(counters["decisions"], batch, target, t.epoch)
         best = False
         # Earlier clean and ramp checkpoints remain in the training log.
@@ -465,7 +507,7 @@ def train(c):
             kl=m["kl"],
             entropy=m["entropy"],
         )
-        save(best)
+        save(best, m, validate)
         if c.stopping() and t.epoch < rounds:
             raise InterruptedError
     if study and counters["decisions"] != target:
@@ -481,9 +523,18 @@ def train(c):
         )
     if worlds.curriculum:
         worlds.curriculum.export(c)
+    if ledger:
+        if (
+            result["epoch"] != t.epoch
+            or result["decision_p95_ms"] >= study["selection"]["latency_ms"]
+        ):
+            raise ValueError("ineligible final checkpoint")
+        selected = result
     if study:
         log.finish(worlds, selected)
-    sha = t.export(use_best=math.isfinite(t.best))
+    sha = t.export(use_best=not ledger and math.isfinite(t.best))
+    if ledger:
+        ledger.finish(counters, sha)
     return dict(
         **counters,
         **(
@@ -512,11 +563,15 @@ def train(c):
             else None
         ),
         max_weight_delta=delta,
-        teacher=teacher,
-        teacher_samples=raw["identity"].get("teacher_samples") if teacher else None,
-        optimizer_reset=not bool(c.resume),
+        teacher=None if design else teacher,
+        teacher_samples=raw["identity"].get("teacher_samples")
+        if teacher and not design
+        else None,
+        optimizer_reset=fork["optimizer_reset"] if design else not bool(c.resume),
         resumed=bool(c.resume),
-        critic_reset=bool(teacher and not perturb and not c.resume),
+        critic_reset=fork["critic_reset"]
+        if design
+        else bool(teacher and not perturb and not c.resume),
         noise_profile=cfg.get("noise_profile"),
         unsupported_noise_types=perturb.unseen if perturb else [],
         action_bins=spec.actions,

@@ -148,6 +148,7 @@ def main():
     ap.add_argument("--folder", type=Path, default=Path("runtime/spatial"))
     ap.add_argument("--workers", type=int, choices=range(1, 9), default=1)
     ap.add_argument("--count", type=int, default=8)
+    ap.add_argument("--start", type=int, default=0)
     ap.add_argument(
         "--arms",
         nargs="+",
@@ -157,7 +158,9 @@ def main():
     args = ap.parse_args()
     if os.name == "nt":
         psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
-    if not (args.count >= 1 and len(set(args.arms)) == len(args.arms)):
+    if not (
+        args.count >= 1 and args.start >= 0 and len(set(args.arms)) == len(args.arms)
+    ):
         raise ValueError("invalid search budget")
     folder = args.folder
     source = json.loads((folder / "source-manifest.json").read_bytes())
@@ -191,14 +194,14 @@ def main():
         tasks = [
             (folder, row, signature)
             for row in json.loads((folder / "snapshots.json").read_bytes())[
-                : args.count
+                args.start : args.start + args.count
             ]
         ]
         run = branch
     else:
         tasks = [
             (folder, arm, idx, signature)
-            for idx in range(args.count)
+            for idx in range(args.start, args.start + args.count)
             for arm in args.arms
         ]
         run = game

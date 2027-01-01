@@ -70,3 +70,31 @@ def register_strategy(register, recipes):
             study=study,
             strategy_job="high",
         )
+    from .strategy_training import register_training
+
+    register_training(register, template, PARENTS)
+    from .strategy_evaluation import register_evaluation
+
+    register_evaluation(register, template)
+    study = deepcopy(template["options"]["study"])
+    study["s0"] = PARENTS["41"]
+    study["experiment"].update(
+        kind="exact", stage="p0", id="lh-exact", lock=dict(actor=study["s0"]["id"])
+    )
+    register(
+        "nm-lh-exact-41",
+        "rl_train",
+        profile=template["profile_id"],
+        workers=4,
+        gpu=True,
+        rss=1540,
+        disk=140,
+        driver=1900,
+        seconds=300,
+        steps=3,
+        seed=41,
+        requires="ppo-run",
+        device="mps",
+        study=study,
+        strategy_job="exact",
+    )

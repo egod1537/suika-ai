@@ -443,6 +443,18 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.req.config_id.startswith(("nm-spatial-", "nm-lh-")):
+        from .strategy_budget import reserve
+
+        c.strategy_budget = reserve(c)
+    if c.options.get("strategy_job") == "panel":
+        from planning.long_horizon.evaluation import run
+
+        return run(c)
+    if c.options.get("strategy_job") == "exact":
+        from planning.long_horizon.exact import run
+
+        return run(c)
     if c.options.get("strategy_job") == "baseline":
         from planning.long_horizon.baseline import baseline
 
