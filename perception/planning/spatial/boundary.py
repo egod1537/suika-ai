@@ -16,10 +16,12 @@ import psutil
 from perception.data.schemas import write_json
 from planning.state import same, seed_for
 
+from .interval_proposals import reserve_proposals
 from .motion_key import landing_key
 from .next_search import (
     BEAM,
     BUDGET,
+    CHILDREN,
     PRIOR,
     WIDTH,
     proposals,
@@ -125,8 +127,11 @@ def refine(
     mode="projected",
     cfg=DEFAULT,
     contact=False,
+    reserve=0,
+    local=True,
+    shared=None,
 ):
-    """Apply the same fixed hold to both drops unless explicitly labelled otherwise."""
+    """Charge every probe. Paired diagnostics may share identical transitions."""
     from merge_sim import Simulator
 
     from experiment_runtime.studies import CLASSIC
@@ -135,6 +140,10 @@ def refine(
 
     if reply_hold is None:
         reply_hold = hold
+    if contact and not local:
+        raise ValueError("contact bisection needs the local budget")
+    reply_width = REPLIES if local else CHILDREN
+    extra = LOCAL if local else 0
     if (
         p.actions not in (64, 512)
         or hold < 0
@@ -154,41 +163,48 @@ def refine(
     preview = int(ob["global"][p.S : 2 * p.S].argmax())
     danger = world.frame_state()["danger_line"]
     start = potential(ob, p, danger, cfg)
-    stats = dict(calls=0, first_calls=0, second_calls=0, ticks=0, restore_s=0.0)
+    stats = dict(
+        calls=0, reused=0, first_calls=0, second_calls=0, ticks=0, restore_s=0.0
+    )
     branches = {}
     states = {}
 
-    def move(parent, a, depth, base):
+    def move(parent, a, depth, base, first_action=None):
         if stats["calls"] >= BUDGET:
             raise AssertionError("simulation cap")
-        t = time.perf_counter()
-        branch.restore(parent)
-        if depth == 1:
-            branch.reseed_future(seed_for("spatial-chance", plan_seed))
-        stats["restore_s"] += time.perf_counter() - t
-        leaf, r, term, cut, info = branch.step_classic_interval(
-            drop_bin=a, hold_ticks=hold if depth == 1 else reply_hold
-        )
-        if info["error"]:
-            raise ValueError("invalid transition")
+        key = (p.config_hash, pre, plan_seed, hold, reply_hold, first_action, a)
+        if shared is not None and key in shared:
+            stats["reused"] += 1
+            leaf, r, dead, chain, ticks, next_state = shared[key]
+        else:
+            t = time.perf_counter()
+            branch.restore(parent)
+            if depth == 1:
+                branch.reseed_future(seed_for("spatial-chance", plan_seed))
+            stats["restore_s"] += time.perf_counter() - t
+            leaf, r, term, cut, info = branch.step_classic_interval(
+                drop_bin=a, hold_ticks=hold if depth == 1 else reply_hold
+            )
+            if info["error"]:
+                raise ValueError("invalid transition")
+            dead = term or cut
+            chain = tuple(m["input_type"] for m in info["merge_events"])
+            ticks = info["physics_ticks"]
+            next_state = branch.snapshot("exact") if depth == 1 and not dead else None
+            leaf["global"][p.S : 2 * p.S] = 0
+            if shared is not None:
+                shared[key] = (leaf, r, dead, chain, ticks, next_state)
         stats["calls"] += 1
         stats["first_calls" if depth == 1 else "second_calls"] += 1
-        stats["ticks"] += info["physics_ticks"]
-        dead = term or cut
+        stats["ticks"] += ticks
         tail = tail_values([leaf], p, danger, depth, cfg)
         value = float(rank([base + r], [dead], tail, start, cfg.potential_scale)[0])
-        return (
-            leaf,
-            int(r),
-            dead,
-            tuple(m["input_type"] for m in info["merge_events"]),
-            value,
-        )
+        return leaf, int(r), dead, chain, value, next_state
 
     def probe(a, stage):
         if a in branches:
             raise ValueError("duplicate first action")
-        after, r, terminal, chain, v = move(snap, a, 1, 0)
+        after, r, terminal, chain, v, next_state = move(snap, a, 1, 0)
         if not terminal and int(after["global"][: p.S].argmax()) != preview:
             raise ValueError("NEXT prefix changed")
         data = dict(
@@ -206,12 +222,11 @@ def refine(
             second=None,
         )
         if not terminal:
-            # The unknown third token must remain unavailable to all proposal code.
-            after["global"][p.S : 2 * p.S] = 0
+            # Classic's legal x grid is constant. Use the simulated child mask.
             choices = proposals(
-                branch, after, p, REPLIES, seed_for("next-tie", plan_seed, a)
+                world, after, p, reply_width, seed_for("next-tie", plan_seed, a)
             )
-            states[a] = (branch.snapshot("exact"), after, choices)
+            states[a] = (next_state, after, choices)
         branches[a] = data
         return data
 
@@ -220,7 +235,7 @@ def refine(
         for b in actions:
             if b in [r["action"] for r in q["replies"]]:
                 raise ValueError("duplicate reply")
-            _, r, end, chain, v = move(states[a][0], b, 2, q["first_raw"])
+            _, r, end, chain, v, _ = move(states[a][0], b, 2, q["first_raw"], a)
             q["replies"].append(
                 dict(action=b, raw=r, terminal=end, chain=chain, value=v)
             )
@@ -233,7 +248,7 @@ def refine(
             best_cumulative_raw=q["first_raw"] + reply["raw"],
         )
 
-    options = proposals(world, ob, p, WIDTH, plan_seed)
+    options = reserve_proposals(world, ob, p, plan_seed, reserve=reserve)
     first = [probe(a, "grid") for a in options]
     chosen = survivors(
         [q["first"] for q in first],
@@ -267,7 +282,7 @@ def refine(
                 pool.append(q)
     # Deterministic bisections, then immediate neighbours of the best two-drop move.
     for i in range(4):
-        if stats["calls"] - local_start > LOCAL - 2 or all(q["terminal"] for q in pool):
+        if stats["calls"] - local_start > extra - 2 or all(q["terminal"] for q in pool):
             break
         winner = select(pool)
         nearby = [
@@ -289,7 +304,7 @@ def refine(
             follow(a, [target_position(states[a][1], p, grid)])
             pool.append(q)
     # Unused local calls can check adjacent second moves, never a hidden third token.
-    while stats["calls"] - local_start < LOCAL:
+    while stats["calls"] - local_start < extra:
         winner = select(pool)
         a, b = winner["action"], winner["second"]
         if b is None:
@@ -311,6 +326,8 @@ def refine(
         second=winner["second"],
         coarse=before,
         contact=contact,
+        reserve=reserve,
+        reply_width=reply_width,
         local_calls=stats["calls"] - local_start,
         probes=list(branches.values()),
         elapsed_s=time.perf_counter() - t0,
