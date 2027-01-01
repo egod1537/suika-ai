@@ -1,5 +1,7 @@
 # Suika AI 연구 환경
 
+[이동헌 영상 기반 학습 후보 60개](docs/experiments/next/LEE_BACKLOG.md) · [A05S 모델 검증](docs/experiments/next/EDGE_ATTENTION.md) · [학습 후보 JSON](configs/experiments/lee_backlog.json)
+
 [실시간 학습 현황](https://suika.mangagaki.net)은 로그인 없이 열린다. [웹 화면 실험](docs/experiments/WEB_512.md)은 기존 로컬 브라우저에서 512개 위치를 선택하는 신경망을 검증한다. Mac에서 데이터 생성, 정책 학습, 시각 인식과 평가를 실행한다. [SSH 대시보드](docs/DASHBOARD.md), [공통 실행기](docs/MAC_RUNTIME.md)와 [실험 기록](docs/STATUS.md)에서 현재 명령과 측정치를 확인할 수 있다. 최종 제안기는 공개 RGB와 추정된 상태만 사용한다. 탐색은 비교와 교사 데이터 생성에만 사용한다.
 
 아래 P0·P1 명령은 과거 환경의 테스트와 API를 설명한다. 현재 운영 작업은 Mac의 공통 큐에 제출한다. 데스크톱은 개발, Git, 인증된 연결과 브라우저 열람을 담당한다.

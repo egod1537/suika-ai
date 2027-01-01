@@ -140,8 +140,12 @@ def dense(archive, folder):
             raise ValueError("duplicate proposal list")
         choices[k] = r
     results = []
+    uniform = {n: [] for n in (12, 16, 24, 32, 41, 64)}
     for k, row in sorted(children.items()):
         grid = expand(levels[k])
+        for n, values in uniform.items():
+            bins = [round(511 * i / (n - 1)) for i in range(n)]
+            values.append((k[0], max(grid[i] for i in bins), max(grid)))
         live = sum(x != -1 for x in grid)
         outcome = {}
         for method in METHODS:
@@ -198,6 +202,18 @@ def dense(archive, folder):
         full_trials=len(results) * 512,
         feasible=sum(r["live"] > 0 for r in results),
         methods=summary,
+        rounded_uniform={
+            str(n): dict(
+                exact=sum(s == z and s >= 0 for i, s, z in values),
+                missed_live=sum(s < 0 <= z for i, s, z in values),
+                roots_exact=sum(
+                    max(s for i, s, z in values if i == r)
+                    == max(z for i, s, z in values if i == r)
+                    for r in DISCOVERY
+                ),
+            )
+            for n, values in uniform.items()
+        },
         full_best_by_root={
             str(i): max(
                 (r["best"] for r in results if r["board"] == i and r["live"]),

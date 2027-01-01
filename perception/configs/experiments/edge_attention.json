@@ -1,0 +1,29 @@
+{
+  "version": "classic-edge-attention-v1",
+  "phase": "implementation",
+  "baseline": "a02s",
+  "variants": {
+    "a05s": {"encoder": "edge_transformer", "channels": ["dx", "dy", "distance", "gap", "same_kind"]},
+    "a05c": {"encoder": "edge_control", "channels": []},
+    "a05d": {"encoder": "edge_no_gap", "channels": ["dx", "dy", "distance", "same_kind"]}
+  },
+  "comparison": {
+    "head": "surface",
+    "feature_set": "F1",
+    "strategy": "S0",
+    "auxiliary": "H0",
+    "d_model": 64,
+    "layers": 2,
+    "heads": 4,
+    "ffn": 128,
+    "cache_spatial": true
+  },
+  "pair_hidden": 16,
+  "relations": "all valid ordered distinct pairs, no global or padding bias",
+  "positions": 512,
+  "hold_ticks": 16,
+  "scheduler_enabled": false,
+  "training": "not_run",
+  "evaluation": "not_run",
+  "follow_up": ["late_current_next_fusion", "first_contact_risk", "search_teacher"]
+}

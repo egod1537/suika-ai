@@ -186,7 +186,18 @@
 
 512칸의 별도 진단에서는 16개 위치에서 +16까지 살아 있는 최고 점수 후보를 구하고, 양쪽으로 한 칸 또는 여덟 칸 떨어진 곳도 사는 대안이 있을 때만 우대한다. 후보를 고를 때 +55 결과는 가린다. 옆 칸 비용도 추가로 센다. 이 평가는 실제 첫 수 한 번의 민감도이며 앞의 64칸 NEXT 예측과 구분한다.
 
-## 10. 재현
+## 10. 위치 수와 세 번째 과일을 구별하는 비교
+
+8절의 [같은 128개 첫 수](study-next.json)에 대해 0∼511의 양 끝을 포함한 균등 좌표를 반올림했다. NEXT의 위치를 12·41·64곳으로 늘리면 첫 수별 최고 생존 점수를 찾은 건수는 111·114·116건이었다. 출발 장면별 최고점은 세 방식 모두 9개 중 8개에서 찾았다. 이미 고른 첫 수, 아홉 장면에서의 후보 포함률이다. 41칸 환경의 실제 연속 좌표나 정책의 경기 성적은 별도로 비교해야 한다.
+
+[LD52의 별도 분석](../../../perception/planning/spatial/kind_bench.py)은 기존 16 + 4 × 12 위치, 고정 추가 대기 16틱, 게임당 동일한 미래 8개를 유지한다. 첫 행동 a, 두 번째 위치 b, 세 번째 종류 k일 때 두 번째 판의 점수와 잔여 공간 평가를 V(a,b,k)로 둔다. 보이는 NEXT를 놓을 때는 k가 공개된다.
+
+- 기존 방식은 각 b의 V를 다섯 종류에 걸쳐 평균 낸 다음 하나의 b를 고른다.
+- 조건부 방식은 k마다 V가 가장 높은 b를 따로 고른 뒤 그 값을 발생 확률로 평균 낸다. 첫 행동 a는 이 평균을 만든 뒤 한 번만 고른다.
+
+두 방식 모두 살 수 있는 다음 위치가 있으면 종료 수를 제외한다. 첫 행동의 평가에 실제 세 번째 종류나 미래 난수는 사용하지 않는다. 물리 투하는 두 수까지이며 잎 판면 하나를 다섯 종류로 다시 읽는다. 세 번째 과일을 물리적으로 떨어뜨리는 [LD51](../../../perception/docs/experiments/next/LEE_BACKLOG.md)과 구분한다. 같은 판면에서 첫 행동만 바꾼 뒤 고정한 PPO로 이어 가므로 완전한 경기 정책의 차이도 별도로 확인해야 한다.
+
+## 11. 재현
 
 [기본 빌드와 자료 수집 순서](../../../STRATEGY.md#6-재현과-점검)를 따른다. 아래 명령은 `perception`에서 실행한다. 표와 그림의 검산은 저장소에 포함한 자료만 필요하다. 선별 사례의 물리 재생은 Classic 엔진도 필요하다.
 
@@ -228,6 +239,7 @@ python -m planning.spatial.stage_replay motion --count 128
 python -m planning.spatial.paired_edges
 python -m planning.spatial.reply_cases
 python -m planning.spatial.study_tables "$ARCHIVE"
+python -m planning.spatial.kind_bench --count 1000
 python -m planning.spatial.wall_audit --count 1000
 python -m planning.spatial.terminal_grid --count 128
 python -m planning.spatial.margin_audit terminal

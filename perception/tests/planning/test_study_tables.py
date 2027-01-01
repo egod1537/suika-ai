@@ -70,3 +70,11 @@ def test_public_diagnostics_join_on_both_board_and_first_action():
         )
         assert m["best_by_root"]["141"] == 0
     assert dense["full_best_by_root"]["141"] == 28
+    assert [dense["rounded_uniform"][k]["exact"] for k in ("12", "41", "64")] == [
+        111,
+        114,
+        116,
+    ]
+    assert all(
+        dense["rounded_uniform"][k]["roots_exact"] == 8 for k in ("12", "41", "64")
+    )

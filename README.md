@@ -13,6 +13,8 @@
 
 [선별한 수박 쌍 제거와 실패 사례](docs/research/v01/CASE_STUDY.md) · [실험 콘솔 운영 방법](perception/docs/DASHBOARD.md)
 
+[이동헌 영상 기반 학습 후보 LD01~LD60](perception/docs/experiments/next/LEE_BACKLOG.md) · [과일 간 관계를 반영한 A05S](perception/docs/experiments/next/EDGE_ATTENTION.md)
+
 ## 빌드
 
 macOS Apple Silicon에서는 arm64 Python 3.11 이상, Xcode Command Line Tools, CMake 3.22 이상을 사용한다. Linux에서는 CMake 3.22 이상, C17/C++17을 지원하는 GCC 또는 Clang, Python 3.11 이상을 사용한다. Windows에서는 Visual Studio 2022 C++ Build Tools를 사용한다. 최초 CMake 구성에는 버전이 고정된 Box2D 3.2.0, nlohmann/json 3.11.3, PhysX 4.1.2 다운로드가 필요하다. 클래식 없이 빌드할 때는 `-DMERGE_SIM_PHYSX=OFF`를 지정해 PhysX를 생략할 수 있다.

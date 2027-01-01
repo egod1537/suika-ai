@@ -77,6 +77,38 @@
       }
     },
     "roots": 9,
+    "rounded_uniform": {
+      "12": {
+        "exact": 111,
+        "missed_live": 0,
+        "roots_exact": 8
+      },
+      "16": {
+        "exact": 112,
+        "missed_live": 0,
+        "roots_exact": 7
+      },
+      "24": {
+        "exact": 113,
+        "missed_live": 0,
+        "roots_exact": 7
+      },
+      "32": {
+        "exact": 113,
+        "missed_live": 0,
+        "roots_exact": 7
+      },
+      "41": {
+        "exact": 114,
+        "missed_live": 0,
+        "roots_exact": 8
+      },
+      "64": {
+        "exact": 116,
+        "missed_live": 0,
+        "roots_exact": 8
+      }
+    },
     "rows": [
       {
         "best": 62,

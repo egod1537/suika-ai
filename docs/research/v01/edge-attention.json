@@ -1,0 +1,62 @@
+{
+  "config": "b3e58b5340102e298287a8e6e1b78fba6081afb3d40cf3f9373141536b412b7c",
+  "models": {
+    "a02s": {
+      "parameters": 99282
+    },
+    "a05c": {
+      "cached_max_error": 0,
+      "encoder": "edge_control",
+      "initial_max_error": 0,
+      "output_projection_grad_max": [
+        0.00043834286043420434,
+        8.115312812151387e-05
+      ],
+      "parameters": 99610,
+      "perturbed_change": 0.0004095733165740967,
+      "perturbed_padding_max_error": 0.0,
+      "perturbed_permutation_max_error": 2.9802322387695312e-08,
+      "shared_identical": true
+    },
+    "a05d": {
+      "cached_max_error": 0,
+      "encoder": "edge_no_gap",
+      "initial_max_error": 0,
+      "output_projection_grad_max": [
+        0.0005399000365287066,
+        0.00010459998156875372
+      ],
+      "parameters": 99610,
+      "perturbed_change": 0.0013127923011779785,
+      "perturbed_padding_max_error": 0.0,
+      "perturbed_permutation_max_error": 5.960464477539063e-08,
+      "shared_identical": true
+    },
+    "a05s": {
+      "cached_max_error": 0,
+      "encoder": "edge_transformer",
+      "initial_max_error": 0,
+      "output_projection_grad_max": [
+        0.00042068841867148876,
+        9.959054295904934e-05
+      ],
+      "parameters": 99610,
+      "perturbed_change": 0.0007021725177764893,
+      "perturbed_padding_max_error": 0.0,
+      "perturbed_permutation_max_error": 5.960464477539063e-08,
+      "shared_identical": true
+    }
+  },
+  "object_counts": [
+    0,
+    1,
+    4,
+    8,
+    12
+  ],
+  "optimizer_steps": 0,
+  "registered_jobs": 0,
+  "seed": 1730301,
+  "torch": "2.8.0+cpu",
+  "usage": "CPU functional checks only, no policy evaluation"
+}
