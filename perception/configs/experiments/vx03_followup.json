@@ -1,0 +1,16 @@
+{
+  "id": "VX03",
+  "scheduler_enabled": false,
+  "source": "Windows only, separate offline validation, frozen after bridge.csv and motion-v2/000..127. No change to the P3/P4 or locked model panels.",
+  "seed_domain": "spatial-vx03-strawberry-replication-v1",
+  "games": 1024,
+  "start": 40,
+  "profile": {"bins": 512, "hold": 16, "current": 0, "preview": 1},
+  "selection": "Same first opportunity with actual NEXT in {0,1,2} as the original VX03 discovery, then take only observed NEXT=1. Never skip a different first opportunity to find a strawberry later.",
+  "arms": ["toward", "outside", "unchanged"],
+  "intervention": "One public choice of a cherry position at the selected turn, then the public center for the visible strawberry at the following turn. Continue with the frozen legacy policy for all other decisions. Unchanged uses this policy throughout. No best-of-three selection or extra simulations inside an action.",
+  "primary": "Outside minus toward. The second drop merges with the original strawberry then grape, and the agent is still alive after that drop. First-step losses count as failures.",
+  "secondary": ["raw points after two decisions", "survival after two decisions", "final score", "drops", "watermelon", "first clear"],
+  "comparison": "All eligible boards, paired by initial seed. Include losses and null interventions on ineligible seeds in the full-cohort score contrast. Preserve token prefixes to termination. Report both comparisons with unchanged as secondary diagnostics.",
+  "inference": "10,000 paired bootstrap draws with 95 percent intervals. Exact two-sided McNemar for primary only. No early stopping, tuning, model adoption, or pooling with discovery."
+}

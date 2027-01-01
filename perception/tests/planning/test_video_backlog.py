@@ -13,8 +13,8 @@ def test_registered_handoff_has_all_timestamps_and_links():
     rows = check(data)
     assert PAGE.read_text(encoding="utf8") == render(data)
     assert Counter(q["progress"] for q in rows) == {
-        "analysis": 2,
-        "related": 37,
+        "analysis": 3,
+        "related": 36,
         "planned": 11,
     }
     source = [original(q) for q in rows]

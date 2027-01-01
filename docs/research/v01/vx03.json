@@ -1,0 +1,765 @@
+{
+  "current": {
+    "contract": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+    "excluded": [
+      0,
+      4,
+      8,
+      12,
+      13,
+      15,
+      16,
+      19,
+      23,
+      32,
+      37,
+      40,
+      44,
+      45,
+      47,
+      48,
+      49,
+      51,
+      52,
+      53,
+      55,
+      58,
+      60,
+      63,
+      64,
+      66,
+      69,
+      71,
+      72,
+      74,
+      76,
+      83,
+      89,
+      91,
+      92,
+      95,
+      96,
+      97,
+      98,
+      102,
+      105,
+      110,
+      111,
+      116,
+      118,
+      126
+    ],
+    "groups": {
+      "0": {
+        "n": 30,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              -2.7333333333333334,
+              2.1666666666666665
+            ],
+            "delta": -0.26666666666666666,
+            "losses": 10,
+            "n_games": 30,
+            "ties": 14,
+            "wins": 6
+          },
+          "center_live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 30,
+            "ties": 30,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              -2.7666666666666666,
+              1.8333333333333333
+            ],
+            "delta": -0.43333333333333335,
+            "losses": 9,
+            "n_games": 30,
+            "ties": 14,
+            "wins": 7
+          },
+          "center_strict": {
+            "ci": [
+              -0.23333333333333334,
+              0.1
+            ],
+            "delta": -0.06666666666666667,
+            "losses": 5,
+            "n_games": 30,
+            "ties": 22,
+            "wins": 3
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 30,
+            "ties": 30,
+            "wins": 0
+          },
+          "strict": {
+            "ci": [
+              -0.16666666666666666,
+              0.23333333333333334
+            ],
+            "delta": 0.03333333333333333,
+            "losses": 4,
+            "n_games": 30,
+            "ties": 21,
+            "wins": 5
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 30,
+            "center_strict": 11,
+            "live": 30,
+            "reach": 14,
+            "strict": 14
+          },
+          "toward": {
+            "center_live": 30,
+            "center_strict": 13,
+            "live": 30,
+            "reach": 13,
+            "strict": 13
+          }
+        }
+      },
+      "1": {
+        "n": 28,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              0.8571428571428571,
+              9.285714285714286
+            ],
+            "delta": 4.142857142857143,
+            "losses": 1,
+            "n_games": 28,
+            "ties": 18,
+            "wins": 9
+          },
+          "center_live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 28,
+            "ties": 28,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              0.5357142857142857,
+              9.071428571428571
+            ],
+            "delta": 3.8214285714285716,
+            "losses": 2,
+            "n_games": 28,
+            "ties": 18,
+            "wins": 8
+          },
+          "center_strict": {
+            "ci": [
+              0.07142857142857142,
+              0.42857142857142855
+            ],
+            "delta": 0.25,
+            "losses": 1,
+            "n_games": 28,
+            "ties": 19,
+            "wins": 8
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 28,
+            "ties": 28,
+            "wins": 0
+          },
+          "strict": {
+            "ci": [
+              0.07142857142857142,
+              0.42857142857142855
+            ],
+            "delta": 0.25,
+            "losses": 1,
+            "n_games": 28,
+            "ties": 19,
+            "wins": 8
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 28,
+            "center_strict": 20,
+            "live": 28,
+            "reach": 22,
+            "strict": 21
+          },
+          "toward": {
+            "center_live": 28,
+            "center_strict": 13,
+            "live": 28,
+            "reach": 15,
+            "strict": 14
+          }
+        }
+      },
+      "2": {
+        "n": 24,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              -0.8695652173913043,
+              4.391304347826087
+            ],
+            "delta": 1.173913043478261,
+            "losses": 1,
+            "n_games": 23,
+            "ties": 20,
+            "wins": 2
+          },
+          "center_live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 24,
+            "ties": 24,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              0.0,
+              5.3478260869565215
+            ],
+            "delta": 2.0434782608695654,
+            "losses": 0,
+            "n_games": 23,
+            "ties": 20,
+            "wins": 3
+          },
+          "center_strict": {
+            "ci": [
+              0.0,
+              0.20833333333333334
+            ],
+            "delta": 0.08333333333333333,
+            "losses": 0,
+            "n_games": 24,
+            "ties": 22,
+            "wins": 2
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.125
+            ],
+            "delta": 0.041666666666666664,
+            "losses": 0,
+            "n_games": 24,
+            "ties": 23,
+            "wins": 1
+          },
+          "strict": {
+            "ci": [
+              -0.08333333333333333,
+              0.25
+            ],
+            "delta": 0.08333333333333333,
+            "losses": 1,
+            "n_games": 24,
+            "ties": 20,
+            "wins": 3
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 23,
+            "center_strict": 14,
+            "live": 24,
+            "reach": 16,
+            "strict": 15
+          },
+          "toward": {
+            "center_live": 23,
+            "center_strict": 12,
+            "live": 23,
+            "reach": 14,
+            "strict": 13
+          }
+        }
+      },
+      "all": {
+        "n": 82,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              -0.1111111111111111,
+              3.8641975308641974
+            ],
+            "delta": 1.6666666666666667,
+            "losses": 12,
+            "n_games": 81,
+            "ties": 52,
+            "wins": 17
+          },
+          "center_live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 82,
+            "ties": 82,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              -0.00030864197530836127,
+              3.925925925925926
+            ],
+            "delta": 1.7407407407407407,
+            "losses": 11,
+            "n_games": 81,
+            "ties": 52,
+            "wins": 18
+          },
+          "center_strict": {
+            "ci": [
+              -0.012195121951219513,
+              0.18292682926829268
+            ],
+            "delta": 0.08536585365853659,
+            "losses": 6,
+            "n_games": 82,
+            "ties": 63,
+            "wins": 13
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.036585365853658534
+            ],
+            "delta": 0.012195121951219513,
+            "losses": 0,
+            "n_games": 82,
+            "ties": 81,
+            "wins": 1
+          },
+          "strict": {
+            "ci": [
+              0.012195121951219513,
+              0.23170731707317074
+            ],
+            "delta": 0.12195121951219512,
+            "losses": 6,
+            "n_games": 82,
+            "ties": 60,
+            "wins": 16
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 81,
+            "center_strict": 45,
+            "live": 82,
+            "reach": 52,
+            "strict": 50
+          },
+          "toward": {
+            "center_live": 81,
+            "center_strict": 38,
+            "live": 81,
+            "reach": 42,
+            "strict": 40
+          }
+        }
+      }
+    },
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+    "second_probes": 492,
+    "sha256": "149e1a84d80cda681330df49eab944c605676d80e92a905b079319aa0487c755",
+    "width": 512
+  },
+  "id": "VX03",
+  "plan": "0ac02b5d4d7fa032d760e88fb4116485509ea461c4a6451c95fc43a8802c9337",
+  "previous": {
+    "groups": {
+      "0": {
+        "n": 74,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              -2.0547945205479454,
+              2.4383561643835616
+            ],
+            "delta": 0.2602739726027397,
+            "losses": 11,
+            "n_games": 73,
+            "ties": 49,
+            "wins": 13
+          },
+          "center_live": {
+            "ci": [
+              -0.04054054054054054,
+              0.04054054054054054
+            ],
+            "delta": 0.0,
+            "losses": 1,
+            "n_games": 74,
+            "ties": 72,
+            "wins": 1
+          },
+          "center_points": {
+            "ci": [
+              -2.0833333333333335,
+              2.0277777777777777
+            ],
+            "delta": 0.1388888888888889,
+            "losses": 8,
+            "n_games": 72,
+            "ties": 52,
+            "wins": 12
+          },
+          "center_strict": {
+            "ci": [
+              -0.05405405405405406,
+              0.13513513513513514
+            ],
+            "delta": 0.04054054054054054,
+            "losses": 5,
+            "n_games": 74,
+            "ties": 61,
+            "wins": 8
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.04054054054054054
+            ],
+            "delta": 0.013513513513513514,
+            "losses": 0,
+            "n_games": 74,
+            "ties": 73,
+            "wins": 1
+          },
+          "strict": {
+            "ci": [
+              -0.10810810810810811,
+              0.10810810810810811
+            ],
+            "delta": 0.0,
+            "losses": 9,
+            "n_games": 74,
+            "ties": 56,
+            "wins": 9
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 73,
+            "center_strict": 36,
+            "live": 74,
+            "reach": 42,
+            "strict": 38
+          },
+          "toward": {
+            "center_live": 73,
+            "center_strict": 33,
+            "live": 73,
+            "reach": 41,
+            "strict": 38
+          }
+        }
+      },
+      "1": {
+        "n": 72,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              1.0,
+              4.013888888888889
+            ],
+            "delta": 2.4027777777777777,
+            "losses": 5,
+            "n_games": 72,
+            "ties": 46,
+            "wins": 21
+          },
+          "center_live": {
+            "ci": [
+              -0.041666666666666664,
+              0.0
+            ],
+            "delta": -0.013888888888888888,
+            "losses": 1,
+            "n_games": 72,
+            "ties": 71,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              0.8309859154929577,
+              5.28169014084507
+            ],
+            "delta": 2.8028169014084505,
+            "losses": 9,
+            "n_games": 71,
+            "ties": 39,
+            "wins": 23
+          },
+          "center_strict": {
+            "ci": [
+              0.027777777777777776,
+              0.25
+            ],
+            "delta": 0.1388888888888889,
+            "losses": 4,
+            "n_games": 72,
+            "ties": 54,
+            "wins": 14
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 72,
+            "ties": 72,
+            "wins": 0
+          },
+          "strict": {
+            "ci": [
+              0.05555555555555555,
+              0.25
+            ],
+            "delta": 0.1527777777777778,
+            "losses": 2,
+            "n_games": 72,
+            "ties": 57,
+            "wins": 13
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 71,
+            "center_strict": 46,
+            "live": 72,
+            "reach": 52,
+            "strict": 51
+          },
+          "toward": {
+            "center_live": 72,
+            "center_strict": 36,
+            "live": 72,
+            "reach": 42,
+            "strict": 40
+          }
+        }
+      },
+      "2": {
+        "n": 63,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              -0.09523809523809523,
+              2.9047619047619047
+            ],
+            "delta": 1.3174603174603174,
+            "losses": 6,
+            "n_games": 63,
+            "ties": 44,
+            "wins": 13
+          },
+          "center_live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 63,
+            "ties": 63,
+            "wins": 0
+          },
+          "center_points": {
+            "ci": [
+              -0.5714285714285714,
+              2.809920634920629
+            ],
+            "delta": 1.1111111111111112,
+            "losses": 7,
+            "n_games": 63,
+            "ties": 42,
+            "wins": 14
+          },
+          "center_strict": {
+            "ci": [
+              0.0,
+              0.19047619047619047
+            ],
+            "delta": 0.09523809523809523,
+            "losses": 2,
+            "n_games": 63,
+            "ties": 53,
+            "wins": 8
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "losses": 0,
+            "n_games": 63,
+            "ties": 63,
+            "wins": 0
+          },
+          "strict": {
+            "ci": [
+              -0.047619047619047616,
+              0.14285714285714285
+            ],
+            "delta": 0.047619047619047616,
+            "losses": 4,
+            "n_games": 63,
+            "ties": 52,
+            "wins": 7
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 63,
+            "center_strict": 47,
+            "live": 63,
+            "reach": 48,
+            "strict": 48
+          },
+          "toward": {
+            "center_live": 63,
+            "center_strict": 41,
+            "live": 63,
+            "reach": 46,
+            "strict": 45
+          }
+        }
+      },
+      "all": {
+        "n": 209,
+        "outside_minus_toward": {
+          "best": {
+            "ci": [
+              0.25,
+              2.3990384615384617
+            ],
+            "delta": 1.3221153846153846,
+            "losses": 22,
+            "n_games": 208,
+            "ties": 139,
+            "wins": 47
+          },
+          "center_live": {
+            "ci": [
+              -0.023923444976076555,
+              0.009569377990430622
+            ],
+            "delta": -0.004784688995215311,
+            "losses": 2,
+            "n_games": 209,
+            "ties": 206,
+            "wins": 1
+          },
+          "center_points": {
+            "ci": [
+              0.1891990291262137,
+              2.5776699029126213
+            ],
+            "delta": 1.354368932038835,
+            "losses": 24,
+            "n_games": 206,
+            "ties": 133,
+            "wins": 49
+          },
+          "center_strict": {
+            "ci": [
+              0.03349282296650718,
+              0.15311004784688995
+            ],
+            "delta": 0.09090909090909091,
+            "losses": 11,
+            "n_games": 209,
+            "ties": 168,
+            "wins": 30
+          },
+          "live": {
+            "ci": [
+              0.0,
+              0.014354066985645933
+            ],
+            "delta": 0.004784688995215311,
+            "losses": 0,
+            "n_games": 209,
+            "ties": 208,
+            "wins": 1
+          },
+          "strict": {
+            "ci": [
+              0.004784688995215311,
+              0.1291866028708134
+            ],
+            "delta": 0.06698564593301436,
+            "losses": 15,
+            "n_games": 209,
+            "ties": 165,
+            "wins": 29
+          }
+        },
+        "total": {
+          "outside": {
+            "center_live": 207,
+            "center_strict": 129,
+            "live": 209,
+            "reach": 142,
+            "strict": 137
+          },
+          "toward": {
+            "center_live": 208,
+            "center_strict": 110,
+            "live": 208,
+            "reach": 129,
+            "strict": 123
+          }
+        }
+      }
+    },
+    "second_probes": 1251,
+    "sha256": "1c48d44438f5756d60e5160ef2b20c9b1d726cd2d70e75d9ccd3522b881bbe07",
+    "width": 64
+  },
+  "source": "1c48d44438f5756d60e5160ef2b20c9b1d726cd2d70e75d9ccd3522b881bbe07"
+}

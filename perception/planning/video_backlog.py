@@ -112,7 +112,7 @@ def check(data, source=None):
         local = (PROJECT.parent / ref).resolve()
         if not local.is_relative_to(PROJECT.parent) or not local.is_file():
             raise ValueError(f"missing file {ref}")
-    for i, key in enumerate(("aim", "nudge"), 1):
+    for i, key in enumerate(("aim", "nudge", "bridge"), 1):
         row = rows[i - 1]
         plan = json.loads((REGISTRY.parent / f"vx0{i}.json").read_bytes())
         if (
@@ -122,7 +122,7 @@ def check(data, source=None):
             or key not in row["links"]
             or not set(plan["related"]) <= set(row["source"]["related"])
         ):
-            raise ValueError("disconnected VX01 or VX02")
+            raise ValueError("disconnected aiming study")
     if source is not None and [original(r) for r in rows] != source:
         raise ValueError("study handoff differs")
     return rows
@@ -136,7 +136,7 @@ def render(data):
     lines = [
         "# 영상 연구의 추가 전략 50개",
         "",
-        "[후보와 원문 전체](../../../configs/experiments/video_backlog.json) · [이동헌 전략 60개](LEE_BACKLOG.md) · [VX01·02 검증](SEARCH_CANDIDATES.md)",
+        "[후보와 원문 전체](../../../configs/experiments/video_backlog.json) · [이동헌 전략 60개](LEE_BACKLOG.md) · [VX01~03 검증](SEARCH_CANDIDATES.md)",
         "",
         "영상 연구 노트 30절에서 받은 AI 영상 35편과 플레이·기술 해설 12편을 연결했다. 영상 47편의 출처 연결 146개를 원문 제목, 근거, 시험 방법, 측정 항목과 함께 보관한다. 같은 해설도 실험 조건에 따라 여러 항목에서 참조한다. 영상마다 다른 물리와 점수는 합산하지 않는다.",
         "",

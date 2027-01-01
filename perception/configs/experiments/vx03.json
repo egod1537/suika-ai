@@ -1,0 +1,15 @@
+{
+  "id": "VX03",
+  "previous": "VX02",
+  "related": ["LD26", "LD42", "LD43", "LD46"],
+  "scheduler_enabled": false,
+  "source": "AI-study 29 section 31, bridge.csv, 64 bins with 28 ticks and retrospective target tracking",
+  "stage": "separate_development_analysis",
+  "population": "One board per archived fixed16 game at turn 40 or later. Cherry in hand, visible cherry/strawberry/grape NEXT, adjacent exposed strawberry and grape intervals within one cherry diameter.",
+  "positions": ["toward", "outside"],
+  "offset": 0.8,
+  "comparison": "Move the cherry equally far either way from the strawberry. Aim the actual NEXT at the nearest visible same-tier fruit to a public anchor, with center and +/- one radius. No substitution of NEXT or use of entity IDs in selection.",
+  "outcomes": "Report live replies with the specified partners in order up to tier 3, all 3 replies and center only. Compare best surviving points only when both branches have survivors.",
+  "priority_group": "visible strawberry NEXT",
+  "limits": "Exploratory. Three-reply opportunity is a diagnostic. No change to training, runtime or test panels."
+}
