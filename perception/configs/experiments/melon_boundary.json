@@ -1,0 +1,22 @@
+{
+  "id": "melon-boundary-v1",
+  "scheduler_enabled": false,
+  "timing": "After measuring the timing of both parents of the first watermelon and before probing alternative actions. Retrospective and exploratory, using the 1536 archived 64-bin games only.",
+  "stock_rows": "152eb9bdbdebbe1f07f1bc5bf16200ac406b26a1774465c1339416cafc7b60de",
+  "archive": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+  "groups": {
+    "second": "The drop that first creates the second melon, including losses and immediate fusions. Selected using the recorded outcome. Not observable in advance.",
+    "visible": "First pre-drop board with one melon, at least two pineapples, and no earlier watermelon. Identified by the public inventory. Includes games in which no second melon is ever born."
+  },
+  "probes": "All 64 bins at exactly the original delay. Reproduce observed drop, score, live status and event lineage, verify root unchanged. No new games or trajectory suffixes. Count duplicate roots in both views only within their own analysis.",
+  "outcomes": [
+    "second melon born",
+    "watermelon born",
+    "alive at the next decision",
+    "watermelon born and live",
+    "dropped fruit contributes directly to a melon or watermelon",
+    "original reward"
+  ],
+  "alternatives": "On the visible view compare the recorded bin, the nearest legal bin to the public x of the existing melon (lower in a tie), the uniform average of all bins and the maximum one-drop coverage. This is not a deployable policy test or long-horizon result.",
+  "controls": "Report by original delay, distinguish duplicate states across original arms and count different start seeds. Keep timings, training, PPO, score, and the separate Mac study unchanged."
+}
