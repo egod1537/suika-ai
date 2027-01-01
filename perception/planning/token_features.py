@@ -4,7 +4,15 @@ import torch
 
 
 def feature_width(spec):
-    extra = {"S0": 0, "S1": 6, "S2": 9, "S3": 7, "S4": 6}[spec.strategy]
+    extra = {
+        "S0": 0,
+        "S1": 6,
+        "S2": 9,
+        "S3": 7,
+        "S4": 6,
+        "spatial_v0_1": 9,
+        "spatial_control": 9,
+    }[spec.strategy]
     return (
         int(spec.encoder != "existing")
         + extra
@@ -42,6 +50,8 @@ def features(b, x, v, spec, radii):
     s = spec.strategy
     if s == "S0":
         return out
+    if s in ("spatial_v0_1", "spatial_control"):
+        return out + [torch.where(mask[..., None], b["spatial_objects"], 0.0)]
     a = spec.width / spec.height
     u, y = x[..., 0], x[..., 1]
     top = y + r * a

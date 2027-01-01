@@ -150,4 +150,8 @@ def visible(
                 raise ValueError("invalid motion")
             values /= np.asarray(SCALES, np.float32)
         b.update(motion=values, motion_valid=ok)
+    if spec.strategy in ("spatial_v0_1", "spatial_control"):
+        from .spatial.batch import augment
+
+        augment(b, spec)
     return b

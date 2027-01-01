@@ -350,6 +350,8 @@ spatial = [
     { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyarrow" },
+    { name = "pybind11" },
+    { name = "setuptools" },
 ]
 transfer = [
     { name = "paramiko" },
@@ -373,11 +375,13 @@ requires-dist = [
     { name = "psutil", specifier = "==7.2.2" },
     { name = "pyarrow", marker = "extra == 'spatial'", specifier = ">=18,<25" },
     { name = "pybind11", marker = "extra == 'operator'", specifier = "==3.0.1" },
+    { name = "pybind11", marker = "extra == 'spatial'", specifier = "==3.0.1" },
     { name = "pydantic", marker = "extra == 'operator'", specifier = ">=2.12,<3" },
     { name = "pygame", marker = "extra == 'audit'", specifier = "==2.6.1" },
     { name = "pyjwt", extras = ["crypto"], marker = "extra == 'operator'", specifier = ">=2.12,<3" },
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "scipy", specifier = "==1.16.3" },
+    { name = "setuptools", marker = "extra == 'spatial'", specifier = ">=70" },
     { name = "torch", marker = "sys_platform != 'darwin'", specifier = "==2.8.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torch", marker = "sys_platform == 'darwin'", specifier = "==2.8.0" },
     { name = "uvicorn", marker = "extra == 'operator'", specifier = ">=0.38,<1" },

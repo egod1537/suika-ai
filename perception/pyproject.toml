@@ -20,6 +20,8 @@ operator = [
 ]
 transfer = ["paramiko==5.1.0"]
 spatial = [
+    "pybind11==3.0.1",
+    "setuptools>=70",
     "networkx>=3.4,<4",
     "pyarrow>=18,<25",
 ]

@@ -98,11 +98,11 @@ class Decision:
         return self.edges[a]
 
 
-def backup(path, v):
+def backup(path, v, discount=1.0):
     if not math.isfinite(v):
         raise FloatingPointError("non-finite value")
     for node, e, chance, reward in reversed(path):
-        v += reward
+        v = reward + discount * v
         node.n += 1
         e.n += 1
         e.total += v
@@ -239,8 +239,12 @@ def search(
     stop=None,
     transition=step,
     estimate=leaf,
+    discount=1.0,
+    bootstrap_truncation=False,
 ):
     start = time.perf_counter()
+    if not 0 < discount <= 1:
+        raise ValueError("search discount")
     if (
         (env.decision_active() and not env.is_classic)
         or env.is_finished()
@@ -329,6 +333,7 @@ def search(
         path = []
         rollout_left = opt.rollout
         leaf_reward = 0.0
+        tail_discount = 1.0
         valid = True
         ob = public
         done = False
@@ -381,19 +386,20 @@ def search(
                 ):
                     ch.child = node(ob, branch)
             else:
-                leaf_reward += r
+                leaf_reward += tail_discount * r
+                tail_discount *= discount
             if done:
                 break
         if not valid or not path:
             continue
-        if not done:
+        if not done or (bootstrap_truncation and trunc and not term):
             if opt.value:
-                leaf_reward += predict(ob)[1]
+                leaf_reward += tail_discount * predict(ob)[1]
             elif opt.heuristic:
-                leaf_reward += estimate(ob, p)
+                leaf_reward += tail_discount * estimate(ob, p)
         if interrupted() or stats["ticks"] > opt.tick_limit:
             break
-        backup(path, leaf_reward)
+        backup(path, leaf_reward, discount)
         stats["completed"] += 1
     if before != env.state_hash() or not same(public, env.observe()):
         raise AssertionError("search mutated true world")

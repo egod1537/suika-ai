@@ -357,8 +357,18 @@ def train(c):
         if data["top_games"] is not None:
             counters["top_tier_games"] += data["top_games"]
         counters["raw_reward"] += float(
-            batch_data.raw["reward"][batch_data.raw["valid"]].sum()
+            batch_data.raw.get("base_reward", batch_data.raw["reward"])[
+                batch_data.raw["valid"]
+            ].sum()
         )
+        if "spatial_s" in data:
+            counters["training_reward"] = counters.get("training_reward", 0.0) + float(
+                batch_data.raw["reward"][batch_data.raw["valid"]].sum()
+                / cfg["reward_scale"]
+            )
+            learned["entropy_normalized"] = learned["entropy"] / max(
+                data["legal_entropy_max"], 1e-9
+            )
         counters["total_updates"] += learned["updates"]
         if study:
             counters["total_removals"] += data["cycle_events"]

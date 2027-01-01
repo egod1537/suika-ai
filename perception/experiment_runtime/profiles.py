@@ -4,6 +4,7 @@ from perception.data.schemas import digest
 
 from .contracts import MIB, Limits, Request, Resources, Selection, digest_obj, utc
 from .paths import PROJECT, REPO
+from .strategy import register_strategy
 from .studies import CLASSIC, register_studies
 
 RECIPES = {}
@@ -706,6 +707,7 @@ def input_kinds(item):
         "decisions-actor": {"dataset": "screen-states", "checkpoint": "actor"},
         "search-data": {"dataset": "search-dataset"},
         "search-model": {"checkpoint": "search-model"},
+        "ppo-run": {"checkpoint": "latest"},
         "actor-model": {"checkpoint": "actor"},
         "rgb-both": {"dataset": "vision-model", "checkpoint": "actor"},
         "training-games": {"dataset": "training-games"},
@@ -1098,6 +1100,7 @@ register(
 
 
 register_studies(register)
+register_strategy(register, RECIPES)
 
 
 def recipes():

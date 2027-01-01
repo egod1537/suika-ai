@@ -13,3 +13,5 @@ __pycache__/
 *.egg-info/
 .ruff_cache/
 /web/src/api.generated.d.ts
+/planning/spatial/_kernel*.pyd
+/planning/spatial/_kernel*.so

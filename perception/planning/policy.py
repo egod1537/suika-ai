@@ -132,7 +132,9 @@ class StudySpec(PolicySpec):
         if (
             self.encoder not in ("existing", "deepsets", "transformer", "gnn")
             or self.feature_set not in ("F0", "F1", "F2", "F3", "F4")
-            or self.strategy not in ("S0", "S1", "S2", "S3", "S4")
+            or self.strategy
+            not in ("S0", "S1", "S2", "S3", "S4", "spatial_v0_1", "spatial_control")
+            or (self.strategy.startswith("spatial_") and self.encoder != "existing")
             or self.auxiliary not in ("H0", "H1", "H2", "H3")
             or self.value_context not in ("pooled", "surface")
             or (
@@ -241,6 +243,7 @@ def tensor_inputs(batch, device="cpu", trim=True):
                     "confidence",
                     "motion",
                     "motion_valid",
+                    "spatial_objects",
                 )
                 else v
             )
@@ -345,8 +348,10 @@ class Actor(nn.Module):
             nn.Linear(h, h),
             nn.GELU(),
         )
+        self.spatial_features = getattr(spec, "strategy", "").startswith("spatial_")
         self.global_encoder = nn.Sequential(
-            nn.Linear(spec.globals * 2 + 2, h), nn.GELU()
+            nn.Linear(spec.globals * 2 + 2 + (6 if self.spatial_features else 0), h),
+            nn.GELU(),
         )
         self.fuse = nn.Sequential(
             nn.Linear(4 * h, 2 * h),
@@ -383,9 +388,10 @@ class Actor(nn.Module):
         g = torch.where(gv, b["globals"], 0.0)
         dv = b["danger_valid"]
         d = torch.where(dv, b["danger"], 0.0)
-        glob = self.global_encoder(
-            torch.cat((g, gv.float(), d[:, None], dv[:, None].float()), -1)
-        )
+        fields = [g, gv.float(), d[:, None], dv[:, None].float()]
+        if self.spatial_features:
+            fields.append(b["spatial_globals"])
+        glob = self.global_encoder(torch.cat(fields, -1))
         return self.fuse(torch.cat((total / 8.0, avg, peak, glob), -1))
 
     def surface_features(self, b):

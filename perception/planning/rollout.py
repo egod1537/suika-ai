@@ -431,6 +431,11 @@ def collect(
         raise ValueError("mixed rollout")
     if not raw["valid"].any():
         raise RuntimeError("no physical transitions")
+    spatial = {}
+    if accounting and "spatial" in accounting.study:
+        from .spatial.reward import shape_rollout
+
+        spatial = shape_rollout(raw, inputs, end_input, finals, accounting.profile, cfg)
     tr = {k: torch.from_numpy(v) for k, v in raw.items()}
     adv, target = gae(
         tr["reward"] / cfg["reward_scale"],
@@ -473,6 +478,7 @@ def collect(
     cache_bytes = queries.numel() * queries.element_size() if queries is not None else 0
     metrics = dict(
         **sensor,
+        **spatial,
         cache_bytes=cache_bytes,
         collect_s=duration,
         actor_ms=inference * 1000 / T,
@@ -501,6 +507,14 @@ def collect(
     )
     if accounting:
         wait = ~raw["is_drop"]
+        if spatial:
+            metrics.update(
+                target_mean=float(target.mean()),
+                target_std=float(target.std(unbiased=False)),
+                target_p95=float(np.percentile(target.numpy(), 95)),
+                advantage_p95=float(np.percentile(adv.numpy(), 95)),
+                legal_entropy_max=float(np.log(selected["action_mask"].sum(-1)).mean()),
+            )
         gamma = cfg["gamma"] ** tr["duration"]
         td = (
             tr["reward"] / cfg["reward_scale"]

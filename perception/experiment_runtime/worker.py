@@ -443,6 +443,10 @@ def train(c):
 
 def execute(c):
     kind = c.req.job_type
+    if c.options.get("strategy_job") == "baseline":
+        from planning.long_horizon.baseline import baseline
+
+        return baseline(c)
     if c.options.get("trace_diagnostics"):
         if c.options.get("browser_diagnostics"):
             from planning.web_audit import run
