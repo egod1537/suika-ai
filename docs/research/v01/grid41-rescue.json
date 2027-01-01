@@ -1,0 +1,92 @@
+{
+  "initial": {
+    "actual_live": 483,
+    "all": {
+      "another_pair": 17,
+      "dead": 90,
+      "one_only": 3,
+      "saved_safe": 18,
+      "saved_warned": 0
+    },
+    "first_trials": 5248,
+    "has_live_beam": 22,
+    "has_predicted_survivor": 31,
+    "missed": {
+      "another_pair": 13,
+      "dead": 12,
+      "one_only": 2,
+      "saved_safe": 18,
+      "saved_warned": 0
+    },
+    "n": 128,
+    "next_trials": 558,
+    "one_survivor": 38,
+    "predicted_live": 801,
+    "predictor_missed": 45,
+    "prefix_replays": 5969,
+    "seconds": 775.6391172925942,
+    "true_live": 410,
+    "two_survivor": 35
+  },
+  "pooled": {
+    "actual_live": 1766,
+    "all": {
+      "another_pair": 56,
+      "dead": 263,
+      "one_only": 15,
+      "saved_safe": 50,
+      "saved_warned": 0
+    },
+    "first_trials": 15744,
+    "has_live_beam": 70,
+    "has_predicted_survivor": 104,
+    "missed": {
+      "another_pair": 48,
+      "dead": 38,
+      "one_only": 10,
+      "saved_safe": 50,
+      "saved_warned": 0
+    },
+    "n": 384,
+    "next_trials": 3673,
+    "one_survivor": 121,
+    "predicted_live": 2895,
+    "predictor_missed": 146,
+    "prefix_replays": 19907,
+    "seconds": 2553.3204929032363,
+    "true_live": 1624,
+    "two_survivor": 106
+  },
+  "remaining": {
+    "actual_live": 1283,
+    "all": {
+      "another_pair": 39,
+      "dead": 173,
+      "one_only": 12,
+      "saved_safe": 32,
+      "saved_warned": 0
+    },
+    "first_trials": 10496,
+    "has_live_beam": 48,
+    "has_predicted_survivor": 73,
+    "missed": {
+      "another_pair": 35,
+      "dead": 26,
+      "one_only": 8,
+      "saved_safe": 32,
+      "saved_warned": 0
+    },
+    "n": 256,
+    "next_trials": 3115,
+    "one_survivor": 83,
+    "predicted_live": 2094,
+    "predictor_missed": 101,
+    "prefix_replays": 13938,
+    "seconds": 1777.6813756106421,
+    "true_live": 1214,
+    "two_survivor": 71
+  },
+  "rows_sha256": "1510f5553cfa2bbe049a82cd98bc511933210141fced3a5195db5bd62d53b2bd",
+  "scope": "Retrospective on 384 final losses of 4-ply training games only. First 128 informed this audit. The other 256 use the identical rule. All first bins are tried. Stop after a 2-drop witness and all saved replies, or exhaust every reply under each living root. Recheck witnesses on a second scripted simulator. Does not estimate policy lift.",
+  "signature": "66b0730befb186ed01bbbf7ca4bf31858934a0cd77244947865542c4088b3392"
+}
