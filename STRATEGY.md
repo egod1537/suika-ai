@@ -199,6 +199,26 @@ python -m planning.spatial.selected
 
 마지막 명령은 저장소에 포함한 단일 선별 사례만 사용한다. 별도 64칸 연구의 원본 표를 가진 경우 `python -m planning.spatial.drop_ancestry "$SCORES_CSV"`로 계보를 재생한다. 원본 표나 가중치가 없을 때는 해당 표본을 새로 만들었다고 간주하지 않는다.
 
+### 점수와 남은 과일의 관계
+
+[점수 검산기](perception/planning/spatial/score_balance.py)는 처음에 비어 있는 Classic 판에서 종류 k의 과일 한 개에 계산용 값 V(k)를 붙인다. 두 과일이 합쳐지는 점수를 p(k)라 하면 `2 V(k) = p(k) + V(k+1)`이다. 수박 두 개는 사라지므로 V(11)=0, V(10)=33이다. 따라서 매 수의 **누적 원점수 = 지금까지 떨어뜨린 과일의 V 합 − 현재 남은 과일의 V 합**이다. 투하할 때 첫 합과 둘째 합이 같이 늘고, 합체할 때 둘째 합에서만 실제 점수가 빠진다. 계산은 1/2,048점 단위 정수로 하며 수박 두 개를 제거한 뒤에도 성립한다. V는 미래 기대 점수나 위치의 평가값이 아니다.
+
+같은 생성열에서 같은 횟수만큼 투하했다면 투입분은 같다. 최종 점수차를 투입분의 차이와 남은 재고분의 차이로 분해하면 생존 길이에 따라 받은 과일과 합체에 따른 변환을 함께 확인할 수 있다. 둘은 같은 경기의 결과로 결정되므로 각각을 독립적인 원인으로 해석할 수 없다.
+
+수박 하나를 만들려면 질량 1,024가 필요하다. 다음 결정을 할 수 있는 판에서 **추가 투하 없이 현재 과일만 사용하고 접촉 제약은 무시**한다. 질량은 모두 2의 거듭제곱이므로 큰 과일부터 필요한 만큼 고르면 1,024를 만드는 과일 개수가 최소가 된다. 남은 목표량은 매 단계에서 그보다 작은 단위의 배수이며 큰 과일을 더 작은 단위로 바꾸면 개수가 늘어난다. 과일 m개를 한 개로 합치려면 m−1번의 합체가 필요하다. 이미 수박을 보유한 경우 0회다. 재료가 부족한 경우 이 수치는 정의하지 않는다. 추가로 투하한 과일을 쓸 수 있는 실제 게임의 남은 턴 수를 뜻하지 않는다.
+
+`crossing_need`는 질량 1,024에 처음 도달해 생존한 투하 직후 값이다. `closest_need`는 이후 첫 쌍 제거 전까지 생존한 장면 중 최솟값이다. `pair_frames`는 첫 수박이 생기기 전 멜론 두 개 이상을 실제로 보유하고 다음 결정을 내릴 수 있었던 투하 수다. 같은 투하 안에서 바로 합쳐진 멜론은 이 수에 포함하지 않는다. 첫 수박의 부모 두 개는 개체 ID로 추적한다. `birth_tick−newer_tick`은 둘 중 늦게 생성된 멜론부터 첫 수박까지의 물리 틱 차이다.
+
+정책의 원본 검증 기록을 [공개 표와 대조](perception/planning/long_horizon/inventory_report.py)한 뒤 같은 시작 시드와 학습 시드로 재표집한다. 64칸 원본 재생은 기록을 만든 플랫폼에서만 실행한다. 미리 선별한 성공 사례와 일반 경기, 512칸 탐색은 따로 저장한다.
+
+```sh
+python -m planning.long_horizon.inventory_report fresh-p3
+python -m planning.spatial.replay_stock selected
+python -m planning.spatial.replay_stock study --scores "$SCORES_CSV"
+python -m planning.spatial.replay_stock search
+python -m pytest -q tests/planning/test_score_balance.py
+```
+
 ## 7. 산출물과 변경 이력
 
 [실험 콘솔](perception/docs/DASHBOARD.md)의 공간 전략·장기 PPO 화면은 기존 운영자 인증을 사용한다. 단계별 표본, 고정 검증 곡선, 같은 시드의 점수 차이, 센서 모드, 실제 프레임의 짝·경로·위험선을 표시한다. 파일 경로와 학습 가중치는 API로 내보내지 않는다. 학습·검증 명령과 원장 형식은 [장기 학습 문서](LONG_HORIZON.md)에 정리했다.

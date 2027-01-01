@@ -1,0 +1,101 @@
+{
+  "arms": {
+    "selected": {
+      "censored": 0,
+      "clears": 1,
+      "closest_histogram": {
+        "0": 1
+      },
+      "closest_median": 0,
+      "crossing_histogram": {
+        "6": 1
+      },
+      "crossing_median": 6,
+      "eligible": 1,
+      "eligible_seeds": 1,
+      "ending_items": 26,
+      "entered": 7018.384765625,
+      "environment_seeds": 1,
+      "games": 1,
+      "generated": 1,
+      "held": 1,
+      "next_tick": 1,
+      "pair_before_first": 0,
+      "pair_frames": 0,
+      "pair_median_frames": null,
+      "pair_no_birth_completed": 0,
+      "pair_then_birth": 0,
+      "pair_then_held": 0,
+      "remaining": 423.384765625,
+      "same_drop": 1,
+      "same_drop_next_tick": 1,
+      "score": 6595
+    }
+  },
+  "conditional": {
+    "next_tick_given_first": {
+      "ci": null,
+      "games": 1,
+      "mean": 1.0,
+      "n": 1
+    },
+    "no_birth_given_pair": null,
+    "same_drop_given_first": {
+      "ci": null,
+      "games": 1,
+      "mean": 1.0,
+      "n": 1
+    }
+  },
+  "credit_units": [
+    8100,
+    14152,
+    22160,
+    32032,
+    43584,
+    56448,
+    69888,
+    82432,
+    91136,
+    90112,
+    67584
+  ],
+  "rows_sha256": "4b8dbd9787da31fa35591279a3789812289ea58aa692ca1497c7a276ea02c36b",
+  "scope": "Retrospective per-game accounting only. Arms share natural seed prefixes. The selected positive example is kept separate. Do not pool across profiles or delays.",
+  "sources": {
+    "example": "3dcdeddf412b6d6a0f54ff568fc5c7e34e094e8ad52f02b4f6e0bdb1949de1ab",
+    "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a"
+  },
+  "summary": {
+    "censored": 0,
+    "clears": 1,
+    "closest_histogram": {
+      "0": 1
+    },
+    "closest_median": 0,
+    "crossing_histogram": {
+      "6": 1
+    },
+    "crossing_median": 6,
+    "eligible": 1,
+    "eligible_seeds": 1,
+    "ending_items": 26,
+    "entered": 7018.384765625,
+    "environment_seeds": 1,
+    "games": 1,
+    "generated": 1,
+    "held": 1,
+    "next_tick": 1,
+    "pair_before_first": 0,
+    "pair_frames": 0,
+    "pair_median_frames": null,
+    "pair_no_birth_completed": 0,
+    "pair_then_birth": 0,
+    "pair_then_held": 0,
+    "remaining": 423.384765625,
+    "same_drop": 1,
+    "same_drop_next_tick": 1,
+    "score": 6595
+  },
+  "units_per_point": 2048
+}
