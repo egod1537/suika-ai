@@ -76,3 +76,26 @@ python -m pytest -q tests/planning/test_grid41.py
 ```
 
 [수집기](../../../perception/planning/grid41/collect.py)는 중단된 실행을 같은 명령으로 재개한다. 입력과 실행 파일의 해시가 일치하고 재생 검사를 통과한 경기만 재사용한다. 로컬 학습 데이터와 모델은 `runtime/spatial/grid41`에 둔다. 학습은 완료한 에포크에서 재개하며 선택이 끝나면 `students/frozen.json`에 여섯 파일의 해시를 남긴다.
+
+## 평가와 실행 파일 확인
+
+학생을 고정한 후에만 다음 명령을 실행한다. [가중치 목록](../../../perception/planning/grid41/release_fit.py)은 훈련 시드별 검증 최솟값을 다시 계산한다. [평가 코드](../../../perception/planning/grid41/evaluate.py)가 게임 순서와 가중치를 고정하고 [결과 집계](../../../perception/planning/grid41/report.py)가 모든 실제 경로를 재생한다. 같은 시드에서 한쪽이 먼저 종료하면 더 짧은 쪽까지 과일 순서가 일치해야 한다.
+
+```powershell
+python -m planning.grid41.release_fit $Teacher
+python -m planning.grid41.evaluate $Teacher --workers 4
+python -m planning.grid41.report $Teacher --workers 4
+python -m planning.grid41.export --archive runtime/spatial/grid41/students.zip
+python -m pytest -q tests/planning/test_grid41.py tests/planning/test_grid41_report.py
+```
+
+가중치 묶음을 풀면 `d2-101041`부터 `d4-101097`까지 여섯 폴더가 있다. `d2`와 `d4`는 무엇을 보고 학습했는지를 가리킨다. [한 판 실행기](../../../perception/planning/grid41/play.py)는 부모 모델이나 탐색 프로그램을 별도로 불러오지 않는다. 다음 예시에서 `$Students`를 압축을 푼 폴더로 바꿔도 된다. 빌드 검사에 사용한 시작 시드가 들어 있으며, 훈련용 파일과 독립된 경로에 결과를 기록한다.
+
+```powershell
+$Students = "runtime/spatial/grid41/students"
+python -m planning.grid41.play $Students --name d4-101041 --seed 41882 --save runtime/spatial/grid41/demo.json
+python -m planning.spatial.replay_frames student41 runtime/spatial/grid41/demo.json.gz --source runtime/spatial/grid41/demo.json
+python -m planning.spatial.replay_film runtime/spatial/grid41/demo.mp4 runtime/spatial/grid41/demo.json.gz
+```
+
+교사는 `teacher41`, 학생은 `student41`로 재생할 수 있다. [재생 절차](CASE_STUDY.md#경기-영상과-원본-빌드)에 따라 실제로 기록한 호스트에서 행동을 검증한다. 플랫폼이 바뀌어 동일한 경로가 재현되지 않으면 원본 영상과 점수를 섞지 않는다.
