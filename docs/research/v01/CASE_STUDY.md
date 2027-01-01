@@ -264,3 +264,21 @@ python -m planning.spatial.margin_audit terminal
 python -m planning.spatial.moving_audit terminal --count 128
 python -m planning.spatial.study_records
 ```
+
+### 경기 영상과 원본 빌드
+
+선별 사례 225는 Windows의 Classic 64칸에서 기록했다. 같은 시드와 행동을 Mac mini의 arm64 빌드에서 실행하면 149번째 투하, 9,202틱, 1,040점에 위험선으로 끝난다. Windows의 370수 이후 정답을 다른 경로에 적용하면 잘못된 라벨이 생긴다. 두 빌드에서 공통으로 확인할 수 있도록 [위치가 같게 양자화되는 두 공개 관측](alias.json)을 보존했다. 370번째 투하에서 두 좌표에 각각 추가 대기 16틱을 적용한 값이다. Windows에서는 이 관측도 다시 생성해 대조한다.
+
+[물리 기록 추출](../../../perception/planning/spatial/replay_frames.py)은 원 경기와 같은 빌드에서 실행한다. 두 경로의 결정별 물리 상태 해시, 실제 합체 점수, 투하 수와 종료를 검증한다. [분석 영상](../../../perception/planning/spatial/replay_film.py)은 검증된 좌표로 과일 충돌 원과 위험선, 점수, 체리 환산량을 그린다. 숫자 1~6은 체리, 딸기, 포도, 한라봉, 감, 사과 순서다. 원본 정책이 과일 종류나 물리 상태를 읽은 방식은 실험군별로 다르다.
+
+두 위치 비교는 매 틱을 읽어 분기점에서 정지하고 실제 경과 초를 별도로 표시한다. 전체 경기는 50 Hz 중 8틱마다 한 장씩, 초당 25장으로 4배속 재생한다. 시작과 끝에는 확인 시간을 둔다. FFmpeg, FFprobe와 한국어 시스템 글꼴이 필요하다.
+
+```sh
+python -m planning.spatial.replay_frames left runtime/spatial/film/left.json.gz
+python -m planning.spatial.replay_frames right runtime/spatial/film/right.json.gz
+python -m planning.spatial.replay_frames selected runtime/spatial/film/selected.json.gz
+python -m planning.spatial.replay_film runtime/spatial/film/comparison.mp4 runtime/spatial/film/left.json.gz runtime/spatial/film/right.json.gz
+python -m planning.spatial.replay_film runtime/spatial/film/selected.mp4 runtime/spatial/film/selected.json.gz
+```
+
+탐색 경기는 `replay_frames search`와 `--source runtime/spatial/search-games/m1-001.json`을 함께 사용한다. 학습 기록은 원본 호스트에서 `replay_frames training`과 `--source`로 해당 작업의 `training-games.json`을 지정한다. 학습 중 샘플링한 경기는 정책이 갱신되는 경계를 지날 수 있다. 고정된 마지막 정책의 평가와 분리한다.

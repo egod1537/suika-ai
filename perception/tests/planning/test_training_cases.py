@@ -1,19 +1,41 @@
 """Checks of mechanics and data separation, not generalization tests."""
 
+import json
+import platform
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from planning.spatial.boundary import contact_intervals, midpoint, refine
 from planning.spatial.futures import new_world, step
 from planning.spatial.motion import check_wait, extra, motion_changes
-from planning.spatial.motion_key import keys, landing_key
+from planning.spatial.motion_key import keys, landing_key, objects
 from planning.spatial.next_search import landing
 from planning.spatial.robustness import local, move, neighbourhood
-from planning.spatial.selected import contrast, outcome, replay, root
+from planning.spatial.selected import case, contrast, outcome, replay, root
 from planning.state import public_board, same
 
 
 def test_replay_and_selected_counterfactual_labels_only():
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        # This build reaches the danger line before the labeled Windows branch.
+        # Fail closed instead of exporting labels on a different board.
+        from planning.spatial.stage_replay import replay as replay_game
+
+        env, p, src = case()
+        with pytest.raises(ValueError, match="illegal replay action"):
+            replay_game(env, p, src, hold=28)
+        assert env.is_terminated()
+        assert (
+            env.frame_state()["turn"],
+            env.score,
+            env.frame_state()["total_ticks"],
+        ) == (149, 1040, 9202)
+        return
+    if sys.platform != "win32":
+        pytest.skip("the selected counterfactual is a Windows Classic trajectory")
     w, p, src = root()
     assert src["usage"] == "selected-training-only"
     snap = w.snapshot("exact")
@@ -42,18 +64,22 @@ def test_replay_and_selected_counterfactual_labels_only():
 
 
 def test_position_only_collision_and_velocity_disambiguation():
-    w, p, _ = root()
-    snap = w.snapshot("exact")
-    states = []
-    for off in (-8, -7):
-        w.restore(snap)
-        a, x = local(w, off)
-        move(w, a, x, 16)
-        ob = w.observe()
-        assert landing(ob, p) == landing_key(ob, p, 7.979, "position")
-        states.append(ob)
+    _, p, _ = case()
+    fixture = Path(__file__).resolve().parents[3] / "docs/research/v01/alias.json"
+    states = json.loads(fixture.read_bytes())["states"]
+    assert [v["offset"] for v in states] == [-8, -7]
+    if sys.platform == "win32":
+        w, p, _ = root()
+        snap = w.snapshot("exact")
+        for v in states:
+            w.restore(snap)
+            a, x = local(w, v["offset"])
+            move(w, a, x, 16)
+            ob = w.observe()
+            assert landing(ob, p) == landing_key(ob, p, 7.979, "position")
+            np.testing.assert_array_equal(objects(ob, p), v["objects"])
     for mode in ("position", "projected", "selective"):
-        a, b = (landing_key(q, p, 7.979, mode) for q in states)
+        a, b = (keys(q["objects"], p, 7.979, mode) for q in states)
         assert (a == b) == (mode == "position")
     rows = [(1, 1.2, 3.5, 0.1, 0.2), (2, 2.2, 5.5, 0.2, -0.1)]
     assert keys(rows, p, 7.979, "projected") == keys(rows[::-1], p, 7.979, "projected")
