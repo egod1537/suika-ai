@@ -130,8 +130,11 @@ python -m planning.long_horizon.stage_gate 3 $FRESH3
 ```sh
 python -m planning.long_horizon.figures pilot
 python -m planning.long_horizon.figures study
-python -m pytest -q tests/planning/test_public_records.py
+python -m planning.long_horizon.learning_figures
+python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py
 ```
+
+[P3 별도 평가](docs/research/v01/fresh-p3.json)의 `models`에 기록된 `job` 15개가 위의 `FRESH3`다. 원본 평가 묶음을 검증해 풀어 둔 분석 호스트에서 `python -m planning.long_horizon.publish_panels fresh-p3 $FRESH3`를 실행하면 경기별 표, 요약과 [단계 판정](docs/research/v01/fresh-p3-gate.json)을 함께 만든다. 같은 환경 시드의 짝을 유지한다. 학습 곡선은 고정 검증 자료를 쓰며 이 별도 평가 점수를 섞지 않는다.
 
 비공개 원본에서 표를 다시 생성하려면 `python -m planning.long_horizon.public_records baseline "$EXACT"`, `python -m planning.long_horizon.public_records pilot $PILOTS`, `python -m planning.long_horizon.public_records training $TRAIN`을 실행한다. 가중치 해시, 원본 기록 해시, 관측과 입력의 일치, 마지막 학습 구간과 평가 시드를 대조한 후 쓴다.
 

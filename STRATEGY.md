@@ -5,6 +5,8 @@
 - [공간 전략 실측 결과](STRATEGY_BENCHMARK.md)
 - [장기 학습과 단계 판정](LONG_HORIZON.md)
 - [고정한 가중치](perception/configs/strategy/spatial_v0_1.json)와 [평가 전 선택 계획](perception/configs/long_horizon/analysis_plan.json)
+- [영상 전략 VX01~50](perception/docs/experiments/next/VIDEO_BACKLOG.md)와 [이동헌 전략 LD01~60](perception/docs/experiments/next/LEE_BACKLOG.md)
+- [영상 전략별 측정 조건과 결과](perception/docs/experiments/next/SEARCH_CANDIDATES.md)
 
 ## 1. 관측과 좌표
 
@@ -121,8 +123,10 @@ python -m planning.spatial.safe_audit --count 1000
 python -m planning.spatial.audit_intervals --count 1000
 python -m planning.spatial.next_bench branches --count 1000
 python -m planning.spatial.compare_next branches --count 1000
+python -m planning.spatial.next_report
 python -m planning.spatial.interval_bench --count 1000
 python -m planning.spatial.interval_bench --count 1000 --report
+python -m planning.spatial.kind_bench --count 1000
 python -m planning.spatial.reply_bench --count 1000
 python -m planning.spatial.moving_audit dev --count 1000
 python -m planning.spatial.density_diagnostic --selected
@@ -135,6 +139,13 @@ python -m planning.spatial.wall_audit --count 1000
 ```sh
 python -m planning.spatial.static_report --high
 python -m planning.spatial.static_report
+```
+
+단계별 표는 Mac에서 재생한 기록이 있는 경우에만 만든다. 아래 세 ID는 각각 기존 기록, 파일럿, P3 묶음 순으로 사용한다. [재생 입력 목록](perception/configs/long_horizon/stage_sources.json)과 원본 해시, 경기 수와 단계별 생존 기준을 검사하고 공개 CSV의 해시를 JSON에 남긴다.
+
+```sh
+python -m planning.spatial.stage_public jc40c7bc34fd148d4 j3c6ab078e3c2412c j9f0ef349889e4151
+python -m pytest -q tests/planning/test_stage_public.py tests/planning/test_next_report.py
 ```
 
 전체 게임은 다음 순서로 재생한다.
