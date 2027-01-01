@@ -8,7 +8,14 @@ from xml.etree import ElementTree
 
 import pytest
 
-from planning.long_horizon.panel_audit import CLEAN, arms, audit, reconstruct, unpack
+from planning.long_horizon.panel_audit import (
+    CLEAN,
+    arms,
+    audit,
+    check_arm,
+    reconstruct,
+    unpack,
+)
 from planning.long_horizon.panel_figures import chart_steps, label, publish, survival_at
 
 PUBLIC = Path(__file__).resolve().parents[3] / "docs/research/v01"
@@ -43,19 +50,36 @@ def test_steps_end_at_last_observation():
         chart_steps(curve + [[13, 0.6, 1, 0, 1]])
 
 
+def test_wilson_roundoff_only_at_probability_precision():
+    data, rows = fixture()
+    group = reconstruct(data, rows)["a3"]
+    arm = data["arms"]["a3"]
+    for endpoint in (0.024970244368076582, 0.024970244368076586):
+        arm["overall"]["first_ci"] = [0.0, endpoint]
+        check_arm(group, arm)
+    for interval in ([0.0], [0.0, endpoint + 1e-12], [-1e-17, endpoint]):
+        arm["overall"]["first_ci"] = interval
+        with pytest.raises(ValueError, match="first_ci"):
+            check_arm(group, arm)
+    arm["overall"]["first_ci"] = [0.0, endpoint]
+    arm["overall"]["first_n"] += 1
+    with pytest.raises(ValueError, match="first_n"):
+        check_arm(group, arm)
+
+
 def test_changed_pairing_and_invalid_survival_orders():
     d, rows = fixture()
     assert len(reconstruct(d, rows)) == 5
-    for patch in (dict(seed="123"), dict(job="other"), dict(episode="2")):
+    for patch in ({"seed": "123"}, {"job": "other"}, {"episode": "2"}):
         with pytest.raises(ValueError, match="mismatched"):
             reconstruct(d, [rows[0] | patch, *rows[1:]])
     with pytest.raises(ValueError, match="count"):
         reconstruct(d, rows[:-1])
     for patch in (
-        dict(W_held="2", W_eligible="9"),
-        dict(W_eligible="11", W_ready=""),
-        dict(live_mass="99999"),
-        dict(search_calls="1"),
+        {"W_held": "2", "W_eligible": "9"},
+        {"W_eligible": "11", "W_ready": ""},
+        {"live_mass": "99999"},
+        {"search_calls": "1"},
     ):
         with pytest.raises(ValueError):
             unpack(rows[0] | patch)
