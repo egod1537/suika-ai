@@ -1,0 +1,79 @@
+{
+  "groups": {
+    "p3-potential": {
+      "decisions": 5996544,
+      "epochs": 2928,
+      "jobs": 6,
+      "per_drop_us": {
+        "p50": 12.429972230165731,
+        "p95": 13.78564409151295,
+        "p99": 17.662144434780203
+      },
+      "pooled_ratio": 0.03465393849472299,
+      "ratio": {
+        "p50": 0.03439419926582022,
+        "p95": 0.03745581695793716,
+        "p99": 0.04470690601565041
+      },
+      "sums": {
+        "actor_s": 1087.4663993106224,
+        "collect_s": 2245.4659753530286,
+        "learner_s": 2979.726206162479,
+        "physics_s": 1030.6096681724302,
+        "spatial_s": 75.20798685122281
+      },
+      "ticks": 284373213
+    },
+    "p3-score": {
+      "decisions": 5996544,
+      "epochs": 2928,
+      "jobs": 6,
+      "per_drop_us": {
+        "p50": 12.303243124733854,
+        "p95": 13.770781538369192,
+        "p99": 17.879448721487282
+      },
+      "pooled_ratio": 0.03441677853084552,
+      "ratio": {
+        "p50": 0.03407650872244111,
+        "p95": 0.03734463123869917,
+        "p99": 0.04578139774705429
+      },
+      "sums": {
+        "actor_s": 1085.9811468464322,
+        "collect_s": 2239.750052841846,
+        "learner_s": 2985.0224062348716,
+        "physics_s": 1027.1797711560503,
+        "spatial_s": 74.52023510541767
+      },
+      "ticks": 284461362
+    }
+  },
+  "ratio_definition": "spatial_s / (collect_s - spatial_s) per 2048-decision collection. The timer excludes later statistics. This is a measured share relative to other collection work, not paired single-step overhead.",
+  "rows_sha256": "a49e8e0885f4b9f21297df48a5235d3a07ea6613e8f06cb029836d7b9fde97d6",
+  "totals": {
+    "decisions": 11993088,
+    "epochs": 5856,
+    "jobs": 12,
+    "per_drop_us": {
+      "p50": 12.37260948983021,
+      "p95": 13.776463845260878,
+      "p99": 17.743541286563413
+    },
+    "pooled_ratio": 0.03453549603834659,
+    "ratio": {
+      "p50": 0.03425569386516728,
+      "p95": 0.03740607795054054,
+      "p99": 0.04540303882064528
+    },
+    "sums": {
+      "actor_s": 2173.4475461570546,
+      "collect_s": 4485.2160281948745,
+      "learner_s": 5964.74861239735,
+      "physics_s": 2057.7894393284805,
+      "spatial_s": 149.72822195664048
+    },
+    "ticks": 568834575
+  },
+  "training_sha256": "7a86c05f6430d6a71764a3c8523e7658fdb61b0c83b2fb9380d025f77f68169e"
+}

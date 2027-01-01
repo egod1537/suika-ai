@@ -173,6 +173,8 @@ python -m pytest -q tests/planning/test_public_records.py tests/planning/test_le
 
 비공개 원본에서 표를 다시 생성하려면 `python -m planning.long_horizon.public_records baseline "$EXACT"`, `python -m planning.long_horizon.public_records pilot $PILOTS`, `python -m planning.long_horizon.public_records training $TRAIN`을 실행한다. 가중치 해시, 원본 기록 해시, 관측과 입력의 일치, 마지막 학습 구간과 평가 시드를 대조한 후 쓴다.
 
+같은 분석 호스트에서 `python -m planning.long_horizon.collection_cost`로 학습 수집 비용을 계산한다. [공개 학습 목록](docs/research/v01/training-runs.json)의 모든 원본 `epochs.jsonl` 해시를 검사한다. 각 구간의 `spatial_s`는 일괄 공간 보상 처리에 사용한 시간이다. 이후의 진단 통계 산출은 제외한다. 원본이 없어도 [비용 표](docs/research/v01/collection-cost.csv)에서 학습 단계와 보상별로 재집계할 수 있다. `python -m pytest -q tests/planning/test_cost_reports.py`가 이 계산과 별도 단일 투하 실험의 쌍별 평균 차이를 검산한다.
+
 ## 6. 운영 콘솔
 
 [인증된 콘솔](perception/docs/DASHBOARD.md)의 `#strategy`에서 한 실험과 최대 세 개의 비교 대상을 고른다. 검증 지점, 보상 보정항, PPO 진단, 사이클 성과와 재생 가능한 판을 구분한다. `#strategy/<작업 ID>`는 해당 실험이 이전 목록에 있어도 직접 연다. 재생 비교는 동일 시드의 공통 구간과 실제 합체 시점에 맞춘다. 관측할 수 없는 이벤트나 측정값은 빈칸으로 표시한다.

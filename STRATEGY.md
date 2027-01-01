@@ -143,12 +143,15 @@ python -m planning.spatial.wall_audit --count 1000
 
 ```sh
 python -m planning.spatial.motion --games 128
+python -m planning.spatial.step_cost
 python -m planning.spatial.terminal_grid --count 128
 python -m planning.spatial.terminal_followup
 python -m planning.spatial.moving_audit terminal --count 128
 python -m planning.spatial.margin_audit terminal
 python -m planning.spatial.coverage_report
 ```
+
+[단일 투하 지연 측정](perception/planning/spatial/step_cost.py)은 위 128판의 고정 16틱 경로만 읽는다. 첫 판을 준비용으로 한 쌍 더 실행한 후 측정에서 제외한다. 각 판의 행동·결과를 동일하게 유지하고 기본 경로와 보상 추가 경로의 실행 순서를 매 판 뒤집는다. 물리 진행, 반환 관측 생성, 보상 계산을 잰다. 모델 추론과 일치 검사는 시계 밖에서 수행한다. 보고한 Windows 실행은 논리 CPU 0 하나에 고정했다. 부하와 CPU 할당은 [실측 기록](docs/research/v01/step-cost.json)에 보관했다.
 
 분리한 스냅샷 시험 분할은 주요 세 정적 분석에만 최종 `--include-test`로 추가한다. 정책의 최종 시험용 시작 시드와 구별한다. Mac의 별도 수박 도달 자료와 두 정책의 후속 상태를 `runtime/spatial/baseline`에 검증한 뒤 아래 두 명령으로 공개 표를 생성한다. 첫 명령은 수박 도달 표본만, 다음은 일반 표본만 보고한다. 두 표에 공통인 출발 시드와 한쪽에만 있는 시드도 구분한다.
 
