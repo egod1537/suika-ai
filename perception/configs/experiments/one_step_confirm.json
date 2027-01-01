@@ -1,0 +1,33 @@
+{
+  "id": "one-step-confirm-v1",
+  "scheduler_enabled": false,
+  "boundary": "After the exploratory one1-minus-one0 comparison of eight archived starts. Before any new game on this panel. The reference is not pooled with this sample.",
+  "reference_rows_sha256": "cb4fa6a5a9c4b6c23ef1d6333e4f956c804f74d7874a31a0c3a671b2d167a324",
+  "seed_domain": "spatial-one-step-confirm-v1",
+  "plan_domain": "spatial-one-step-confirm-search-v1",
+  "games": 64,
+  "arms": [
+    "one0",
+    "tie",
+    "one1"
+  ],
+  "profile": {
+    "bins": 512,
+    "hold": 16,
+    "width": 16,
+    "hz": 50,
+    "potential_scale": 0.2,
+    "drop_limit": 200000
+  },
+  "rule": "Exactly the original one-step public proposals and stable order. Never discard a surviving first drop for a terminal one. one0 ranks by raw score. one1 uses the existing fixed spatial potential and raw score. tie uses the same spatial score only among the maximum immediate raw scores. Compute once on identical prefixes, then follow each policy to termination. No hidden second drop simulation or extra waits.",
+  "primary": "Mean final raw score difference one1 minus one0, paired by all 64 natural starts. One two-sided 95 percent paired bootstrap with 10000 draws. Evidence of improvement requires a positive lower bound and mean improvement at least 5 percent, no censoring or failed replays.",
+  "secondary": [
+    "tie minus one0",
+    "one1 minus tie",
+    "survival and score quantiles",
+    "calls, ticks and elapsed time",
+    "rates of tied choices and sacrifices",
+    "watermelons, double removal and live-board inventory"
+  ],
+  "stop": "No outcome monitoring before completion. No replacement, parameter changes or early stopping. Keep score versus resource costs explicit. This is a Windows search comparison outside the training, locked policy and Mac handoff experiments. No automatic deployment or reward changes."
+}
