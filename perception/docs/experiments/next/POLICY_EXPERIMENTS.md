@@ -2,7 +2,7 @@
 
 [후속 실험 후보 LD01~LD60](LEE_BACKLOG.md)과 [A05S의 기능 검증](EDGE_ATTENTION.md)은 아래의 기존 선별 결과와 구분한다.
 
-[탐색 후보 VX01](SEARCH_CANDIDATES.md)은 동종 과일의 첫 접촉 구간 안에서 다음 합체 상대 쪽으로 조준하는 실험이다.
+[추가 영상 전략 VX01~VX50](VIDEO_BACKLOG.md)은 출처와 LD 항목을 연결한다. [VX01·02 분석](SEARCH_CANDIDATES.md)은 같은 과일과의 연쇄 조준과 큰 짝을 간접적으로 밀어 붙이는 조건을 각각 검증했다.
 
 ## 판정 방법
 
