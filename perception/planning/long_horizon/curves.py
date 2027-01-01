@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from experiment_runtime.contracts import digest_obj
 from perception.data.schemas import digest, write_json
 
 from .detect import detect, make_point
@@ -200,6 +201,7 @@ def load_segment(path):
         raise ValueError("missing final checkpoint")
     observations = []
     games = {}
+    initial_actions = None
     for r in rows:
         if (
             not r["valid"]
@@ -220,6 +222,10 @@ def load_segment(path):
         ):
             raise ValueError("swapped policy or panel")
         panel_rows = [{k: g[k] for k in PANEL_COLUMNS} for g in raw]
+        if epoch == 0:
+            initial_actions = digest_obj(
+                [{k: g[k] for k in ("seed", "actions", "durations")} for g in raw]
+            )
         outcome = describe(panel_rows)
         if any(not np.isclose(outcome[k], r[k]) for k in OUTCOMES):
             raise ValueError("reported metric drift")
@@ -236,6 +242,7 @@ def load_segment(path):
         meta=meta,
         rows=observations,
         games=games,
+        initial_actions=initial_actions,
         cost=profile(path),
     )
 
