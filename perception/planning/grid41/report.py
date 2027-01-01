@@ -1,6 +1,7 @@
 """Paired whole-game grid evaluation. Reconstruct every trace before release."""
 
 import argparse
+import platform
 import time
 from pathlib import Path
 
@@ -310,7 +311,8 @@ def publish(folder, exe, out, n):
             "students": pin,
             "teacher": teacher,
             "rows_sha256": digest(csv),
-            "scope": "Windows. 128 matched starts. Crossed training and environment seed intervals (10000 resamples), environment only for teachers. Each student action is one neural forward pass. Mean inference time excludes engine steps. C++ search times exclude real execution. Comparisons other than the declared primary are exploratory.",
+            "host": {"system": platform.system(), "architecture": platform.machine()},
+            "scope": "128 matched starts. Crossed training and environment seed intervals (10000 resamples), environment only for teachers. Each student action is one neural forward pass. Mean inference time excludes engine steps. C++ search times exclude real execution. Comparisons other than the declared primary are exploratory.",
         },
     )
     print(

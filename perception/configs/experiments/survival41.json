@@ -1,0 +1,53 @@
+{
+  "id": "classic-life41-v1",
+  "scheduler_enabled": false,
+  "environment": "Mac mini arm64, Classic live, 41 positions, 28 extra ticks, 50 Hz. Separate from neural fitting, its validation and its locked test.",
+  "seed_domain": "classic-life41-mac-v1",
+  "games": 192,
+  "smoke": 41882,
+  "profiles": [
+    "base2",
+    "life2",
+    "gain16",
+    "life16"
+  ],
+  "start_mass": 1024,
+  "search": {
+    "roots": 41,
+    "beam": 3,
+    "next": 10,
+    "futures": 5,
+    "width": 3,
+    "depth": 16,
+    "max_short": 71,
+    "max_deep": 701
+  },
+  "opening": "Follow grid41 teacher2 until the first decision with at least 1024 units dropped. Count early endings, even if no new choice is possible. Reuse only actions from the shared prefix. Base2 continues unchanged.",
+  "selection": "The three new arms share a score-free layout beam and local continuation. life2 maximizes surviving NEXT options then layout. life16 first maximizes the sum of successful steps over five paths, then full paths, then life2. gain16 first requires a surviving NEXT when possible, then maximizes predicted cumulative score including any points on the final drop, then life2. Real choices are replanned after each actual move.",
+  "scenarios": "Only current and NEXT are read. For each public turn, independently shuffle all five hypothetical fruit at each later depth. Across paths each type appears once at each depth. One best local choice among three positions, using only the current hypothetical fruit. No future game RNG or seed.",
+  "analysis": {
+    "primary": "life16 minus base2, mean completed drops including the last actual action across all 192 paired games. Require positive lower bound of the nominal two-sided 95% paired bootstrap with 10000 draws, no censoring, and at least five extra drops.",
+    "secondary": [
+      "life16-life2",
+      "life16-gain16",
+      "life2-base2",
+      "gain16-base2"
+    ],
+    "metrics": [
+      "score",
+      "drops",
+      "ticks",
+      "W_live",
+      "W_held",
+      "WM_live",
+      "WM_held",
+      "WW_live",
+      "watermelon",
+      "clears",
+      "after1024",
+      "after1536",
+      "after2048"
+    ],
+    "interpretation": "Secondary contrasts and milestones are exploratory. Compare equal rules separately from additional search cost. Include every matched seed, no tuning on panel outcomes. The 41882 build check is excluded."
+  }
+}

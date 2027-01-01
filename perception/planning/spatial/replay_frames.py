@@ -61,7 +61,7 @@ def grid_peak(path):
 
 
 def source(kind, path=None):
-    if kind in ("student41", "teacher41"):
+    if kind in ("student41", "teacher41", "survival41"):
         from planning.grid41.design import HOLD as STUDY_HOLD
         from planning.grid41.design import PROFILE as STUDY_PROFILE
         from planning.grid41.design import world
@@ -69,8 +69,16 @@ def source(kind, path=None):
         item = json.loads(path.read_bytes())
         r = item["game"]
         name = item["id"]
+        survival = {
+            "base2": "기존 2수",
+            "life2": "생존 2수",
+            "life16": "생존 16수",
+            "gain16": "점수 16수",
+        }
+        is_survival = kind == "survival41"
         if (
-            item["format"] != "classic-grid41-v1"
+            item["format"]
+            != ("classic-life41-v1" if is_survival else "classic-grid41-v1")
             or digest_obj(r) != item["hash"]
             or r["censored"]
             or r["hold"] != STUDY_HOLD
@@ -80,10 +88,15 @@ def source(kind, path=None):
             and not name.startswith(("d2-", "d4-"))
             or kind == "teacher41"
             and name not in ("teacher2", "teacher4")
+            or is_survival
+            and (name not in survival or not 0 < r["opening"] <= r["drops"])
         ):
             raise ValueError("different grid41 recording")
-        n = name[1] if kind == "student41" else name[-1]
-        label = f"{n}수 " + ("모방" if kind == "student41" else "탐색")
+        if is_survival:
+            label = survival[name]
+        else:
+            n = name[1] if kind == "student41" else name[-1]
+            label = f"{n}수 " + ("모방" if kind == "student41" else "탐색")
         if "panel_index" in item:
             label += f" · 시험 {item['panel_index'] + 1}"
         env, p = world()
@@ -251,7 +264,7 @@ def capture(kind, path=None):
             and token != run["tokens"][turn - 1]
         ):
             raise ValueError("unverified action or fruit")
-        if profile == PROFILE or kind in ("student41", "teacher41"):
+        if profile == PROFILE or kind in ("student41", "teacher41", "survival41"):
             expected = desktop(reference, p, a, run["hold"])
             merges = expected["events"]
         else:
@@ -394,13 +407,15 @@ if __name__ == "__main__":
             "grid",
             "student41",
             "teacher41",
+            "survival41",
         ),
     )
     ap.add_argument("output", type=Path)
     ap.add_argument("--source", type=Path)
     args = ap.parse_args()
     if (
-        args.kind in ("training", "search", "grid", "student41", "teacher41")
+        args.kind
+        in ("training", "search", "grid", "student41", "teacher41", "survival41")
         and args.source is None
     ):
         ap.error("missing source")
