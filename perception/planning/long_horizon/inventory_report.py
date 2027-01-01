@@ -68,7 +68,8 @@ def flatten(game, incoming, book, gap):
     return rec
 
 
-def observations(path, rows, actor):
+def verified_entries(path, rows, actor):
+    """Read each sealed episode once, matching actor, initial state and replay index."""
     if not JOB.fullmatch(rows[0]["job"]) or path.name != rows[0]["job"]:
         raise ValueError("unexpected job identity")
     rec, m, tag = metadata(path)
@@ -111,7 +112,12 @@ def observations(path, rows, actor):
             or replay["final_hash"] != row["final_hash"]
         ):
             raise ValueError("different generated stream or policy")
-        incoming, book, gap = inspect(replay, row["live_through"])
+        yield row, entry
+
+
+def observations(path, rows, actor):
+    for row, entry in verified_entries(path, rows, actor):
+        incoming, book, gap = inspect(entry["replay"], row["live_through"])
         if (
             book.eligible.get("W") != integer(row["W_eligible"])
             or book.held.get("W") != integer(row["W_held"])

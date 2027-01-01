@@ -1,0 +1,2683 @@
+{
+  "arms": {
+    "a3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 16,
+            "matched": 198,
+            "possible": 198,
+            "unblocked": 1
+          },
+          "1": {
+            "actual": 23,
+            "matched": 178,
+            "possible": 178,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 33,
+            "matched": 145,
+            "possible": 145,
+            "unblocked": 3
+          },
+          "3": {
+            "actual": 30,
+            "matched": 129,
+            "possible": 129,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 29,
+            "matched": 30,
+            "possible": 30,
+            "unblocked": 2
+          },
+          "5": {
+            "actual": 12,
+            "matched": 158,
+            "possible": 158,
+            "unblocked": 1
+          },
+          "6": {
+            "actual": 5,
+            "matched": 85,
+            "possible": 85,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 2,
+            "matched": 38,
+            "possible": 38,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 38,
+            "possible": 38,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 16,
+            "matched": 100,
+            "possible": 100,
+            "unblocked": 1
+          },
+          "1": {
+            "actual": 22,
+            "matched": 241,
+            "possible": 241,
+            "unblocked": 2
+          },
+          "2": {
+            "actual": 33,
+            "matched": 116,
+            "possible": 116,
+            "unblocked": 2
+          },
+          "3": {
+            "actual": 30,
+            "matched": 137,
+            "possible": 137,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 28,
+            "matched": 130,
+            "possible": 130,
+            "unblocked": 5
+          },
+          "5": {
+            "actual": 13,
+            "matched": 103,
+            "possible": 103,
+            "unblocked": 2
+          },
+          "6": {
+            "actual": 5,
+            "matched": 81,
+            "possible": 81,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 2,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 1,
+            "possible": 1,
+            "unblocked": 1
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 17,
+            "matched": 282,
+            "possible": 282,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 26,
+            "matched": 128,
+            "possible": 128,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 37,
+            "matched": 343,
+            "possible": 343,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 36,
+            "matched": 142,
+            "possible": 142,
+            "unblocked": 2
+          },
+          "4": {
+            "actual": 33,
+            "matched": 143,
+            "possible": 143,
+            "unblocked": 2
+          },
+          "5": {
+            "actual": 15,
+            "matched": 188,
+            "possible": 188,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 7,
+            "matched": 64,
+            "possible": 64,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 3,
+            "matched": 23,
+            "possible": 23,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.031151346310290248,
+            "ladder": 0.01931603710861623,
+            "open": 0.8288601554827841,
+            "pair": 0.018909016362969287,
+            "safety": 0.6308414782036859,
+            "trap_avoid": 0.6848981166962503
+          },
+          "decisions": 12447,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.032371171900597434,
+            "extensions": 0.19490640314935326,
+            "full_e": 0.2977964956572958,
+            "ladder": 0.01909753632462148,
+            "merges": 0.8095926729332369,
+            "open": 0.8231950027929058,
+            "pair": 0.018199243992331585,
+            "points": 8.243110789748533,
+            "safety": 0.6197067215240192,
+            "trap_avoid": 0.6747256118286141
+          },
+          "ticks": 669738
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.31845607708059137,
+            "ladder": 0.012857946762883288,
+            "open": 0.4734410535788175,
+            "pair": 0.007753685940057452,
+            "safety": 0.2702511763249024,
+            "trap_avoid": 0.43450650595987605
+          },
+          "decisions": 10659,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.3132022900764783,
+            "extensions": 0.2218782249742002,
+            "full_e": 0.21468325115997683,
+            "ladder": 0.013056667375680888,
+            "merges": 0.8712824842855803,
+            "open": 0.4433340272567457,
+            "pair": 0.007640113647970755,
+            "points": 9.51261844450699,
+            "safety": 0.25689859997617315,
+            "trap_avoid": 0.4313937054139855
+          },
+          "ticks": 448239
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.3375913326442907,
+            "ladder": 0.01437192260854587,
+            "open": 0.1346189153686505,
+            "pair": 0.006534535778840892,
+            "safety": 0.1220536034862605,
+            "trap_avoid": 0.35818441767539755
+          },
+          "decisions": 1481,
+          "games": 66,
+          "per_decision": {
+            "corner": 0.3381044529177183,
+            "extensions": 0.18568534773801484,
+            "full_e": 0.14252251759372436,
+            "ladder": 0.014319276926406407,
+            "merges": 0.8156650911546253,
+            "open": 0.12057572394008273,
+            "pair": 0.006609953482574586,
+            "points": 8.263335584064821,
+            "safety": 0.1143723276003901,
+            "trap_avoid": 0.35859039369505213
+          },
+          "ticks": 51519
+        },
+        "1536": {
+          "by_ticks": {
+            "corner": 0.17219291925430297,
+            "ladder": 0.0,
+            "open": 0.02037617266178131,
+            "pair": 0.013132341206073761,
+            "safety": 0.041358080506324765,
+            "trap_avoid": 0.2602289915084839
+          },
+          "decisions": 1,
+          "games": 1,
+          "per_decision": {
+            "corner": 0.17219291627407074,
+            "extensions": 0.0,
+            "full_e": 0.07300470545887948,
+            "ladder": 0.0,
+            "merges": 0.0,
+            "open": 0.02037617191672325,
+            "pair": 0.013132341206073761,
+            "points": 0.0,
+            "safety": 0.04135807976126671,
+            "trap_avoid": 0.2602289915084839
+          },
+          "ticks": 10
+        }
+      }
+    },
+    "b1-3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 13,
+            "matched": 189,
+            "possible": 189,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 21,
+            "matched": 103,
+            "possible": 103,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 30,
+            "matched": 126,
+            "possible": 126,
+            "unblocked": 3
+          },
+          "3": {
+            "actual": 27,
+            "matched": 86,
+            "possible": 86,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 26,
+            "matched": 105,
+            "possible": 105,
+            "unblocked": 3
+          },
+          "5": {
+            "actual": 11,
+            "matched": 123,
+            "possible": 123,
+            "unblocked": 1
+          },
+          "6": {
+            "actual": 5,
+            "matched": 81,
+            "possible": 81,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 1,
+            "matched": 29,
+            "possible": 29,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 14,
+            "matched": 55,
+            "possible": 55,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 21,
+            "matched": 149,
+            "possible": 149,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 30,
+            "matched": 59,
+            "possible": 59,
+            "unblocked": 2
+          },
+          "3": {
+            "actual": 26,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 4
+          },
+          "4": {
+            "actual": 25,
+            "matched": 58,
+            "possible": 58,
+            "unblocked": 5
+          },
+          "5": {
+            "actual": 11,
+            "matched": 68,
+            "possible": 68,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 4,
+            "matched": 24,
+            "possible": 24,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 1,
+            "matched": 59,
+            "possible": 59,
+            "unblocked": 1
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 19,
+            "matched": 69,
+            "possible": 69,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 29,
+            "matched": 118,
+            "possible": 118,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 40,
+            "matched": 88,
+            "possible": 88,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 38,
+            "matched": 139,
+            "possible": 139,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 35,
+            "matched": 210,
+            "possible": 210,
+            "unblocked": 4
+          },
+          "5": {
+            "actual": 17,
+            "matched": 64,
+            "possible": 64,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 7,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 3,
+            "matched": 30,
+            "possible": 30,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 58,
+            "possible": 58,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.047652134068463886,
+            "ladder": 0.020125289238703385,
+            "open": 0.8297157130825465,
+            "pair": 0.018588360349516636,
+            "safety": 0.6341981147922001,
+            "trap_avoid": 0.6816397963326097
+          },
+          "decisions": 12447,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.049446582332231905,
+            "extensions": 0.19153209608741062,
+            "full_e": 0.3016725607311407,
+            "ladder": 0.020102879152658466,
+            "merges": 0.8124045954848558,
+            "open": 0.824068368376714,
+            "pair": 0.017937737496761235,
+            "points": 8.315578050935969,
+            "safety": 0.6233113490441932,
+            "trap_avoid": 0.6717642040446914
+          },
+          "ticks": 670291
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.37917285222717906,
+            "ladder": 0.014465034016267374,
+            "open": 0.47852613657978854,
+            "pair": 0.007615740790120768,
+            "safety": 0.27115417726975627,
+            "trap_avoid": 0.44279276901670667
+          },
+          "decisions": 10483,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.37376296442026224,
+            "extensions": 0.22770199370409233,
+            "full_e": 0.22889815550859385,
+            "ladder": 0.014424579823038727,
+            "merges": 0.8715062482113899,
+            "open": 0.44924410819933763,
+            "pair": 0.007494272863423887,
+            "points": 9.33387389106172,
+            "safety": 0.25842632346088923,
+            "trap_avoid": 0.43957742686195705
+          },
+          "ticks": 441181
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.4384819571232752,
+            "ladder": 0.01593853938796655,
+            "open": 0.13353167886551004,
+            "pair": 0.006346961455808323,
+            "safety": 0.11947450627563382,
+            "trap_avoid": 0.3552070730794197
+          },
+          "decisions": 1367,
+          "games": 59,
+          "per_decision": {
+            "corner": 0.4348479407160232,
+            "extensions": 0.22311631309436722,
+            "full_e": 0.16137225227969212,
+            "ladder": 0.015974185178117675,
+            "merges": 0.8427212874908558,
+            "open": 0.12056222186275999,
+            "pair": 0.006310437325471311,
+            "points": 8.699341623994147,
+            "safety": 0.11239018068246828,
+            "trap_avoid": 0.35486066646617787
+          },
+          "ticks": 46894
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    },
+    "b3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 11,
+            "matched": 167,
+            "possible": 167,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 20,
+            "matched": 114,
+            "possible": 114,
+            "unblocked": 2
+          },
+          "2": {
+            "actual": 24,
+            "matched": 124,
+            "possible": 124,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 22,
+            "matched": 123,
+            "possible": 123,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 21,
+            "matched": 128,
+            "possible": 128,
+            "unblocked": 3
+          },
+          "5": {
+            "actual": 9,
+            "matched": 34,
+            "possible": 34,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 3,
+            "matched": 92,
+            "possible": 92,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 0,
+            "matched": 95,
+            "possible": 95,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 17,
+            "matched": 152,
+            "possible": 152,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 24,
+            "matched": 225,
+            "possible": 225,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 34,
+            "matched": 117,
+            "possible": 117,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 33,
+            "matched": 110,
+            "possible": 110,
+            "unblocked": 2
+          },
+          "4": {
+            "actual": 31,
+            "matched": 118,
+            "possible": 118,
+            "unblocked": 2
+          },
+          "5": {
+            "actual": 15,
+            "matched": 73,
+            "possible": 73,
+            "unblocked": 2
+          },
+          "6": {
+            "actual": 6,
+            "matched": 91,
+            "possible": 91,
+            "unblocked": 3
+          },
+          "7": {
+            "actual": 2,
+            "matched": 28,
+            "possible": 28,
+            "unblocked": 1
+          },
+          "8": {
+            "actual": 0,
+            "matched": 76,
+            "possible": 76,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 16,
+            "matched": 133,
+            "possible": 133,
+            "unblocked": 1
+          },
+          "1": {
+            "actual": 25,
+            "matched": 119,
+            "possible": 119,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 34,
+            "matched": 104,
+            "possible": 104,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 30,
+            "matched": 170,
+            "possible": 170,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 29,
+            "matched": 38,
+            "possible": 38,
+            "unblocked": 3
+          },
+          "5": {
+            "actual": 13,
+            "matched": 66,
+            "possible": 66,
+            "unblocked": 2
+          },
+          "6": {
+            "actual": 5,
+            "matched": 57,
+            "possible": 57,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 2,
+            "matched": 36,
+            "possible": 36,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 86,
+            "possible": 86,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.05564511161091157,
+            "ladder": 0.021889183064998,
+            "open": 0.829391816856976,
+            "pair": 0.01851063937332163,
+            "safety": 0.6318792512321157,
+            "trap_avoid": 0.6830938447574971
+          },
+          "decisions": 12418,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.05737186035369042,
+            "extensions": 0.20091802222580127,
+            "full_e": 0.30313671772399614,
+            "ladder": 0.021816795425755636,
+            "merges": 0.8014978257368336,
+            "open": 0.8236795879611264,
+            "pair": 0.017864773232273732,
+            "points": 8.152037365115156,
+            "safety": 0.6207239381923376,
+            "trap_avoid": 0.6726310410830667
+          },
+          "ticks": 667800
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.3369450679911176,
+            "ladder": 0.016955538233701425,
+            "open": 0.45851190963545463,
+            "pair": 0.007748051887201518,
+            "safety": 0.2608621011477411,
+            "trap_avoid": 0.4497042156984075
+          },
+          "decisions": 10527,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.3295084131391737,
+            "extensions": 0.22266552674076184,
+            "full_e": 0.2166271063420665,
+            "ladder": 0.01691395906094326,
+            "merges": 0.8605490643108198,
+            "open": 0.42951255967813834,
+            "pair": 0.007662572560967619,
+            "points": 9.352522086064406,
+            "safety": 0.24810541305267278,
+            "trap_avoid": 0.4462999080522675
+          },
+          "ticks": 439424
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.3741655143768299,
+            "ladder": 0.025031509413030475,
+            "open": 0.12541506609395928,
+            "pair": 0.006026834397137052,
+            "safety": 0.11919066157298323,
+            "trap_avoid": 0.37029029776908956
+          },
+          "decisions": 1183,
+          "games": 60,
+          "per_decision": {
+            "corner": 0.37219707127455826,
+            "extensions": 0.22062552831783602,
+            "full_e": 0.14972693539267115,
+            "ladder": 0.025094788543571382,
+            "merges": 0.8453085376162299,
+            "open": 0.11055788597200673,
+            "pair": 0.006026770176309707,
+            "points": 8.830092983939139,
+            "safety": 0.1096238893863079,
+            "trap_avoid": 0.36989344008399183
+          },
+          "ticks": 39922
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    },
+    "b7-3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 17,
+            "matched": 94,
+            "possible": 94,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 25,
+            "matched": 244,
+            "possible": 244,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 35,
+            "matched": 136,
+            "possible": 136,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 35,
+            "matched": 207,
+            "possible": 207,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 32,
+            "matched": 72,
+            "possible": 72,
+            "unblocked": 4
+          },
+          "5": {
+            "actual": 15,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 7,
+            "matched": 41,
+            "possible": 41,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 3,
+            "matched": 31,
+            "possible": 31,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 29,
+            "possible": 29,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 15,
+            "matched": 33,
+            "possible": 33,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 21,
+            "matched": 115,
+            "possible": 115,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 31,
+            "matched": 171,
+            "possible": 171,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 27,
+            "matched": 170,
+            "possible": 170,
+            "unblocked": 2
+          },
+          "4": {
+            "actual": 27,
+            "matched": 57,
+            "possible": 57,
+            "unblocked": 2
+          },
+          "5": {
+            "actual": 13,
+            "matched": 62,
+            "possible": 62,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 5,
+            "matched": 106,
+            "possible": 106,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 2,
+            "matched": 38,
+            "possible": 38,
+            "unblocked": 1
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 13,
+            "matched": 79,
+            "possible": 79,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 20,
+            "matched": 209,
+            "possible": 209,
+            "unblocked": 7
+          },
+          "2": {
+            "actual": 29,
+            "matched": 100,
+            "possible": 100,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 25,
+            "matched": 46,
+            "possible": 46,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 25,
+            "matched": 61,
+            "possible": 61,
+            "unblocked": 0
+          },
+          "5": {
+            "actual": 10,
+            "matched": 66,
+            "possible": 66,
+            "unblocked": 1
+          },
+          "6": {
+            "actual": 4,
+            "matched": 70,
+            "possible": 70,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 1,
+            "matched": 66,
+            "possible": 66,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.039755201385034175,
+            "ladder": 0.01877440181533175,
+            "open": 0.8289778356224305,
+            "pair": 0.01705848637368806,
+            "safety": 0.6311660588232467,
+            "trap_avoid": 0.6799453644454299
+          },
+          "decisions": 12434,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.04167317827222445,
+            "extensions": 0.20395689239182885,
+            "full_e": 0.298799397269108,
+            "ladder": 0.018476122282882854,
+            "merges": 0.8111629403249155,
+            "open": 0.8233717850944093,
+            "pair": 0.016486438704943023,
+            "points": 8.286713849123371,
+            "safety": 0.6201268442158475,
+            "trap_avoid": 0.670469391994563
+          },
+          "ticks": 669019
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.3514999127466285,
+            "ladder": 0.01636322743900742,
+            "open": 0.46813533136112523,
+            "pair": 0.007853542232337972,
+            "safety": 0.26577657409064953,
+            "trap_avoid": 0.44585873746808924
+          },
+          "decisions": 10650,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.34846503571296733,
+            "extensions": 0.2247887323943662,
+            "full_e": 0.22224870050404083,
+            "ladder": 0.016179356894022983,
+            "merges": 0.8671361502347418,
+            "open": 0.43949649029328297,
+            "pair": 0.007730485208732242,
+            "points": 9.349295774647887,
+            "safety": 0.25339116918003984,
+            "trap_avoid": 0.4426301960416243
+          },
+          "ticks": 447162
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.37103499611754887,
+            "ladder": 0.020557192264423724,
+            "open": 0.12152207864614768,
+            "pair": 0.007166964904181695,
+            "safety": 0.1121598181171488,
+            "trap_avoid": 0.3785274665344386
+          },
+          "decisions": 1094,
+          "games": 61,
+          "per_decision": {
+            "corner": 0.3696131020242951,
+            "extensions": 0.19378427787934185,
+            "full_e": 0.14852958905878394,
+            "ladder": 0.02089894152973426,
+            "merges": 0.8153564899451554,
+            "open": 0.10825275718592026,
+            "pair": 0.007165050639741821,
+            "points": 8.272394881170019,
+            "safety": 0.10472511721045903,
+            "trap_avoid": 0.37734183605072485
+          },
+          "ticks": 37356
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    },
+    "c3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 17,
+            "matched": 94,
+            "possible": 94,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 25,
+            "matched": 244,
+            "possible": 244,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 35,
+            "matched": 136,
+            "possible": 136,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 35,
+            "matched": 207,
+            "possible": 207,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 32,
+            "matched": 72,
+            "possible": 72,
+            "unblocked": 4
+          },
+          "5": {
+            "actual": 15,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 7,
+            "matched": 41,
+            "possible": 41,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 3,
+            "matched": 31,
+            "possible": 31,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 29,
+            "possible": 29,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 15,
+            "matched": 33,
+            "possible": 33,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 21,
+            "matched": 115,
+            "possible": 115,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 31,
+            "matched": 171,
+            "possible": 171,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 27,
+            "matched": 170,
+            "possible": 170,
+            "unblocked": 2
+          },
+          "4": {
+            "actual": 27,
+            "matched": 57,
+            "possible": 57,
+            "unblocked": 2
+          },
+          "5": {
+            "actual": 13,
+            "matched": 62,
+            "possible": 62,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 5,
+            "matched": 106,
+            "possible": 106,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 2,
+            "matched": 38,
+            "possible": 38,
+            "unblocked": 1
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 13,
+            "matched": 79,
+            "possible": 79,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 20,
+            "matched": 209,
+            "possible": 209,
+            "unblocked": 7
+          },
+          "2": {
+            "actual": 29,
+            "matched": 100,
+            "possible": 100,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 25,
+            "matched": 46,
+            "possible": 46,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 25,
+            "matched": 61,
+            "possible": 61,
+            "unblocked": 0
+          },
+          "5": {
+            "actual": 10,
+            "matched": 66,
+            "possible": 66,
+            "unblocked": 1
+          },
+          "6": {
+            "actual": 4,
+            "matched": 70,
+            "possible": 70,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 1,
+            "matched": 66,
+            "possible": 66,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.039755201385034175,
+            "ladder": 0.01877440181533175,
+            "open": 0.8289778356224305,
+            "pair": 0.01705848637368806,
+            "safety": 0.6311660588232467,
+            "trap_avoid": 0.6799453644454299
+          },
+          "decisions": 12434,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.04167317827222445,
+            "extensions": 0.20395689239182885,
+            "full_e": 0.298799397269108,
+            "ladder": 0.018476122282882854,
+            "merges": 0.8111629403249155,
+            "open": 0.8233717850944093,
+            "pair": 0.016486438704943023,
+            "points": 8.286713849123371,
+            "safety": 0.6201268442158475,
+            "trap_avoid": 0.670469391994563
+          },
+          "ticks": 669019
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.3514999127466285,
+            "ladder": 0.01636322743900742,
+            "open": 0.46813533136112523,
+            "pair": 0.007853542232337972,
+            "safety": 0.26577657409064953,
+            "trap_avoid": 0.44585873746808924
+          },
+          "decisions": 10650,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.34846503571296733,
+            "extensions": 0.2247887323943662,
+            "full_e": 0.22224870050404083,
+            "ladder": 0.016179356894022983,
+            "merges": 0.8671361502347418,
+            "open": 0.43949649029328297,
+            "pair": 0.007730485208732242,
+            "points": 9.349295774647887,
+            "safety": 0.25339116918003984,
+            "trap_avoid": 0.4426301960416243
+          },
+          "ticks": 447162
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.37103499611754887,
+            "ladder": 0.020557192264423724,
+            "open": 0.12152207864614768,
+            "pair": 0.007166964904181695,
+            "safety": 0.1121598181171488,
+            "trap_avoid": 0.3785274665344386
+          },
+          "decisions": 1094,
+          "games": 61,
+          "per_decision": {
+            "corner": 0.3696131020242951,
+            "extensions": 0.19378427787934185,
+            "full_e": 0.14852958905878394,
+            "ladder": 0.02089894152973426,
+            "merges": 0.8153564899451554,
+            "open": 0.10825275718592026,
+            "pair": 0.007165050639741821,
+            "points": 8.272394881170019,
+            "safety": 0.10472511721045903,
+            "trap_avoid": 0.37734183605072485
+          },
+          "ticks": 37356
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    },
+    "d3": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 13,
+            "matched": 189,
+            "possible": 189,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 21,
+            "matched": 103,
+            "possible": 103,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 30,
+            "matched": 126,
+            "possible": 126,
+            "unblocked": 3
+          },
+          "3": {
+            "actual": 27,
+            "matched": 86,
+            "possible": 86,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 26,
+            "matched": 105,
+            "possible": 105,
+            "unblocked": 3
+          },
+          "5": {
+            "actual": 11,
+            "matched": 123,
+            "possible": 123,
+            "unblocked": 1
+          },
+          "6": {
+            "actual": 5,
+            "matched": 81,
+            "possible": 81,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 1,
+            "matched": 29,
+            "possible": 29,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 14,
+            "matched": 55,
+            "possible": 55,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 21,
+            "matched": 149,
+            "possible": 149,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 30,
+            "matched": 59,
+            "possible": 59,
+            "unblocked": 2
+          },
+          "3": {
+            "actual": 26,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 4
+          },
+          "4": {
+            "actual": 25,
+            "matched": 58,
+            "possible": 58,
+            "unblocked": 5
+          },
+          "5": {
+            "actual": 11,
+            "matched": 68,
+            "possible": 68,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 4,
+            "matched": 24,
+            "possible": 24,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 1,
+            "matched": 59,
+            "possible": 59,
+            "unblocked": 1
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 19,
+            "matched": 69,
+            "possible": 69,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 29,
+            "matched": 118,
+            "possible": 118,
+            "unblocked": 1
+          },
+          "2": {
+            "actual": 40,
+            "matched": 88,
+            "possible": 88,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 38,
+            "matched": 139,
+            "possible": 139,
+            "unblocked": 1
+          },
+          "4": {
+            "actual": 35,
+            "matched": 210,
+            "possible": 210,
+            "unblocked": 4
+          },
+          "5": {
+            "actual": 17,
+            "matched": 64,
+            "possible": 64,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 7,
+            "matched": 90,
+            "possible": 90,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 3,
+            "matched": 30,
+            "possible": 30,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 1,
+            "matched": 58,
+            "possible": 58,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.047652134068463886,
+            "ladder": 0.020125289238703385,
+            "open": 0.8297157130825465,
+            "pair": 0.018588360349516636,
+            "safety": 0.6341981147922001,
+            "trap_avoid": 0.6816397963326097
+          },
+          "decisions": 12447,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.049446582332231905,
+            "extensions": 0.19153209608741062,
+            "full_e": 0.3016725607311407,
+            "ladder": 0.020102879152658466,
+            "merges": 0.8124045954848558,
+            "open": 0.824068368376714,
+            "pair": 0.017937737496761235,
+            "points": 8.315578050935969,
+            "safety": 0.6233113490441932,
+            "trap_avoid": 0.6717642040446914
+          },
+          "ticks": 670291
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.37917285222717906,
+            "ladder": 0.014465034016267374,
+            "open": 0.47852613657978854,
+            "pair": 0.007615740790120768,
+            "safety": 0.27115417726975627,
+            "trap_avoid": 0.44279276901670667
+          },
+          "decisions": 10483,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.37376296442026224,
+            "extensions": 0.22770199370409233,
+            "full_e": 0.22889815550859385,
+            "ladder": 0.014424579823038727,
+            "merges": 0.8715062482113899,
+            "open": 0.44924410819933763,
+            "pair": 0.007494272863423887,
+            "points": 9.33387389106172,
+            "safety": 0.25842632346088923,
+            "trap_avoid": 0.43957742686195705
+          },
+          "ticks": 441181
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.4384819571232752,
+            "ladder": 0.01593853938796655,
+            "open": 0.13353167886551004,
+            "pair": 0.006346961455808323,
+            "safety": 0.11947450627563382,
+            "trap_avoid": 0.3552070730794197
+          },
+          "decisions": 1367,
+          "games": 59,
+          "per_decision": {
+            "corner": 0.4348479407160232,
+            "extensions": 0.22311631309436722,
+            "full_e": 0.16137225227969212,
+            "ladder": 0.015974185178117675,
+            "merges": 0.8427212874908558,
+            "open": 0.12056222186275999,
+            "pair": 0.006310437325471311,
+            "points": 8.699341623994147,
+            "safety": 0.11239018068246828,
+            "trap_avoid": 0.35486066646617787
+          },
+          "ticks": 46894
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    },
+    "s0": {
+      "first_game_by_seed": {
+        "101041": {
+          "0": {
+            "actual": 11,
+            "matched": 162,
+            "possible": 162,
+            "unblocked": 0
+          },
+          "1": {
+            "actual": 19,
+            "matched": 99,
+            "possible": 99,
+            "unblocked": 0
+          },
+          "2": {
+            "actual": 23,
+            "matched": 207,
+            "possible": 207,
+            "unblocked": 2
+          },
+          "3": {
+            "actual": 21,
+            "matched": 174,
+            "possible": 174,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 20,
+            "matched": 97,
+            "possible": 97,
+            "unblocked": 0
+          },
+          "5": {
+            "actual": 8,
+            "matched": 115,
+            "possible": 115,
+            "unblocked": 2
+          },
+          "6": {
+            "actual": 3,
+            "matched": 13,
+            "possible": 13,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 0,
+            "matched": 91,
+            "possible": 91,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101073": {
+          "0": {
+            "actual": 13,
+            "matched": 81,
+            "possible": 81,
+            "unblocked": 1
+          },
+          "1": {
+            "actual": 20,
+            "matched": 196,
+            "possible": 196,
+            "unblocked": 3
+          },
+          "2": {
+            "actual": 30,
+            "matched": 129,
+            "possible": 129,
+            "unblocked": 0
+          },
+          "3": {
+            "actual": 27,
+            "matched": 74,
+            "possible": 74,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 25,
+            "matched": 47,
+            "possible": 47,
+            "unblocked": 5
+          },
+          "5": {
+            "actual": 11,
+            "matched": 117,
+            "possible": 117,
+            "unblocked": 3
+          },
+          "6": {
+            "actual": 4,
+            "matched": 88,
+            "possible": 88,
+            "unblocked": 1
+          },
+          "7": {
+            "actual": 1,
+            "matched": 12,
+            "possible": 12,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        },
+        "101097": {
+          "0": {
+            "actual": 16,
+            "matched": 165,
+            "possible": 165,
+            "unblocked": 2
+          },
+          "1": {
+            "actual": 21,
+            "matched": 180,
+            "possible": 180,
+            "unblocked": 3
+          },
+          "2": {
+            "actual": 31,
+            "matched": 210,
+            "possible": 210,
+            "unblocked": 1
+          },
+          "3": {
+            "actual": 27,
+            "matched": 146,
+            "possible": 146,
+            "unblocked": 0
+          },
+          "4": {
+            "actual": 27,
+            "matched": 74,
+            "possible": 74,
+            "unblocked": 5
+          },
+          "5": {
+            "actual": 13,
+            "matched": 57,
+            "possible": 57,
+            "unblocked": 0
+          },
+          "6": {
+            "actual": 5,
+            "matched": 75,
+            "possible": 75,
+            "unblocked": 0
+          },
+          "7": {
+            "actual": 2,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "8": {
+            "actual": 0,
+            "matched": 49,
+            "possible": 49,
+            "unblocked": 0
+          },
+          "9": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          },
+          "10": {
+            "actual": 0,
+            "matched": 0,
+            "possible": 0,
+            "unblocked": 0
+          }
+        }
+      },
+      "material": {
+        "0": {
+          "by_ticks": {
+            "corner": 0.050691690404605895,
+            "ladder": 0.017604929323516042,
+            "open": 0.8300478909409305,
+            "pair": 0.017775086400417417,
+            "safety": 0.6335404745670561,
+            "trap_avoid": 0.6771534496935214
+          },
+          "decisions": 12412,
+          "games": 150,
+          "per_decision": {
+            "corner": 0.05256338893726127,
+            "extensions": 0.2046406703190461,
+            "full_e": 0.30123224805304055,
+            "ladder": 0.017389167522782863,
+            "merges": 0.8111504995165968,
+            "open": 0.8245805699067311,
+            "pair": 0.01715941633915407,
+            "points": 8.315098291975508,
+            "safety": 0.6229212236306455,
+            "trap_avoid": 0.66696072021776
+          },
+          "ticks": 668913
+        },
+        "512": {
+          "by_ticks": {
+            "corner": 0.35179557028342895,
+            "ladder": 0.013389444974653952,
+            "open": 0.46026535891631454,
+            "pair": 0.007725533772432328,
+            "safety": 0.2626891636332329,
+            "trap_avoid": 0.4375258525136891
+          },
+          "decisions": 10691,
+          "games": 149,
+          "per_decision": {
+            "corner": 0.34558352060814984,
+            "extensions": 0.22467496024693667,
+            "full_e": 0.21826870083158742,
+            "ladder": 0.013325186143330892,
+            "merges": 0.86399775512113,
+            "open": 0.42962153899685396,
+            "pair": 0.0076486755803188465,
+            "points": 9.315405481245907,
+            "safety": 0.24931272695555037,
+            "trap_avoid": 0.4340091000051742
+          },
+          "ticks": 445569
+        },
+        "1024": {
+          "by_ticks": {
+            "corner": 0.4565200965320118,
+            "ladder": 0.0191685184707439,
+            "open": 0.13779085070827812,
+            "pair": 0.00620492025897175,
+            "safety": 0.1210966700502398,
+            "trap_avoid": 0.37128991141970785
+          },
+          "decisions": 1230,
+          "games": 61,
+          "per_decision": {
+            "corner": 0.45214539494335165,
+            "extensions": 0.2,
+            "full_e": 0.1671195671193685,
+            "ladder": 0.019370281441909512,
+            "merges": 0.8276422764227642,
+            "open": 0.12297773326830408,
+            "pair": 0.006203148182745592,
+            "points": 8.324390243902439,
+            "safety": 0.1127931851986417,
+            "trap_avoid": 0.3686852109868352
+          },
+          "ticks": 42179
+        },
+        "1536": {
+          "by_ticks": null,
+          "decisions": 0,
+          "games": 0,
+          "per_decision": null,
+          "ticks": 0
+        }
+      }
+    }
+  },
+  "games_sha256": "c5df3ef3df0e0e3168b32b5db583982c2cb9a0acfb7c43f97444ee12fe23dfa4",
+  "pairs": {
+    "a3-s0": {
+      "decisions_per_side": 22328,
+      "games": 150,
+      "train": [
+        101041,
+        101073,
+        101097
+      ],
+      "values": {
+        "corner": {
+          "base": 0.17555656935799255,
+          "ci": [
+            -0.08337828969298464,
+            0.02586372127819002
+          ],
+          "delta": -0.029337568814791392,
+          "new": 0.1462190005432011,
+          "per_train_seed": [
+            -0.06403877294552071,
+            -0.040138298163226754,
+            0.016164364664373286
+          ]
+        },
+        "extensions": {
+          "base": 0.21129048055699737,
+          "ci": [
+            -0.01598552691143747,
+            0.0037415049571466056
+          ],
+          "delta": -0.006090143745734011,
+          "new": 0.20520033681126332,
+          "per_train_seed": [
+            -0.009547668500716207,
+            -0.008737552494106026,
+            1.4789757620199961e-05
+          ]
+        },
+        "full_e": {
+          "base": 0.2663909325213916,
+          "ci": [
+            -0.01848710235548414,
+            0.00888463852532296
+          ],
+          "delta": -0.00493807283422874,
+          "new": 0.26145285968716286,
+          "per_train_seed": [
+            -0.012210680450284325,
+            -0.007446463353785229,
+            0.004842925301383336
+          ]
+        },
+        "ladder": {
+          "base": 0.015636640150917664,
+          "ci": [
+            -0.0025631364110093886,
+            0.004824676625055103
+          ],
+          "delta": 0.0012259000715569757,
+          "new": 0.01686254022247464,
+          "per_train_seed": [
+            0.0026483702496206867,
+            0.0007335139233037472,
+            0.00029581604174649446
+          ]
+        },
+        "merges": {
+          "base": 0.8307609856806901,
+          "ci": [
+            -0.011495548317842996,
+            0.015937594136283283
+          ],
+          "delta": 0.002311598714178435,
+          "new": 0.8330725843948683,
+          "per_train_seed": [
+            -0.005141274214487892,
+            -0.001248139865149931,
+            0.013324210222173127
+          ]
+        },
+        "open": {
+          "base": 0.6610239376651036,
+          "ci": [
+            -0.017053021383106232,
+            0.01945871856854081
+          ],
+          "delta": 0.0011832280351688085,
+          "new": 0.6622071657002725,
+          "per_train_seed": [
+            -0.0067231618564225085,
+            0.0024623588726239666,
+            0.007810487089304968
+          ]
+        },
+        "pair": {
+          "base": 0.012956480110083369,
+          "ci": [
+            -0.0006651031283484162,
+            0.0022216886301322175
+          ],
+          "delta": 0.0007191219574217107,
+          "new": 0.013675602067505087,
+          "per_train_seed": [
+            0.0016961523189033057,
+            0.0004189615380551921,
+            4.225201530663431e-05
+          ]
+        },
+        "points": {
+          "base": 8.722242853350982,
+          "ci": [
+            -0.16561549862904645,
+            0.2660702970777015
+          ],
+          "delta": 0.054488714511632445,
+          "new": 8.776731567862615,
+          "per_train_seed": [
+            -0.047013703767944025,
+            -0.003623794138687284,
+            0.21410364144152866
+          ]
+        },
+        "safety": {
+          "base": 0.46468191449379453,
+          "ci": [
+            -0.010520182986592214,
+            0.010772801562804411
+          ],
+          "delta": -4.7510958792205126e-05,
+          "new": 0.4646344035350023,
+          "per_train_seed": [
+            -0.00198142500610345,
+            0.0007652835871388098,
+            0.0010736085425880248
+          ]
+        },
+        "trap_avoid": {
+          "base": 0.5683912477579988,
+          "ci": [
+            -0.011118364234089632,
+            0.019180259215352168
+          ],
+          "delta": 0.003954178671840842,
+          "new": 0.5723454264298395,
+          "per_train_seed": [
+            0.010814685510297914,
+            -0.0011771756311365,
+            0.0022250261363611122
+          ]
+        }
+      }
+    },
+    "b3-a3": {
+      "decisions_per_side": 22079,
+      "games": 150,
+      "train": [
+        101041,
+        101073,
+        101097
+      ],
+      "values": {
+        "corner": {
+          "base": 0.14759555120840104,
+          "ci": [
+            -0.021191813947730075,
+            0.06799298236453519
+          ],
+          "delta": 0.02206430335651007,
+          "new": 0.16965985456491112,
+          "per_train_seed": [
+            0.03965469230224684,
+            -0.005659815930271278,
+            0.03219803369755465
+          ]
+        },
+        "extensions": {
+          "base": 0.20529994455386674,
+          "ci": [
+            -0.0047575898030600226,
+            0.0143557637432654
+          ],
+          "delta": 0.004858228787180859,
+          "new": 0.21015817334104758,
+          "per_train_seed": [
+            0.0042076018594602,
+            0.004750043456378412,
+            0.005617041045703963
+          ]
+        },
+        "full_e": {
+          "base": 0.2626023711736683,
+          "ci": [
+            -0.008369142273653027,
+            0.017307299273601435
+          ],
+          "delta": 0.00422504717877958,
+          "new": 0.2668274183524479,
+          "per_train_seed": [
+            0.006793293098548335,
+            -0.003478712347073437,
+            0.009360560784863841
+          ]
+        },
+        "ladder": {
+          "base": 0.01654086153005533,
+          "ci": [
+            -0.0012205329716200326,
+            0.008151371520955679
+          ],
+          "delta": 0.003039279140371809,
+          "new": 0.01958014067042714,
+          "per_train_seed": [
+            0.0008353334055025909,
+            0.0036731896180473367,
+            0.0046093143975655
+          ]
+        },
+        "merges": {
+          "base": 0.8333985668417613,
+          "ci": [
+            -0.02006434596460149,
+            0.0017254039258390256
+          ],
+          "delta": -0.009061011119625598,
+          "new": 0.8243375557221356,
+          "per_train_seed": [
+            -0.01012601422044811,
+            -0.005526343711115038,
+            -0.011530675427313649
+          ]
+        },
+        "open": {
+          "base": 0.6657688551645712,
+          "ci": [
+            -0.024585012676972228,
+            0.015913869430182966
+          ],
+          "delta": -0.004234930139427644,
+          "new": 0.6615339250251435,
+          "per_train_seed": [
+            -0.00395088867453044,
+            -0.011400034179469363,
+            0.0026461324357168635
+          ]
+        },
+        "pair": {
+          "base": 0.013701532730920543,
+          "ci": [
+            -0.001659040006616347,
+            0.001000102304632524
+          ],
+          "delta": -0.0003019646957108002,
+          "new": 0.013399568035209744,
+          "per_train_seed": [
+            -0.0013071655106340607,
+            -0.00010541978323422456,
+            0.0005066912067358842
+          ]
+        },
+        "points": {
+          "base": 8.786985666147281,
+          "ci": [
+            -0.3345633551306998,
+            0.06008415729234908
+          ],
+          "delta": -0.13476119911272458,
+          "new": 8.652224467034557,
+          "per_train_seed": [
+            -0.1376038701256225,
+            -0.07265085218952518,
+            -0.19402887502302613
+          ]
+        },
+        "safety": {
+          "base": 0.466941271836499,
+          "ci": [
+            -0.014317642640411101,
+            0.010317795706297839
+          ],
+          "delta": -0.002085725054152405,
+          "new": 0.4648555467823467,
+          "per_train_seed": [
+            0.0015262525770670344,
+            -0.009264731517243985,
+            0.001481303777719737
+          ]
+        },
+        "trap_avoid": {
+          "base": 0.5727022946958911,
+          "ci": [
+            -0.012731989598463198,
+            0.02131097000283172
+          ],
+          "delta": 0.003798840893864967,
+          "new": 0.5765011355897561,
+          "per_train_seed": [
+            -0.005724585804484292,
+            0.0022834219658928578,
+            0.014837686520186338
+          ]
+        }
+      }
+    },
+    "b7-b1-3": {
+      "decisions_per_side": 22060,
+      "games": 150,
+      "train": [
+        101041,
+        101073,
+        101097
+      ],
+      "values": {
+        "corner": {
+          "base": 0.18140321202908558,
+          "ci": [
+            -0.06005197717184853,
+            0.03455427435771106
+          ],
+          "delta": -0.01501589590660391,
+          "new": 0.16638731612248167,
+          "per_train_seed": [
+            -0.02416860661926939,
+            -0.030013588608539213,
+            0.009134507507996876
+          ]
+        },
+        "extensions": {
+          "base": 0.20632335710593458,
+          "ci": [
+            -0.004954478060398224,
+            0.01928443400223601
+          ],
+          "delta": 0.00715878005751214,
+          "new": 0.21348213716344674,
+          "per_train_seed": [
+            0.01596726192275697,
+            0.006942152924098357,
+            -0.0014330746743189077
+          ]
+        },
+        "full_e": {
+          "base": 0.27099005155111816,
+          "ci": [
+            -0.01612204754774452,
+            0.007427713020220152
+          ],
+          "delta": -0.004430871732517021,
+          "new": 0.2665591798186011,
+          "per_train_seed": [
+            -0.005051408195135581,
+            -0.005541292697400819,
+            -0.002699914305014666
+          ]
+        },
+        "ladder": {
+          "base": 0.017955327427334793,
+          "ci": [
+            -0.0058610990911753535,
+            0.005218090985735135
+          ],
+          "delta": -0.0005941992516584977,
+          "new": 0.017361128175676293,
+          "per_train_seed": [
+            0.0013029333932192844,
+            0.0007788888546289821,
+            -0.0038644200028237607
+          ]
+        },
+        "merges": {
+          "base": 0.8368309854014712,
+          "ci": [
+            -0.017747109919509528,
+            0.012709648456523663
+          ],
+          "delta": -0.0024003767889316714,
+          "new": 0.8344306086125395,
+          "per_train_seed": [
+            0.007569809716284557,
+            -0.00031005137896736204,
+            -0.014460888704112204
+          ]
+        },
+        "open": {
+          "base": 0.6698888144025275,
+          "ci": [
+            -0.02274027988211812,
+            0.015192715685305655
+          ],
+          "delta": -0.003583962404999287,
+          "new": 0.6663048519975282,
+          "per_train_seed": [
+            0.002642415554922821,
+            0.0017754323440984621,
+            -0.015169735114019147
+          ]
+        },
+        "pair": {
+          "base": 0.01338946019587897,
+          "ci": [
+            -0.0016989998140177066,
+            0.00046958736296957366
+          ],
+          "delta": -0.0006265685748025988,
+          "new": 0.012762891621076371,
+          "per_train_seed": [
+            -0.0006347254688682466,
+            -0.0006533197226864232,
+            -0.0005916605328531266
+          ]
+        },
+        "points": {
+          "base": 8.745398661469235,
+          "ci": [
+            -0.23243087238669127,
+            0.2502551383610928
+          ],
+          "delta": 0.01388950257131538,
+          "new": 8.759288164040548,
+          "per_train_seed": [
+            0.15729312665342055,
+            0.06062428962481553,
+            -0.17624890856428993
+          ]
+        },
+        "safety": {
+          "base": 0.47071892678773203,
+          "ci": [
+            -0.013911763794424489,
+            0.0064656203848867545
+          ],
+          "delta": -0.0037682084231567313,
+          "new": 0.4669507183645754,
+          "per_train_seed": [
+            -0.0020426164209417265,
+            -0.0005440413393282262,
+            -0.008717967509200243
+          ]
+        },
+        "trap_avoid": {
+          "base": 0.5757758380369208,
+          "ci": [
+            -0.014864170138275649,
+            0.012861267113269785
+          ],
+          "delta": -0.0007909489552341124,
+          "new": 0.5749848890816868,
+          "per_train_seed": [
+            -0.0034441538314469856,
+            0.003232129760687682,
+            -0.0021608227949430326
+          ]
+        }
+      }
+    },
+    "c3-d3": {
+      "decisions_per_side": 22060,
+      "games": 150,
+      "train": [
+        101041,
+        101073,
+        101097
+      ],
+      "values": {
+        "corner": {
+          "base": 0.18140321202908558,
+          "ci": [
+            -0.06005197717184853,
+            0.03455427435771106
+          ],
+          "delta": -0.01501589590660391,
+          "new": 0.16638731612248167,
+          "per_train_seed": [
+            -0.02416860661926939,
+            -0.030013588608539213,
+            0.009134507507996876
+          ]
+        },
+        "extensions": {
+          "base": 0.20632335710593458,
+          "ci": [
+            -0.004954478060398224,
+            0.01928443400223601
+          ],
+          "delta": 0.00715878005751214,
+          "new": 0.21348213716344674,
+          "per_train_seed": [
+            0.01596726192275697,
+            0.006942152924098357,
+            -0.0014330746743189077
+          ]
+        },
+        "full_e": {
+          "base": 0.27099005155111816,
+          "ci": [
+            -0.01612204754774452,
+            0.007427713020220152
+          ],
+          "delta": -0.004430871732517021,
+          "new": 0.2665591798186011,
+          "per_train_seed": [
+            -0.005051408195135581,
+            -0.005541292697400819,
+            -0.002699914305014666
+          ]
+        },
+        "ladder": {
+          "base": 0.017955327427334793,
+          "ci": [
+            -0.0058610990911753535,
+            0.005218090985735135
+          ],
+          "delta": -0.0005941992516584977,
+          "new": 0.017361128175676293,
+          "per_train_seed": [
+            0.0013029333932192844,
+            0.0007788888546289821,
+            -0.0038644200028237607
+          ]
+        },
+        "merges": {
+          "base": 0.8368309854014712,
+          "ci": [
+            -0.017747109919509528,
+            0.012709648456523663
+          ],
+          "delta": -0.0024003767889316714,
+          "new": 0.8344306086125395,
+          "per_train_seed": [
+            0.007569809716284557,
+            -0.00031005137896736204,
+            -0.014460888704112204
+          ]
+        },
+        "open": {
+          "base": 0.6698888144025275,
+          "ci": [
+            -0.02274027988211812,
+            0.015192715685305655
+          ],
+          "delta": -0.003583962404999287,
+          "new": 0.6663048519975282,
+          "per_train_seed": [
+            0.002642415554922821,
+            0.0017754323440984621,
+            -0.015169735114019147
+          ]
+        },
+        "pair": {
+          "base": 0.01338946019587897,
+          "ci": [
+            -0.0016989998140177066,
+            0.00046958736296957366
+          ],
+          "delta": -0.0006265685748025988,
+          "new": 0.012762891621076371,
+          "per_train_seed": [
+            -0.0006347254688682466,
+            -0.0006533197226864232,
+            -0.0005916605328531266
+          ]
+        },
+        "points": {
+          "base": 8.745398661469235,
+          "ci": [
+            -0.23243087238669127,
+            0.2502551383610928
+          ],
+          "delta": 0.01388950257131538,
+          "new": 8.759288164040548,
+          "per_train_seed": [
+            0.15729312665342055,
+            0.06062428962481553,
+            -0.17624890856428993
+          ]
+        },
+        "safety": {
+          "base": 0.47071892678773203,
+          "ci": [
+            -0.013911763794424489,
+            0.0064656203848867545
+          ],
+          "delta": -0.0037682084231567313,
+          "new": 0.4669507183645754,
+          "per_train_seed": [
+            -0.0020426164209417265,
+            -0.0005440413393282262,
+            -0.008717967509200243
+          ]
+        },
+        "trap_avoid": {
+          "base": 0.5757758380369208,
+          "ci": [
+            -0.014864170138275649,
+            0.012861267113269785
+          ],
+          "delta": -0.0007909489552341124,
+          "new": 0.5749848890816868,
+          "per_train_seed": [
+            -0.0034441538314469856,
+            0.003232129760687682,
+            -0.0021608227949430326
+          ]
+        }
+      }
+    }
+  },
+  "rows_sha256": "3739a09ee7fde395b45c826f7cb73284d6ea29ebf8ddbeb2fa662008fb7cbfbd",
+  "scope": "Exploratory. Each game pair has equal weight, using the shared token prefix up to and including the earlier terminal action. Nominal 95% intervals resample training and environment seeds 10000 times. Material bands use lower bounds on mass before each drop, across all games reaching the band. First-game pair counts use only the fully logged episode of each actor. Counts of actual merges cannot identify which proposed pair merged.",
+  "weights": {
+    "corner": 0.2,
+    "ladder": 0.15,
+    "open": 0.15,
+    "pair": 0.25,
+    "safety": 0.15,
+    "trap_avoid": 0.1
+  }
+}
