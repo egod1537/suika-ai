@@ -38,6 +38,7 @@ TITLES = {
     "selected": ("선별 사례", "더블 수박 이후의 생존"),
     "search": ("탐색 실험", "세 수 앞을 보는 탐색"),
     "training": ("PPO 학습", "학습 중 기록한 최고점"),
+    "grid": ("위치와 탐색 깊이", "768경기 중 최고점"),
 }
 
 
@@ -236,7 +237,7 @@ def encode(output, frames):
             "-pix_fmt",
             "rgb24",
             "-s",
-            "%dx%d" % SIZE,
+            f"{SIZE[0]}x{SIZE[1]}",
             "-r",
             str(FPS),
             "-i",
@@ -285,9 +286,13 @@ def encode(output, frames):
         ):
             raise ValueError("different encoding")
         os.replace(part, output)
-    return dict(
-        sha256=digest(output), duration=count / FPS, frames=count, rate=FPS, size=SIZE
-    )
+    return {
+        "sha256": digest(output),
+        "duration": count / FPS,
+        "frames": count,
+        "rate": FPS,
+        "size": SIZE,
+    }
 
 
 if __name__ == "__main__":

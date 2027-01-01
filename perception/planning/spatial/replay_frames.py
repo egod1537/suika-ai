@@ -5,14 +5,17 @@ sampled disk geometry, visible input, outcomes and checksums. No learned state.
 """
 
 import argparse
+import csv
 import gzip
 import json
 import math
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from experiment_runtime.contracts import digest_obj
 from experiment_runtime.studies import CLASSIC
 from perception.data.schemas import digest
+from planning.state import Profile
 
 from .futures import HOLD, new_world, step
 from .selected import FIXTURE, PROFILE, START, case, desktop
@@ -21,7 +24,58 @@ from .supports import disks
 STRIDE = 8
 
 
+def grid_peak(path):
+    """Select the highest score across the complete two-resolution, three-depth panel."""
+    with path.open(encoding="utf8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    expected = {
+        (s, b, d) for s in range(730000, 730128) for b in (41, 512) for d in (1, 2, 3)
+    }
+    if (
+        len(rows) != len(expected)
+        or {(int(q["seed"]), int(q["bins"]), int(q["depth"])) for q in rows} != expected
+        or any(q["end"] != "danger_line" for q in rows)
+    ):
+        raise ValueError("incomplete grid panel")
+    row = max(rows, key=lambda q: int(q["score"]))
+    bins = int(row["bins"])
+    actions = list(map(int, row["trace"].split()))
+    if (
+        len(actions) != int(row["turns"])
+        or not actions
+        or any(a not in range(bins) for a in actions)
+    ):
+        raise ValueError("incomplete grid actions")
+    return bins, {
+        "kind": "grid",
+        "seed": int(row["seed"]),
+        "actions": actions,
+        "hold": 28,
+        "finished": True,
+        "score": int(row["score"]),
+        "births": list(map(int, row["birth"].split())),
+        "removals": list(map(int, row["clear"].split())),
+        "label": f"{row['depth']}수 · {row['seed']}",
+        "source_sha": digest(path),
+    }
+
+
 def source(kind, path=None):
+    if kind == "grid":
+        from merge_sim import Simulator
+
+        bins, run = grid_peak(path)
+        # Only the number of action bins differs. PROFILE supplies the same disk offsets.
+        with TemporaryDirectory() as folder:
+            cfg = Path(folder) / "resolution.json"
+            cfg.write_text(
+                json.dumps(dict(json.loads(PROFILE.read_bytes()), action_bins=bins)),
+                encoding="utf8",
+            )
+            env = Simulator(str(cfg))
+            p = Profile.of(env, cfg, classic=True)
+        env.reset(run["seed"])
+        return env, p, PROFILE, run
     if kind in ("selected", "left", "right"):
         e, p, r = case()
         actions = list(r["actions"])
@@ -33,17 +87,17 @@ def source(kind, path=None):
             e,
             p,
             PROFILE,
-            dict(
-                kind=kind,
-                seed=r["seed"],
-                actions=actions,
-                hold=r["delay"],
-                score=goal,
-                clears=0 if kind == "left" else 1,
-                finished=kind != "right",
-                source_sha=digest(FIXTURE),
-                label="225",
-            ),
+            {
+                "kind": kind,
+                "seed": r["seed"],
+                "actions": actions,
+                "hold": r["delay"],
+                "score": goal,
+                "clears": 0 if kind == "left" else 1,
+                "finished": kind != "right",
+                "source_sha": digest(FIXTURE),
+                "label": "225",
+            },
         )
     e, p = new_world()
     r = json.loads(path.read_bytes())
@@ -101,20 +155,20 @@ def source(kind, path=None):
 
 def sample(env, p, profile, turn, action, token, nxt):
     state = env.frame_state()
-    return dict(
-        tick=state["total_ticks"],
-        score=state["score"],
-        turn=turn,
-        action=action,
-        x=env.action_position(action),
-        token=token,
-        following=nxt,
-        ended=env.is_terminated(),
-        balls=[
+    return {
+        "tick": state["total_ticks"],
+        "score": state["score"],
+        "turn": turn,
+        "action": action,
+        "x": env.action_position(action),
+        "token": token,
+        "following": nxt,
+        "ended": env.is_terminated(),
+        "balls": [
             [q["k"], round(q["x"], 6), round(q["y"], 6)]
             for q in disks(state["objects"], p, profile)
         ],
-    )
+    }
 
 
 def interval(env, action, hold):
@@ -161,7 +215,7 @@ def capture(kind, path=None):
             tick = env.frame_state()["total_ticks"]
         else:
 
-            def take():
+            def take(turn=turn, a=a, token=token, nxt=nxt):
                 return sample(env, p, profile, turn, a, token, nxt)
 
             if not frames:
@@ -179,10 +233,16 @@ def capture(kind, path=None):
             raise ValueError(f"different simulation at turn {turn}")
         hashes.append(env.state_hash())
         events.extend(
-            dict(turn=turn, tick=q["tick"], rank=q["input_type"], gain=q["points"])
+            {
+                "turn": turn,
+                "tick": q["tick"],
+                "rank": q["input_type"],
+                "gain": q["points"],
+            }
             for q in merges
         )
     clears = [q["turn"] for q in events if q["rank"] == 10]
+    births = [q["turn"] for q in events if q["rank"] == 9]
     if (
         env.is_finished() != run["finished"]
         or env.is_truncated()
@@ -190,34 +250,38 @@ def capture(kind, path=None):
         or env.score != sum(q["gain"] for q in events)
         or tick != run.get("ticks", tick)
         or len(clears) != run.get("clears", len(clears))
+        or clears != run.get("removals", clears)
+        or births != run.get("births", births)
+        or kind == "grid"
+        and env.last_result()[-1]["termination_reason"] != "danger_line"
     ):
         raise ValueError("different ending, use the original host and engine")
     if paired:
         if frames[0]["score"] != 3754 or frames[0]["tick"] != 21678:
             raise ValueError("different contrast root")
         events = [q for q in events if q["turn"] > START]
-    data = dict(
-        version="classic-tick-film-v1",
-        kind=kind,
-        label=run["label"],
-        source_sha=run["source_sha"],
-        trajectory=digest_obj(hashes),
-        profile=p.config_hash,
-        actions=p.actions,
-        hz=p.hz,
-        hold=run["hold"],
-        stride=1 if paired else STRIDE,
-        width=p.width,
-        height=p.height,
-        danger=frame0["danger_line"],
-        radii=p.radii,
-        score=env.score,
-        drops=turn,
-        ticks=tick,
-        clears=clears,
-        frames=frames,
-        events=events,
-    )
+    data = {
+        "version": "classic-tick-film-v1",
+        "kind": kind,
+        "label": run["label"],
+        "source_sha": run["source_sha"],
+        "trajectory": digest_obj(hashes),
+        "profile": p.config_hash,
+        "actions": p.actions,
+        "hz": p.hz,
+        "hold": run["hold"],
+        "stride": 1 if paired else STRIDE,
+        "width": p.width,
+        "height": p.height,
+        "danger": frame0["danger_line"],
+        "radii": p.radii,
+        "score": env.score,
+        "drops": turn,
+        "ticks": tick,
+        "clears": clears,
+        "frames": frames,
+        "events": events,
+    }
     verify(data)
     return data
 
@@ -256,7 +320,7 @@ def write(path, data):
     verify(data)
     path.parent.mkdir(exist_ok=True, parents=True)
     raw = json.dumps(
-        dict(sha=digest_obj(data), data=data), allow_nan=False, separators=(",", ":")
+        {"sha": digest_obj(data), "data": data}, allow_nan=False, separators=(",", ":")
     )
     path.write_bytes(gzip.compress(raw.encode("utf8"), mtime=0))
 
@@ -271,11 +335,13 @@ def load(path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=("left", "right", "selected", "search", "training"))
+    ap.add_argument(
+        "kind", choices=("left", "right", "selected", "search", "training", "grid")
+    )
     ap.add_argument("output", type=Path)
     ap.add_argument("--source", type=Path)
     args = ap.parse_args()
-    if args.kind in ("training", "search") and args.source is None:
+    if args.kind in ("training", "search", "grid") and args.source is None:
         ap.error("missing source")
     d = capture(args.kind, args.source)
     write(args.output, d)
