@@ -1,3 +1,4 @@
+import json
 import math
 
 import pytest
@@ -17,6 +18,44 @@ def test_same_prefix_and_distinct_panels():
     seeds = set(schedule())
     assert len(seeds) == N and 41882 not in seeds
     assert all(seeds.isdisjoint(values) for values in allocation().values())
+
+
+def test_film_marks_the_actual_gate(tmp_path):
+    from planning.spatial.replay_film import TITLES
+    from planning.spatial.replay_frames import source
+
+    trace = {
+        "seed": 41882,
+        "tokens": [4] * 65,
+        "actions": [20] * 65,
+        "score": 0,
+        "opening": 64,
+        "ticks": 3500,
+        "drops": 65,
+        "final": "fixture",
+        "censored": 0,
+        "clears": 0,
+        "hold": 28,
+    }
+    dest = tmp_path / "film.json"
+
+    def write():
+        data = {
+            "id": "life16",
+            "format": "classic-life41-v1",
+            "game": trace,
+            "hash": digest_obj(trace),
+        }
+        dest.write_text(json.dumps(data))
+
+    write()
+    assert "survival41" in TITLES
+    _, p, _, g = source("survival41", dest)
+    assert p.actions == 41 and g["opening"] == 64 and g["rule"] == "생존 16수"
+    trace["opening"] = 63
+    write()
+    with pytest.raises(ValueError, match="common opening"):
+        source("survival41", dest)
 
 
 def choice(short=False):

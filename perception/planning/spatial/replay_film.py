@@ -41,6 +41,7 @@ TITLES = {
     "grid": ("위치와 탐색 깊이", "768경기 중 최고점"),
     "student41": ("41칸 신경망", "탐색 없이 둔 한 판"),
     "teacher41": ("41칸 교사", "후보를 펼쳐 고른 한 판"),
+    "survival41": ("41칸 실험", "수박 한 개 분량을 모은 뒤"),
 }
 
 
@@ -50,19 +51,22 @@ def single_base(data):
     d = ImageDraw.Draw(out)
     shell(out, data, FULL)
     tag(out, 64, 46, "CLASSIC   /   50 Hz")
-    text(out, 582, 46, "위험선   ┄┄", 21, RED, 600, "r")
+    text(out, 526, 46, "위험선", 21, RED, 600, "r")
+    for x in (536, 554, 572):
+        d.line((x, 46, x + 9, 46), RED, 2)
     tag(out, 655, 46, origin + "   /   " + data["label"])
     text(out, 1370, 46, "4배속", 22, SUB, 650, "r")
     text(out, 653, 115, title, 49, INK, 750)
-    text(
-        out,
-        655,
-        186,
-        f"{data['actions']}칸   ·   입력 허용 후 {data['hold']}틱 대기   ·   실제 물리 기록",
-        23,
-        SUB,
-        500,
-    )
+    if data["kind"] != "survival41":
+        text(
+            out,
+            655,
+            186,
+            f"{data['actions']}칸   ·   입력 허용 후 {data['hold']}틱 대기   ·   실제 물리 기록",
+            23,
+            SUB,
+            500,
+        )
     for y in (229, 399, 526, 712):
         d.line((655, y, 1370, y), LINE, 2)
     for x, l in ((655, "점수"), (939, "투하"), (1170, "쌍 제거")):
@@ -78,6 +82,22 @@ def single_base(data):
 
 def compose(data, row, template, last_event, removed):
     out = template.copy()
+    if data["kind"] == "survival41":
+        common = row["turn"] <= data["opening"]
+        rule = (
+            f"공통 2수 탐색  ·  {data['opening']}수까지"
+            if common
+            else f"{data['rule']} 탐색  ·  {data['opening'] + 1}수부터"
+        )
+        text(
+            out,
+            655,
+            186,
+            f"{rule}   ·   추가 대기 {data['hold']}틱",
+            23,
+            SUB if common else MINT,
+            550,
+        )
     board(out, data, row, FULL, MINT)
     text(out, 653, 342, f"{row['score']:,}", 66, MINT, 770)
     text(out, 937, 342, f"{row['turn']:,}", 61, INK, 730)

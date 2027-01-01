@@ -114,6 +114,18 @@ def source(kind, path=None):
                 "final",
             )
         }
+        if is_survival:
+            from planning.grid41.survival import GATE
+
+            mass = 0
+            for i, token in enumerate(r["tokens"], 1):
+                mass += 1 << token
+                if mass >= GATE:
+                    break
+            if i != r["opening"]:
+                raise ValueError("incorrect common opening")
+            spec["opening"] = i
+            spec["rule"] = survival[name]
         return (
             env,
             p,
@@ -343,6 +355,8 @@ def capture(kind, path=None):
         "frames": frames,
         "events": events,
     }
+    if kind == "survival41":
+        data.update(opening=run["opening"], rule=run["rule"])
     verify(data)
     return data
 
@@ -359,6 +373,8 @@ def verify(data):
         or ticks != [*range(lo, data["ticks"], stride), data["ticks"]]
         or frames[-1]["score"] != data["score"]
         or frames[-1]["turn"] != data["drops"]
+        or data["kind"] == "survival41"
+        and not 0 < data["opening"] <= data["drops"]
         or sorted(e["tick"] for e in events) != [e["tick"] for e in events]
         or [e["turn"] for e in events if e["rank"] == 10] != data["clears"]
     ):
