@@ -77,6 +77,29 @@ def midpoint(probes, legal, preview):
     return max(priority, key=lambda v: v[0])[1] if priority else None
 
 
+def contact_intervals(probes, legal):
+    """Split two viable contact changes even when the endpoint scores agree."""
+    intervals = []
+    xs = sorted(probes)
+    for x, y in zip(xs, xs[1:]):
+        a, b = probes[x], probes[y]
+        if a["terminal"] or b["terminal"] or a["touch"] == b["touch"]:
+            continue
+        possible = [i for i in range(x + 1, y) if legal[i]]
+        if not possible:
+            continue
+        z = min(possible, key=lambda i: abs(i - (x + y) * 0.5))
+        # Two different contacts producing the same chain warrant an interior check.
+        priority = (
+            a["chain"] == b["chain"],
+            min(a["first_raw"], b["first_raw"]),
+            y - x,
+            min(a["touch"][0], b["touch"][0]),
+        )
+        intervals.append((priority, z))
+    return [z for _, z in sorted(intervals, key=lambda r: r[0], reverse=True)]
+
+
 def target_position(ob, p, grid):
     """Realign NEXT with the highest exposed matching fruit, then use both shoulders."""
     kind = int(ob["global"][: p.S].argmax())
@@ -93,7 +116,15 @@ def target_position(ob, p, grid):
 
 
 def refine(
-    world, p, plan_seed, *, hold=16, reply_hold=None, mode="projected", cfg=DEFAULT
+    world,
+    p,
+    plan_seed,
+    *,
+    hold=16,
+    reply_hold=None,
+    mode="projected",
+    cfg=DEFAULT,
+    contact=False,
 ):
     """Apply the same fixed hold to both drops unless explicitly labelled otherwise."""
     from merge_sim import Simulator
@@ -221,9 +252,22 @@ def refine(
         pool.append(q)
     before = select(pool)["action"]
     local_start = stats["calls"]
+    if contact:
+        for a in contact_intervals(branches, ob["action_mask"])[:2]:
+            q = probe(a, "contact")
+            if not q["terminal"]:
+                response = states[a][1]
+                center = target_position(response, p, grid)
+                bins = [
+                    i
+                    for i in (center, center - 1, center + 1)
+                    if 0 <= i < p.actions and response["action_mask"][i]
+                ]
+                follow(a, bins)
+                pool.append(q)
     # Deterministic bisections, then immediate neighbours of the best two-drop move.
     for i in range(4):
-        if all(q["terminal"] for q in pool):
+        if stats["calls"] - local_start > LOCAL - 2 or all(q["terminal"] for q in pool):
             break
         winner = select(pool)
         nearby = [
@@ -266,6 +310,7 @@ def refine(
         action=winner["action"],
         second=winner["second"],
         coarse=before,
+        contact=contact,
         local_calls=stats["calls"] - local_start,
         probes=list(branches.values()),
         elapsed_s=time.perf_counter() - t0,
@@ -279,6 +324,7 @@ if __name__ == "__main__":
     from .selected import root
 
     ap = argparse.ArgumentParser()
+    ap.add_argument("--contact", action="store_true")
     ap.add_argument("--folder", type=Path, default=Path("runtime/spatial/ai-study"))
     args = ap.parse_args()
     if os.name == "nt":
@@ -288,7 +334,17 @@ if __name__ == "__main__":
     runs = []
     for hold in (28, 16):
         for mode in ("position", "projected"):
-            a, r = refine(w, p, seed_for("boundary-study-v1", 0), hold=hold, mode=mode)
+            a, r = refine(
+                w,
+                p,
+                seed_for("boundary-study-v1", 0),
+                hold=hold,
+                mode=mode,
+                contact=args.contact,
+            )
             print(mode, hold, r["coarse"], a, r["second"], r["calls"], flush=True)
             runs.append(r)
-    write_json(args.folder / "boundary.json", dict(usage=src["usage"], runs=runs))
+    write_json(
+        args.folder / ("contact.json" if args.contact else "boundary.json"),
+        dict(usage=src["usage"], runs=runs),
+    )

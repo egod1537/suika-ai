@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from planning.spatial.boundary import midpoint, refine
+from planning.spatial.boundary import contact_intervals, midpoint, refine
 from planning.spatial.futures import new_world, step
 from planning.spatial.motion import check_wait, extra, motion_changes
 from planning.spatial.motion_key import keys, landing_key
@@ -79,17 +79,18 @@ def test_robustness_uses_complete_neighbourhood():
         neighbourhood(rows + [rows[0]])
 
 
-def test_boundary_and_budget_on_hidden_future_change():
+@pytest.mark.parametrize("contact", [False, True])
+def test_boundary_and_budget_on_hidden_future_change(contact):
     w, p = new_world()
     w.reset(86222)
     ob, *_ = step(w, 12)
     pre = w.state_hash()
-    action, a = refine(w, p, 123)
+    action, a = refine(w, p, 123, contact=contact)
     assert w.state_hash() == pre and same(ob, w.observe())
     assert a["calls"] == a["first_calls"] + a["second_calls"] == 64
     assert a["local_calls"] == 8
     w.reseed_future(2177)
-    other, b = refine(w, p, 123)
+    other, b = refine(w, p, 123, contact=contact)
     assert action == other and a["probes"] == b["probes"]
     x = dict(terminal=False, first=1, chain=(2, 3), touch=(2, 11))
     probes = {
@@ -99,6 +100,12 @@ def test_boundary_and_budget_on_hidden_future_change():
     }
     assert midpoint(probes, np.ones(64, bool), 3) == 20
     assert midpoint({18: x, 19: x}, np.ones(64, bool), 3) is None
+    fixtures = {
+        2: x | dict(first_raw=16),
+        6: x | dict(first_raw=16, touch=(5, 1)),
+        10: x | dict(first_raw=16, terminal=True),
+    }
+    assert contact_intervals(fixtures, np.ones(16, bool)) == [4]
 
 
 def test_speed_decision_and_event_accounting():
