@@ -101,6 +101,8 @@ r(t) = Δscore / 48 + F(t)
 
 저장소 루트에서 `perception`으로 이동한다. [기본 엔진 빌드](README.md#빌드)로 설치한 `merge_sim`이 아래 Python에서 보이는지 확인한다. 실험 중인 Mac 작업 트리에서 패키지를 바꾸지 않는다. Windows의 정적 분석과 Mac의 학습 기록은 각각 원래 빌드에서 상태를 재현한다.
 
+재생 전에 `git ls-files --eol -- configs/experiments/classic.json planning/spatial/futures.py`로 줄바꿈을 확인한다. Windows 수집본의 Classic 설정은 CRLF, Mac 학습본은 LF다. [분석 소스](perception/.gitattributes)와 [공개 자료](docs/research/v01/.gitattributes)는 LF로 보관한다. 원본의 해시가 다르면 해당 실행의 영수증과 빌드를 먼저 확인한다. 안 맞는 이력을 다른 플랫폼의 점수와 합산하지 않는다.
+
 ```sh
 cd perception
 uv sync --frozen --python 3.12 --extra operator --extra audit --extra spatial
@@ -157,6 +159,7 @@ python -m planning.spatial.compare_search --games 8 --mcts 4
 python -m planning.spatial.next_bench games --count 8
 python -m planning.spatial.compare_next games --count 8
 python -m planning.spatial.stage_replay search --count 8
+python -m planning.spatial.search_report
 python -m planning.spatial.selected
 ```
 

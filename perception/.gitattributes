@@ -1,2 +1,7 @@
 *.sh text eol=lf
 uv.lock text eol=lf
+# These files are compared byte-for-byte against frozen research receipts.
+planning/spatial/*.py text eol=lf
+planning/long_horizon/*.py text eol=lf
+configs/long_horizon/*.json text eol=lf
+configs/strategy/spatial_v0_1.json text eol=lf
