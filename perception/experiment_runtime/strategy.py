@@ -11,6 +11,33 @@ TOP_HISTORY = "76d344f67b75eef844707d135a64710fb2e142196526570e73b5fe49dff71e63"
 
 def register_strategy(register, recipes):
     template = recipes["nm-a00-long"]
+    batches = json.loads(
+        (PROJECT / "configs/long_horizon/stage_sources.json").read_bytes()
+    )
+    for name, plan in batches.items():
+        count = sum(ref["n"] for ref in plan["refs"]) + (77 if "rare" in plan else 0)
+        if not 1 <= count <= 10000 or plan.get("rare", TOP_HISTORY) != TOP_HISTORY:
+            raise ValueError("invalid stage replay plan")
+        study = deepcopy(template["options"]["study"])
+        study["experiment"].update(
+            kind="stage_archive",
+            stage="diagnostic",
+            id="spatial-stages",
+            split="diagnostic",
+        )
+        study["archive"] = plan
+        register(
+            "nm-spatial-stages-" + name,
+            "rl_eval",
+            profile=template["profile_id"],
+            workers=1,
+            rss=1350,
+            disk=160,
+            seconds=min(3200, 360 + count // 3),
+            episodes=count,
+            study=study,
+            strategy_job="stage_archive",
+        )
     for seed, pin in PARENTS.items():
         study = deepcopy(template["options"]["study"])
         study["experiment"].update(
