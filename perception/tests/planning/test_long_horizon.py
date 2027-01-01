@@ -414,6 +414,21 @@ def test_t06_t13_t14_frozen_model_single_pass_resume_and_replay(tmp_path, monkey
     assert not any(row["wait_ticks"] for row in info["decisions"])
     assert len(info["replay"]["tokens"]) == game["drops"]
     assert len(info["cycles"]) == 1 + game["number_removed"]
+    from planning.long_horizon import panel_data, panels
+
+    reference = json.loads((c.path / "replay_index.json").read_bytes())["clean"][0]
+    manifest = json.loads((c.path / "run_manifest.json").read_bytes())
+    checked = panel_data.game(info, reference, manifest, "clean")
+    assert checked["stage"]["total_mass"] == sum(1 << k for k in checked["tokens"])
+    assert panels.arm({41: [checked]})["overall"]["mean"] == game["score"]
+    drift = deepcopy(info)
+    drift["replay"]["scores"][0] += 1
+    with pytest.raises(ValueError, match="decision history"):
+        panel_data.game(drift, reference, manifest, "clean")
+    broken = deepcopy(info)
+    broken["replay"]["merges"][0]["id"] = "unrelated"
+    with pytest.raises(ValueError, match="invalid event"):
+        panel_data.game(broken, reference, manifest, "clean")
     for name in ("decision_metrics", "episode_metrics", "cycle_events", "eval_episode"):
         assert (c.path / (name + ".parquet")).read_bytes()[:4] == b"PAR1"
     c.resume = None

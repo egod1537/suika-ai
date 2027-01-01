@@ -11,6 +11,7 @@ from experiment_runtime.contracts import Selection
 from experiment_runtime.profiles import RECIPES, plan
 from perception.data.schemas import write_json
 from planning.spatial.diagnostics import from_rows, overlay
+from planning.spatial.stages import StageLedger, summarize
 from research_dashboard import strategy
 
 JOB = "j" + "a" * 16
@@ -84,6 +85,16 @@ def compressed(path, record):
     path.write_bytes(gzip.compress(json.dumps(record).encode()))
 
 
+def example_stage(seed):
+    ledger = StageLedger()
+    for i in range(65):
+        ledger.step(4, [], live=i < 64)
+    stats = summarize([ledger.finish(seed=seed, score=0, ended=True)])
+    stats["stages"]["W"]["hidden"] = "must_not_leak"
+    stats["windows"][0]["other"] = "must_not_leak"
+    return stats
+
+
 def fixture_runs(tmp_path):
     db = Fixture(tmp_path)
     _, req = db.add(PARENT, "nm-spatial-b1-pilot")
@@ -148,7 +159,12 @@ def fixture_runs(tmp_path):
     db.record(
         JOB,
         "run-manifest",
-        dict(seeds=[seed], results=dict(clean=dict(summary=dict(mean=110)))),
+        dict(
+            seeds=[seed],
+            results=dict(
+                clean=dict(summary=dict(mean=110), stages=example_stage(seed))
+            ),
+        ),
     )
     db.record(
         JOB,
@@ -222,6 +238,39 @@ def test_operator_projection_hides_raw_checkpoints_and_invalid_points(store):
     assert record["games"][0]["seed"] == str(2**60 + 17)
     assert "actions" not in record["games"][0]
     assert record["job"]["training_job"] == PARENT
+    assert "must_not_leak" not in json.dumps(record)
+    table = record["stage_metrics"][0]
+    assert table["milestones"]["W"]["eligible"] == 1
+    assert table["windows"][1]["horizon"] == 32
+
+
+def test_archive_projection_checks_partitions_against_registered_configs(store):
+    j = "j" + "d" * 16
+    key = "nm-spatial-stages-history"
+    store.add(j, key)
+    store.record(j, "result", dict(job_id=j, result=dict(episodes=2)))
+    refs = RECIPES[key]["options"]["study"]["archive"]["refs"]
+    a, b = sorted({q["config"] for q in refs})[:2]
+    stats = example_stage(1)
+    report = dict(
+        groups=dict(historical=stats | dict(games=2)),
+        by_config=[dict(stats, config=name, group="historical") for name in [a, b]],
+    )
+    store.record(j, "stage-metrics", report)
+    details = strategy.details(store, j)
+    assert details["job"]["n"] == 2 and [
+        r["config"] for r in details["stage_metrics"]
+    ] == [None, a, b]
+    assert "must_not_leak" not in json.dumps(details)
+    report["by_config"][0]["config"] = "unknown"
+    store.record(j, "stage-metrics", report)
+    with pytest.raises(ValueError, match="breakdown"):
+        strategy.details(store, j)
+    report["by_config"][0]["config"] = a
+    report["groups"]["historical"]["stages"]["W"]["eligible"] = 99
+    store.record(j, "stage-metrics", report)
+    with pytest.raises(ValueError, match="inconsistent"):
+        strategy.details(store, j)
 
 
 def test_operator_replay_is_projected_and_content_addressed(store):

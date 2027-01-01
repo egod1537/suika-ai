@@ -3,6 +3,7 @@
 import torch
 from torch import nn
 
+from .policy import EDGE_ENCODERS
 from .token_features import feature_width, features, relations
 
 
@@ -18,11 +19,15 @@ class Attention(nn.Module):
             layer(x).reshape(x.shape[0], x.shape[1], self.heads, self.d).transpose(1, 2)
         )
 
-    def forward(self, query, key, legal, explain=False):
+    def forward(self, query, key, legal, explain=False, *, bias=None):
         q = self.project(self.q, query)
         k = self.project(self.k, key)
         v = self.project(self.v, key)
         scores = (q @ k.transpose(-2, -1)) * (self.d**-0.5)
+        if bias is not None:
+            if bias.shape != scores.shape:
+                raise ValueError("relation logits must match every head and pair")
+            scores = scores + bias
         weights = scores.masked_fill(~legal[:, None, None, :], -1.0e6).softmax(-1)
         if explain:
             return weights.mean(1)
@@ -39,10 +44,40 @@ class Layer(nn.Module):
         )
         self.attention = Attention(h, spec.heads)
 
-    def forward(self, x, mask):
+    def forward(self, x, mask, *, bias=None):
         z = self.norm(x)
-        x = x + self.attention(z, z, mask)
+        x = x + self.attention(z, z, mask, bias=bias)
         return x + self.ff(x)
+
+
+def edge_features(b, x, valid, spec, radii):
+    """Every directed pair of known fruit. All lengths use the board width."""
+    if spec.encoder not in EDGE_ENCODERS:
+        raise ValueError("expected an edge attention configuration")
+    types = x[..., 4 : 4 + spec.types]
+    known = valid[..., 4 : 4 + spec.types].all(-1) & (types.sum(-1) > 0.5)
+    dx, dy, d, gap, mask, _, same, _, _ = relations(b, x, valid, spec, types @ radii)
+    mask = mask & known[:, :, None] & known[:, None, :]
+    if spec.encoder == "edge_no_gap":
+        gap = torch.zeros_like(gap)
+    values = torch.stack((dx, dy, d, gap, same.float()), -1)
+    if spec.encoder == "edge_control":
+        values = torch.zeros_like(values)
+    return torch.where(mask[..., None], values, 0.0), mask
+
+
+class EdgeBias(nn.Module):
+    """Learned additive per-head logits. The global token and diagonals get zero."""
+
+    def __init__(self, heads):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(5, 16), nn.GELU(), nn.Linear(16, heads))
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+
+    def forward(self, edges, mask):
+        scores = self.net(edges).masked_fill(~mask[..., None], 0.0)
+        return nn.functional.pad(scores.permute(0, 3, 1, 2), (1, 0, 1, 0))
 
 
 class GraphLayer(nn.Module):
@@ -101,8 +136,14 @@ class SetEncoder(nn.Module):
         self.context = nn.Sequential(
             nn.Linear(2 * spec.globals, h), nn.GELU(), nn.Linear(h, h)
         )
-        if spec.encoder == "transformer":
+        if spec.encoder in ("transformer", *EDGE_ENCODERS):
             self.layers = nn.ModuleList([Layer(spec) for _ in range(spec.layers)])
+            if spec.encoder in EDGE_ENCODERS:
+                # Preserve initialization of every shared encoder, actor and critic weight.
+                with torch.random.fork_rng(devices=[]):
+                    self.edge_bias = nn.ModuleList(
+                        [EdgeBias(spec.heads) for _ in self.layers]
+                    )
         elif spec.encoder == "gnn":
             self.layers = nn.ModuleList([GraphLayer(h) for _ in range(spec.layers)])
         self.fuse = nn.Sequential(
@@ -128,10 +169,16 @@ class SetEncoder(nn.Module):
         glob = torch.where(b["global_valid"], b["globals"], 0.0)
         ctx = self.context(torch.cat([glob, b["global_valid"].float()], -1))
         full = torch.cat([torch.ones_like(mask[:, :1]), mask], -1)
-        if self.spec.encoder == "transformer":
+        if self.spec.encoder in ("transformer", *EDGE_ENCODERS):
             seq = torch.cat([ctx[:, None, :], tokens], 1)
-            for layer in self.layers:
-                seq = layer(seq, full)
+            pair = (
+                edge_features(b, x, v, self.spec, self.radii)
+                if hasattr(self, "edge_bias")
+                else None
+            )
+            for i, layer in enumerate(self.layers):
+                bias = self.edge_bias[i](*pair) if pair is not None else None
+                seq = layer(seq, full, bias=bias)
             ctx, tokens = seq[:, 0], seq[:, 1:]
         elif self.spec.encoder == "gnn":
             edge, active = graph(b, x, v, self.spec, self.radii)

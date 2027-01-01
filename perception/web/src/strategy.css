@@ -60,6 +60,10 @@
 .st-view .st-controls input {
   width: 158px;
 }
+.st-view .st-controls select {
+  min-width: 0;
+  max-width: 100%;
+}
 .st-view button.st-link {
   display: inline-flex;
   align-items: center;

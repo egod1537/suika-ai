@@ -1,0 +1,424 @@
+{
+  "bounds": {
+    "melon_inward": 0.1280000000000001,
+    "melon_inward_dy1": 0.29718130144030175,
+    "melon_level_gap": 0.1280000000000001,
+    "pineapple_and_watermelon_slack": 0.1479999999999997,
+    "vertical_margin": 1.3790000000000004,
+    "vertical_top": 6.6,
+    "watermelon_max_dx": 2.648,
+    "watermelon_min_dy": 2.379431864962727,
+    "width": 6.208
+  },
+  "files": {
+    "corner.csv": "066ac4ca1d6f0a9844c1fef2ed992e0347bb153839bbfe17f8ac24440116e3a1",
+    "scores.csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+    "stage-corner-rows.json": "1c843faa9aaa6e2bb9ecf797afa9b46c06d0664fbca157e9144da40ede27a530",
+    "stage-selected-rows.json": "e5936c431c6c91983c85588c7cf53ec78de6b44c90540c237d2b9687182ba736",
+    "stage-study-rows.json": "86bd41370f30636ad186d3d9bd25c32376c18e3d0b3c37fd6f200e383dc46804"
+  },
+  "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+  "rows": [
+    {
+      "arm": "3:w1/11/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": 0.299947916883672,
+        "dx": -2.1824774742126465,
+        "dy": 2.1557488441467285,
+        "gap": -0.23235252930106554,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 2709
+      },
+      "from_turn": 286,
+      "group": "study",
+      "hold": 28,
+      "pairs": [],
+      "score": 3594,
+      "seed": 1054,
+      "through": 347,
+      "ticks": 2709
+    },
+    {
+      "arm": "3:w1/11/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": -0.5582287036863142,
+        "dx": -2.9080004692077637,
+        "dy": 1.3084897994995117,
+        "gap": -0.11117383912091472,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 1331
+      },
+      "from_turn": 275,
+      "group": "study",
+      "hold": 28,
+      "pairs": [],
+      "score": 3133,
+      "seed": 1085,
+      "through": 305,
+      "ticks": 1331
+    },
+    {
+      "arm": "3:w1/11/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": -2.5900361709539776,
+        "dx": 2.791762113571167,
+        "dy": 1.0742080211639404,
+        "gap": -0.3087028613819893,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 1849,
+        "watermelon_above": 0,
+        "wm": 2187
+      },
+      "from_turn": 251,
+      "group": "study",
+      "hold": 28,
+      "pairs": [],
+      "score": 3137,
+      "seed": 1101,
+      "through": 296,
+      "ticks": 2187
+    },
+    {
+      "arm": "3:w1/7/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": 0.07370838571494015,
+        "dx": -2.874364137649536,
+        "dy": 1.6029300689697266,
+        "gap": -0.008897752756220845,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 1152
+      },
+      "from_turn": 278,
+      "group": "study",
+      "hold": 28,
+      "pairs": [],
+      "score": 3223,
+      "seed": 1007,
+      "through": 305,
+      "ticks": 1152
+    },
+    {
+      "arm": "no-edge/7/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": -0.6227203297938037,
+        "dx": -2.908001661300659,
+        "dy": 1.043971061706543,
+        "gap": -0.21028330751700142,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 1498
+      },
+      "from_turn": 274,
+      "group": "study",
+      "hold": 28,
+      "pairs": [],
+      "score": 3185,
+      "seed": 1085,
+      "through": 307,
+      "ticks": 1498
+    },
+    {
+      "arm": "w1/7/55",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": 0.021853168931066015,
+        "dx": -2.9079999923706055,
+        "dy": 1.5321745872497559,
+        "gap": -0.013052643950408394,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 2050
+      },
+      "from_turn": 312,
+      "group": "study",
+      "hold": 55,
+      "pairs": [],
+      "score": 3438,
+      "seed": 1119,
+      "through": 342,
+      "ticks": 2050
+    },
+    {
+      "arm": "triple-edge/7/28",
+      "events": [],
+      "first": {
+        "between": [],
+        "closing": -0.11448963744852486,
+        "dx": 2.5158872604370117,
+        "dy": 2.1136841773986816,
+        "gap": -0.014067939075003588,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 0,
+        "watermelon_above": 0,
+        "wm": 1296
+      },
+      "from_turn": 286,
+      "group": "corner",
+      "hold": 28,
+      "pairs": [],
+      "score": 3371,
+      "seed": 126040,
+      "through": 313,
+      "ticks": 1296
+    },
+    {
+      "arm": "selected",
+      "events": [
+        {
+          "ids": [
+            669,
+            735
+          ],
+          "kind": 8,
+          "tick": 21768,
+          "tracked": true
+        },
+        {
+          "ids": [
+            590,
+            737
+          ],
+          "kind": 9,
+          "tick": 21769,
+          "tracked": true
+        },
+        {
+          "ids": [
+            368,
+            738
+          ],
+          "kind": 10,
+          "tick": 21770,
+          "tracked": true
+        }
+      ],
+      "first": {
+        "between": [],
+        "closing": -1.4069470295639752,
+        "dx": 2.8612852096557617,
+        "dy": 0.725142240524292,
+        "gap": -0.3482574095989659,
+        "opposite_pineapples": 0,
+        "over_center": false,
+        "reverse_layout": false,
+        "same_side": false,
+        "watermelon_above": false
+      },
+      "flags": {
+        "over_center": 0,
+        "reverse_layout": 0,
+        "same_side": 1,
+        "watermelon_above": 0,
+        "wm": 3570
+      },
+      "from_turn": 297,
+      "group": "selected",
+      "hold": 28,
+      "pairs": [
+        {
+          "approaching": 29,
+          "blocked": 0,
+          "blocker_consumed": 0,
+          "cleared_segment": 0,
+          "closest": {
+            "between": [],
+            "closing": 2.2171215488367264,
+            "dx": 2.274779200553894,
+            "dy": 1.0529775619506836,
+            "gap": 0.0066675402302993625,
+            "tick": 21767,
+            "turn": 372
+          },
+          "ids": [
+            669,
+            735
+          ],
+          "k": 8,
+          "last": {
+            "between": [],
+            "closing": 2.2171215488367264,
+            "dx": 2.274779200553894,
+            "dy": 1.0529775619506836,
+            "gap": 0.0066675402302993625,
+            "tick": 21767,
+            "turn": 372
+          },
+          "lost_blocker": 0,
+          "merge_tick": 21768,
+          "observations": 29,
+          "start": {
+            "between": [],
+            "closing": 0.34292976157543675,
+            "dx": 2.80306613445282,
+            "dy": 1.4727883338928223,
+            "gap": 0.666430992547772,
+            "tick": 21739,
+            "turn": 371
+          }
+        },
+        {
+          "approaching": 1,
+          "blocked": 0,
+          "blocker_consumed": 0,
+          "cleared_segment": 0,
+          "closest": {
+            "between": [],
+            "closing": 0.03142950236717419,
+            "dx": -2.3037378787994385,
+            "dy": 1.9827027320861816,
+            "gap": -0.0005397949574423855,
+            "tick": 21768,
+            "turn": 372
+          },
+          "ids": [
+            590,
+            737
+          ],
+          "k": 9,
+          "last": {
+            "between": [],
+            "closing": 0.03142950236717419,
+            "dx": -2.3037378787994385,
+            "dy": 1.9827027320861816,
+            "gap": -0.0005397949574423855,
+            "tick": 21768,
+            "turn": 372
+          },
+          "lost_blocker": 0,
+          "merge_tick": 21769,
+          "observations": 1,
+          "start": {
+            "between": [],
+            "closing": 0.03142950236717419,
+            "dx": -2.3037378787994385,
+            "dy": 1.9827027320861816,
+            "gap": -0.0005397949574423855,
+            "tick": 21768,
+            "turn": 372
+          }
+        },
+        {
+          "approaching": 1,
+          "blocked": 0,
+          "blocker_consumed": 0,
+          "cleared_segment": 0,
+          "closest": {
+            "between": [],
+            "closing": 0.02806887846975844,
+            "dx": 1.7350541353225708,
+            "dy": 2.5874013900756836,
+            "gap": -0.4447056630447368,
+            "tick": 21769,
+            "turn": 372
+          },
+          "ids": [
+            368,
+            738
+          ],
+          "k": 10,
+          "last": {
+            "between": [],
+            "closing": 0.02806887846975844,
+            "dx": 1.7350541353225708,
+            "dy": 2.5874013900756836,
+            "gap": -0.4447056630447368,
+            "tick": 21769,
+            "turn": 372
+          },
+          "lost_blocker": 0,
+          "merge_tick": 21770,
+          "observations": 1,
+          "start": {
+            "between": [],
+            "closing": 0.02806887846975844,
+            "dx": 1.7350541353225708,
+            "dy": 2.5874013900756836,
+            "gap": -0.4447056630447368,
+            "tick": 21769,
+            "turn": 372
+          }
+        }
+      ],
+      "score": 6595,
+      "seed": 225,
+      "through": 372,
+      "ticks": 3607
+    }
+  ],
+  "source_sha": "0936378f480d627f4e8b64d0d61bbf53c7a888743fa18addb083ae2deead791c"
+}

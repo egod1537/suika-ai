@@ -77,8 +77,132 @@ function Diagnostics({ record: d }: { record: Study }) {
   )
 }
 
-function useStudy(job: Run | undefined, revision: number) {
-  const live = job && ["running", "queued", "pausing", "preflight"].includes(job.state)
+const archives: Record<string, string> = {
+  historical: "과거 검증",
+  s0: "기준 정책 S0",
+  final: "마지막 검증",
+  curve: "중간 검증",
+  selected: "선별한 학습 경기",
+  enriched: "고단계 선별 경기",
+}
+const goals: Record<string, string> = {
+  W: "수박",
+  WM: "수박 + 멜론",
+  WMP: "위 조합 + 파인애플",
+  WMPPeach: "위 조합 + 복숭아",
+  WMPPeachPear: "위 조합 + 배",
+  WW: "수박 2개",
+}
+
+function StageCounts({ record }: { record: Study }) {
+  const [index, select] = useState("0")
+  const [windowSize, change] = useState("32")
+  const rows = record.stage_metrics ?? []
+  const item = rows[Number(index)]
+  if (!item) return null
+  const group = item.group
+  const options = Object.fromEntries(
+    rows.map((r, i) => [
+      String(i),
+      (archives[r.group] ?? sensitivity[r.group]) +
+        (r.config ? " · " + r.config.replace(/^nm-/, "") : ""),
+    ]),
+  )
+  const ratio = (a: number, b: number) => (b ? fmt(a) + " / " + fmt(b) : "—")
+  return (
+    <Panel
+      title="첫 사이클의 단계별 생존"
+      action={
+        <div className="st-controls">
+          {rows.length > 1 && (
+            <Pick label="단계별 표본" current={index} onPick={select} options={options} />
+          )}
+          <Pick
+            label="생존 확인 시점"
+            current={windowSize}
+            onPick={change}
+            options={{ "16": "16회 후", "32": "32회 후", "64": "64회 후" }}
+          />
+        </div>
+      }
+    >
+      <div className="st-strip">
+        <span>
+          경기 <b>{fmt(item.games)}</b> · 시드 <b>{fmt(item.seeds)}</b>
+        </span>
+        <span>
+          수박 생성 <b>{fmt(item.birth_games)}</b>
+        </span>
+        <span>
+          두 번째 수박 동시 존재 <b>{fmt(item.two_top_events)}</b>
+        </span>
+        <span>
+          제거 후 생존 / 제거 <b>{ratio(item.first_clear_live, item.clear_games)}</b>
+        </span>
+        <span>
+          생존 중 최대 질량 <b>{fmt(item.max_live_mass)}</b>
+        </span>
+        <span>
+          검열 <b>{fmt(item.censored)}</b>
+        </span>
+      </div>
+      {(group === "selected" || group === "enriched") && (
+        <p className="notice warn">선별한 경기입니다. 전체 학습의 성공률을 추정할 수 없습니다.</p>
+      )}
+      <Table
+        headers={[
+          "첫 조합",
+          "필요 질량",
+          "도달",
+          "도달 후 생존",
+          "보유",
+          "보유율",
+          "추가 투하 중앙값",
+          "기한 내 달성",
+          "달성 후 생존",
+          "생존",
+        ]}
+      >
+        {Object.entries(goals).map(([name, title]) => {
+          const stage = item.milestones[name]
+          const w = item.windows.find(
+            (q) =>
+              q.target === (name === "WW" ? "clear" : name) && q.horizon === Number(windowSize),
+          )
+          return (
+            <tr key={name}>
+              <td>{title}</td>
+              <td>{fmt(stage.threshold)}</td>
+              <td>{fmt(stage.through_last)}</td>
+              <td>{fmt(stage.eligible)}</td>
+              <td>{fmt(stage.held)}</td>
+              <td>{stage.rate == null ? "—" : fmt(stage.rate * 100, 2) + "%"}</td>
+              <td>{fmt(stage.median_extra, 1)}</td>
+              <td>{w ? ratio(w.reached, w.entries - w.reached_censored) : "—"}</td>
+              <td>{w ? ratio(w.sustained, w.entries - w.sustained_censored) : "—"}</td>
+              <td>{w ? ratio(w.alive, w.entries - w.alive_censored) : "—"}</td>
+            </tr>
+          )
+        })}
+      </Table>
+      <p className="st-note">
+        체리 1개를 질량 1로 셉니다. 보유율은 필요한 질량에 도달한 뒤 살아 있는 경기 중 다음 투하
+        직전까지 조합을 한 번이라도 보유한 비율입니다. 종료 시 생성도 생성 수에 포함합니다.
+      </p>
+      <p className="st-note">
+        마지막 세 열은 질량을 채운 시점부터 {windowSize}회 투하까지의 결과입니다. 수박 2개 행의
+        달성은 첫 제거 직후 생존입니다. 각 분모에서 확인할 수 없는 경기는 제외합니다. 동일한 시드의
+        기록이 여러 개일 수 있습니다.
+      </p>
+    </Panel>
+  )
+}
+
+type StudyRef = Pick<Run, "id"> & Partial<Pick<Run, "state">>
+
+function useStudy(job: StudyRef | undefined, revision: number) {
+  const live =
+    job && (!job.state || ["running", "queued", "pausing", "preflight"].includes(job.state))
   return useRead<Study>(job ? "strategy/" + job.id : undefined, live ? 15000 : 0, revision)
 }
 
@@ -109,7 +233,7 @@ function StateCard({ ctx, study }: { ctx: Context; study: Study }) {
           패널 <b>{stages[j.panel] ?? j.panel}</b>
         </span>
         <span>
-          학습 단계 <b>{j.phase ? "P" + j.phase : "—"}</b>
+          학습 단계 <b>{j.arm === "s0" ? "S0" : j.phase ? "P" + j.phase : "—"}</b>
         </span>
         <span>
           경과 / 한도{" "}
@@ -191,7 +315,7 @@ function StateCard({ ctx, study }: { ctx: Context; study: Study }) {
   )
 }
 
-function Inspector({ ctx, jobs }: { ctx: Context; jobs: Run[] }) {
+function Inspector({ ctx, jobs }: { ctx: Context; jobs: StudyRef[] }) {
   const first = useStudy(jobs[0], ctx.revision)
   const a = useStudy(jobs[1], ctx.revision),
     b = useStudy(jobs[2], ctx.revision),
@@ -226,6 +350,7 @@ function Inspector({ ctx, jobs }: { ctx: Context; jobs: Run[] }) {
         </>
       )}
       <Diagnostics record={focus} />
+      {!!focus.stage_metrics?.length && <StageCounts key={focus.job.id} record={focus} />}
       <Outcomes studies={all} />
       {focus.replay && <PairedOverlay key={focus.job.id} studies={all} />}
     </>
@@ -252,16 +377,16 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
         .toLowerCase()
         .includes(filterText.trim().toLowerCase()),
   )
+  // History is paginated. A linked checkpoint or a comparison can be outside
+  // the visible page. Keep its identity even while the list refreshes.
+  const reference = (id: string): StudyRef => items.find((r) => r.id === id) ?? { id }
   const first =
-    rows.find((r) => r.id === selected) ??
+    (selected ? reference(selected) : undefined) ??
     rows.find((r) => r.panel === "val" && r.state === "running") ??
     rows.find((r) => r.state === "succeeded") ??
     rows[0]
   const compare = first
-    ? [first, ...pins.flatMap((id) => items.filter((j) => j.id === id && id !== first.id))].slice(
-        0,
-        4,
-      )
+    ? [first, ...pins.filter((id) => id !== first.id).map(reference)].slice(0, 4)
     : []
   const select = (j: Run) => {
     setPins((old) => old.filter((k) => k !== j.id))
@@ -273,11 +398,6 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
         ? old.filter((k) => k !== id)
         : [...old.filter((k) => k !== first?.id).slice(-2), id],
     )
-  const goto = (c: number[]) => {
-    setPages(c)
-    setPins([])
-    ctx.go("strategy")
-  }
   const groups = [...new Set(items.map((r) => r.panel).filter(Boolean))]
   return (
     <div className="st-view">
@@ -327,6 +447,7 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
                 "실험",
                 "패널",
                 "시드",
+                "경기",
                 "평균",
                 "중앙값",
                 "제거",
@@ -362,6 +483,7 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
                     </td>
                     <td>{stages[j.panel] ?? j.panel ?? "—"}</td>
                     <td>{j.seed}</td>
+                    <td>{fmt(j.n)}</td>
                     <td>{fmt(j.mean)}</td>
                     <td>{fmt(j.median)}</td>
                     <td>{fmt(j.clears)}</td>
@@ -382,10 +504,13 @@ export function Strategy({ ctx, selected }: { ctx: Context; selected?: string })
             <ScanEye size={15} /> 실험명을 선택하고 최대 3개 작업을 추가로 비교할 수 있습니다.
           </span>
           <div className="st-controls">
+            {selected && !rows.some((r) => r.id === selected) && (
+              <button onClick={() => ctx.go("strategy")}>현재 목록에서 선택</button>
+            )}
             {pins.length > 0 && <button onClick={() => setPins([])}>비교 초기화</button>}
-            {!!pages.length && <button onClick={() => goto(pages.slice(0, -1))}>이전</button>}
+            {!!pages.length && <button onClick={() => setPages(pages.slice(0, -1))}>이전</button>}
             {data.next_cursor != null && (
-              <button onClick={() => goto([...pages, data.next_cursor!])}>다음</button>
+              <button onClick={() => setPages([...pages, data.next_cursor!])}>다음</button>
             )}
           </div>
         </div>

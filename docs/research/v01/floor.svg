@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="786" viewBox="0 0 1180 786" role="img" aria-labelledby="title detail" xml:lang="ko">
+<title id="title">수박과 멜론의 바닥 배치 · 실제 위치와 가정한 위치</title><desc id="detail">작은 과일이 수박이나 멜론 바로 아래 있어도 가상 배치와 겹치지 않을 수 있다. 반대로 바깥에 있어도 가상 배치와 겹칠 수 있다.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0.00" y="0.00" width="1180.00" height="786.00" fill="#ffffff" />
+<rect x="34.00" y="28.00" width="5.00" height="50.00" fill="#07796f" />
+<text x="52.00" y="47.00" text-anchor="start" fill="#132c3d" font-size="23" font-weight="700">수박과 멜론의 바닥 배치 · 실제 위치와 가정한 위치</text>
+<text x="52.00" y="76.00" text-anchor="start" fill="#476073" font-size="15" font-weight="400">세 장면 모두 같은 물리 축척  /  W 수박   M 멜론  /  점선은 큰 두 과일을 반대쪽 벽과 서로에 닿게 옮겼을 때의 경계</text>
+<line x1="34.00" y1="96.00" x2="1146.00" y2="96.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="44.00" y="128.00" text-anchor="start" fill="#476073" font-size="14" font-weight="400">기본 연구</text>
+<text x="44.00" y="157.00" text-anchor="start" fill="#132c3d" font-size="19" font-weight="700">시드 1054  ·  324수 뒤</text>
+<text x="366.82" y="157.00" text-anchor="end" fill="#476073" font-size="15" font-weight="400">3,434점</text>
+<rect x="44.00" y="197.09" width="322.82" height="414.91" fill="#f6f9fa" />
+<polyline points="44.00,197.09 44.00,612.00 366.82,612.00 366.82,197.09" fill="none" stroke="#97aaba" stroke-width="1.5" />
+<line x1="44.00" y1="197.09" x2="366.82" y2="197.09" stroke="#b04325" stroke-width="1.25" stroke-dasharray="4 4"/>
+<text x="366.82" y="190.09" text-anchor="end" fill="#b04325" font-size="12" font-weight="400">위험선</text>
+<circle cx="274.256" cy="479.069" r="92.560" fill="#bce2d9" stroke="#07796f" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="123.040" cy="400.343" r="79.040" fill="#d1e4fc" stroke="#2664b7" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="117.644" cy="570.920" r="41.080" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="117.644" cy="570.920" r="2.800" fill="#ffffff" />
+<circle cx="66.811" cy="596.400" r="15.600" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="66.811" cy="596.400" r="2.800" fill="#ffffff" />
+<circle cx="255.657" cy="596.400" r="15.600" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="255.657" cy="596.400" r="2.800" fill="#ffffff" />
+<circle cx="283.003" cy="600.040" r="11.960" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="283.003" cy="600.040" r="2.800" fill="#ffffff" />
+<circle cx="354.852" cy="600.040" r="11.960" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="354.852" cy="600.040" r="2.800" fill="#ffffff" />
+<circle cx="204.851" cy="580.800" r="31.200" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="204.851" cy="580.800" r="2.800" fill="#ffffff" />
+<circle cx="55.960" cy="571.064" r="11.960" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="55.960" cy="571.064" r="2.800" fill="#ffffff" />
+<circle cx="320.422" cy="587.040" r="24.960" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="320.422" cy="587.040" r="2.800" fill="#ffffff" />
+<circle cx="172.149" cy="535.429" r="24.960" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="172.149" cy="535.429" r="2.800" fill="#ffffff" />
+<circle cx="65.840" cy="536.072" r="21.840" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="65.840" cy="536.072" r="2.800" fill="#ffffff" />
+<circle cx="98.378" cy="502.801" r="24.960" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="98.378" cy="502.801" r="2.800" fill="#ffffff" />
+<circle cx="135.982" cy="517.719" r="15.600" fill="#b04325" stroke="white" stroke-width="1.4"/>
+<circle cx="135.982" cy="517.719" r="2.800" fill="#ffffff" />
+<circle cx="55.960" cy="503.854" r="11.960" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="55.960" cy="503.854" r="2.800" fill="#ffffff" />
+<circle cx="65.840" cy="317.789" r="21.840" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="335.616" cy="290.867" r="31.200" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="289.998" cy="249.920" r="21.840" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="111.464" cy="290.927" r="31.200" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="59.600" cy="281.053" r="15.600" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="245.103" cy="324.124" r="65.000" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="274.256" cy="519.440" r="92.560" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="274.256" cy="519.440" r="92.560" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="123.040" cy="438.321" r="79.040" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="123.040" cy="438.321" r="79.040" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="274.26" y="486.07" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">W</text>
+<text x="123.04" y="407.34" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">M</text>
+<text x="44.00" y="642.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">아래 13개 중 6개는 겹치지 않음</text>
+<text x="44.00" y="669.00" text-anchor="start" fill="#476073" font-size="15" font-weight="400">바깥에서 겹침 0개   ·   높이 차 +0.730</text>
+<text x="430.00" y="128.00" text-anchor="start" fill="#476073" font-size="14" font-weight="400">모서리 가중치 비교</text>
+<text x="430.00" y="157.00" text-anchor="start" fill="#132c3d" font-size="19" font-weight="700">시드 126040  ·  286수 뒤</text>
+<text x="752.82" y="157.00" text-anchor="end" fill="#476073" font-size="15" font-weight="400">3,103점</text>
+<rect x="430.00" y="197.09" width="322.82" height="414.91" fill="#f6f9fa" />
+<polyline points="430.00,197.09 430.00,612.00 752.82,612.00 752.82,197.09" fill="none" stroke="#97aaba" stroke-width="1.5" />
+<line x1="430.00" y1="197.09" x2="752.82" y2="197.09" stroke="#b04325" stroke-width="1.25" stroke-dasharray="4 4"/>
+<text x="752.82" y="190.09" text-anchor="end" fill="#b04325" font-size="12" font-weight="400">위험선</text>
+<circle cx="522.648" cy="519.440" r="92.560" fill="#bce2d9" stroke="#07796f" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="653.474" cy="409.528" r="79.040" fill="#d1e4fc" stroke="#2664b7" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="445.600" cy="596.400" r="15.600" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="445.600" cy="596.400" r="2.800" fill="#ffffff" />
+<circle cx="685.624" cy="596.400" r="15.600" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="685.624" cy="596.400" r="2.800" fill="#ffffff" />
+<circle cx="636.694" cy="580.800" r="31.200" fill="#07796f" stroke="white" stroke-width="1.4"/>
+<circle cx="636.694" cy="580.800" r="2.800" fill="#ffffff" />
+<circle cx="737.216" cy="502.543" r="15.600" fill="#f5c45d" stroke="white" stroke-width="1.4"/>
+<line x1="733.22" y1="506.54" x2="741.22" y2="498.54" stroke="#132c3d" stroke-width="1.8" />
+<line x1="733.22" y1="498.54" x2="741.22" y2="506.54" stroke="#132c3d" stroke-width="1.8" />
+<circle cx="740.856" cy="387.731" r="11.960" fill="#f5c45d" stroke="white" stroke-width="1.4"/>
+<line x1="736.86" y1="391.73" x2="744.86" y2="383.73" stroke="#132c3d" stroke-width="1.8" />
+<line x1="736.86" y1="383.73" x2="744.86" y2="391.73" stroke="#132c3d" stroke-width="1.8" />
+<circle cx="544.797" cy="407.420" r="21.840" fill="#f5c45d" stroke="white" stroke-width="1.4"/>
+<line x1="540.80" y1="411.42" x2="548.80" y2="403.42" stroke="#132c3d" stroke-width="1.8" />
+<line x1="540.80" y1="403.42" x2="548.80" y2="411.42" stroke="#132c3d" stroke-width="1.8" />
+<circle cx="727.856" cy="337.172" r="24.960" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="441.960" cy="450.429" r="11.960" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="487.200" cy="350.943" r="57.200" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="557.448" cy="372.408" r="15.600" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="577.170" cy="330.160" r="31.200" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="454.960" cy="269.564" r="24.960" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="636.399" cy="316.586" r="15.600" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="686.809" cy="314.165" r="21.840" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="522.560" cy="519.440" r="92.560" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="522.560" cy="519.440" r="92.560" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="673.776" cy="438.321" r="79.040" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="673.776" cy="438.321" r="79.040" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="522.65" y="526.44" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">W</text>
+<text x="653.47" y="416.53" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">M</text>
+<text x="430.00" y="642.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">아래 3개 중 3개는 겹치지 않음</text>
+<text x="430.00" y="669.00" text-anchor="start" fill="#476073" font-size="15" font-weight="400">바깥에서 겹침 3개   ·   높이 차 +0.554</text>
+<text x="816.00" y="128.00" text-anchor="start" fill="#476073" font-size="14" font-weight="400">선별한 성공 기록</text>
+<text x="816.00" y="157.00" text-anchor="start" fill="#132c3d" font-size="19" font-weight="700">시드 225  ·  297수 뒤</text>
+<text x="1138.82" y="157.00" text-anchor="end" fill="#476073" font-size="15" font-weight="400">3,073점</text>
+<rect x="816.00" y="197.09" width="322.82" height="414.91" fill="#f6f9fa" />
+<polyline points="816.00,197.09 816.00,612.00 1138.82,612.00 1138.82,197.09" fill="none" stroke="#97aaba" stroke-width="1.5" />
+<line x1="816.00" y1="197.09" x2="1138.82" y2="197.09" stroke="#b04325" stroke-width="1.25" stroke-dasharray="4 4"/>
+<text x="1138.82" y="190.09" text-anchor="end" fill="#b04325" font-size="12" font-weight="400">위험선</text>
+<circle cx="916.830" cy="519.440" r="92.560" fill="#bce2d9" stroke="#07796f" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="1065.617" cy="481.733" r="79.040" fill="#d1e4fc" stroke="#2664b7" stroke-width="2" fill-opacity="0.8"/>
+<circle cx="862.800" cy="391.833" r="46.800" fill="#f5c45d" stroke="white" stroke-width="1.4"/>
+<line x1="858.80" y1="395.83" x2="866.80" y2="387.83" stroke="#132c3d" stroke-width="1.8" />
+<line x1="858.80" y1="387.83" x2="866.80" y2="395.83" stroke="#132c3d" stroke-width="1.8" />
+<circle cx="840.961" cy="323.221" r="24.960" fill="#c4d1da" stroke="white" stroke-width="1.4"/>
+<circle cx="908.560" cy="519.440" r="92.560" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="908.560" cy="519.440" r="92.560" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="1059.776" cy="438.321" r="79.040" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="7 5"/>
+<circle cx="1059.776" cy="438.321" r="79.040" fill="none" stroke="#132c3d" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="916.83" y="526.44" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">W</text>
+<text x="1065.62" y="488.73" text-anchor="middle" fill="#132c3d" font-size="22" font-weight="700">M</text>
+<text x="816.00" y="642.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">두 과일 아래에 작은 과일 없음</text>
+<text x="816.00" y="669.00" text-anchor="start" fill="#476073" font-size="15" font-weight="400">바깥에서 겹침 1개   ·   높이 차 -0.835</text>
+<line x1="34.00" y1="692.00" x2="1146.00" y2="692.00" stroke="#d6e1e6" stroke-width="1" />
+<circle cx="49.000" cy="722.000" r="8.000" fill="#07796f" />
+<circle cx="49.000" cy="722.000" r="2.500" fill="#ffffff" />
+<text x="65.00" y="727.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="400">아래 · 안 겹침</text>
+<circle cx="264.000" cy="722.000" r="8.000" fill="#b04325" />
+<circle cx="264.000" cy="722.000" r="2.500" fill="#ffffff" />
+<text x="280.00" y="727.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="400">아래 · 겹침</text>
+<circle cx="445.000" cy="722.000" r="8.000" fill="#f5c45d" />
+<line x1="442.00" y1="725.00" x2="448.00" y2="719.00" stroke="#132c3d" stroke-width="1.7" />
+<line x1="442.00" y1="719.00" x2="448.00" y2="725.00" stroke="#132c3d" stroke-width="1.7" />
+<text x="461.00" y="727.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="400">바깥 · 겹침</text>
+<circle cx="628.000" cy="722.000" r="8.000" fill="#c4d1da" />
+<text x="644.00" y="727.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="400">그 밖의 과일</text>
+<line x1="842.00" y1="722.00" x2="887.00" y2="722.00" stroke="#132c3d" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="898.00" y="727.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="400">가정한 수박·멜론의 경계</text>
+<text x="40.00" y="762.00" text-anchor="start" fill="#476073" font-size="14" font-weight="400">높이 차는 실제 두 과일의 상단에서 가정한 상단을 뺀 값이다. 합체 직후에는 일시적으로 원이 겹치면서 음수가 될 수 있다.</text>
+</svg>

@@ -12,6 +12,7 @@ SCHEMA = "public-drop-bins-v1"
 WEB_VERSION = "classic-public-512-v1"
 WEB_FEATURES = {"surface": 17, "neighbors": 32}
 STUDY_FEATURES = WEB_FEATURES | {"flanks": 32, "profile": 17}
+EDGE_ENCODERS = ("edge_transformer", "edge_no_gap", "edge_control")
 
 
 @dataclass(frozen=True)
@@ -130,7 +131,8 @@ class StudySpec(PolicySpec):
         ):
             raise ValueError("invalid interval decoder")
         if (
-            self.encoder not in ("existing", "deepsets", "transformer", "gnn")
+            self.encoder
+            not in ("existing", "deepsets", "transformer", "gnn", *EDGE_ENCODERS)
             or self.feature_set not in ("F0", "F1", "F2", "F3", "F4")
             or self.strategy
             not in ("S0", "S1", "S2", "S3", "S4", "spatial_v0_1", "spatial_control")

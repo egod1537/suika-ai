@@ -15,6 +15,7 @@ from experiment_runtime.studies import CLASSIC
 from perception.data.schemas import digest, write_json
 from planning.policy import load_actor
 from planning.spatial.episode import play
+from planning.spatial.stages import from_episode, summarize
 from planning.study_policy import policy_for
 from planning.train_utils import initialize
 
@@ -152,6 +153,7 @@ def session(c, actor, study, sha, seeds, run, mode="clean", sensor=None):
     folder.mkdir(exist_ok=True, parents=True)
     started = time.perf_counter()
     games = []
+    stages = []
     last = 0.0
     for i, seed in enumerate(seeds):
 
@@ -208,8 +210,10 @@ def session(c, actor, study, sha, seeds, run, mode="clean", sensor=None):
             compressed(cache, entry)
             c.checkpoint("sealed-game", dict(episode=i, mode=mode, sha=digest(cache)))
         games.append(entry["game"])
+        stages.append(from_episode(entry))
     return games, dict(
         summary=describe(games),
+        stages=summarize(stages),
         survival=survival(games),
         survival_ticks=survival(games, "ticks"),
         seconds=time.perf_counter() - started,

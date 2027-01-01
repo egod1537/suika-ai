@@ -1,0 +1,1293 @@
+{
+  "schema": "classic-lee-backlog-v1",
+  "source": "docs/ai-video-study/lee-candidates.json",
+  "scheduler_enabled": false,
+  "links": {
+    "pilot": "STRATEGY_BENCHMARK.md",
+    "ppo": "LONG_HORIZON.md",
+    "mass": "docs/research/v01/CASE_STUDY.md",
+    "stage": "perception/planning/spatial/stages.py",
+    "terminal": "docs/research/v01/terminal.json",
+    "margin": "docs/research/v01/margins-base.json",
+    "bins": "docs/research/v01/study-next.json",
+    "B1": "STRATEGY.md",
+    "B7": "STRATEGY.md",
+    "surface": "perception/planning/policy.py",
+    "study": "docs/research/v01/study.json",
+    "routes": "docs/research/v01/routes.json",
+    "floor": "docs/research/v01/floor.json",
+    "selected": "perception/configs/strategy/selected_case.json",
+    "A00": "perception/configs/experiments/next.json",
+    "A01": "perception/configs/experiments/next.json",
+    "A03": "perception/configs/experiments/next.json",
+    "F00": "perception/configs/experiments/next.json",
+    "F03": "perception/configs/experiments/next.json",
+    "A01S": "perception/docs/experiments/next/surface-20270101.csv",
+    "A02S": "perception/docs/experiments/next/surface-20270101.csv",
+    "A03S": "perception/docs/experiments/next/surface-20270101.csv",
+    "A04S": "perception/docs/experiments/next/surface-20270101.csv",
+    "A05S": "perception/docs/experiments/next/EDGE_ATTENTION.md",
+    "A05C": "perception/docs/experiments/next/EDGE_ATTENTION.md",
+    "A05D": "perception/docs/experiments/next/EDGE_ATTENTION.md",
+    "kinds": "perception/planning/spatial/conditional_value.py",
+    "contact": "perception/planning/spatial/interval_proposals.py",
+    "boundary": "perception/planning/spatial/boundary.py",
+    "ancestry": "perception/planning/spatial/drop_ancestry.py",
+    "wall": "perception/planning/spatial/wall_audit.py",
+    "pairs": "perception/planning/spatial/terminal_pairs.py",
+    "search": "perception/planning/spatial/search.py",
+    "safe": "perception/planning/spatial/safe_audit.py",
+    "next": "perception/planning/spatial/next_search.py"
+  },
+  "entries": [
+    {
+      "id": "LD01",
+      "title": "장기 기록과 평소 성적",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "pilot",
+        "ppo"
+      ],
+      "next": "투하 제한별 P90과 최고점에 판수와 중앙값 병기",
+      "source": {
+        "chapter": 1,
+        "seconds": 12,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=12s",
+        "area": "평가",
+        "evidence": "제작자가 소개하는 174,470점은 가장 오래간 한 판이다.",
+        "proposal": "동일한 입력 묶음에서 평균·중앙값·상위 10%와 최고 기록을 함께 남긴다. 수 제한별로 표를 나눈다.",
+        "measure": "평균, P90, 최댓값, 판수",
+        "stage": "기준 성적 검산",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD02",
+      "title": "합체와 종료 규칙 고정",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "mass",
+        "stage"
+      ],
+      "next": "훈련과 채점 환경의 점수·재료량·제거 사건 일치 확인",
+      "source": {
+        "chapter": 2,
+        "seconds": 27,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=27s",
+        "area": "평가",
+        "evidence": "종류가 같은 두 과일이 합쳐지면 종류와 점수가 바뀐다.",
+        "proposal": "훈련 환경과 실제 채점 환경의 합체 점수·입력 제한·수박 제거 규칙을 맞추고 보존식을 검산한다.",
+        "measure": "점수·입력량 불일치",
+        "stage": "상한 검산",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD03",
+      "title": "위험선과 실제 충돌",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "terminal",
+        "margin"
+      ],
+      "next": "같은 판의 입력 허용 직후와 고정 대기 뒤 미탐·오탐 비교",
+      "source": {
+        "chapter": 2,
+        "seconds": 39,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=39s",
+        "area": "평가",
+        "evidence": "판 위로 나온 과일이 어떻게 부딪히는지가 종료와 관련된다.",
+        "proposal": "높이만으로 붙인 종료 표지와 실제 엔진 종료를 분리한다. 입력 허용 직후와 고정 대기 뒤를 각각 기록한다.",
+        "measure": "단계별 종료 누락과 오경보",
+        "stage": "관련 진단 완료",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD04",
+      "title": "41곳 전수 교사",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "bins"
+      ],
+      "next": "실제 41칸 엔진과 512칸 부분집합의 차이를 먼저 측정",
+      "source": {
+        "chapter": 3,
+        "seconds": 57,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=57s",
+        "area": "탐색",
+        "evidence": "같은 판에서 수평 위치를 모두 시험한다.",
+        "proposal": "41칸의 모든 투하 결과를 저장한다. 512칸에서 고른 41곳과 실제 41칸 환경을 따로 시험한다.",
+        "measure": "후보 범위, 물리 호출 수, 생존",
+        "stage": "비교 설계",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD05",
+      "title": "한 자리만 살 수 있는 판",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "terminal",
+        "margin"
+      ],
+      "next": "생존 위치가 하나인 경우를 별도 보존하고 교사 학습 비교",
+      "source": {
+        "chapter": 3,
+        "seconds": 63,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=63s",
+        "area": "학습",
+        "evidence": "막힌 줄 알았던 포도 판에 생존 위치 하나가 있다.",
+        "proposal": "생존 위치가 0개·1개·여러 개인 판을 분리해서 학습한다. 유일하게 살 수 있는 위치는 주변 위험을 이유로 버리지 않는다.",
+        "measure": "유일한 생존 위치 발견률",
+        "stage": "관련 사례 확보",
+        "related": "benchmark/early-next.csv"
+      }
+    },
+    {
+      "id": "LD06",
+      "title": "간단한 시범으로 시작",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "무작위 초기화와 규칙 시범 초기화의 총 환경 비용 맞추기",
+      "source": {
+        "chapter": 4,
+        "seconds": 87,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=87s",
+        "area": "학습",
+        "evidence": "제작자는 단순한 플레이를 모방시켜 시작했다.",
+        "proposal": "초기 무작위 정책과 저렴한 규칙 교사의 시범으로 먼저 학습한 정책을 같은 총 자료량에서 비교한다.",
+        "measure": "초반 학습 곡선, 동일 예산 성적",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD07",
+      "title": "자기 플레이와 점수 개선",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "시범 전용과 점수 자기 플레이 추가 조건을 별도 검증",
+      "source": {
+        "chapter": 4,
+        "seconds": 94,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=94s",
+        "area": "학습",
+        "evidence": "스스로 판을 반복해 더 높은 점수를 내도록 갱신했다.",
+        "proposal": "시범만 쓴 모델과 자기 플레이로 추가 갱신한 모델을 비교한다. 체크포인트 선택용 시드와 최종 시드를 분리한다.",
+        "measure": "평가 점수, 생존 수, 반복별 분산",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD08",
+      "title": "환경 득점 중심 보상",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "B1",
+        "B7"
+      ],
+      "next": "기존 점수 전용군을 대조로 재사용하고 초기화와 관측 고정",
+      "source": {
+        "chapter": 4,
+        "seconds": 103,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=103s",
+        "area": "학습",
+        "evidence": "제작자는 구석·낮은 높이에 별도 보상을 주지 않았다고 한다.",
+        "proposal": "동일한 정책에서 별도 배치 보상 없이 득점만 주는 조건을 둔다. 배치를 입력으로 알려 주는 실험과 보상을 바꾸는 실험을 구분한다.",
+        "measure": "무가공 점수, 수박·제거율",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD09",
+      "title": "과일 한 개당 한 행",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "A00",
+        "A01",
+        "A01S"
+      ],
+      "next": "학습량과 출력부를 맞춰 물체 목록 효과만 비교",
+      "source": {
+        "chapter": 5,
+        "seconds": 114,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=114s",
+        "area": "표현",
+        "evidence": "판 전체를 개별 과일 목록으로 읽는다.",
+        "proposal": "물체별 입력과 전체 판 요약만 쓴 기준을 비교한다. 순서를 섞어도 출력이 유지되는지 검사한다.",
+        "measure": "점수, 순열 전후 출력 차이",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD10",
+      "title": "위치·움직임·위쪽 빈 공간",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "F00",
+        "F03",
+        "surface"
+      ],
+      "next": "위쪽 빈 공간과 차폐를 따로 제거해 기여도 측정",
+      "source": {
+        "chapter": 5,
+        "seconds": 131,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=131s",
+        "area": "표현",
+        "evidence": "종류에 더해 현재 위치, 이동, 위가 열렸는지를 읽는다.",
+        "proposal": "중심·속도·위로 통하는 여유를 차례로 더하고, 가려진 물체와 노출된 물체를 구분한다.",
+        "measure": "첫 접촉 예측, 움직이는 짝의 생존",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD11",
+      "title": "11종의 학습된 종류 표현",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "종류 번호·원핫·학습 표현의 입력 차원을 통제",
+      "source": {
+        "chapter": 5,
+        "seconds": 136,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=136s",
+        "area": "표현",
+        "evidence": "과일 종류마다 별도의 학습 가능한 벡터가 있다.",
+        "proposal": "종류 번호만 사용, 원핫, 학습 벡터를 같은 폭에서 비교한다.",
+        "measure": "종류별 점수, 합체율",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD12",
+      "title": "종류 정보 의존도",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "추론 교란과 재학습 비교를 별도 표로 공개",
+      "source": {
+        "chapter": 5,
+        "seconds": 152,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=152s",
+        "area": "진단",
+        "evidence": "종류 표현을 모두 같게 놓으면 고르는 위치가 자주 바뀐다.",
+        "proposal": "추론 때 종류 임베딩을 통일한 민감도 검사와 임베딩을 빼고 다시 훈련한 실험을 분리한다.",
+        "measure": "선택 변경률, 재학습 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD13",
+      "title": "모든 과일 쌍을 연결",
+      "role": "candidate",
+      "progress": "functional",
+      "links": [
+        "A05S",
+        "A04S"
+      ],
+      "next": "같은 어텐션에서 모든 쌍과 최근접 쌍만 바꾸기",
+      "source": {
+        "chapter": 6,
+        "seconds": 172,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=172s",
+        "area": "표현",
+        "evidence": "가까운 이웃에 국한하지 않고 두 과일의 관계를 만든다.",
+        "proposal": "모든 유효 쌍을 쓰는 조건을 최근접 이웃만 잇는 조건과 대조한다. 패딩은 제외한다.",
+        "measure": "멀리 떨어진 짝의 발견, 연산량",
+        "stage": "A05S 구조 구현",
+        "related": "lee-candidates.md#모델-진행-상태"
+      }
+    },
+    {
+      "id": "LD14",
+      "title": "방향·거리·표면 간격·동종",
+      "role": "candidate",
+      "progress": "functional",
+      "links": [
+        "A05S",
+        "A05C"
+      ],
+      "next": "거리 단위와 방향 검산 후 동일 크기의 상수 대조와 비교",
+      "source": {
+        "chapter": 6,
+        "seconds": 191,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=191s",
+        "area": "표현",
+        "evidence": "두 과일 관계에는 중심 거리 외에 가장자리 사이의 여유가 포함된다.",
+        "proposal": "가로·세로 상대 위치, 중심 거리, 두 반지름을 뺀 부호 있는 간격과 동종 신호를 한 묶음으로 추가한다. 단위를 상자 폭으로 맞춘다.",
+        "measure": "합체 순위, 종료 오판",
+        "stage": "A05S 구조 구현",
+        "related": "lee-candidates.md#모델-진행-상태"
+      }
+    },
+    {
+      "id": "LD15",
+      "title": "간격과 속도 제거 비교",
+      "role": "diagnostic",
+      "progress": "functional",
+      "links": [
+        "A05D",
+        "F03"
+      ],
+      "next": "속도 제거와 이중 제거 조건 추가 후 움직임별 비교",
+      "source": {
+        "chapter": 6,
+        "seconds": 200,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=200s",
+        "area": "진단",
+        "evidence": "영상의 표본에선 속도보다 간격을 감출 때 선택이 더 크게 변했다.",
+        "proposal": "간격만 숨기기, 속도만 숨기기, 둘 다 숨기기를 정지·이동 중 판으로 나눠 평가한다. 선택 변화와 점수 개선을 구별한다.",
+        "measure": "선택 변경률, 점수, 고속 장면 손실",
+        "stage": "A05D 간격 제외 구현",
+        "related": "lee-candidates.md#모델-진행-상태"
+      }
+    },
+    {
+      "id": "LD16",
+      "title": "층별 이웃 정보 판독",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "동결 모델 층별 이웃·받침 판독 정확도를 독립 판에서 측정",
+      "source": {
+        "chapter": 7,
+        "seconds": 232,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=232s",
+        "area": "진단",
+        "evidence": "중간 표현에서 바로 밑이나 옆의 과일을 읽어 본다.",
+        "proposal": "본체를 고정한 채 각 층에서 가장 가까운 이웃과 받침 종류를 맞히는 간단한 판독기를 학습한다.",
+        "measure": "층별 정확도, 우연 기준 대비 차이",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD17",
+      "title": "과일 간 QKV 자기 어텐션",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "A01S",
+        "A02S",
+        "A05S"
+      ],
+      "next": "규모와 시드를 맞춘 세 인코더의 별도 성능 비교",
+      "source": {
+        "chapter": 7,
+        "seconds": 256,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=256s",
+        "area": "모델",
+        "evidence": "한 과일이 다른 과일에서 필요한 정보를 골라 받는다.",
+        "proposal": "같은 입력과 파라미터 규모에서 과일별 독립 처리, 일반 어텐션, 관계 정보를 쓴 어텐션을 비교한다.",
+        "measure": "검증 점수, 추론 시간",
+        "stage": "일반 모델 있음",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD18",
+      "title": "관계에 따라 주목할 상대 조정",
+      "role": "candidate",
+      "progress": "functional",
+      "links": [
+        "A02S",
+        "A05S",
+        "A05C",
+        "A05D"
+      ],
+      "next": "동일 초기 출력 검산 후 독립 학습과 점수 평가 필요",
+      "source": {
+        "chapter": 7,
+        "seconds": 282,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=282s",
+        "area": "모델",
+        "evidence": "거리와 빈틈에 따라 상대에게 주는 비중이 달라진다.",
+        "proposal": "헤드별 관계 함수를 QK 점수에 더한다. 추가 출력을 0으로 시작해 기본 모델과 동작이 일치하는지 검사한다.",
+        "measure": "초기 동일성, 생존·점수",
+        "stage": "A05S 기능 검증",
+        "related": "lee-candidates.md#모델-진행-상태"
+      }
+    },
+    {
+      "id": "LD19",
+      "title": "관계에 따라 전달량 조정",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "전달량의 초기 배율 1 확인 후 LD18과 비교",
+      "source": {
+        "chapter": 7,
+        "seconds": 290,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=290s",
+        "area": "모델",
+        "evidence": "받는 정보의 양도 두 과일 사이 관계의 영향을 받는다고 설명한다.",
+        "proposal": "관계로 주목도만 바꾼 조건에 별도로 값 V의 메시지 크기를 조절하는 함수를 더한다. 처음에는 배율 1로 시작한다.",
+        "measure": "주목도만 쓴 경우 대비 점수·비용",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD20",
+      "title": "여덟 헤드와 역할 분담",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "은닉 폭을 고정한 4·8헤드의 관계별 집중도 비교",
+      "source": {
+        "chapter": 7,
+        "seconds": 322,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=322s",
+        "area": "모델",
+        "evidence": "여러 헤드가 동종·접촉·윗과일을 다르게 보는 사례가 나온다.",
+        "proposal": "전체 은닉 폭을 맞춰 4와 8헤드를 비교한다. 역할을 강제하지 않고 동종·맞닿음·위쪽 관계별 집중도를 측정한다.",
+        "measure": "헤드별 집중도, 최종 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD21",
+      "title": "과일과 관계를 함께 갱신",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "두 끝 노드로 관계를 갱신한 조건과 고정 관계 비교",
+      "source": {
+        "chapter": 8,
+        "seconds": 356,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=356s",
+        "area": "모델",
+        "evidence": "정보를 받은 각 과일을 갱신하고 양쪽 끝 상태로 연결 정보도 다시 쓴다.",
+        "proposal": "고정된 관계 항, 노드만 갱신, 양끝 노드로 관계 상태까지 갱신하는 조건을 순차 비교한다.",
+        "measure": "계산 시간, 멀리 이어지는 연쇄",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD22",
+      "title": "여섯 층을 통한 다단계 전달",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "2·4·6층의 너비 고정 비교와 비용 고정 비교 분리",
+      "source": {
+        "chapter": 8,
+        "seconds": 373,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=373s",
+        "area": "모델",
+        "evidence": "이웃이 받은 정보를 다시 전달할 수 있게 여러 층을 쓴다.",
+        "proposal": "2·4·6층에서 폭 고정과 비용 고정을 따로 비교한다. 여러 받침을 거쳐 합쳐지는 장면을 포함한다.",
+        "measure": "다단계 합체, 점수, 지연",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD23",
+      "title": "판 전체 전용 토큰",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "A02S",
+        "A05S"
+      ],
+      "next": "전역 토큰만 빼고 평균·최대 집계와 대조",
+      "source": {
+        "chapter": 8,
+        "seconds": 381,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=381s",
+        "area": "모델",
+        "evidence": "과일 외에 판의 전체 정보를 함께 모으는 표현이 있다.",
+        "proposal": "전역 토큰을 둔 경우와 평균·최댓값 집계를 비교한다. 전역 토큰의 가상 거리·간격은 0으로 둔다.",
+        "measure": "남은 점수 예측, 제거율",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD24",
+      "title": "층별 정보 전달 차단",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "층별 잔차 경로를 유지하면서 어텐션만 한 층씩 차단",
+      "source": {
+        "chapter": 8,
+        "seconds": 387,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=387s",
+        "area": "진단",
+        "evidence": "층마다 정보 전달을 꺼 봤을 때 선택 변화가 달랐다.",
+        "proposal": "한 층씩 어텐션 경로만 차단한다. 첫 층 차단과 중간·마지막 층 차단을 따로 기록한다.",
+        "measure": "선택 변화, 유일 생존 위치 손실",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD25",
+      "title": "판 인코딩 후 현재·다음 과일 결합",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "전역·파생 특징의 종류 누출을 검사한 후 후반 결합 비교",
+      "source": {
+        "chapter": 9,
+        "seconds": 407,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=407s",
+        "area": "모델",
+        "evidence": "여섯 층에서 판을 읽은 다음 두 입력 과일을 반영한다.",
+        "proposal": "초기 결합과 후반 결합을 대조한다. 판 표현을 재사용하는 조건은 전역 입력과 파생 특징에서도 두 과일 정보를 차단한다.",
+        "measure": "동일 판 재사용 일치, 비용",
+        "stage": "후속 목록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD26",
+      "title": "현재 짝과 NEXT 짝 구분",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "현재와 다음 과일이 같아 두 비트가 함께 켜질 때 검산",
+      "source": {
+        "chapter": 9,
+        "seconds": 417,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=417s",
+        "area": "표현",
+        "evidence": "지금 합칠 수 있는 짝과 그다음 짝을 별도로 표시한다.",
+        "proposal": "과일마다 현재·다음과 동종인지를 두 비트로 추가한다. 두 토큰이 같은 종류인 경우도 보존한다.",
+        "measure": "후속 접근성, 짝을 가리는 비율",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD27",
+      "title": "입력 과일에 따라 판 표현 조정",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "연결 대비 배율 단독 효과부터 비교",
+      "source": {
+        "chapter": 9,
+        "seconds": 425,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=425s",
+        "area": "모델",
+        "evidence": "현재와 다음 과일에 맞춰 기존 과일 표현을 조절한다.",
+        "proposal": "단순 연결과 종류별 채널 배율 조절을 비교한다. 배율부터 실험하고 편향 추가는 별도 처리한다.",
+        "measure": "NEXT 변화에 대한 민감도, 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD28",
+      "title": "판 표현 재사용",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "다섯 종류 일괄 채점과 개별 재계산의 출력·지연 비교",
+      "source": {
+        "chapter": 9,
+        "seconds": 431,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=431s",
+        "area": "탐색",
+        "evidence": "판을 고정하고 다음 과일만 교체해 반복 계산을 줄인다.",
+        "proposal": "변하지 않은 판의 표현을 한 번 저장하고 다음 종류 5개를 한 묶음으로 채점한다. 물리 상태가 바뀌면 새로 인코딩한다.",
+        "measure": "다시 계산한 값과 최대 오차, 처리 속도",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD29",
+      "title": "NEXT 반사실 검사",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "kinds"
+      ],
+      "next": "현재 판을 고정한 NEXT 교체와 세 번째 종류 분기를 구별",
+      "source": {
+        "chapter": 9,
+        "seconds": 448,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=448s",
+        "area": "진단",
+        "evidence": "같은 판의 NEXT만 바꿔 첫 선택이 달라지는지 봤다.",
+        "proposal": "다른 입력은 고정하고 가능한 5종의 NEXT를 교체한다. 첫 위치·예상 생존·점수 차이를 확인한다.",
+        "measure": "선택 변경률, NEXT별 후회 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD30",
+      "title": "41개 위치를 한 번에 비교",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "bins"
+      ],
+      "next": "동일 비용의 위치 출력 모델로 재비교",
+      "source": {
+        "chapter": 10,
+        "seconds": 453,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=453s",
+        "area": "모델",
+        "evidence": "가로 후보별로 선택 확률을 산출한다.",
+        "proposal": "고정 41개 출력과 512개 위치에서 일부를 골라 점수를 매기는 모델을 같은 후보 비용에서 비교한다.",
+        "measure": "후보 누락, 지연, 전체 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD31",
+      "title": "첫 접촉 과일의 표현 가져오기",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "contact"
+      ],
+      "next": "대상 물체 벡터를 연결하고 바닥 표지를 분리",
+      "source": {
+        "chapter": 10,
+        "seconds": 462,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=462s",
+        "area": "표현",
+        "evidence": "수직으로 넣었을 때 처음 만날 과일의 표현을 그 자리에 연결한다.",
+        "proposal": "충돌 원으로 첫 대상을 예측해 해당 과일 벡터와 상대적 가로 치우침을 후보에 넣는다. 바닥에 닿으면 별도 표지를 쓴다.",
+        "measure": "첫 접촉 정확도, 좁은 틈 회수",
+        "stage": "관련 진단 완료",
+        "related": "benchmark/contacts.py"
+      }
+    },
+    {
+      "id": "LD32",
+      "title": "위치에서 판 전체 다시 읽기",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "A03",
+        "A03S"
+      ],
+      "next": "첫 접촉 정보를 포함하는 위치 쿼리 추가",
+      "source": {
+        "chapter": 10,
+        "seconds": 468,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=468s",
+        "area": "모델",
+        "evidence": "첫 접촉 대상 외의 과일도 위치별로 살펴본다.",
+        "proposal": "첫 접촉 벡터를 포함하는 위치 쿼리로 전체 과일에 교차 어텐션을 적용한다.",
+        "measure": "접촉 이후 간접 합체, 정책 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD33",
+      "title": "이웃 위치끼리 비교",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "실제 위치 간격을 사용하고 양쪽 끝 연결 방지 검사",
+      "source": {
+        "chapter": 10,
+        "seconds": 470,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=470s",
+        "area": "모델",
+        "evidence": "조금 옆에 놓는 경우까지 서로 비교한다고 설명한다.",
+        "proposal": "인접 후보의 표현과 위치 간 거리를 추가한다. 양쪽 벽이 이웃처럼 이어지지 않도록 검산한다.",
+        "measure": "한 칸 경계 오류, 유일 생존 발견",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD34",
+      "title": "선택 확률과 즉사 위험 분리",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "terminal"
+      ],
+      "next": "조사한 위치만으로 위험 출력 학습 후 미탐과 보정 오차 검증",
+      "source": {
+        "chapter": 10,
+        "seconds": 476,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=476s",
+        "area": "모델",
+        "evidence": "각 위치의 선호도와 바로 종료할 가능성을 구별한다.",
+        "proposal": "정책과 위치별 종료 확률을 서로 다른 출력으로 학습한다. 조사하지 않은 후보를 사망 표본으로 넣지 않는다.",
+        "measure": "후보별 위험 오차, 종료 누락, 선호 순위",
+        "stage": "후속 목록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD35",
+      "title": "앞으로 얻을 점수 예측",
+      "role": "candidate",
+      "progress": "reference",
+      "links": [
+        "ppo"
+      ],
+      "next": "원점수 잔여량과 잠재 보상 가치 분리 및 중도 검열 처리",
+      "source": {
+        "chapter": 10,
+        "seconds": 484,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=484s",
+        "area": "모델",
+        "evidence": "판 전체에서 현재 이후에 벌 점수를 추정한다.",
+        "proposal": "향후 누적 득점을 별도로 예측한다. 이미 더한 점수를 제외하고 상한에 잘린 궤적은 구분한다.",
+        "measure": "가치 오차, 생존 후보 사이 순위",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD36",
+      "title": "한 칸 차이의 접촉 대상",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "boundary",
+        "contact"
+      ],
+      "next": "경계 후보를 남긴 경우의 생존 누락과 비용 측정",
+      "source": {
+        "chapter": 11,
+        "seconds": 493,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=493s",
+        "area": "진단",
+        "evidence": "오른쪽 끝 한 칸에서만 바로 옆과 다른 과일에 닿는다.",
+        "proposal": "첫 접촉 대상이 바뀌는 좁은 구간의 양 끝과 대표 위치를 후보에 보존한다.",
+        "measure": "좁은 구간 발견, 유일한 생존 수",
+        "stage": "관련 진단 완료",
+        "related": "benchmark/boundary.csv"
+      }
+    },
+    {
+      "id": "LD37",
+      "title": "선호도와 생존 확률의 차이",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "terminal"
+      ],
+      "next": "정책 선호도와 생존 빈도를 동일 위치별로 비교",
+      "source": {
+        "chapter": 11,
+        "seconds": 509,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=509s",
+        "area": "진단",
+        "evidence": "다른 곳이 훨씬 위험하면 위험이 남은 한 곳도 정책이 강하게 선호한다.",
+        "proposal": "같은 위치의 정책 확률과 실제 생존 빈도를 나란히 검증한다. 정책 확률을 안전 확률로 읽지 않는다.",
+        "measure": "확률대별 실제 사망 비율",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD38",
+      "title": "중간층에서 조기 결정해 보기",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "중간층 순위로 유일하게 안전한 수가 빠지는지 검증",
+      "source": {
+        "chapter": 11,
+        "seconds": 521,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=521s",
+        "area": "진단",
+        "evidence": "모델의 중간층에서 결정을 읽으면 깊이에 따라 선택이 달라진다.",
+        "proposal": "앞쪽과 뒤쪽 층의 후보 순위를 비교하고 조기 종료로 놓치는 유일 생존 수를 센다.",
+        "measure": "층별 순위 일치율, 위험한 오답",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD39",
+      "title": "무작위 위치와 행동 습관 비교",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "판·종류·합법 위치를 일치시킨 균등 선택 대조 구성",
+      "source": {
+        "chapter": 12,
+        "seconds": 559,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=559s",
+        "area": "진단",
+        "evidence": "여러 판에서 고른 위치를 임의의 위치와 비교한다.",
+        "proposal": "동일 판·종류·실제 가능한 위치를 고정한 균등 기준을 둔다. 성공이 보이는 편집본으로 빈도를 추정하지 않는다.",
+        "measure": "조건부 빈도 차이, 표본 수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD40",
+      "title": "바로 붙일지 미룰지",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "ancestry"
+      ],
+      "next": "즉시 합체를 강제한 경우와 자유 선택 비교",
+      "source": {
+        "chapter": 12,
+        "seconds": 565,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=565s",
+        "area": "배치",
+        "evidence": "동종을 바로 맞힐 수 있어도 항상 그 위치를 고르지는 않는다.",
+        "proposal": "즉시 합체 강제와 자유 선택을 비교한다. 굴러서 붙는 경우와 일부러 짝을 남기는 경우를 구분한다.",
+        "measure": "두 수 후 생존, 연쇄와 최종 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD41",
+      "title": "판이 높을수록 직접 합체",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "ancestry",
+        "stage"
+      ],
+      "next": "높이 구간별 직접 합체 후보 확보 효과 측정",
+      "source": {
+        "chapter": 12,
+        "seconds": 572,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=572s",
+        "area": "배치",
+        "evidence": "판이 차면 같은 종류에 바로 붙이는 경향이 커졌다.",
+        "proposal": "위험선까지의 여유별로 직접 합체 선택 빈도와 생존을 비교한다. 여유 없는 판에서 후보 하나를 확보한다.",
+        "measure": "높이별 합체·즉사·생존",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD42",
+      "title": "짝이 없으면 한 단계 큰 과일 위",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "contact",
+        "ancestry"
+      ],
+      "next": "한 단계 큰 대상의 중심·가장자리를 실제 연쇄와 연결",
+      "source": {
+        "chapter": 12,
+        "seconds": 578,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=578s",
+        "area": "배치",
+        "evidence": "현재 동종을 바로 맞히기 어렵다면 다음 단계 위에 놓는 경향이 있다.",
+        "proposal": "동종에 바로 갈 수 없을 때 한 단계 큰 대상의 중심과 가장자리 후보를 둔다. 이후 실제 연쇄로 연결되는지 추적한다.",
+        "measure": "두 단계 연쇄, 다음 짝 접근성",
+        "stage": "관련 진단 완료",
+        "related": "benchmark/lineage.py"
+      }
+    },
+    {
+      "id": "LD43",
+      "title": "작은 과일은 벽 쪽, 감은 더 분산",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "study"
+      ],
+      "next": "종류별 벽 분포와 일괄 모서리 보상의 효과 분리",
+      "source": {
+        "chapter": 12,
+        "seconds": 586,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=586s",
+        "area": "배치",
+        "evidence": "작은 종류에서 양 끝 편향이 더 크다고 설명한다.",
+        "proposal": "체리·딸기와 감의 위치 분포를 분리한다. 벽 끝과 안쪽을 모두 남기고 일괄적인 모서리 보상은 따로 시험한다.",
+        "measure": "종류별 벽 선택 빈도·매몰",
+        "stage": "관련 진단 완료",
+        "related": "benchmark/corner.csv"
+      }
+    },
+    {
+      "id": "LD44",
+      "title": "수박을 한쪽에 키우기",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "routes"
+      ],
+      "next": "좌우 반전과 판별 유리한 쪽 선택 비교",
+      "source": {
+        "chapter": 12,
+        "seconds": 598,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=598s",
+        "area": "배치",
+        "evidence": "영상 모델의 수박은 왼편에 생기는 경향이 있다.",
+        "proposal": "좌우 고정과 판별로 유리한 쪽을 고르는 방법을 비교한다. 반전한 판도 함께 검증한다.",
+        "measure": "첫 수박 위치, 양쪽의 더블 성공",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD45",
+      "title": "복숭아와 파인애플을 양쪽에 분배",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "routes",
+        "floor"
+      ],
+      "next": "멜론 이후 남은 공간을 양쪽 분배별로 측정",
+      "source": {
+        "chapter": 12,
+        "seconds": 604,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=604s",
+        "area": "배치",
+        "evidence": "나란히 둘 수 있는 큰 과일을 양편에 나눠 놓기도 한다.",
+        "proposal": "같은 편과 반대편 배치를 나눠 멜론과 다음 수박을 만들 공간이 남는지 확인한다.",
+        "measure": "멜론 형성, 더블까지 남은 수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD46",
+      "title": "직접 맞히지 않고 굴려 합치기",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "ancestry"
+      ],
+      "next": "첫 접촉 이후 이동 거리와 실제 합체 상대 추적",
+      "source": {
+        "chapter": 12,
+        "seconds": 611,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=611s",
+        "area": "배치",
+        "evidence": "처음엔 다른 과일에 닿아도 굴러가면서 합칠 수 있다.",
+        "proposal": "낙하물이 첫 접촉 후 이동해 동종과 합쳐진 사건을 별도로 추적한다.",
+        "measure": "굴러서 합친 비율, 점수",
+        "stage": "사건 추적 완료",
+        "related": "benchmark/lineage.py"
+      }
+    },
+    {
+      "id": "LD47",
+      "title": "다른 과일을 밀어 간접 합체",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "wall",
+        "ancestry"
+      ],
+      "next": "벽 안쪽 후보의 간접 합체와 생존을 함께 측정",
+      "source": {
+        "chapter": 12,
+        "seconds": 615,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=615s",
+        "area": "배치",
+        "evidence": "떨어진 과일이 이웃을 움직여 기존 두 과일이 만나기도 한다.",
+        "proposal": "기존 두 과일끼리 합쳐질 때 어느 방향에서 밀었는지 기록한다. 벽 끝의 조금 안쪽도 한 후보로 둔다.",
+        "measure": "간접 합체율, 생존, 점수",
+        "stage": "관련 진단 완료",
+        "related": "benchmark/glance.csv"
+      }
+    },
+    {
+      "id": "LD48",
+      "title": "위험을 낮게 본 실패 수집",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "terminal",
+        "pairs"
+      ],
+      "next": "같은 판의 실제 생존 대안과 위험 과소평가 수를 묶어 재학습",
+      "source": {
+        "chapter": 13,
+        "seconds": 647,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=647s",
+        "area": "학습",
+        "evidence": "붙일 수 있는 포도를 골랐지만 예상과 달리 바로 끝난 사례다.",
+        "proposal": "위험은 낮게 예측했지만 실제 종료한 선택과 같은 판에서 확인한 생존 대안을 쌍으로 저장해 학습한다.",
+        "measure": "종료 누락, 대안이 있는데 끝난 횟수",
+        "stage": "실패 쌍 확보",
+        "related": "benchmark/terminal-predictions.csv"
+      }
+    },
+    {
+      "id": "LD49",
+      "title": "실행 전 가상 투하",
+      "role": "candidate",
+      "progress": "analysis",
+      "links": [
+        "search",
+        "safe"
+      ],
+      "next": "가상 투하의 예측 오차를 위치·속도별로 분리",
+      "source": {
+        "chapter": 14,
+        "seconds": 670,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=670s",
+        "area": "탐색",
+        "evidence": "신경망의 첫 선택을 실제로 옮기기 전에 물리로 확인한다.",
+        "proposal": "원래 정책과 별도 가상 투하 검증을 붙인 정책을 비교한다. 예측의 초기 자세·속도 오차를 따로 측정한다.",
+        "measure": "실제 즉사율, 예측·실제 차이",
+        "stage": "별도 실험 중",
+        "related": "benchmark/terminal-grid.csv"
+      }
+    },
+    {
+      "id": "LD50",
+      "title": "바로 끝나는 수 거르기",
+      "role": "candidate",
+      "progress": "analysis",
+      "links": [
+        "safe",
+        "terminal"
+      ],
+      "next": "전부 실패와 후보 누락을 구분해 안전 필터 평가",
+      "source": {
+        "chapter": 14,
+        "seconds": 686,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=686s",
+        "area": "탐색",
+        "evidence": "즉시 종료 후보를 제외하고 남은 위치를 검토한다.",
+        "proposal": "생존 대안이 확인된 경우 그것을 우선한다. 조사한 곳이 전부 실패하면 대안 없음과 후보 누락을 분리한다.",
+        "measure": "생존 가능 수를 놓친 비율",
+        "stage": "별도 실험 중",
+        "related": "benchmark/terminal-replies.csv"
+      }
+    },
+    {
+      "id": "LD51",
+      "title": "유망한 가지의 최대 세 수 앞읽기",
+      "role": "candidate",
+      "progress": "analysis",
+      "links": [
+        "next",
+        "bins"
+      ],
+      "next": "호출 수를 맞춘 1·2·3수 비교에서 첫 후보 수도 통제",
+      "source": {
+        "chapter": 14,
+        "seconds": 688,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=688s",
+        "area": "탐색",
+        "evidence": "유력한 몇 곳에만 계산을 더 쓴다.",
+        "proposal": "같은 호출 상한 안에서 한 수·두 수·세 수의 깊이와 남기는 첫 위치 수를 교차 비교한다.",
+        "measure": "평균 점수, 호출 수, 첫 수박",
+        "stage": "별도 실험 중",
+        "related": "benchmark/classic_follow.cpp"
+      }
+    },
+    {
+      "id": "LD52",
+      "title": "아직 모르는 과일 다섯 종류 전개",
+      "role": "candidate",
+      "progress": "analysis",
+      "links": [
+        "kinds",
+        "next"
+      ],
+      "next": "공개 뒤 조건부 선택과 고정 선택 비교 후 실제 세 수로 검증",
+      "source": {
+        "chapter": 14,
+        "seconds": 695,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=695s",
+        "area": "탐색",
+        "evidence": "앞으로 올 수 있는 다섯 종류를 각각 가정한다.",
+        "proposal": "실제 미공개 과일은 읽지 않는다. 유형별 최선 후속 착지의 평균과 하나의 고정 후속 수를 비교한다.",
+        "measure": "다섯 종류별 위험과 평균 점수",
+        "stage": "별도 실험 중",
+        "related": "benchmark/classic_follow.cpp"
+      }
+    },
+    {
+      "id": "LD53",
+      "title": "반대편 생존 경로 보존",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "한쪽 쏠림 때만 반대편 후보를 남기고 순효과 측정",
+      "source": {
+        "chapter": 14,
+        "seconds": 706,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=706s",
+        "area": "탐색",
+        "evidence": "모델이 오른쪽을 골랐던 판에서 반대쪽 끝의 수가 살아남는다.",
+        "proposal": "후보 전부가 한 쪽에 몰렸을 때 반대쪽 대표 한 곳을 별도로 남기는 조건을 둔다.",
+        "measure": "반대쪽으로 살린 판, 포기한 득점",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD54",
+      "title": "탐색 끝에서 장기 가치 연결",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "짧은 탐색 점수와 잎 상태의 잔여 가치를 중복 없이 합산",
+      "source": {
+        "chapter": 14,
+        "seconds": 719,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=719s",
+        "area": "탐색",
+        "evidence": "직접 확인한 앞부분 뒤에 모델의 잔여 점수 추정을 쓴다.",
+        "proposal": "실제로 얻은 단기 득점에 끝 판면의 잔여 가치만 한 번 더한다. 단기 득점만 쓴 경우와 비교한다.",
+        "measure": "시작 판별 기대 점수, 중복 가산 검사",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD55",
+      "title": "탐색 결정을 교사로 재학습",
+      "role": "candidate",
+      "progress": "planned",
+      "links": [],
+      "next": "교사의 선택·위험·잔여량을 따로 저장하고 재학습 비교",
+      "source": {
+        "chapter": 14,
+        "seconds": 735,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=735s",
+        "area": "학습",
+        "evidence": "탐색에서 얻은 답을 다음 신경망의 학습 자료로 사용한다.",
+        "proposal": "수정한 선택·후보 위험·장기 결과를 분리해 저장한다. 모방만 한 모델, 탐색을 붙인 모델, 다시 학습한 모델을 비교한다.",
+        "measure": "탐색 없는 점수, 교사 선택 일치, 비용",
+        "stage": "후속 목록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD56",
+      "title": "정책 단독과 탐색 결합 분리",
+      "role": "diagnostic",
+      "progress": "planned",
+      "links": [],
+      "next": "같은 정책과 시드에 검증·두 수·세 수·재학습을 각각 적용",
+      "source": {
+        "chapter": 14,
+        "seconds": 741,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=741s",
+        "area": "평가",
+        "evidence": "영상은 두 방식을 결합했을 때 초반 성적이 오르는 결과를 설명한다.",
+        "proposal": "같은 모델과 같은 시드로 정책 단독, 검증만, 두 수, 세 수, 재학습 후를 구분해 비교한다.",
+        "measure": "초반 고정 수 점수와 완주 점수",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD57",
+      "title": "두 수박을 만나게 해 공간 회복",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "mass",
+        "routes",
+        "selected"
+      ],
+      "next": "선별 성공 사례와 독립적인 첫 수박 이후 도달률 평가",
+      "source": {
+        "chapter": 15,
+        "seconds": 747,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=747s",
+        "area": "학습",
+        "evidence": "수박 두 개가 만나 없어지면 큰 공간이 생긴다.",
+        "proposal": "첫 수박 이후와 제거 직전 판을 별도 연습하고 생존·제거·공간 확보를 각각 측정한다.",
+        "measure": "첫 더블 확률, 제거 전후 여유",
+        "stage": "관련 사례 확보",
+        "related": "benchmark/examples.json"
+      }
+    },
+    {
+      "id": "LD58",
+      "title": "첫 더블 이후 다시 더블",
+      "role": "candidate",
+      "progress": "related",
+      "links": [
+        "stage",
+        "mass"
+      ],
+      "next": "첫 제거 이후 생존 시간과 두 번째 제거를 별도 집계",
+      "source": {
+        "chapter": 15,
+        "seconds": 756,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=756s",
+        "area": "학습",
+        "evidence": "제작자는 한 판에서 수박 한 쌍을 44번 없앴다고 설명한다.",
+        "proposal": "제거 직후 남은 과일에서 다시 키우도록 학습한다. 같은 판의 반복은 묶고 수 제한으로 잘린 경우는 따로 보고한다.",
+        "measure": "제거 뒤 10수 생존, 1→2·2→3 전환율",
+        "stage": "지표 확인",
+        "related": "benchmark/bound.py"
+      }
+    },
+    {
+      "id": "LD59",
+      "title": "연속 성공과 기록의 희소성",
+      "role": "diagnostic",
+      "progress": "related",
+      "links": [
+        "stage",
+        "mass"
+      ],
+      "next": "전체 판을 분모로 제거 횟수 분포와 검열률 보고",
+      "source": {
+        "chapter": 15,
+        "seconds": 765,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=765s",
+        "area": "평가",
+        "evidence": "기록 수립에는 연속 성공과 운도 작용했다고 설명한다.",
+        "proposal": "수박쌍 제거 횟수 분포와 더블을 한 번이라도 한 판의 분모를 함께 공개한다. 한 판의 기록을 평균으로 간주하지 않는다.",
+        "measure": "더블 분포, 게임별 불확실성",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    },
+    {
+      "id": "LD60",
+      "title": "전체 구조를 한 정책에 연결",
+      "role": "combined",
+      "progress": "planned",
+      "links": [],
+      "next": "단위 비교 후 시범·점수 학습·관계망·위험·탐색·재학습을 순차 통합",
+      "source": {
+        "chapter": 0,
+        "seconds": 670,
+        "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=670s",
+        "area": "통합",
+        "evidence": "영상 전반에서 설명한 요소들의 조합이다. 제작자의 원본 코드와 파라미터는 공개된 내용만으로 확정할 수 없다.",
+        "proposal": "간단한 교사의 시범을 모방한 뒤 점수 중심 자기 플레이를 거친다. 과일별 표현, 모든 쌍의 관계, 관계에 따른 주목도와 전달량, 관계 갱신과 전역 토큰을 함께 쓴다. 판을 먼저 읽고 현재·다음 과일을 나중에 결합한다. 각 위치에서 첫 접촉 대상과 주변을 보고 정책·즉사 위험·잔여 가치를 학습한다. 41곳 비교와 유력 위치의 최대 세 수 탐색, 미공개 과일 5종 분기, 탐색 결과로 재학습을 차례로 연결한다. 첫 더블과 제거 후 다음 더블을 따로 평가한다.",
+        "measure": "평균 점수, 첫·두 번째 더블, 추론 지연, 학습·탐색 비용",
+        "stage": "목록 등록",
+        "related": ""
+      }
+    }
+  ]
+}

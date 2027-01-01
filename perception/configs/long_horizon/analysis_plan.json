@@ -1,0 +1,35 @@
+{
+  "version": "lh-v01-post-pilot",
+  "boundary": "After the nine matched spatial pilots and four paired initialization pilots, before training P3 or scoring any fresh or test panels.",
+  "warm": {
+    "primary": "actor",
+    "reason": "The paired critic and optimizer reset is stable and isolates the reward change. The full-state fork remains a one-parent sensitivity check.",
+    "s0_reference": "epoch zero in A, verified against the original policy hash"
+  },
+  "long": {
+    "train_seeds": [101041, 101073, 101097],
+    "arms": ["a", "b", "c", "d"],
+    "score_comparisons": [["a", "b"], ["d", "c"], ["s0", "a"]],
+    "equal_total": [["b3", "c4"], ["a3", "d4"]],
+    "additional": [["a3", "a4"], ["b3", "b4"], ["c3", "c4"], ["d3", "d4"]],
+    "stage_evaluation": "50 games per policy at each completed stage 3 and 4, fresh seeds by stage. Use a common locked panel for comparisons across stages.",
+    "extension": "Apply the plateau, confirmation, safety and cost gates to paired runs at P3. Never exceed P4."
+  },
+  "spatial": {
+    "baseline": "b1",
+    "candidates": ["b4", "b7", "b6"],
+    "scale_selection": "Choose the best B4 among 0.05, 0.2, 0.5 and 1.0 on fixed pilot means, then P10 and mean drops. Other candidates remain at 0.2.",
+    "seed_order": [101041, 101073, 101097, 101131, 101173],
+    "reuse": {"b1": "d", "b7": "c"},
+    "priority": "Keep all three primary pairs and stage evaluations. Expand B1, B4 and B7 to five seeds. B6 uses at least three, then up to five if the remaining resource admission limits allow.",
+    "visual": "Use the highest fresh mean among B4, B7 and B6 on the first three matched seeds at P3. Compare it to B1 on seed 101041, selected by first index. Use no locked scores to choose either policy.",
+    "exploratory": "B2, B3, B5, B8, capacity control and scale comparisons are screening results. Restrict row, opposite-side, split and interaction ablations to promising parent arms."
+  },
+  "evidence": {
+    "training": "Fixed last update. Never use best-of-training scores for model selection.",
+    "paired_resampling": "10000 crossed bootstrap draws over paired training seeds and shared environment seeds.",
+    "secondary_endpoints": "Exploratory estimates with nominal intervals. Confirm phase transitions with the separate per-arm family allocation.",
+    "test": "One immutable receipt per model on the common 100 games. No post-test retuning.",
+    "side_studies": "All selected trajectories, historical 64-bin motion analyses and 512-bin search/hold comparisons remain outside the primary panels. No timing or search change to the running PPO experiments."
+  }
+}

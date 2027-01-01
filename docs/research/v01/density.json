@@ -1,0 +1,645 @@
+{
+  "changed": [
+    {
+      "added": [
+        257
+      ],
+      "first": {
+        "0": 6,
+        "127": 0,
+        "146": 0,
+        "207": 0,
+        "219": 6,
+        "249": 31,
+        "257": 31,
+        "263": 31,
+        "290": 6,
+        "292": 6,
+        "365": 0,
+        "438": 0,
+        "44": 31,
+        "511": 0,
+        "56": 31,
+        "73": 0,
+        "85": 16
+      },
+      "index": 101,
+      "removed": [
+        127
+      ],
+      "two": {
+        "bracket": 65,
+        "reserve": 65
+      }
+    },
+    {
+      "added": [
+        127
+      ],
+      "first": {
+        "0": 0,
+        "109": 0,
+        "127": 0,
+        "146": 0,
+        "15": 0,
+        "182": 0,
+        "219": 0,
+        "235": 0,
+        "265": 0,
+        "292": 0,
+        "295": 0,
+        "325": 0,
+        "354": 0,
+        "365": 0,
+        "438": 0,
+        "511": 0,
+        "73": 0
+      },
+      "index": 141,
+      "removed": [
+        182
+      ],
+      "two": {
+        "bracket": 0,
+        "reserve": 0
+      }
+    },
+    {
+      "added": [
+        422
+      ],
+      "first": {
+        "0": 0,
+        "109": 0,
+        "146": 0,
+        "182": 0,
+        "219": 0,
+        "255": 0,
+        "292": 0,
+        "328": 0,
+        "36": 0,
+        "365": 0,
+        "398": 36,
+        "422": 36,
+        "425": 36,
+        "438": 36,
+        "458": 0,
+        "511": 0,
+        "73": 0
+      },
+      "index": 244,
+      "removed": [
+        328
+      ],
+      "two": {
+        "bracket": 55,
+        "reserve": 55
+      }
+    },
+    {
+      "added": [
+        297
+      ],
+      "first": {
+        "0": 0,
+        "109": 0,
+        "146": 0,
+        "18": 0,
+        "182": 0,
+        "219": 0,
+        "255": 0,
+        "292": 0,
+        "297": 0,
+        "328": 0,
+        "36": 0,
+        "365": 0,
+        "401": 0,
+        "438": 0,
+        "474": 0,
+        "511": 0,
+        "73": 0
+      },
+      "index": 356,
+      "removed": [
+        18
+      ],
+      "two": {
+        "bracket": 0,
+        "reserve": 0
+      }
+    },
+    {
+      "added": [
+        282
+      ],
+      "first": {
+        "0": 0,
+        "134": 0,
+        "146": 0,
+        "164": 0,
+        "172": 0,
+        "193": 0,
+        "202": 0,
+        "219": 0,
+        "282": 9,
+        "292": 0,
+        "293": 0,
+        "323": 0,
+        "353": 0,
+        "365": 0,
+        "438": 0,
+        "511": 0,
+        "73": 0
+      },
+      "index": 377,
+      "removed": [
+        172
+      ],
+      "two": {
+        "bracket": 55,
+        "reserve": 55
+      }
+    },
+    {
+      "added": [
+        60
+      ],
+      "first": {
+        "0": 0,
+        "128": null,
+        "146": null,
+        "219": 0,
+        "274": null,
+        "292": null,
+        "304": null,
+        "357": null,
+        "365": null,
+        "386": null,
+        "416": null,
+        "438": null,
+        "511": null,
+        "60": 19,
+        "69": null,
+        "73": null,
+        "98": null
+      },
+      "index": 430,
+      "removed": [
+        274
+      ],
+      "two": {
+        "bracket": 29,
+        "reserve": 10
+      }
+    },
+    {
+      "added": [
+        50
+      ],
+      "first": {
+        "0": 3,
+        "144": 3,
+        "146": 3,
+        "174": 3,
+        "204": 3,
+        "219": 3,
+        "292": 3,
+        "365": 3,
+        "368": 3,
+        "398": 3,
+        "428": 3,
+        "438": 3,
+        "457": 3,
+        "50": 6,
+        "511": 3,
+        "73": 3,
+        "96": 6
+      },
+      "index": 525,
+      "removed": [
+        457
+      ],
+      "two": {
+        "bracket": 16,
+        "reserve": 16
+      }
+    },
+    {
+      "added": [
+        464,
+        465
+      ],
+      "first": {
+        "0": 0,
+        "109": 0,
+        "146": 0,
+        "182": 0,
+        "219": 0,
+        "255": 0,
+        "292": 0,
+        "328": 0,
+        "36": 0,
+        "365": 0,
+        "401": 0,
+        "438": 6,
+        "464": 6,
+        "465": 6,
+        "469": 6,
+        "470": 6,
+        "511": 0,
+        "73": 0
+      },
+      "index": 738,
+      "removed": [
+        328,
+        401
+      ],
+      "two": {
+        "bracket": 16,
+        "reserve": 16
+      }
+    },
+    {
+      "added": [
+        381
+      ],
+      "first": {
+        "0": null,
+        "146": 0,
+        "219": null,
+        "273": null,
+        "283": null,
+        "292": null,
+        "333": null,
+        "342": null,
+        "365": null,
+        "381": null,
+        "392": null,
+        "402": null,
+        "438": null,
+        "452": 0,
+        "490": 0,
+        "511": 0,
+        "73": 0
+      },
+      "index": 992,
+      "removed": [
+        402
+      ],
+      "two": {
+        "bracket": 80,
+        "reserve": 80
+      }
+    }
+  ],
+  "hold": 16,
+  "scenes_per_episode": {
+    "2": 1,
+    "4": 208,
+    "6": 1
+  },
+  "signature": "b25bff5927951341d2ae2a93c99fc7300db160883ce7b12286e74ff7d3475fc4",
+  "source_sha": "05f093d63bcc112192d1a9df01289de198d3d7520429fdc285ca35baa10faeb9",
+  "summary": {
+    "changed_next": {
+      "101": {
+        "bracket": 65,
+        "reserve": 65
+      },
+      "141": {
+        "bracket": 0,
+        "reserve": 0
+      },
+      "244": {
+        "bracket": 55,
+        "reserve": 55
+      },
+      "356": {
+        "bracket": 0,
+        "reserve": 0
+      },
+      "377": {
+        "bracket": 55,
+        "reserve": 55
+      },
+      "430": {
+        "bracket": 29,
+        "reserve": 10
+      },
+      "525": {
+        "bracket": 16,
+        "reserve": 16
+      },
+      "738": {
+        "bracket": 16,
+        "reserve": 16
+      },
+      "992": {
+        "bracket": 80,
+        "reserve": 80
+      }
+    },
+    "changed_roots": 9,
+    "changed_union": 154,
+    "changes": 10,
+    "episodes": 210,
+    "first_calls": 30680,
+    "n": 840,
+    "next_calls": 1536,
+    "summary": {
+      "bracket": {
+        "coverage": {
+          "available": 423,
+          "higher_when_absent": 274,
+          "intervals": 4238,
+          "miss_higher_when_absent": 0,
+          "miss_same": 0,
+          "missed": 30,
+          "missed_any": 30,
+          "roots": 840
+        },
+        "difference_from_reserve": {
+          "available": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 0
+          },
+          "max_gain": {
+            "better": 2,
+            "ci": [
+              0.0,
+              0.09375
+            ],
+            "games": 210,
+            "mean": 0.034739454094292806,
+            "n": 806,
+            "worse": 0
+          },
+          "positive": {
+            "better": 2,
+            "ci": [
+              0.0,
+              0.0059665871121718375
+            ],
+            "games": 210,
+            "mean": 0.002380952380952381,
+            "n": 840,
+            "worse": 0
+          },
+          "survivors": {
+            "better": 1,
+            "ci": [
+              0.0,
+              0.0035885167464114833
+            ],
+            "games": 210,
+            "mean": 0.0011904761904761906,
+            "n": 840,
+            "worse": 0
+          }
+        }
+      },
+      "eleven": {
+        "coverage": {
+          "available": 423,
+          "higher_when_absent": 274,
+          "intervals": 4238,
+          "miss_higher_when_absent": 0,
+          "miss_same": 4,
+          "missed": 31,
+          "missed_any": 30,
+          "roots": 840
+        },
+        "difference_from_reserve": {
+          "available": {
+            "better": 2,
+            "ci": [
+              -0.002386634844868735,
+              0.004796163069544364
+            ],
+            "games": 210,
+            "mean": 0.0011904761904761906,
+            "n": 840,
+            "worse": 1
+          },
+          "max_gain": {
+            "better": 9,
+            "ci": [
+              -0.20947630922693267,
+              0.1133279102871015
+            ],
+            "games": 210,
+            "mean": -0.04472049689440994,
+            "n": 805,
+            "worse": 10
+          },
+          "positive": {
+            "better": 7,
+            "ci": [
+              -0.002380952380952381,
+              0.011933174224343675
+            ],
+            "games": 210,
+            "mean": 0.004761904761904762,
+            "n": 840,
+            "worse": 3
+          },
+          "survivors": {
+            "better": 47,
+            "ci": [
+              -0.014319809069212411,
+              0.04425837320574163
+            ],
+            "games": 210,
+            "mean": 0.014285714285714285,
+            "n": 840,
+            "worse": 43
+          }
+        }
+      },
+      "original": {
+        "coverage": {
+          "available": 423,
+          "higher_when_absent": 274,
+          "intervals": 4238,
+          "miss_higher_when_absent": 11,
+          "miss_same": 23,
+          "missed": 270,
+          "missed_any": 233,
+          "roots": 840
+        },
+        "difference_from_reserve": {
+          "available": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 0
+          },
+          "max_gain": {
+            "better": 1,
+            "ci": [
+              -0.06071871127633209,
+              0.06304469697317808
+            ],
+            "games": 210,
+            "mean": -0.00620347394540943,
+            "n": 806,
+            "worse": 5
+          },
+          "positive": {
+            "better": 0,
+            "ci": [
+              -0.00831353919239905,
+              0.0
+            ],
+            "games": 210,
+            "mean": -0.0035714285714285713,
+            "n": 840,
+            "worse": 3
+          },
+          "survivors": {
+            "better": 2,
+            "ci": [
+              -0.041666666666666664,
+              -0.016666666666666666
+            ],
+            "games": 210,
+            "mean": -0.02857142857142857,
+            "n": 840,
+            "worse": 24
+          }
+        }
+      },
+      "reserve": {
+        "coverage": {
+          "available": 423,
+          "higher_when_absent": 274,
+          "intervals": 4238,
+          "miss_higher_when_absent": 1,
+          "miss_same": 5,
+          "missed": 36,
+          "missed_any": 35,
+          "roots": 840
+        },
+        "difference_from_reserve": {
+          "available": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 0
+          },
+          "max_gain": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 806,
+            "worse": 0
+          },
+          "positive": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 0
+          },
+          "survivors": {
+            "better": 0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 0
+          }
+        }
+      },
+      "uniform": {
+        "coverage": {
+          "available": 423,
+          "higher_when_absent": 274,
+          "intervals": 4238,
+          "miss_higher_when_absent": 7,
+          "miss_same": 20,
+          "missed": 196,
+          "missed_any": 183,
+          "roots": 840
+        },
+        "difference_from_reserve": {
+          "available": {
+            "better": 3,
+            "ci": [
+              -0.0023752969121140144,
+              0.007159904534606206
+            ],
+            "games": 210,
+            "mean": 0.002380952380952381,
+            "n": 840,
+            "worse": 1
+          },
+          "max_gain": {
+            "better": 17,
+            "ci": [
+              -0.21890932096941038,
+              0.24134958373656895
+            ],
+            "games": 210,
+            "mean": 0.007453416149068323,
+            "n": 805,
+            "worse": 20
+          },
+          "positive": {
+            "better": 10,
+            "ci": [
+              -0.010688836104513063,
+              0.010714285714285714
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 840,
+            "worse": 10
+          },
+          "survivors": {
+            "better": 53,
+            "ci": [
+              -0.04892601431980907,
+              0.03349483092951473
+            ],
+            "games": 210,
+            "mean": -0.007142857142857143,
+            "n": 840,
+            "worse": 58
+          }
+        }
+      }
+    }
+  },
+  "use": "retrospective development oracle only, one step for every board and two for changed lists",
+  "verified_children": 128,
+  "width": 16
+}

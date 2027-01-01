@@ -447,6 +447,10 @@ def execute(c):
         from .strategy_budget import reserve
 
         c.strategy_budget = reserve(c)
+    if c.options.get("strategy_job") == "stage_archive":
+        from planning.spatial.stage_archive import run
+
+        return run(c)
     if c.options.get("strategy_job") == "panel":
         from planning.long_horizon.evaluation import run
 
