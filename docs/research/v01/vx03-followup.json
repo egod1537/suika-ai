@@ -1,0 +1,326 @@
+{
+  "comparisons": {
+    "outside-toward": {
+      "all_score": {
+        "ci": [
+          -6.886767578125,
+          8.862670898437495
+        ],
+        "delta": 0.982421875,
+        "losses": 93,
+        "n_games": 1024,
+        "ties": 846,
+        "wins": 85
+      },
+      "clear": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "losses": 0,
+        "n_games": 189,
+        "ties": 189,
+        "wins": 0
+      },
+      "drops": {
+        "ci": [
+          -3.9157407407407403,
+          3.5502645502645502
+        ],
+        "delta": -0.2222222222222222,
+        "losses": 87,
+        "n_games": 189,
+        "ties": 14,
+        "wins": 88
+      },
+      "points": {
+        "ci": [
+          -0.4126984126984127,
+          1.9206349206349207
+        ],
+        "delta": 0.7671957671957672,
+        "losses": 20,
+        "n_games": 189,
+        "ties": 117,
+        "wins": 52
+      },
+      "score": {
+        "ci": [
+          -36.71441798941799,
+          48.382804232804205
+        ],
+        "delta": 5.322751322751323,
+        "losses": 93,
+        "n_games": 189,
+        "ties": 11,
+        "wins": 85
+      },
+      "strict": {
+        "ci": [
+          0.13227513227513227,
+          0.2698412698412698
+        ],
+        "delta": 0.20105820105820105,
+        "losses": 7,
+        "n_games": 189,
+        "ties": 137,
+        "wins": 45
+      },
+      "survived": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "losses": 0,
+        "n_games": 189,
+        "ties": 189,
+        "wins": 0
+      },
+      "watermelon": {
+        "ci": [
+          0.0,
+          0.015873015873015872
+        ],
+        "delta": 0.005291005291005291,
+        "losses": 0,
+        "n_games": 189,
+        "ties": 188,
+        "wins": 1
+      }
+    },
+    "outside-unchanged": {
+      "all_score": {
+        "ci": [
+          -12.3209716796875,
+          4.756958007812498
+        ],
+        "delta": -3.85546875,
+        "losses": 96,
+        "n_games": 1024,
+        "ties": 840,
+        "wins": 88
+      },
+      "clear": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "losses": 0,
+        "n_games": 189,
+        "ties": 189,
+        "wins": 0
+      },
+      "drops": {
+        "ci": [
+          -6.412962962962963,
+          1.650925925925924
+        ],
+        "delta": -2.4074074074074074,
+        "losses": 90,
+        "n_games": 189,
+        "ties": 10,
+        "wins": 89
+      },
+      "points": {
+        "ci": [
+          -2.7354497354497354,
+          -0.7248677248677249
+        ],
+        "delta": -1.7195767195767195,
+        "losses": 64,
+        "n_games": 189,
+        "ties": 98,
+        "wins": 27
+      },
+      "score": {
+        "ci": [
+          -66.88888888888889,
+          25.656613756613748
+        ],
+        "delta": -20.88888888888889,
+        "losses": 96,
+        "n_games": 189,
+        "ties": 5,
+        "wins": 88
+      },
+      "strict": {
+        "ci": [
+          -0.10052910052910052,
+          0.06878306878306878
+        ],
+        "delta": -0.015873015873015872,
+        "losses": 34,
+        "n_games": 189,
+        "ties": 124,
+        "wins": 31
+      },
+      "survived": {
+        "ci": [
+          -0.026455026455026454,
+          0.0
+        ],
+        "delta": -0.010582010582010581,
+        "losses": 2,
+        "n_games": 189,
+        "ties": 187,
+        "wins": 0
+      },
+      "watermelon": {
+        "ci": [
+          -0.015873015873015872,
+          0.0
+        ],
+        "delta": -0.005291005291005291,
+        "losses": 1,
+        "n_games": 189,
+        "ties": 188,
+        "wins": 0
+      }
+    },
+    "toward-unchanged": {
+      "all_score": {
+        "ci": [
+          -13.25537109375,
+          3.5967041015624996
+        ],
+        "delta": -4.837890625,
+        "losses": 95,
+        "n_games": 1024,
+        "ties": 841,
+        "wins": 88
+      },
+      "clear": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "losses": 0,
+        "n_games": 189,
+        "ties": 189,
+        "wins": 0
+      },
+      "drops": {
+        "ci": [
+          -6.08994708994709,
+          1.645767195767192
+        ],
+        "delta": -2.185185185185185,
+        "losses": 94,
+        "n_games": 189,
+        "ties": 10,
+        "wins": 85
+      },
+      "points": {
+        "ci": [
+          -3.708994708994709,
+          -1.296164021164023
+        ],
+        "delta": -2.486772486772487,
+        "losses": 82,
+        "n_games": 189,
+        "ties": 90,
+        "wins": 17
+      },
+      "score": {
+        "ci": [
+          -72.81137566137566,
+          19.57724867724867
+        ],
+        "delta": -26.211640211640212,
+        "losses": 95,
+        "n_games": 189,
+        "ties": 6,
+        "wins": 88
+      },
+      "strict": {
+        "ci": [
+          -0.2962962962962963,
+          -0.13756613756613756
+        ],
+        "delta": -0.21693121693121692,
+        "losses": 54,
+        "n_games": 189,
+        "ties": 122,
+        "wins": 13
+      },
+      "survived": {
+        "ci": [
+          -0.026455026455026454,
+          0.0
+        ],
+        "delta": -0.010582010582010581,
+        "losses": 2,
+        "n_games": 189,
+        "ties": 187,
+        "wins": 0
+      },
+      "watermelon": {
+        "ci": [
+          -0.026455026455026454,
+          0.0
+        ],
+        "delta": -0.010582010582010581,
+        "losses": 2,
+        "n_games": 189,
+        "ties": 187,
+        "wins": 0
+      }
+    }
+  },
+  "design": {
+    "actor": "2c3ce8ca05db5d97791d566438a983323047d0d5df1319415caa5a8504d291a3",
+    "code": {
+      "bridge": "1f845752453b60d2410e17671c89eca7602958094a7b3daab8cfbf573f3bd547",
+      "bridge_followup": "b6395f1b3ecf7066335b9c37b6c47d97eca334a37e219533172fe1c11931b6e9",
+      "drop_ancestry": "91ac90683e632faa82c7e0df8ea225b26fe9f3ec0d70885b3bf9f7b3c7468e08",
+      "futures": "adf94a12aba721c966deb1deea72dcbf27f97eec3ad7d7951a67f8f4249286d2",
+      "interval_proposals": "822f0a6b2161bce9c4f488172677460cb035e532ffc7b5629cc06d2efac26e06"
+    },
+    "plan": "e52a32ff00bf4ea9b757f240dda0f3d4ebcb700be02fb8b6182ef98070bb551a",
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+    "seed_hash": "347ba85caee6000b9553510d27db9356791930ab30342e5ec52d7b510f061f77"
+  },
+  "eligible": 189,
+  "exact_two_sided": 6.973810151578164e-08,
+  "first_opportunity": {
+    "0": 202,
+    "1": 189,
+    "2": 204,
+    "none": 429
+  },
+  "n": 1024,
+  "rows_sha256": "fb5c6c15023b6dc2f5cedcf104a598fc5976c373c3ffbb15db044934e2b391c3",
+  "total": {
+    "outside": {
+      "clear": 0,
+      "drops": 31028,
+      "points": 1712,
+      "score": 269127,
+      "strict": 95,
+      "survived": 186,
+      "watermelon": 1
+    },
+    "toward": {
+      "clear": 0,
+      "drops": 31070,
+      "points": 1567,
+      "score": 268121,
+      "strict": 57,
+      "survived": 186,
+      "watermelon": 0
+    },
+    "unchanged": {
+      "clear": 0,
+      "drops": 31483,
+      "points": 2037,
+      "score": 273075,
+      "strict": 98,
+      "survived": 188,
+      "watermelon": 2
+    }
+  }
+}

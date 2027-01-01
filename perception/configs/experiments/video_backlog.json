@@ -10,6 +10,7 @@
     "시간대조": "docs/research/v01/vx02-time.json",
     "bridge": "perception/planning/spatial/bridge_bench.py",
     "vx3": "docs/research/v01/vx03.json",
+    "새시드": "docs/research/v01/vx03-followup.json",
     "contact": "perception/planning/spatial/interval_proposals.py",
     "kinds": "perception/planning/spatial/conditional_value.py",
     "motion": "perception/planning/spatial/motion.py",
@@ -120,10 +121,11 @@
       "links": [
         "bridge",
         "vx3",
+        "새시드",
         "contact",
         "kinds"
       ],
-      "next": "NEXT 딸기에서 체리를 바깥에 놓은 효과를 새 시드로 확인",
+      "next": "새 시드에서 바깥쪽 연쇄 95/189, 포도 쪽 57/189, 기존 정책 98/189. 강제 적용은 보류하고 첫 조준과 둘째 조준을 분리",
       "source": {
         "area": "조준",
         "basis": "해설",
