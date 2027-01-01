@@ -1,0 +1,17 @@
+{
+  "id": "VX01",
+  "source": "AI-study 26, section 28, 64 positions at +28",
+  "stage": "separate_development_analysis",
+  "scheduler_enabled": false,
+  "related": ["LD31", "LD36", "LD40", "LD42", "LD46"],
+  "input": "public centers, radii, kinds and current fruit. Target k+1 is on the board, independent of NEXT.",
+  "sample": "first eligible board from turn 100 inclusive, each of 128 archived fixed16 trajectories",
+  "profile": {"bins": 512, "hold": 16, "width": 16, "reserve": 4, "protected_anchors": 8},
+  "target": "closest signed gap, then leftmost interval and side. Offset mirrored about nearest bin to k within the same interval and at most a radius.",
+  "action_features": ["k+1_direction", "signed_surface_gap_over_board_width", "horizontal_offset_over_radius"],
+  "control": "contact interval reserve",
+  "change": "retain exact center. Replace at most one non-anchor from an already covered interval. No change if center absent or target present.",
+  "diagnostic": "exact two partners from dropped-fruit lineage, paired score and immediate death",
+  "main": "best surviving points at 16 calls, report losses of viable roots separately. Lives are preferred.",
+  "limits": "Development only. No force, reward change, model fitting, seed preview or effect on current jobs."
+}
