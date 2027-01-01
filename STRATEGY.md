@@ -236,6 +236,23 @@ python -m planning.spatial.replay_stock search
 python -m pytest -q tests/planning/test_score_balance.py
 ```
 
+### 둘째 멜론의 생성 시점과 조준 위치
+
+기존 64칸 기록에서 두 멜론의 생성 시점과 첫 수박까지의 간격을 잰 뒤 [검사 대상과 비교 기준](perception/configs/experiments/melon_boundary.json)을 정했다. [재생 검사](perception/planning/spatial/melon_boundary.py)는 12개 방법 × 128개 시작 시드의 과일 생성과 모든 동작을 그대로 따른다.
+
+- `visible`은 첫 수박이 생기기 전 멜론이 하나이고 파인애플이 두 개 이상 보이는 첫 결정이다. 현재 공개된 정보로 식별할 수 있다. 둘째 멜론이 끝내 만들어지지 않는 경우도 남긴다.
+- `second`는 둘째 멜론이 실제로 만들어진 투하다. 그 수에 끝나거나 바로 수박이 되는 경우도 포함한다. 결과를 알고 고른 표본이다.
+- 같은 수가 두 조건을 만족하면 검사는 한 번만 하고 두 집계에 각각 포함한다. 각 결정에서 저장한 직전 상태로 돌아가 64칸을 한 번씩 시험한다. 원래의 대기 0·28·55틱을 유지한다. 55틱은 종료 시점을 지키도록 16·12·12·15틱으로 나눠 진행한다. 원래 선택은 합체 이벤트와 상태 해시가 일치해야 한다.
+- 조준 기준은 기존 멜론의 공개 가로 중심과 가장 가까운 합법 칸이다. 동점이면 번호가 작은 쪽이다. 한 투하 안에서 둘째 멜론이나 수박이 생겼는지, 수박을 만들고 살아남았는지, 방금 투하한 과일의 계보가 실제로 그 단계까지 이어졌는지를 구분한다. 추가 투하나 최종 점수의 개선을 평가하는 실험은 아니다.
+
+[집계 코드](perception/planning/spatial/melon_report.py)는 같은 판면과 같은 대기라면 64칸의 결과가 모두 일치하는지 확인한다. 16자리 16진수의 최하위 비트가 0번, 최상위 비트가 63번 칸이다. 원래 기록의 시드 단위로 재표집한다.
+
+```sh
+python -m planning.spatial.melon_boundary "$SCORES_CSV"
+python -m planning.spatial.melon_report "$SCORES_CSV"
+python -m pytest -q tests/planning/test_melon_boundary.py tests/planning/test_replay_stock.py
+```
+
 ## 7. 산출물과 변경 이력
 
 [실험 콘솔](perception/docs/DASHBOARD.md)의 공간 전략·장기 PPO 화면은 기존 운영자 인증을 사용한다. 단계별 표본, 고정 검증 곡선, 같은 시드의 점수 차이, 센서 모드, 실제 프레임의 짝·경로·위험선을 표시한다. 파일 경로와 학습 가중치는 API로 내보내지 않는다. 학습·검증 명령과 원장 형식은 [장기 학습 문서](LONG_HORIZON.md)에 정리했다.
