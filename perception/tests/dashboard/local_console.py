@@ -26,6 +26,7 @@ PAGES = {
     "vision": "화면 인식",
     "planning": "시뮬레이션 및 MCTS",
     "policy": "정책 학습 및 평가",
+    "strategy": "공간 전략 · 장기 PPO",
     "bench": "프로파일링",
     "safety": "자원 및 안전",
 }
@@ -128,7 +129,7 @@ def inspect(ctx, folder, start):
             pages.append(page)
             page.goto(LOCAL + "/", wait_until="domcontentloaded")
             for key, title in PAGES.items():
-                if width == 390 and key not in ("overview", "studies", "jobs"):
+                if width == 390 and key not in ("overview", "studies", "jobs", "strategy"):
                     continue
                 page.evaluate("(k)=>{location.hash=k}", key)
                 expect(page.locator("h1")).to_have_text(title, timeout=7500)
