@@ -34,6 +34,7 @@
     "boundary": "perception/planning/spatial/boundary.py",
     "ancestry": "perception/planning/spatial/drop_ancestry.py",
     "wall": "perception/planning/spatial/wall_audit.py",
+    "VX02": "perception/docs/experiments/next/SEARCH_CANDIDATES.md",
     "pairs": "perception/planning/spatial/terminal_pairs.py",
     "search": "perception/planning/spatial/search.py",
     "safe": "perception/planning/spatial/safe_audit.py",
@@ -999,12 +1000,13 @@
       "id": "LD47",
       "title": "다른 과일을 밀어 간접 합체",
       "role": "candidate",
-      "progress": "related",
+      "progress": "analysis",
       "links": [
+        "VX02",
         "wall",
         "ancestry"
       ],
-      "next": "벽 안쪽 후보의 간접 합체와 생존을 함께 측정",
+      "next": "큰 짝의 접근 속도와 간격을 맞추고 먼 곳 투하와 직접 비교",
       "source": {
         "chapter": 12,
         "seconds": 615,

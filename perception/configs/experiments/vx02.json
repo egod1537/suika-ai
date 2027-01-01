@@ -1,0 +1,16 @@
+{
+  "id": "VX02",
+  "related": ["LD47"],
+  "previous": "VX01",
+  "source": "AI-study 27, section 29. Smaller drop, two larger pieces.",
+  "stage": "separate_development_analysis",
+  "scheduler_enabled": false,
+  "population": "first qualifying board at or after turn 100 of each archived fixed16 episode",
+  "incoming": "strictly smaller than the target pair, no same-kind hit required",
+  "selection": "two adjacent visible equal-tier disks, positive gap less than incoming diameter, minimum gap then largest symmetric offset then leftmost",
+  "positions": ["inner", "center", "outer", "far"],
+  "features": ["signed radial closing speed", "initial surface gap", "impact side", "position relative to hit disk radius"],
+  "outcomes": ["direct merge of both original IDs", "merge tick from common start", "score", "termination", "other partner"],
+  "controls": "Compare outer to both center and far, repeat on the common elapsed-tick horizon. Split by initial radial approach speed above 0.01 versus all others.",
+  "limits": "No policy training or hard bonus. A far drop can affect the pair through the rest of the board."
+}

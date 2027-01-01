@@ -2,10 +2,12 @@
 
 import json
 from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
 
+from experiment_runtime.contracts import digest_obj
 from planning.spatial.aim import PLAN, aim, check_triplet, summary
 from planning.spatial.aim_bench import coverage
 from planning.spatial.interval_proposals import surface
@@ -78,3 +80,18 @@ def test_mirrored_results_require_same_board_and_both_exact_partners():
     r["alternative"][0] = 511
     with pytest.raises(ValueError):
         coverage([r])
+
+
+def test_vx01_release_recomputes_from_all_original_pairs():
+    out = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    data = json.loads((out / "vx01.json").read_bytes())
+    rows = json.loads((out / "vx01-rows.json").read_bytes())
+    assert data["plan"] == digest_obj(json.loads(PLAN.read_bytes()))
+    result = data["current"]
+    assert sorted([r["episode"] for r in rows] + result["excluded"]) == list(range(128))
+    assert len({r["board"] for r in rows}) == len(rows) == 127
+    assert summary(rows) == result["coverage"]
+    assert coverage(rows) == result["budget"]
+    assert result["budget"]["best"]["paired"]["ties"] == len(rows)
+    assert result["budget"]["calls_per_method"] == 16 * len(rows)
+    assert data["previous"]["coverage"]["n"] == 255

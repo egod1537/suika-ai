@@ -1,0 +1,632 @@
+{
+  "current": {
+    "all": {
+      "center_common": {
+        "both": 30,
+        "control_only": 0,
+        "outer_only": 3,
+        "same_tick": 29
+      },
+      "far_common": {
+        "both": 32,
+        "control_only": 0,
+        "outer_only": 2,
+        "same_tick": 28
+      },
+      "n": 114,
+      "outer_minus": {
+        "center": {
+          "dead": {
+            "ci": [
+              -0.043859649122807015,
+              0.0
+            ],
+            "delta": -0.017543859649122806,
+            "negative": 2,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.008771929824561403,
+              0.07017543859649122
+            ],
+            "delta": 0.03508771929824561,
+            "negative": 0,
+            "positive": 4
+          },
+          "score": {
+            "ci": [
+              0.14035087719298245,
+              4.807017543859649
+            ],
+            "delta": 2.3859649122807016,
+            "negative": 2,
+            "positive": 15
+          }
+        },
+        "far": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.02631578947368421
+            ],
+            "delta": 0.008771929824561403,
+            "negative": 0,
+            "positive": 1
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.043859649122807015
+            ],
+            "delta": 0.017543859649122806,
+            "negative": 0,
+            "positive": 2
+          },
+          "score": {
+            "ci": [
+              -3.044078947368421,
+              2.9649122807017543
+            ],
+            "delta": 0.03508771929824561,
+            "negative": 9,
+            "positive": 12
+          }
+        },
+        "inner": {
+          "dead": {
+            "ci": [
+              -0.02631578947368421,
+              0.0
+            ],
+            "delta": -0.008771929824561403,
+            "negative": 1,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.017543859649122806,
+              0.09649122807017543
+            ],
+            "delta": 0.05263157894736842,
+            "negative": 0,
+            "positive": 6
+          },
+          "score": {
+            "ci": [
+              0.7456140350877193,
+              5.719517543859646
+            ],
+            "delta": 3.1315789473684212,
+            "negative": 3,
+            "positive": 19
+          }
+        }
+      },
+      "total": {
+        "center": {
+          "competing": 5,
+          "dead": 5,
+          "pair": 30,
+          "score": 1294
+        },
+        "far": {
+          "competing": 5,
+          "dead": 2,
+          "pair": 32,
+          "score": 1562
+        },
+        "inner": {
+          "competing": 5,
+          "dead": 4,
+          "pair": 28,
+          "score": 1209
+        },
+        "outer": {
+          "competing": 7,
+          "dead": 3,
+          "pair": 34,
+          "score": 1566
+        }
+      }
+    },
+    "approaching": {
+      "center_common": {
+        "both": 29,
+        "control_only": 0,
+        "outer_only": 2,
+        "same_tick": 28
+      },
+      "far_common": {
+        "both": 31,
+        "control_only": 0,
+        "outer_only": 1,
+        "same_tick": 27
+      },
+      "n": 63,
+      "outer_minus": {
+        "center": {
+          "dead": {
+            "ci": [
+              -0.047619047619047616,
+              0.0
+            ],
+            "delta": -0.015873015873015872,
+            "negative": 1,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.1111111111111111
+            ],
+            "delta": 0.047619047619047616,
+            "negative": 0,
+            "positive": 3
+          },
+          "score": {
+            "ci": [
+              -1.7619047619047619,
+              4.476190476190476
+            ],
+            "delta": 1.3015873015873016,
+            "negative": 2,
+            "positive": 8
+          }
+        },
+        "far": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.047619047619047616
+            ],
+            "delta": 0.015873015873015872,
+            "negative": 0,
+            "positive": 1
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.047619047619047616
+            ],
+            "delta": 0.015873015873015872,
+            "negative": 0,
+            "positive": 1
+          },
+          "score": {
+            "ci": [
+              -2.2857142857142856,
+              4.031746031746032
+            ],
+            "delta": 0.8412698412698413,
+            "negative": 4,
+            "positive": 7
+          }
+        },
+        "inner": {
+          "dead": {
+            "ci": [
+              -0.047619047619047616,
+              0.0
+            ],
+            "delta": -0.015873015873015872,
+            "negative": 1,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.015873015873015872,
+              0.15873015873015872
+            ],
+            "delta": 0.07936507936507936,
+            "negative": 0,
+            "positive": 5
+          },
+          "score": {
+            "ci": [
+              -0.8095238095238095,
+              6.222222222222222
+            ],
+            "delta": 2.6507936507936507,
+            "negative": 3,
+            "positive": 12
+          }
+        }
+      },
+      "total": {
+        "center": {
+          "competing": 1,
+          "dead": 2,
+          "pair": 29,
+          "score": 1167
+        },
+        "far": {
+          "competing": 1,
+          "dead": 0,
+          "pair": 31,
+          "score": 1196
+        },
+        "inner": {
+          "competing": 1,
+          "dead": 2,
+          "pair": 27,
+          "score": 1082
+        },
+        "outer": {
+          "competing": 1,
+          "dead": 1,
+          "pair": 32,
+          "score": 1249
+        }
+      }
+    },
+    "contract": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+    "excluded": [
+      1,
+      10,
+      18,
+      23,
+      39,
+      40,
+      65,
+      66,
+      72,
+      83,
+      87,
+      90,
+      95,
+      120
+    ],
+    "other": {
+      "center_common": {
+        "both": 1,
+        "control_only": 0,
+        "outer_only": 1,
+        "same_tick": 1
+      },
+      "far_common": {
+        "both": 1,
+        "control_only": 0,
+        "outer_only": 1,
+        "same_tick": 1
+      },
+      "n": 51,
+      "outer_minus": {
+        "center": {
+          "dead": {
+            "ci": [
+              -0.058823529411764705,
+              0.0
+            ],
+            "delta": -0.0196078431372549,
+            "negative": 1,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.058823529411764705
+            ],
+            "delta": 0.0196078431372549,
+            "negative": 0,
+            "positive": 1
+          },
+          "score": {
+            "ci": [
+              0.8823529411764706,
+              7.608333333333325
+            ],
+            "delta": 3.7254901960784315,
+            "negative": 0,
+            "positive": 7
+          }
+        },
+        "far": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "negative": 0,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.058823529411764705
+            ],
+            "delta": 0.0196078431372549,
+            "negative": 0,
+            "positive": 1
+          },
+          "score": {
+            "ci": [
+              -6.803921568627451,
+              4.137254901960785
+            ],
+            "delta": -0.9607843137254902,
+            "negative": 5,
+            "positive": 5
+          }
+        },
+        "inner": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "negative": 0,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.0,
+              0.058823529411764705
+            ],
+            "delta": 0.0196078431372549,
+            "negative": 0,
+            "positive": 1
+          },
+          "score": {
+            "ci": [
+              0.8823529411764706,
+              7.608333333333325
+            ],
+            "delta": 3.7254901960784315,
+            "negative": 0,
+            "positive": 7
+          }
+        }
+      },
+      "total": {
+        "center": {
+          "competing": 4,
+          "dead": 3,
+          "pair": 1,
+          "score": 127
+        },
+        "far": {
+          "competing": 4,
+          "dead": 2,
+          "pair": 1,
+          "score": 366
+        },
+        "inner": {
+          "competing": 4,
+          "dead": 2,
+          "pair": 1,
+          "score": 127
+        },
+        "outer": {
+          "competing": 6,
+          "dead": 2,
+          "pair": 2,
+          "score": 317
+        }
+      }
+    },
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+    "split_threshold": 0.01
+  },
+  "id": "VX02",
+  "plan": "de40377497cee58b565304306102d7cfa3b124f2863ce9dc464c30778aaa46c7",
+  "previous": {
+    "all": {
+      "n": 251,
+      "outer_minus": {
+        "center": {
+          "dead": {
+            "ci": [
+              -0.027888446215139442,
+              0.0
+            ],
+            "delta": -0.01195219123505976,
+            "negative": 3,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.00796812749003984,
+              0.043824701195219126
+            ],
+            "delta": 0.02390438247011952,
+            "negative": 0,
+            "positive": 6
+          },
+          "score": {
+            "ci": [
+              -0.01195219123505976,
+              1.8606573705179268
+            ],
+            "delta": 0.900398406374502,
+            "negative": 4,
+            "positive": 22
+          }
+        },
+        "far": {
+          "dead": {
+            "ci": [
+              -0.0199203187250996,
+              0.00796812749003984
+            ],
+            "delta": -0.00398406374501992,
+            "negative": 2,
+            "positive": 1
+          },
+          "pair": {
+            "ci": [
+              -0.00398406374501992,
+              0.0398406374501992
+            ],
+            "delta": 0.01593625498007968,
+            "negative": 2,
+            "positive": 6
+          },
+          "score": {
+            "ci": [
+              -1.3147410358565736,
+              0.9800796812749004
+            ],
+            "delta": -0.17131474103585656,
+            "negative": 31,
+            "positive": 28
+          }
+        },
+        "inner": {
+          "dead": {
+            "ci": [
+              -0.027888446215139442,
+              0.0
+            ],
+            "delta": -0.01195219123505976,
+            "negative": 3,
+            "positive": 0
+          },
+          "pair": {
+            "ci": [
+              0.00796812749003984,
+              0.04780876494023904
+            ],
+            "delta": 0.027888446215139442,
+            "negative": 0,
+            "positive": 7
+          },
+          "score": {
+            "ci": [
+              -0.05976095617529881,
+              1.9442231075697212
+            ],
+            "delta": 0.9163346613545816,
+            "negative": 5,
+            "positive": 27
+          }
+        }
+      },
+      "total": {
+        "center": {
+          "competing": 4,
+          "dead": 4,
+          "pair": 64,
+          "score": 3132
+        },
+        "far": {
+          "competing": 4,
+          "dead": 2,
+          "pair": 66,
+          "score": 3401
+        },
+        "inner": {
+          "competing": 3,
+          "dead": 4,
+          "pair": 63,
+          "score": 3128
+        },
+        "outer": {
+          "competing": 4,
+          "dead": 1,
+          "pair": 70,
+          "score": 3358
+        }
+      }
+    },
+    "source": "95cc9eb0f8ee0274bb7bb8d1270ca48cc38bc6f1cd89c0d048f024d9f60a917f",
+    "witnesses": {
+      "1016": {
+        "gap": 0.6161148527891797,
+        "k": 3,
+        "left": 0,
+        "level": 6,
+        "mid": 13,
+        "offset": 10,
+        "panel": "lookahead",
+        "preview": 0,
+        "right": 30,
+        "toward_sign": 1,
+        "trials": {
+          "center": {
+            "action": 13,
+            "competing": 0,
+            "dead": 0,
+            "pair": 0,
+            "remaining": 0.19343933585249073,
+            "score": 0
+          },
+          "far": {
+            "action": 63,
+            "competing": 0,
+            "dead": 0,
+            "pair": 0,
+            "remaining": 0.32311259002647075,
+            "score": 0
+          },
+          "inner": {
+            "action": 23,
+            "competing": 0,
+            "dead": 0,
+            "pair": 0,
+            "remaining": 0.5867532997563177,
+            "score": 0
+          },
+          "outer": {
+            "action": 3,
+            "competing": 0,
+            "dead": 0,
+            "pair": 1,
+            "remaining": 0.0,
+            "score": 28
+          }
+        },
+        "turn": 126
+      },
+      "126048": {
+        "gap": 0.11908754857430282,
+        "k": 3,
+        "left": 38,
+        "level": 4,
+        "mid": 47,
+        "offset": 5,
+        "panel": "single",
+        "preview": 4,
+        "right": 52,
+        "toward_sign": 1,
+        "trials": {
+          "center": {
+            "action": 47,
+            "competing": 0,
+            "dead": 0,
+            "pair": 0,
+            "remaining": 0.05021436780726796,
+            "score": 0
+          },
+          "far": {
+            "action": 0,
+            "competing": 0,
+            "dead": 0,
+            "pair": 1,
+            "remaining": 0.0,
+            "score": 15
+          },
+          "inner": {
+            "action": 52,
+            "competing": 0,
+            "dead": 0,
+            "pair": 0,
+            "remaining": 0.04328102778059817,
+            "score": 0
+          },
+          "outer": {
+            "action": 42,
+            "competing": 0,
+            "dead": 0,
+            "pair": 1,
+            "remaining": 0.0,
+            "score": 15
+          }
+        },
+        "turn": 153
+      }
+    }
+  }
+}

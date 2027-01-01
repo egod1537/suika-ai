@@ -1,0 +1,412 @@
+{
+  "current": {
+    "budget": {
+      "best": {
+        "a_only": 0,
+        "alternative": 31.53543307086614,
+        "b_only": 0,
+        "both": 127,
+        "control": 31.53543307086614,
+        "neither": 0,
+        "paired": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 127,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": 0.0,
+          "ties": 127,
+          "train_sd": null,
+          "wins": 0
+        }
+      },
+      "calls_per_method": 2032,
+      "physical_trials": 2192,
+      "reasons": {
+        "present": 41,
+        "replaced": 86
+      }
+    },
+    "contract": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+    "coverage": {
+      "n": 127,
+      "total": {
+        "away": {
+          "chain_score": 2468,
+          "dead": 1,
+          "first_target": 125,
+          "multi": 68,
+          "score": 2717,
+          "second_target": 56
+        },
+        "center": {
+          "chain_score": 3070,
+          "dead": 0,
+          "first_target": 125,
+          "multi": 94,
+          "score": 3361,
+          "second_target": 87
+        },
+        "toward": {
+          "chain_score": 3234,
+          "dead": 0,
+          "first_target": 125,
+          "multi": 94,
+          "score": 3489,
+          "second_target": 92
+        }
+      },
+      "toward_minus": {
+        "away": {
+          "dead": {
+            "ci": [
+              -0.023622047244094488,
+              0.0
+            ],
+            "delta": -0.007874015748031496,
+            "negative": 1,
+            "positive": 0
+          },
+          "score": {
+            "ci": [
+              3.3226377952755906,
+              9.283858267716528
+            ],
+            "delta": 6.078740157480315,
+            "negative": 7,
+            "positive": 36
+          },
+          "second_target": {
+            "ci": [
+              0.2047244094488189,
+              0.3700787401574803
+            ],
+            "delta": 0.28346456692913385,
+            "negative": 2,
+            "positive": 38
+          }
+        },
+        "center": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "negative": 0,
+            "positive": 0
+          },
+          "score": {
+            "ci": [
+              -0.8110236220472441,
+              2.9606299212598426
+            ],
+            "delta": 1.0078740157480315,
+            "negative": 7,
+            "positive": 9
+          },
+          "second_target": {
+            "ci": [
+              0.0,
+              0.07874015748031496
+            ],
+            "delta": 0.03937007874015748,
+            "negative": 1,
+            "positive": 6
+          }
+        }
+      }
+    },
+    "excluded": [
+      32
+    ],
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a"
+  },
+  "id": "VX01",
+  "label": "one-step retrospective development comparisons",
+  "plan": "53f5f44d9fa013fbeaa125e0f728823e2dd1dabf6659a375cdfd194cb8419a0e",
+  "previous": {
+    "coverage": {
+      "n": 255,
+      "total": {
+        "away": {
+          "chain_score": 6560,
+          "dead": 0,
+          "first_target": 244,
+          "multi": 188,
+          "score": 7030,
+          "second_target": 168
+        },
+        "center": {
+          "chain_score": 6818,
+          "dead": 0,
+          "first_target": 244,
+          "multi": 192,
+          "score": 7273,
+          "second_target": 180
+        },
+        "toward": {
+          "chain_score": 6881,
+          "dead": 0,
+          "first_target": 242,
+          "multi": 203,
+          "score": 7427,
+          "second_target": 196
+        }
+      },
+      "toward_minus": {
+        "away": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "negative": 0,
+            "positive": 0
+          },
+          "score": {
+            "ci": [
+              -0.36480392156862734,
+              3.4549999999999987
+            ],
+            "delta": 1.5568627450980392,
+            "negative": 17,
+            "positive": 34
+          },
+          "second_target": {
+            "ci": [
+              0.06274509803921569,
+              0.1568627450980392
+            ],
+            "delta": 0.10980392156862745,
+            "negative": 7,
+            "positive": 35
+          }
+        },
+        "center": {
+          "dead": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "negative": 0,
+            "positive": 0
+          },
+          "score": {
+            "ci": [
+              -0.6079411764705881,
+              1.8666666666666667
+            ],
+            "delta": 0.6039215686274509,
+            "negative": 14,
+            "positive": 17
+          },
+          "second_target": {
+            "ci": [
+              0.03137254901960784,
+              0.09411764705882353
+            ],
+            "delta": 0.06274509803921569,
+            "negative": 2,
+            "positive": 18
+          }
+        }
+      }
+    },
+    "panels": {
+      "lookahead": {
+        "n": 127,
+        "total": {
+          "away": {
+            "chain_score": 3672,
+            "dead": 0,
+            "first_target": 120,
+            "multi": 94,
+            "score": 3922,
+            "second_target": 85
+          },
+          "center": {
+            "chain_score": 3777,
+            "dead": 0,
+            "first_target": 120,
+            "multi": 96,
+            "score": 4033,
+            "second_target": 91
+          },
+          "toward": {
+            "chain_score": 3730,
+            "dead": 0,
+            "first_target": 119,
+            "multi": 99,
+            "score": 4089,
+            "second_target": 96
+          }
+        },
+        "toward_minus": {
+          "away": {
+            "dead": {
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "delta": 0.0,
+              "negative": 0,
+              "positive": 0
+            },
+            "score": {
+              "ci": [
+                -1.7324803149606298,
+                4.330905511811021
+              ],
+              "delta": 1.31496062992126,
+              "negative": 9,
+              "positive": 19
+            },
+            "second_target": {
+              "ci": [
+                0.023622047244094488,
+                0.15748031496062992
+              ],
+              "delta": 0.08661417322834646,
+              "negative": 5,
+              "positive": 16
+            }
+          },
+          "center": {
+            "dead": {
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "delta": 0.0,
+              "negative": 0,
+              "positive": 0
+            },
+            "score": {
+              "ci": [
+                -1.2992125984251968,
+                2.322834645669291
+              ],
+              "delta": 0.4409448818897638,
+              "negative": 7,
+              "positive": 7
+            },
+            "second_target": {
+              "ci": [
+                0.0,
+                0.07874015748031496
+              ],
+              "delta": 0.03937007874015748,
+              "negative": 1,
+              "positive": 6
+            }
+          }
+        }
+      },
+      "single": {
+        "n": 128,
+        "total": {
+          "away": {
+            "chain_score": 2888,
+            "dead": 0,
+            "first_target": 124,
+            "multi": 94,
+            "score": 3108,
+            "second_target": 83
+          },
+          "center": {
+            "chain_score": 3041,
+            "dead": 0,
+            "first_target": 124,
+            "multi": 96,
+            "score": 3240,
+            "second_target": 89
+          },
+          "toward": {
+            "chain_score": 3151,
+            "dead": 0,
+            "first_target": 123,
+            "multi": 104,
+            "score": 3338,
+            "second_target": 100
+          }
+        },
+        "toward_minus": {
+          "away": {
+            "dead": {
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "delta": 0.0,
+              "negative": 0,
+              "positive": 0
+            },
+            "score": {
+              "ci": [
+                -0.4455078124999998,
+                4.109375
+              ],
+              "delta": 1.796875,
+              "negative": 8,
+              "positive": 15
+            },
+            "second_target": {
+              "ci": [
+                0.0703125,
+                0.1953125
+              ],
+              "delta": 0.1328125,
+              "negative": 2,
+              "positive": 19
+            }
+          },
+          "center": {
+            "dead": {
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "delta": 0.0,
+              "negative": 0,
+              "positive": 0
+            },
+            "score": {
+              "ci": [
+                -0.8595703124999998,
+                2.5390625
+              ],
+              "delta": 0.765625,
+              "negative": 7,
+              "positive": 10
+            },
+            "second_target": {
+              "ci": [
+                0.0390625,
+                0.140625
+              ],
+              "delta": 0.0859375,
+              "negative": 1,
+              "positive": 12
+            }
+          }
+        }
+      }
+    },
+    "sha": "303d8e795c6dd5620b4ce9126f14a1f14f75e2fcb56e47423f4febc39321521e"
+  }
+}

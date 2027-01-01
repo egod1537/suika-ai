@@ -4,7 +4,7 @@
 
 LD01부터 LD60까지 단위 실험 45개, 평가·진단 14개, 통합 1개를 등록했다. ID를 누르면 해당 영상 시점으로 이동한다. 전체 제안과 측정 항목은 JSON에 보존했다. 출처는 영상 연구팀의 15개 챕터 정리와 통합 제안이다. 원본 코드나 훈련 결과의 재현을 전제하지 않는다.
 
-**등록 시점의 근거**  계획 22개 · 기존 대조군 7개 · 관련 자료 23개 · 기능 검증 4개 · 별도 분석 4개
+**등록 시점의 근거**  계획 22개 · 기존 대조군 7개 · 관련 자료 22개 · 기능 검증 4개 · 별도 분석 5개
 
 기존 대조군은 재사용할 모델을, 관련 자료는 관찰·사례를 뜻한다. 기능 검증은 모델의 동작만 확인했다. 별도 분석은 저장된 판과 탐색 실험에 연결한다. 모든 항목에 다음 검증이 남아 있다. 등록으로 제출된 Mac 작업은 0건이다. 실행 설정과 기존 실험 순서는 유지한다.
 
@@ -75,7 +75,7 @@ LD01부터 LD60까지 단위 실험 45개, 평가·진단 14개, 통합 1개를 
 | [LD44](https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=598s) | 수박을 한쪽에 키우기 | 단위 실험 | 관련 자료 | [routes](../../../../docs/research/v01/routes.json) | 좌우 반전과 판별 유리한 쪽 선택 비교 |
 | [LD45](https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=604s) | 복숭아와 파인애플을 양쪽에 분배 | 단위 실험 | 관련 자료 | [routes](../../../../docs/research/v01/routes.json) · [floor](../../../../docs/research/v01/floor.json) | 멜론 이후 남은 공간을 양쪽 분배별로 측정 |
 | [LD46](https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=611s) | 직접 맞히지 않고 굴려 합치기 | 단위 실험 | 관련 자료 | [ancestry](../../../../perception/planning/spatial/drop_ancestry.py) | 첫 접촉 이후 이동 거리와 실제 합체 상대 추적 |
-| [LD47](https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=615s) | 다른 과일을 밀어 간접 합체 | 단위 실험 | 관련 자료 | [wall](../../../../perception/planning/spatial/wall_audit.py) · [ancestry](../../../../perception/planning/spatial/drop_ancestry.py) | 벽 안쪽 후보의 간접 합체와 생존을 함께 측정 |
+| [LD47](https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=615s) | 다른 과일을 밀어 간접 합체 | 단위 실험 | 별도 분석 | [VX02](../../../../perception/docs/experiments/next/SEARCH_CANDIDATES.md) · [wall](../../../../perception/planning/spatial/wall_audit.py) · [ancestry](../../../../perception/planning/spatial/drop_ancestry.py) | 큰 짝의 접근 속도와 간격을 맞추고 먼 곳 투하와 직접 비교 |
 
 ## 위험 검증, 탐색과 재학습
 
