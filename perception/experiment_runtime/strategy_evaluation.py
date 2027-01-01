@@ -39,7 +39,7 @@ def register_evaluation(register, template):
         requirement = {"sensor": "noise-actor", "screen": "decisions-actor"}.get(
             panel, "actor-model"
         )
-        if panel == "confirmation":
+        if panel == "confirmation" or (pin and "epoch" in pin):
             requirement = "milestone-index"
         games = protocol["panel_games"].get(panel, 30) * (7 if panel == "sensor" else 1)
         register(
@@ -63,6 +63,7 @@ def register_evaluation(register, template):
     add("screen", "screen", source=SCREEN)
     add("sensor", "sensor", source=NOISE)
     for kind, filename in (
+        ("stage", "fresh_baselines.json"),
         ("confirmation", "confirmations.json"),
         ("test", "frozen_tests.json"),
     ):
@@ -78,7 +79,20 @@ def register_evaluation(register, template):
             raise ValueError("incomplete locked selection")
         seen = set()
         for pin in plan["models"]:
-            if pin["name"] in seen or len(pin["sha256"]) != 64:
+            if (
+                pin["name"] in seen
+                or len(pin["sha256"]) != 64
+                or kind == "confirmation"
+                and "epoch" not in pin
+                or kind == "stage"
+                and "epoch" not in pin
+                or "epoch" in pin
+                and (
+                    len(pin.get("state_sha256", "")) != 64
+                    or kind != "confirmation"
+                    and (pin["arm"] != "a" or pin["epoch"] != 0)
+                )
+            ):
                 raise ValueError("duplicate or invalid frozen model")
             seen.add(pin["name"])
             add(

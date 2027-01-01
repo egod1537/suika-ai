@@ -75,11 +75,26 @@ def inputs(c, ev):
         != meta["checkpoint_index_hash"]
     ):
         raise ValueError("incompatible training evidence")
-    if ev["panel"] == "stage" and ev["replicate"] + 1 != s["design"]["stage"]:
+    parent_reference = bool(
+        pin
+        and pin.get("epoch") == 0
+        and pin["arm"] == "a"
+        and s["design"]["initialization"] == "actor"
+    )
+    if (
+        ev["panel"] == "stage"
+        and not parent_reference
+        and ev["replicate"] + 1 != s["design"]["stage"]
+    ):
         raise ValueError("wrong gate")
-    if ev["panel"] == "confirmation":
+    if ev["panel"] == "confirmation" or pin and "epoch" in pin:
         from perception.training.checkpoint import load_run
         from planning.policy import Actor
+
+        from .checkpoint_fork import model_hash
+
+        if not ev["freeze"] or ev["panel"] != "confirmation" and not parent_reference:
+            raise ValueError("unapproved milestone")
 
         index = json.loads(src.read_bytes())
         [record] = [
@@ -103,6 +118,11 @@ def inputs(c, ev):
             }
         )
         actor.eval()
+        if (
+            parent_reference
+            and model_hash(actor) != meta["initialization"]["actor_hash"]
+        ):
+            raise ValueError("S0 actor changed")
         sha = record["sha256"]
     else:
         if sha != meta["actor_sha256"]:

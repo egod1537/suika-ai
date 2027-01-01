@@ -42,6 +42,11 @@ def validate(protocol):
         or not 1 <= p["minimum_stage"] <= len(epochs)
         or sizes != [x * batch for x in epochs]
         or p["auto_extend"] is not False
+        or p["evaluate_initial"] is not True
+        or not 0 < p["efficiency"]["first_clear"] <= 1
+        or p["efficiency"]["score"] <= p["efficiency"]["s0_previous_mean"]
+        or p["primary"]["minimum_repeat_train_seeds"] < 2
+        or p["primary"]["repeat_gain_required_for_deployment"] is not True
         or p["schedule_decisions"] != p["s0_decisions"]
         or p["schedule_decisions"] != sizes[2]
         or epochs[3] != 2 * epochs[2]
@@ -108,7 +113,7 @@ def read_protocol():
 
 
 def checkpoints(p, until):
-    points = {1, until}
+    points = {0, 1, until}
     for k in p["stage_epochs"]:
         if k <= until:
             points.add(k)

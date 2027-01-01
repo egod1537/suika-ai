@@ -166,6 +166,11 @@ class Ledger:
                 self.events = detect(
                     self.points, self.p, schedule=self.design["checkpoints"]
                 )
+            elif t.epoch == self.design["begin_epoch"] and not self.rows:
+                self.archive(
+                    t.extra["counters"] | dict(wall_seconds=t.elapsed()),
+                    t.epoch == 0 and 0 in self.design["checkpoints"],
+                )
             elif (
                 t.epoch in self.design["checkpoints"]
                 and t.epoch > self.design["begin_epoch"]
@@ -360,7 +365,9 @@ class Ledger:
             self.events = detect(
                 self.points, self.p, schedule=self.design["checkpoints"]
             )
-            record["gate"] = gate(self.p, self.points, [m], events=self.events)
+            record["gate"] = gate(
+                self.p, self.points, [m] if epoch else [], events=self.events
+            )
         write_json(dest / "metadata.json", record)
         self.rows.append(record)
         self.publish()

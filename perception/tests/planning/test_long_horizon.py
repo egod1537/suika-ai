@@ -91,7 +91,7 @@ class CpuTrial:
         self.options.update(device="cpu", horizon=8, updates=1, minibatch=128)
         s = self.options["study"]
         s["experiment"].update(budget=256, rollouts=2, val_games=2)
-        s["design"].update(end_epoch=2, checkpoints=[1, 2], schedule_decisions=256)
+        s["design"].update(end_epoch=2, checkpoints=[0, 1, 2], schedule_decisions=256)
         p = s["design"]["protocol"]
         p["panel_games"]["val"] = 2
         p["decision_batch"] = 128
@@ -137,6 +137,7 @@ def test_t02_t04_t05_t13_exact_ppo_resume_and_final_selection(tmp_path):
     )
     saved = json.loads((b.path / "checkpoint_index.json").read_bytes())
     assert [q["added_decisions"] for q in saved["checkpoints"]] == [0, 128, 256]
+    assert saved["checkpoints"][0]["validation"]
     assert (b.path / "checkpoints.parquet").read_bytes()[:4] == b"PAR1"
     assert all(
         r["model_version"] == "jtrial-2"
@@ -454,7 +455,7 @@ def test_t02_t05_p4_uses_p3_optimizer_rng_and_journal_prefix(tmp_path, monkeypat
             begin_epoch=lo,
             end_epoch=hi,
             stage=stage,
-            checkpoints=list(range(1, hi + 1)),
+            checkpoints=list(range(hi + 1)),
             arm="c",
         )
         s["experiment"].update(budget=128 * hi, rollouts=hi - lo)

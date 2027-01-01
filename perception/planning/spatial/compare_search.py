@@ -108,15 +108,20 @@ def aggregate(rows):
 
 def matched(rows, a, b, n):
     x, y = rows[a][:n], rows[b][:n]
-    games = lambda data: {0: list(map(outcome, data))}
+
+    def effect(metric):
+        result = paired_games(
+            {0: list(map(outcome, x))}, {0: list(map(outcome, y))}, metric=metric
+        )
+        if n == 1:
+            result.update(ci=None, env_only_ci=None, draws=0)
+        return result
+
     return dict(
         baseline=a,
         treatment=b,
         count=n,
-        **{
-            key: paired_games(games(x), games(y), metric=key)
-            for key in ("score", "drops", "ticks", "number_removed")
-        },
+        **{key: effect(key) for key in ("score", "drops", "ticks", "number_removed")},
         by_episode=[
             dict(
                 episode=r["episode"],

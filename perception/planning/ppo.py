@@ -327,7 +327,18 @@ def train(c):
 
     result = t.extra.get("metrics", {})
     if not c.resume:
-        save()
+        initial = bool(ledger and t.epoch == 0 and 0 in design["checkpoints"])
+        if initial:
+            from .study_eval import validation
+
+            def baseline_pulse(i, n):
+                if c.stopping():
+                    raise InterruptedError
+                t.beat("initial_validation", 0, target)
+
+            with torch.random.fork_rng(devices=[]):
+                _, result = validation(c, study, actor_copy(t.model), 0, baseline_pulse)
+        save(validation=initial)
     while t.epoch < rounds and counters["decisions"] < target:
         if (
             study
