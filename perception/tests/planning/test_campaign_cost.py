@@ -1,15 +1,82 @@
 """Local copies omit checkpoints. Disk charges must come from the host snapshot."""
 
+import hashlib
 import json
 import sqlite3
 
 import pytest
 
 from experiment_runtime.paths import run_dir
+from planning.long_horizon import campaign_cost
 from planning.long_horizon.campaign_cost import snapshot, summary, total
 
 A = "j123456789abcdef0"
 B = "j123456789abcdef1"
+
+
+@pytest.mark.parametrize(
+    "fault", ["ok", "lost", "job", "killed", "epoch", "attempt", "prefix", "receipt"]
+)
+def test_recovery_preserves_both_costs_and_one_rollout_stream(
+    tmp_path, monkeypatch, fault
+):
+    path = tmp_path
+    stop = {
+        "reason": "warning_pressure",
+        "elapsed": 10,
+        "killed": False,
+        "exit_code": 0,
+    }
+    finish = stop | {"reason": "completed"}
+    first = (json.dumps(stop) + "\n").encode()
+    card = {
+        "job": A,
+        "config": "nm-spatial-b6-long",
+        "config_hash": "c",
+        "seed": 101131,
+        "git": "v",
+    }
+    epoch = {"epoch": 288, "decisions": 589824, "step": 18432}
+    cycle = {"attempt": 2}
+    prev = b"{}\n"
+    marker = {"end": len(prev), "sha": hashlib.sha256(prev).hexdigest()}
+    pin = {
+        **card,
+        "commit": "v",
+        "files": {"guard_history.jsonl": hashlib.sha256(first).hexdigest()},
+        "boundary": {"epoch": 287, "step": 18368},
+        "committed_decisions": 587776,
+        "collected_decisions": 589824,
+        "journal": {"epochs.jsonl": marker, "training-cycles.jsonl": marker},
+    }
+    monkeypatch.setattr(campaign_cost, "FOLDER", path)
+    (path / "recovery_b6.json").write_text(json.dumps(pin))
+    history = [stop, finish]
+    if fault == "lost":
+        history = [finish]
+    elif fault == "job":
+        card["job"] = B
+    elif fault == "killed":
+        stop["killed"] = True
+    elif fault == "epoch":
+        epoch["epoch"] += 1
+    elif fault == "attempt":
+        cycle["attempt"] = 1
+    elif fault == "prefix":
+        prev = b"[]\n"
+    elif fault == "receipt":
+        first = b" " + first
+    (path / "guard_history.jsonl").write_bytes(
+        first + (json.dumps(finish) + "\n").encode()
+    )
+    for name, data in zip(pin["journal"], [epoch, cycle], strict=True):
+        (path / name).write_bytes(prev + (json.dumps(data) + "\n").encode())
+    if fault == "ok":
+        assert campaign_cost.boundary(path, card, history) == 587776
+        assert campaign_cost.boundary(path, {"job": B}, [finish]) is None
+    else:
+        with pytest.raises(ValueError):
+            campaign_cost.boundary(path, card, history)
 
 
 def jobs(root):
