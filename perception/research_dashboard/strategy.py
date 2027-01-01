@@ -10,6 +10,7 @@ from datetime import datetime
 from experiment_runtime.paths import confined, run_dir
 from experiment_runtime.profiles import RECIPES
 from planning.long_horizon.protocol import read_protocol
+from planning.spatial.stages import LIMITS, WINDOWS
 
 from .experiments import numbers, safe_name, sealed
 from .read import bounded_read, last_event
@@ -124,6 +125,8 @@ def run_row(db, j):
             elif panel == "baseline":
                 row.update(numbers(result, ("mean",)))
                 row["n"] = result["reproduced"]
+            elif panel == "stage_archive":
+                row.update(numbers(dict(n=result["episodes"]), ("n",)))
             elif ev:
                 row.update(metric_row(result))
                 parent = db.artifact(req.checkpoint_id)["job"]
@@ -136,6 +139,8 @@ def run_row(db, j):
                     phase=d["stage"],
                     init=safe_name(d["initialization"]),
                 )
+                if (ev.get("pin") or {}).get("epoch") == 0 and d["arm"] == "a":
+                    row.update(arm="s0", phase=0, init="actor")
             row["verified"] = True
         else:
             event = last_event(db, "progress", j)[1] or {}
@@ -206,6 +211,98 @@ def game_row(r):
     )
 
 
+def stage_table(data, group, config=None):
+    """Only display counters and known milestone names from registered summaries."""
+    totals = numbers(
+        data,
+        (
+            "games",
+            "seeds",
+            "max_mass",
+            "max_live_mass",
+            "censored",
+            "birth_games",
+            "two_top_events",
+            "clear_games",
+            "first_clear_live",
+        ),
+    )
+    if not 0 < totals.get("games", 0) <= 10000:
+        raise ValueError("stage panel size")
+    milestones = {}
+    for key, threshold in LIMITS.items():
+        stage = numbers(
+            data["stages"][key],
+            ("threshold", "through_last", "eligible", "held", "rate", "median_extra"),
+        )
+        if stage["threshold"] != threshold or not (
+            0
+            <= stage["held"]
+            <= stage["eligible"]
+            <= stage["through_last"]
+            <= totals["games"]
+        ):
+            raise ValueError("inconsistent stage counts")
+        milestones[key] = stage
+    windows = []
+    for q in data["windows"]:
+        if (
+            q["origin"] == "eligible"
+            and q["target"] in (*LIMITS, "clear")
+            and q["horizon"] in WINDOWS
+        ):
+            windows.append(
+                dict(
+                    target=q["target"],
+                    **numbers(
+                        q,
+                        (
+                            "horizon",
+                            "entries",
+                            "immediate",
+                            "alive",
+                            "reached",
+                            "sustained",
+                            "alive_censored",
+                            "reached_censored",
+                            "sustained_censored",
+                        ),
+                    ),
+                )
+            )
+    return dict(
+        group=group, config=config, milestones=milestones, windows=windows, **totals
+    )
+
+
+def archive_tables(study, data, games):
+    configs = {q["config"] for q in study["archive"]["refs"]} | {"high-stage"}
+    allowed = ("historical", "s0", "final", "curve", "selected", "enriched")
+    groups = data["groups"]
+    if (
+        not set(groups) <= set(allowed)
+        or sum(q["games"] for q in groups.values()) != games
+    ):
+        raise ValueError("invalid stage archive")
+    out = []
+    for group in allowed:
+        if group not in groups:
+            continue
+        out.append(stage_table(groups[group], group))
+        parts = [q for q in data["by_config"] if q["group"] == group]
+        if (
+            sum(q["games"] for q in parts) != groups[group]["games"]
+            or len({q["config"] for q in parts}) != len(parts)
+            or any(
+                q["config"] not in configs or not safe_name(q["config"]) for q in parts
+            )
+        ):
+            raise ValueError("invalid stage breakdown")
+        if len(parts) > 1:
+            out.extend(stage_table(q, group, q["config"]) for q in parts)
+    return out
+
+
 def details(db, j):
     req, status = db.request(j), db.job(j)
     study = study_info(db, req, status)
@@ -263,6 +360,10 @@ def details(db, j):
             out["games"] = [
                 game_row(r) for r in artifact(db, j, "scores", 8 * MIB)[:128]
             ]
+    elif "archive" in study and done:
+        out["stage_metrics"] = archive_tables(
+            study, artifact(db, j, "stage-metrics"), row["n"]
+        )
     elif "evaluation" in study and done:
         if row["panel"] == "screen":
             data = artifact(db, j, "paired-visual")
@@ -298,6 +399,13 @@ def details(db, j):
                 )
             }
             games = artifact(db, j, "scores", 8 * MIB)
+            out["stage_metrics"] = [
+                stage_table(meta["results"][k]["stages"], k)
+                for k in out["sensitivity"]
+                if "stages" in meta["results"][k]
+            ]
+            if any(q["games"] != len(games) for q in out["stage_metrics"]):
+                raise ValueError("unpaired stage summary")
             if [r["seed"] for r in games] != meta["seeds"] or len(games) > 128:
                 raise ValueError("unpaired observation set")
             out["games"] = [game_row(r) for r in games]

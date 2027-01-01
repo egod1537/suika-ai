@@ -193,6 +193,17 @@ def summary(rows):
     }
 
 
+def by_config(rows):
+    """Stratify without pooling selected histories with ordinary validations."""
+    records = defaultdict(list)
+    for q in rows:
+        records[(q["group"], q["config"])].append(q)
+    return [
+        dict(group=group, config=config, **summarize(group_rows))
+        for (group, config), group_rows in sorted(records.items())
+    ]
+
+
 def run(c):
     plan = c.options["study"]["archive"]
     n = sum(q["n"] for q in plan["refs"]) + (77 if "rare" in plan else 0)
@@ -241,7 +252,12 @@ def run(c):
     c.output("stage-rows", "stage-rows.json")
     write_json(
         c.path / "stages.json",
-        dict(profile=p.config_hash, archive=digest_obj(plan), groups=stats),
+        dict(
+            profile=p.config_hash,
+            archive=digest_obj(plan),
+            groups=stats,
+            by_config=by_config(output),
+        ),
     )
     c.output("stage-metrics", "stages.json")
     return dict(

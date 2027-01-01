@@ -68,12 +68,39 @@ export type Game = {
   first_clear_drop?: number
   second_clear_drop?: number
 }
+export type StageTable = {
+  group: string
+  config?: string
+  games: number
+  seeds: number
+  max_mass: number
+  max_live_mass: number
+  censored: number
+  birth_games: number
+  two_top_events: number
+  clear_games: number
+  first_clear_live: number
+  milestones: Record<string, Measurements>
+  windows: {
+    target: string
+    horizon: number
+    entries: number
+    immediate: number
+    reached: number
+    reached_censored: number
+    sustained: number
+    sustained_censored: number
+    alive: number
+    alive_censored: number
+  }[]
+}
 export type Study = {
   job: Run
   points: Point[]
   changes: Change[]
   games: Game[]
   sensitivity: Record<string, Measurements>
+  stage_metrics?: StageTable[]
   gamma?: number
   optimizer_reset?: boolean
   critic_reset?: boolean
@@ -139,6 +166,7 @@ export const stages: Record<string, string> = {
   baseline: "기존 정책",
   exact: "재개 검증",
   high: "최고 단계",
+  stage_archive: "기존 기록 재생",
 }
 export const gates: Record<string, string> = {
   uncertain: "판정 보류",

@@ -8,7 +8,7 @@ import numpy as np
 
 from experiment_runtime.contracts import digest_obj
 from perception.data.schemas import digest
-from planning.spatial.stages import from_episode
+from planning.spatial.stages import from_episode, summarize
 
 from .curves import identity, load_segment, profile, read
 from .protocol import panel, read_protocol
@@ -296,6 +296,8 @@ def read_panel(path):
                 raise ValueError("score file disagreement")
             data.append(game(entry, ref, m, mode))
         reported = m["results"][mode]
+        if reported["stages"] != summarize([r["stage"] for r in data]):
+            raise ValueError("inconsistent stage counts")
         if len(sealed) != len(data) or reported["decision_count"] != sum(
             q["decisions"] for q in data
         ):
