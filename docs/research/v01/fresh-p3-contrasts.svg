@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="454" viewBox="0 0 1110 454" role="img" aria-labelledby="title detail" xml:lang="ko">
+<title id="title">P3 새 검증의 원점수 차이</title><desc id="detail">왼쪽 조건에서 오른쪽 조건을 뺀 평균 점수와 학습 시드별 결과다. P3 B − P3 A −40.7점, −136.3에서 +55.3점. P3 C − P3 D −10.6점, −149.1에서 +116.8점. P3 A − S0 +21.3점, −95.5에서 +126.1점.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0.00" y="0.00" width="1110.00" height="454.00" fill="#ffffff" />
+<rect x="34.00" y="28.00" width="5.00" height="50.00" fill="#07796f" />
+<text x="52.00" y="47.00" text-anchor="start" fill="#132c3d" font-size="23" font-weight="700">P3 새 검증의 원점수 차이</text>
+<text x="52.00" y="76.00" text-anchor="start" fill="#476073" font-size="15" font-weight="400">같은 환경 50판씩 비교   ·   작은 원은 학습 시드별 차이   ·   큰 원과 가로선은 평균과 95% 구간</text>
+<line x1="34.00" y1="96.00" x2="1076.00" y2="96.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="34.00" y="126.00" text-anchor="start" fill="#132c3d" font-size="15" font-weight="700">비교</text>
+<text x="204.00" y="126.00" text-anchor="middle" fill="#132c3d" font-size="14" font-weight="700">학습 시드</text>
+<text x="499.00" y="126.00" text-anchor="middle" fill="#132c3d" font-size="15" font-weight="700">평균차와 95% 구간</text>
+<text x="814.00" y="126.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="700">점수차</text>
+<text x="952.00" y="126.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="700">95% 구간</text>
+<text x="1075.00" y="126.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="700">양수 시드</text>
+<line x1="263.00" y1="144.00" x2="263.00" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="263.00" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">-150</text>
+<line x1="341.67" y1="144.00" x2="341.67" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="341.67" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">-100</text>
+<line x1="420.33" y1="144.00" x2="420.33" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="420.33" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">-50</text>
+<line x1="499.00" y1="144.00" x2="499.00" y2="346.00" stroke="#132c3d" stroke-width="1.5" />
+<text x="499.00" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">0</text>
+<line x1="577.67" y1="144.00" x2="577.67" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="577.67" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">+50</text>
+<line x1="656.33" y1="144.00" x2="656.33" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="656.33" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">+100</text>
+<line x1="735.00" y1="144.00" x2="735.00" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="735.00" y="369.00" text-anchor="middle" fill="#476073" font-size="13" font-weight="400">+150</text>
+<line x1="34.00" y1="139.00" x2="1076.00" y2="139.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="34.00" y="184.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">P3 B − P3 A</text>
+<text x="204.00" y="184.00" text-anchor="middle" fill="#132c3d" font-size="15" font-weight="400">3</text>
+<line x1="284.49" y1="173.00" x2="586.01" y2="173.00" stroke="#2664b7" stroke-width="3" />
+<line x1="284.49" y1="167.00" x2="284.49" y2="179.00" stroke="#2664b7" stroke-width="2" />
+<line x1="586.01" y1="167.00" x2="586.01" y2="179.00" stroke="#2664b7" stroke-width="2" />
+<circle cx="434.986" cy="173.000" r="6.000" fill="#132c3d" />
+<circle cx="444.437" cy="184.000" r="3.400" fill="#07796f" />
+<circle cx="447.961" cy="187.000" r="3.400" fill="#07796f" />
+<circle cx="412.561" cy="190.000" r="3.400" fill="#07796f" />
+<text x="814.00" y="183.00" text-anchor="end" fill="#132c3d" font-size="16" font-weight="700">−40.7</text>
+<text x="952.00" y="183.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="400">[−136.3, +55.3]</text>
+<text x="1075.00" y="183.00" text-anchor="end" fill="#132c3d" font-size="15" font-weight="400">0 / 3</text>
+<line x1="34.00" y1="204.00" x2="1076.00" y2="204.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="34.00" y="249.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">P3 C − P3 D</text>
+<text x="204.00" y="249.00" text-anchor="middle" fill="#132c3d" font-size="15" font-weight="400">3</text>
+<line x1="264.39" y1="238.00" x2="682.84" y2="238.00" stroke="#2664b7" stroke-width="3" />
+<line x1="264.39" y1="232.00" x2="264.39" y2="244.00" stroke="#2664b7" stroke-width="2" />
+<line x1="682.84" y1="232.00" x2="682.84" y2="244.00" stroke="#2664b7" stroke-width="2" />
+<circle cx="482.365" cy="238.000" r="6.000" fill="#132c3d" />
+<circle cx="604.413" cy="249.000" r="3.400" fill="#07796f" />
+<circle cx="554.098" cy="252.000" r="3.400" fill="#07796f" />
+<circle cx="288.582" cy="255.000" r="3.400" fill="#07796f" />
+<text x="814.00" y="248.00" text-anchor="end" fill="#132c3d" font-size="16" font-weight="700">−10.6</text>
+<text x="952.00" y="248.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="400">[−149.1, +116.8]</text>
+<text x="1075.00" y="248.00" text-anchor="end" fill="#132c3d" font-size="15" font-weight="400">2 / 3</text>
+<line x1="34.00" y1="269.00" x2="1076.00" y2="269.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="34.00" y="314.00" text-anchor="start" fill="#132c3d" font-size="16" font-weight="700">P3 A − S0</text>
+<text x="204.00" y="314.00" text-anchor="middle" fill="#132c3d" font-size="15" font-weight="400">3</text>
+<line x1="348.70" y1="303.00" x2="697.45" y2="303.00" stroke="#2664b7" stroke-width="3" />
+<line x1="348.70" y1="297.00" x2="348.70" y2="309.00" stroke="#2664b7" stroke-width="2" />
+<line x1="697.45" y1="297.00" x2="697.45" y2="309.00" stroke="#2664b7" stroke-width="2" />
+<circle cx="532.543" cy="303.000" r="6.000" fill="#132c3d" />
+<circle cx="434.965" cy="314.000" r="3.400" fill="#07796f" />
+<circle cx="507.150" cy="317.000" r="3.400" fill="#07796f" />
+<circle cx="655.515" cy="320.000" r="3.400" fill="#07796f" />
+<text x="814.00" y="313.00" text-anchor="end" fill="#132c3d" font-size="16" font-weight="700">+21.3</text>
+<text x="952.00" y="313.00" text-anchor="end" fill="#132c3d" font-size="14" font-weight="400">[−95.5, +126.1]</text>
+<text x="1075.00" y="313.00" text-anchor="end" fill="#132c3d" font-size="15" font-weight="400">2 / 3</text>
+<line x1="34.00" y1="346.00" x2="1076.00" y2="346.00" stroke="#d6e1e6" stroke-width="1" />
+<text x="34.00" y="403.00" text-anchor="start" fill="#132c3d" font-size="14" font-weight="400">왼쪽 조건에서 오른쪽 조건을 뺀 값이다. 세로선 0은 점수 차이가 없음을 뜻한다.</text>
+<text x="34.00" y="428.00" text-anchor="start" fill="#476073" font-size="14" font-weight="400">학습 시드와 공통 환경 시드를 짝지어 10,000회 재표집했다. 각 구간에는 다중 비교 보정을 적용하지 않았다.</text>
+</svg>

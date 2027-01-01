@@ -166,8 +166,13 @@ python -m pytest -q tests/planning/test_screen_report.py tests/planning/test_pub
 python -m planning.long_horizon.figures pilot
 python -m planning.long_horizon.figures study
 python -m planning.long_horizon.learning_figures
-python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py
+python -m planning.long_horizon.panel_figures fresh-p3
+python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py tests/planning/test_panel_audit.py
 ```
+
+[평가 검산기](perception/planning/long_horizon/panel_audit.py)는 공개 경기표에서 정책과 학습 시드, 원래 시작 시드, 초기 상태 해시와 관측 순서를 맞춘다. 평균차와 교차 재표집 구간, 투하·틱별 생존 곡선, 단계별 도달 수를 다시 계산한다. `W_live`는 수박을 만들 질량에 도달한 채 생존한 사건이고 `W_achieved`는 수박을 실제로 보유하고 다음 결정을 할 수 있었던 사건이다. `WM`은 수박과 멜론, `WW`는 수박 두 개다. 표의 사건별 차이는 시작한 모든 경기에서 계산한 확률 차이다. 발생이 없을 때 재표집 구간의 양끝이 0이라도 모집단의 확률이 0이라고 추정할 수 없다.
+
+`panel_figures`는 해당 결과가 공개된 단계만 인자로 받는다. 단계별 새 검증은 `fresh-p3`와 `fresh-p4`, 공간 후보를 포함한 P3는 `fresh-spatial`, 최종 시험은 `locked`다. 같은 모델을 다시 평가하지 않고 공개 자료로 표와 그림을 그린다. 게임별 P95만 있는 공개 표에서 전체 투하의 지연을 복원할 수 없으므로 지연 검사는 원본 집계값을 사용한다. 판별 마지막 공통 생존 시점까지의 점수와 이후 점수는 공개 평균차의 합을 검사한다.
 
 [P3 별도 평가](docs/research/v01/fresh-p3.json)의 `models`에 기록된 `job` 15개가 위의 `FRESH3`다. 원본 평가 묶음을 검증해 풀어 둔 분석 호스트에서 `python -m planning.long_horizon.publish_panels fresh-p3 $FRESH3`를 실행하면 경기별 표, 요약과 [단계 판정](docs/research/v01/fresh-p3-gate.json)을 함께 만든다. 같은 환경 시드의 짝을 유지한다. 학습 곡선은 고정 검증 자료를 쓰며 이 별도 평가 점수를 섞지 않는다.
 
