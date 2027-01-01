@@ -152,3 +152,19 @@ def test_released_high_is_reported_separately():
             ("unique_high", 35, lambda r: r["shared_episode_seed"] == "False"),
         ],
     )
+
+
+def test_released_main_uses_distinct_episodes_and_reports_overlap_sensitivity():
+    check_release(
+        "static",
+        [
+            ("development", 210, lambda r: r["split"] != "test"),
+            ("test", 40, lambda r: r["split"] == "test"),
+            (
+                "unique_test",
+                32,
+                lambda r: r["split"] == "test" and r["shared_episode_seed"] == "False",
+            ),
+            ("pooled", 250, lambda r: True),
+        ],
+    )
