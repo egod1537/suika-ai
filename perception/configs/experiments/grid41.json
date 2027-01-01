@@ -1,0 +1,71 @@
+{
+  "id": "classic-grid41-v1",
+  "scheduler_enabled": false,
+  "scope": "Offline Windows experiment independent of the existing controller, PPO panels and Mac CPU study. Fixed after the build check on seed 41882 and before collection.",
+  "profile": {
+    "bins": 41,
+    "hold": 28,
+    "hz": 50,
+    "limit": 200000,
+    "spawn": 5
+  },
+  "search": {
+    "full_first": 41,
+    "distinct_live": 3,
+    "next": 10,
+    "third_per_kind": 3,
+    "fourth_per_kind": 2,
+    "max_two": 71,
+    "max_four": 266,
+    "later_weights": [
+      0.85,
+      0.7,
+      0.7
+    ],
+    "model": "Reconstruct visible bodies at rest (AI-study w1), retain one best continuation per parent and average third and fourth offers separately. Every chosen move is executed on the live Classic simulator."
+  },
+  "panels": {
+    "train": 384,
+    "validation": 48,
+    "test": 128
+  },
+  "seed_domain": "grid41-play-v1",
+  "init": [
+    {
+      "s": 101041,
+      "j": "jedd5639d04604adc",
+      "hash": "31fc8d68c1ad122ec5aadcb551fc8c230a5f8ad4ea523113a8055bf322733f00"
+    },
+    {
+      "s": 101073,
+      "j": "jebc94b9223e9441f",
+      "hash": "a850f97627ee6afce2c6a36172779edebd9cd37e3aaa0e6a2d0b053c0e90d667"
+    },
+    {
+      "s": 101097,
+      "j": "jb31d4b8e0e4f4339",
+      "hash": "2e772cb77d0abc8ec195456e145607b831dab3f13c5bda389665853fc45eb139"
+    }
+  ],
+  "labels": "All training and validation games follow the 4-ply teacher. Also retain the 2-ply choice at every visited state. No postmortem, score or future token inputs.",
+  "learning": {
+    "arms": [
+      "distill2",
+      "distill4"
+    ],
+    "shared": "Train both labels on the very same states. Reuse per-position surface features. Fit one neural policy per parent and teacher depth. Choose checkpoints by held-out imitation loss on validation episodes only.",
+    "control": "Freeze last D4 score-only checkpoints, no PPO updates. Compare 512, masked 41 and the 41-position simulator at the original delay 16. For both teacher-student arms compare at delay 28 with the unmodified weights evaluated at 41 native positions."
+  },
+  "analysis": {
+    "primary": "Final game score of the standalone 4-ply student minus its frozen native41 parent at +28. Crossed bootstrap of three parent seeds and all 128 common environment seeds, 10000 draws. Score improvement requires a positive 95% lower bound and at least 5% mean improvement without censoring. No automatic adoption.",
+    "secondary": [
+      "distill4 minus distill2",
+      "teacher4 minus teacher2",
+      "masked 41 of 512 minus 512 at +16",
+      "native 41 minus 512 at +16",
+      "native 41 at +28 minus +16",
+      "survival, milestones, calls and latency"
+    ],
+    "freeze": "No test evaluation before training and model selection are complete. No exclusions or retuning. Exploratory comparisons have nominal intervals. Noninferiority of resolution at +16 requires the 95% lower bound on the paired difference to exceed -5 percent of the matched baseline mean."
+  }
+}
