@@ -101,6 +101,8 @@ r(t) = Δscore / 48 + F(t)
 
 저장소 루트에서 `perception`으로 이동한다. [기본 엔진 빌드](README.md#빌드)로 설치한 `merge_sim`이 아래 Python에서 보이는지 확인한다. 실험 중인 Mac 작업 트리에서 패키지를 바꾸지 않는다. Windows의 정적 분석과 Mac의 학습 기록은 각각 원래 빌드에서 상태를 재현한다.
 
+재생 전에 `git ls-files --eol -- configs/experiments/classic.json planning/spatial/futures.py`로 줄바꿈을 확인한다. Windows 수집본의 Classic 설정은 CRLF, Mac 학습본은 LF다. [분석 소스](perception/.gitattributes)와 [공개 자료](docs/research/v01/.gitattributes)는 LF로 보관한다. 원본의 해시가 다르면 해당 실행의 영수증과 빌드를 먼저 확인한다. 안 맞는 이력을 다른 플랫폼의 점수와 합산하지 않는다.
+
 ```sh
 cd perception
 uv sync --frozen --python 3.12 --extra operator --extra audit --extra spatial
@@ -124,15 +126,36 @@ python -m planning.spatial.audit_intervals --count 1000
 python -m planning.spatial.next_bench branches --count 1000
 python -m planning.spatial.compare_next branches --count 1000
 python -m planning.spatial.next_report
+python -m planning.spatial.next_controls --count 1000
+python -m planning.spatial.next_decomposition
 python -m planning.spatial.interval_bench --count 1000
 python -m planning.spatial.interval_bench --count 1000 --report
 python -m planning.spatial.kind_bench --count 1000
 python -m planning.spatial.reply_bench --count 1000
+python -m planning.spatial.proposal_report
 python -m planning.spatial.moving_audit dev --count 1000
 python -m planning.spatial.density_diagnostic --selected
 python -m planning.spatial.density_diagnostic
 python -m planning.spatial.wall_audit --count 1000
 ```
+
+[NEXT의 역할 분리](perception/planning/spatial/next_controls.py)는 원래 16개 첫 수의 순서를 보존한다. `one`은 살 수 있는 첫 수 중 가장 높은 순위를 고른다. 전부 끝나면 원래 순서의 최고점을 쓴다. `live`는 원래 조사한 응답 중 생존 수가 있는 첫 수를 같은 순서로 찾고, 없으면 `one`을 고른다. `next`는 그 응답의 점수까지 반영한다. 숫자 0은 점수만, 1은 공간 평가를 포함한 순위다. `one`의 응답 수는 사후에 집계한다. 이 선택에는 첫 수 16번만 필요하고, `live`와 `next`의 예산은 동일하다. [단계별 차이](perception/planning/spatial/next_decomposition.py)는 후보 목록 변경, 응답 생존 검사, 응답 순위 반영 순으로 집계한다. 각 변화의 평균만 더할 수 있다. 신뢰구간은 비교마다 새로 계산한다.
+
+[후보 비교](perception/planning/spatial/proposal_report.py)는 같은 시작 상태에서 같은 첫 칸을 고른 방법끼리 8개 미래의 결과가 일치하는지 확인한다. 두 번째 투하는 첫 칸을 결정할 때만 조사한다. 실제 후속 행동은 같은 동결 PPO가 결정한다. 동종 과일의 이동과 벽 반사 후보는 원래 두 번째 투하 목록을 따로 보존해서 진단한다.
+
+다음 절차는 별도 시드 128판의 마지막 투하를 되돌린다. 먼저 512칸 전체에서 원래 과일과 NEXT를 유지하며 추가 대기 0·16·28·55틱의 종료 여부를 검사한다. [한 번만 개입하는 재생](perception/planning/spatial/terminal_followup.py)에서는 각 목록에서 16틱에 살아남는 칸 중 즉시 득점이 가장 높은 칸을 고른다. 동점이면 낮은 칸을 우선하고, 전부 끝나면 원래 행동을 유지한다. 이웃 확인은 양쪽으로 1칸 또는 8칸 떨어진 유효 위치도 검사하며 추가 비용을 센다. 이후 투하는 모두 원 PPO로 원래 생성열에서 끝까지 진행한다. 마지막 실패를 알고 시작한 실험이므로 온라인 배포 성능을 추정하는 데 쓰지 않는다.
+
+```sh
+python -m planning.spatial.motion --games 128
+python -m planning.spatial.step_cost
+python -m planning.spatial.terminal_grid --count 128
+python -m planning.spatial.terminal_followup
+python -m planning.spatial.moving_audit terminal --count 128
+python -m planning.spatial.margin_audit terminal
+python -m planning.spatial.coverage_report
+```
+
+[단일 투하 지연 측정](perception/planning/spatial/step_cost.py)은 위 128판의 고정 16틱 경로만 읽는다. 첫 판을 준비용으로 한 쌍 더 실행한 후 측정에서 제외한다. 각 판의 행동·결과를 동일하게 유지하고 기본 경로와 보상 추가 경로의 실행 순서를 매 판 뒤집는다. 물리 진행, 반환 관측 생성, 보상 계산을 잰다. 모델 추론과 일치 검사는 시계 밖에서 수행한다. 보고한 Windows 실행은 논리 CPU 0 하나에 고정했다. 부하와 CPU 할당은 [실측 기록](docs/research/v01/step-cost.json)에 보관했다.
 
 분리한 스냅샷 시험 분할은 주요 세 정적 분석에만 최종 `--include-test`로 추가한다. 정책의 최종 시험용 시작 시드와 구별한다. Mac의 별도 수박 도달 자료와 두 정책의 후속 상태를 `runtime/spatial/baseline`에 검증한 뒤 아래 두 명령으로 공개 표를 생성한다. 첫 명령은 수박 도달 표본만, 다음은 일반 표본만 보고한다. 두 표에 공통인 출발 시드와 한쪽에만 있는 시드도 구분한다.
 
@@ -157,8 +180,13 @@ python -m planning.spatial.compare_search --games 8 --mcts 4
 python -m planning.spatial.next_bench games --count 8
 python -m planning.spatial.compare_next games --count 8
 python -m planning.spatial.stage_replay search --count 8
+python -m planning.spatial.search_report
+python -m planning.spatial.one_step_games
+python -m planning.spatial.one_step_report
 python -m planning.spatial.selected
 ```
+
+`one_step_games`는 앞에서 사용한 8개의 시작 시드에서 16곳의 첫 수만 판단하는 대조군 두 개를 매 수 다시 계산한다. [기존 NEXT와의 대조](perception/planning/spatial/one_step_games.py)는 두 정책이 처음 달라진 결정까지 모든 공통 판면의 1순위 행동, 예상 점수와 종료 예측을 검사한다. 모든 경기에서 실제 투하를 한 뒤 다음 투하를 다시 결정한다. 같은 16곳에서 응답 단계를 더하는 효과와 64곳 대조군과의 차이를 구분한다.
 
 마지막 명령은 저장소에 포함한 단일 선별 사례만 사용한다. 별도 64칸 연구의 원본 표를 가진 경우 `python -m planning.spatial.drop_ancestry "$SCORES_CSV"`로 계보를 재생한다. 원본 표나 가중치가 없을 때는 해당 표본을 새로 만들었다고 간주하지 않는다.
 

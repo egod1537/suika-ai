@@ -137,6 +137,27 @@ python -m planning.long_horizon.policy_report 4
 python -m pytest -q tests/planning/test_policy_bank.py tests/planning/test_policy_report.py
 ```
 
+### 화면 추정과 오차 민감도
+
+[선택 규칙](perception/configs/long_horizon/analysis_plan.json)에 따라 P3의 첫 세 학습 시드와 공통 50판씩을 사용한다. B4·B6·B7의 평균 원점수를 경기별 표에서 재계산한 뒤 가장 높은 군을 B1과 비교한다. 두 정책은 모두 미리 정한 첫 학습 시드 101041의 마지막 업데이트다. B1은 D, B7은 C를 재사용한다. B4·B6은 별도로 훈련한 공간 실험군이다. 프로그램은 [기록된 창과 오차 표본](perception/experiment_runtime/strategy_evaluation.py)의 ID와 해시를 확인한다.
+
+먼저 보조군의 P3 평가 ID 목록인 `EXTRA`까지 합친 뒤 모델 두 개를 확인한다. 이 과정은 최종 시험 결과를 읽지 않는다.
+
+```sh
+python -m planning.long_horizon.publish_panels fresh-spatial $FRESH3 $EXTRA
+python -m planning.long_horizon.screen_report
+```
+
+같은 두 모델에 대해 각각 `nm-lh-screen`과 `nm-lh-sensor`를 제출한다. `--checkpoint-id`는 선택한 훈련 작업의 actor 산출물 ID, `--dataset-id`는 각각 SCREEN과 NOISE의 ID다. 회수한 두 종류의 평가 ID를 아래처럼 사용한다.
+
+```sh
+python -m planning.long_horizon.publish_panels sensor $SENSOR
+python -m planning.long_horizon.screen_report $SCREEN
+python -m pytest -q tests/planning/test_screen_report.py tests/planning/test_publish_panels.py
+```
+
+기록된 창은 한 시점의 실제 공개 상태와 CNN 추정 상태에서 결정이 달라지는지 본다. 추정하지 못한 창도 관측 가능 비율의 분모에 남긴다. 위치·종류 오차의 분모는 짝지은 물체 수다. 지연은 추정 상태를 받은 뒤 정책 응답까지의 시간이다. 게임 점수는 별도의 시뮬레이터 평가에서 측정한다. 오류 없는 입력, 측정 오류 결합, 좌표 오차, 누락, 오분류, 물체 상태 1회·2회 결정 지연의 일곱 조건이다. 이때 행동 마스크는 현재 입력을 유지한다.
+
 ### 공개 기록 검산
 
 공개 표에는 [원래 3개 모델의 재현 결과](docs/research/v01/baseline.json)와 [파일럿 16개 실행](docs/research/v01/pilot-runs.json), 갱신별 진단값과 환경 시드 순서별 개별 점수가 있다. 원본 학습 상태와 운영자 정보는 제외했다. 49회 구간의 검증 지점은 0, 1, 12, 24, 36, 49다. 파일럿 비교는 마지막 49번째 구간의 공통 검증 20판을 사용한다. 새 학습 시드 간 재현성은 이후 장기 실험에서 확인한다.
@@ -145,12 +166,19 @@ python -m pytest -q tests/planning/test_policy_bank.py tests/planning/test_polic
 python -m planning.long_horizon.figures pilot
 python -m planning.long_horizon.figures study
 python -m planning.long_horizon.learning_figures
-python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py
+python -m planning.long_horizon.panel_figures fresh-p3
+python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py tests/planning/test_panel_audit.py
 ```
+
+[평가 검산기](perception/planning/long_horizon/panel_audit.py)는 공개 경기표에서 정책과 학습 시드, 원래 시작 시드, 초기 상태 해시와 관측 순서를 맞춘다. 평균차와 교차 재표집 구간, 투하·틱별 생존 곡선, 단계별 도달 수를 다시 계산한다. `W_live`는 수박을 만들 질량에 도달한 채 생존한 사건이고 `W_achieved`는 수박을 실제로 보유하고 다음 결정을 할 수 있었던 사건이다. `WM`은 수박과 멜론, `WW`는 수박 두 개다. 표의 사건별 차이는 시작한 모든 경기에서 계산한 확률 차이다. 발생이 없을 때 재표집 구간의 양끝이 0이라도 모집단의 확률이 0이라고 추정할 수 없다.
+
+`panel_figures`는 해당 결과가 공개된 단계만 인자로 받는다. 단계별 새 검증은 `fresh-p3`와 `fresh-p4`, 공간 후보를 포함한 P3는 `fresh-spatial`, 최종 시험은 `locked`다. 같은 모델을 다시 평가하지 않고 공개 자료로 표와 그림을 그린다. 게임별 P95만 있는 공개 표에서 전체 투하의 지연을 복원할 수 없으므로 지연 검사는 원본 집계값을 사용한다. 판별 마지막 공통 생존 시점까지의 점수와 이후 점수는 공개 평균차의 합을 검사한다.
 
 [P3 별도 평가](docs/research/v01/fresh-p3.json)의 `models`에 기록된 `job` 15개가 위의 `FRESH3`다. 원본 평가 묶음을 검증해 풀어 둔 분석 호스트에서 `python -m planning.long_horizon.publish_panels fresh-p3 $FRESH3`를 실행하면 경기별 표, 요약과 [단계 판정](docs/research/v01/fresh-p3-gate.json)을 함께 만든다. 같은 환경 시드의 짝을 유지한다. 학습 곡선은 고정 검증 자료를 쓰며 이 별도 평가 점수를 섞지 않는다.
 
 비공개 원본에서 표를 다시 생성하려면 `python -m planning.long_horizon.public_records baseline "$EXACT"`, `python -m planning.long_horizon.public_records pilot $PILOTS`, `python -m planning.long_horizon.public_records training $TRAIN`을 실행한다. 가중치 해시, 원본 기록 해시, 관측과 입력의 일치, 마지막 학습 구간과 평가 시드를 대조한 후 쓴다.
+
+같은 분석 호스트에서 `python -m planning.long_horizon.collection_cost`로 학습 수집 비용을 계산한다. [공개 학습 목록](docs/research/v01/training-runs.json)의 모든 원본 `epochs.jsonl` 해시를 검사한다. 각 구간의 `spatial_s`는 일괄 공간 보상 처리에 사용한 시간이다. 이후의 진단 통계 산출은 제외한다. 원본이 없어도 [비용 표](docs/research/v01/collection-cost.csv)에서 학습 단계와 보상별로 재집계할 수 있다. `python -m pytest -q tests/planning/test_cost_reports.py`가 이 계산과 별도 단일 투하 실험의 쌍별 평균 차이를 검산한다.
 
 ## 6. 운영 콘솔
 

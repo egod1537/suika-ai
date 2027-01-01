@@ -1,0 +1,94 @@
+{
+  "affinity": [
+    0
+  ],
+  "arch": "AMD64",
+  "by_first": {
+    "base": {
+      "base": {
+        "p50_us": 1010.1,
+        "p95_us": 5101.379999999991,
+        "p99_us": 15133.986000000006
+      },
+      "drops": 10283,
+      "episodes": 64,
+      "online": {
+        "p50_us": 1089.9,
+        "p95_us": 5998.53,
+        "p99_us": 16492.85200000003
+      },
+      "p95_relative": 0.1758641779283272
+    },
+    "both": {
+      "base": {
+        "p50_us": 1002.15,
+        "p95_us": 5171.259999999995,
+        "p99_us": 15709.664000000008
+      },
+      "drops": 20790,
+      "episodes": 128,
+      "online": {
+        "p50_us": 1063.8,
+        "p95_us": 5923.594999999994,
+        "p99_us": 16625.398
+      },
+      "p95_relative": 0.14548388593882344
+    },
+    "online": {
+      "base": {
+        "p50_us": 992.4,
+        "p95_us": 5257.859999999991,
+        "p99_us": 16237.198000000048
+      },
+      "drops": 10507,
+      "episodes": 64,
+      "online": {
+        "p50_us": 1039.0,
+        "p95_us": 5803.039999999994,
+        "p99_us": 16626.892
+      },
+      "p95_relative": 0.10368857291749944
+    }
+  },
+  "code": "32f4f057e0ebdb3d9d8152bb8a55c153f8966f515b4b7587aa4a348e4d0e1bb9",
+  "cpu_percent": 97.4,
+  "logical_cpus": 12,
+  "mean_of_paired_p95_us": {
+    "alpha": 0.05,
+    "ci": [
+      130.65285742187504,
+      1038.2231376953127
+    ],
+    "delta": 582.6812109374996,
+    "draws": 10000,
+    "env_only_ci": [
+      130.65285742187504,
+      1038.2231376953127
+    ],
+    "n_games": 128,
+    "n_train": 1,
+    "paired_d": 0.2235453278420677,
+    "per_train_seed": [
+      582.6812109374996
+    ],
+    "relative": 0.11911986076637933,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 76
+  },
+  "platform": "Windows",
+  "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+  "python": "3.12.10",
+  "rows_sha256": "9810d8afc23688a8181b6feb2c247a2a16ef1e014edcad62221e76d63e3a8221",
+  "rss_bytes": 70545408,
+  "scope": "One preselected fixed-16 replay per seed. Same trace under both paths. Alternating order with one warmup pair excluded. Online unbatched shaping, no inference. Host under shared load.",
+  "settings": {
+    "discount": "decision",
+    "gamma": 0.995,
+    "hold": 16,
+    "reward_scale": 48,
+    "scale": 0.2
+  },
+  "source": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+  "units": "microseconds per action"
+}

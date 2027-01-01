@@ -11,6 +11,7 @@
     "bridge": "perception/planning/spatial/bridge_bench.py",
     "vx3": "docs/research/v01/vx03.json",
     "새시드": "docs/research/v01/vx03-followup.json",
+    "투하분리": "docs/research/v01/vx03-components.json",
     "contact": "perception/planning/spatial/interval_proposals.py",
     "kinds": "perception/planning/spatial/conditional_value.py",
     "motion": "perception/planning/spatial/motion.py",
@@ -122,10 +123,11 @@
         "bridge",
         "vx3",
         "새시드",
+        "투하분리",
         "contact",
         "kinds"
       ],
-      "next": "새 시드에서 바깥쪽 연쇄 95/189, 포도 쪽 57/189, 기존 정책 98/189. 강제 적용은 보류하고 첫 조준과 둘째 조준을 분리",
+      "next": "바깥쪽 연쇄 95/189, 포도 쪽 57/189, 기존 정책 98/189. 둘째 수를 PPO에 맡겨도 방향 차이가 있었으나 최종 점수 개선은 불확실해 강제 적용 보류",
       "source": {
         "area": "조준",
         "basis": "해설",
