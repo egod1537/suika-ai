@@ -4,6 +4,15 @@
 
 클래식 웹 화면은 [로컬 리소스를 준비한 뒤](docs/CLASSIC.md) 저장소 루트에서 `docker compose -f compose.classic.yaml up -d --build`로 실행한다. [게임 열기](http://127.0.0.1:8781/) · [조작법과 전체 화면 픽셀 비교](docs/CLASSIC.md)
 
+## Classic 실험
+
+| 연구 | 구현과 실행 | 실측 결과 |
+|---|---|---|
+| 공간 배치와 원점수·생존의 관계 | [공간 지표와 보상](STRATEGY.md) | [전략 비교](STRATEGY_BENCHMARK.md) |
+| 사전학습 연장과 급격한 상승의 검증 | [장기 PPO 설계](LONG_HORIZON.md) | [학습량·비용과 단계 판정](LONG_HORIZON_BENCHMARK.md) |
+
+[선별한 수박 쌍 제거와 실패 사례](docs/research/v01/CASE_STUDY.md) · [실험 콘솔 운영 방법](perception/docs/DASHBOARD.md)
+
 ## 빌드
 
 macOS Apple Silicon에서는 arm64 Python 3.11 이상, Xcode Command Line Tools, CMake 3.22 이상을 사용한다. Linux에서는 CMake 3.22 이상, C17/C++17을 지원하는 GCC 또는 Clang, Python 3.11 이상을 사용한다. Windows에서는 Visual Studio 2022 C++ Build Tools를 사용한다. 최초 CMake 구성에는 버전이 고정된 Box2D 3.2.0, nlohmann/json 3.11.3, PhysX 4.1.2 다운로드가 필요하다. 클래식 없이 빌드할 때는 `-DMERGE_SIM_PHYSX=OFF`를 지정해 PhysX를 생략할 수 있다.
