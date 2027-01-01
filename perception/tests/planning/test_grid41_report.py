@@ -162,3 +162,74 @@ def test_public_tables():
         assert digest(results.with_suffix(".csv")) == record["rows_sha256"]
         for key, value in summarize(rows(results.with_suffix(".csv"))).items():
             compare(value, record[key])
+
+
+def test_opposing_labels_only_count_opportunities_to_imitate_depth():
+    from planning.grid41.imitation_audit import counts
+
+    two = np.array([1, 2, 2, 3])
+    four = np.array([1, 4, 3, 3])
+    student2 = np.array([1, 2, 4, 3])
+    student4 = np.array([1, 4, 3, 5])
+    risk = np.zeros((4, 41), bool)
+    risk[3, 5] = True
+    a, b = counts(two, four, student2, student4, risk)
+    assert a["changed"] == b["changed"] == 2
+    assert a["two_at_change"] == 1 and a["four_at_change"] == 0
+    assert b["four_at_change"] == 2 and b["warning"] == 1
+    assert a["same_pick"] == b["same_pick"] == 3
+    risk[1, 2] = True
+    with pytest.raises(ValueError, match="live action"):
+        list(counts(two, four, student2, student4, risk))
+
+
+def test_forecast_disagreement_and_terminal_misses():
+    from planning.grid41.forecast_audit import common, intervals
+
+    basis = {
+        "before": "b",
+        "current": 4,
+        "next": 1,
+        "one": [0.3] * 41,
+        "two": 0,
+        "a": 0,
+        "deep": [[0, 1, 2.0, 2.0]],
+        "score": 4,
+        "predicted_points": 4,
+        "predicted_end": False,
+        "tick": 50,
+    }
+    a = [basis, basis | {"tick": 100, "score": 8}]
+    b = [basis, basis | {"tick": 101, "score": 6, "a": 1, "deep": [[0, 1, 2.0, 2.1]]}]
+    assert common(a, b) == 2
+    assert common(a, a) == 0
+    with pytest.raises(ValueError, match="different initial"):
+        common(a, [basis | {"two": 1}])
+    record = intervals({"turns": b, "end": "danger_line"})[0]
+    assert record["missed"] == 1 and record["safe_live"] == 1 and record["changes"] == 1
+    assert intervals({"turns": b, "end": "max_turns"})[0]["missed"] == 0
+    c = intervals(
+        {
+            "turns": [basis] * 32 + [basis | {"predicted_end": True}],
+            "end": "danger_line",
+        }
+    )
+    assert c[0]["drops"] == 32 and c[512]["caught"] == 1
+
+
+@pytest.mark.parametrize("name", ["imitation", "forecast"])
+def test_published_action_audits(name):
+    from perception.data.schemas import digest
+    from planning.grid41 import forecast_audit, imitation_audit
+    from planning.grid41.release_fit import rows
+
+    src = PUBLIC / f"grid41-{name}.json"
+    if not src.exists():
+        assert not (PUBLIC / "grid41-test.json").exists()
+        return
+    meta = read(src)
+    impl = imitation_audit if name == "imitation" else forecast_audit
+    assert meta["rows_sha256"] == digest(src.with_suffix(".csv"))
+    values = impl.aggregate(rows(src.with_suffix(".csv")))
+    for k, v in values.items():
+        assert meta[k] == v

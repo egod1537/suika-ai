@@ -83,11 +83,15 @@ python -m pytest -q tests/planning/test_grid41.py
 
 ```powershell
 python -m planning.grid41.release_fit $Teacher
+python -m planning.grid41.imitation_audit
 python -m planning.grid41.evaluate $Teacher --workers 4
 python -m planning.grid41.report $Teacher --workers 4
+python -m planning.grid41.forecast_audit $Teacher
 python -m planning.grid41.export --archive runtime/spatial/grid41/students.zip
 python -m pytest -q tests/planning/test_grid41.py tests/planning/test_grid41_report.py
 ```
+
+[모방 검사](../../../perception/planning/grid41/imitation_audit.py)는 두 교사가 서로 다른 칸을 선택한 검증 판면에서 학생이 어느 교사를 따르는지 센다. 선택에 이미 쓴 검증 자료이므로 점수 개선은 별도 시험 경기에서 판단한다. [예측 검사](../../../perception/planning/grid41/forecast_audit.py)는 시험 경기에서 실제로 패배한 수 중 몇 수를 놓쳤는지 집계한다. 두 교사가 처음 다른 수를 고를 때까지는 첫 수와 둘째 수의 예측값, 공개 과일, 실제 상태가 동일해야 한다.
 
 가중치 묶음을 풀면 `d2-101041`부터 `d4-101097`까지 여섯 폴더가 있다. `d2`와 `d4`는 무엇을 보고 학습했는지를 가리킨다. [한 판 실행기](../../../perception/planning/grid41/play.py)는 부모 모델이나 탐색 프로그램을 별도로 불러오지 않는다. 다음 예시에서 `$Students`를 압축을 푼 폴더로 바꿔도 된다. 빌드 검사에 사용한 시작 시드가 들어 있으며, 훈련용 파일과 독립된 경로에 결과를 기록한다.
 
