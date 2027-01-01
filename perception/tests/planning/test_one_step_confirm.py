@@ -108,3 +108,30 @@ def test_counterfactual_counts_at_same_and_lower_immediate_gain():
     assert (v["one1_changes"], v["ties_reordered"]) == (2, 2)
     assert (v["one1_lower_gain"], v["foregone_immediate_points"]) == (1, 1)
     assert v["one1_changed_at_same_gain"] == 1
+
+
+def test_all_64_natural_starts_and_source_seed_order():
+    import csv
+    import json
+    from pathlib import Path
+
+    from experiment_runtime.contracts import digest_obj
+    from perception.data.schemas import digest
+    from planning.spatial.one_step_confirm_report import report
+
+    folder = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    dest = folder / "one-step-confirm.csv"
+    data = json.loads(dest.with_suffix(".json").read_bytes())
+    cfg = oc.read(oc.PLAN)
+    assert digest(dest) == data["rows_sha256"]
+    assert digest_obj(cfg) == data["plan"]
+    assert cfg["reference_rows_sha256"] == digest(folder / "one-step-games.csv")
+    with dest.open(encoding="utf8", newline="") as src:
+        rows = list(csv.DictReader(src))
+    assert len(rows) == data["replayed"] == 3 * 64
+    assert data["logical_calls"] == sum(int(r["drops"]) * 16 for r in rows)
+    assert 0 < data["physical_calls"] <= data["logical_calls"]
+    expected = report(rows, cfg)
+    assert expected == {k: data[k] for k in expected}
+    assert expected["primary"]["n_games"] == 64
+    assert expected["primary"]["draws"] == 10000

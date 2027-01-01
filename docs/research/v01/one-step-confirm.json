@@ -1,0 +1,891 @@
+{
+  "arms": {
+    "one0": {
+      "WM_held": 0,
+      "WM_live": 1,
+      "WW_live": 0,
+      "W_held": 1,
+      "W_live": 37,
+      "all_terminal": 64,
+      "calls_per_drop": 16.0,
+      "censored": 0,
+      "clears": 0,
+      "foregone_immediate_points": 7,
+      "max": 2667,
+      "mean": 1601.421875,
+      "mean_drops": 177.734375,
+      "mean_ticks": 8227.9375,
+      "median": 1610.5,
+      "n": 64,
+      "one1_changed_at_same_gain": 9200,
+      "one1_changes": 9207,
+      "one1_lower_gain": 7,
+      "p10": 1146.0,
+      "p90": 1996.9,
+      "search_ticks_per_drop": 725.3435604395604,
+      "ties_reordered": 9203,
+      "total_drops": 11375,
+      "watermelon": 1
+    },
+    "one1": {
+      "WM_held": 0,
+      "WM_live": 4,
+      "WW_live": 0,
+      "W_held": 4,
+      "W_live": 52,
+      "all_terminal": 64,
+      "calls_per_drop": 16.0,
+      "censored": 0,
+      "clears": 0,
+      "foregone_immediate_points": 11,
+      "max": 3132,
+      "mean": 1802.234375,
+      "mean_drops": 193.828125,
+      "mean_ticks": 8988.4375,
+      "median": 1744.0,
+      "n": 64,
+      "one1_changed_at_same_gain": 10038,
+      "one1_changes": 10049,
+      "one1_lower_gain": 11,
+      "p10": 1365.2,
+      "p90": 2193.2,
+      "search_ticks_per_drop": 724.4626360338573,
+      "ties_reordered": 10043,
+      "total_drops": 12405,
+      "watermelon": 4
+    },
+    "tie": {
+      "WM_held": 0,
+      "WM_live": 3,
+      "WW_live": 0,
+      "W_held": 4,
+      "W_live": 52,
+      "all_terminal": 64,
+      "calls_per_drop": 16.0,
+      "censored": 0,
+      "clears": 0,
+      "foregone_immediate_points": 7,
+      "max": 3132,
+      "mean": 1784,
+      "mean_drops": 191.890625,
+      "mean_ticks": 8919.25,
+      "median": 1710.0,
+      "n": 64,
+      "one1_changed_at_same_gain": 9956,
+      "one1_changes": 9963,
+      "one1_lower_gain": 7,
+      "p10": 1365.2,
+      "p90": 2189.3,
+      "search_ticks_per_drop": 726.161957495318,
+      "ties_reordered": 9959,
+      "total_drops": 12281,
+      "watermelon": 4
+    }
+  },
+  "assigned": 64,
+  "gates": {
+    "all_terminal": true,
+    "at_least_five_percent": true,
+    "positive_ci": true
+  },
+  "logical_calls": 576976,
+  "meets_score_rule": true,
+  "pairs": {
+    "one1-one0": {
+      "WM_held": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "WM_live": {
+        "alpha": 0.05,
+        "ci": [
+          -0.015625,
+          0.125
+        ],
+        "delta": 0.046875,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.015625,
+          0.125
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.16878014200256244,
+        "per_train_seed": [
+          0.046875
+        ],
+        "relative": 3.0,
+        "ties": 59,
+        "train_sd": null,
+        "wins": 4
+      },
+      "WW_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "W_held": {
+        "alpha": 0.05,
+        "ci": [
+          -0.015625,
+          0.125
+        ],
+        "delta": 0.046875,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.015625,
+          0.125
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.16878014200256244,
+        "per_train_seed": [
+          0.046875
+        ],
+        "relative": 3.0,
+        "ties": 59,
+        "train_sd": null,
+        "wins": 4
+      },
+      "W_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.09375,
+          0.375
+        ],
+        "delta": 0.234375,
+        "draws": 10000,
+        "env_only_ci": [
+          0.09375,
+          0.375
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.40134716325713016,
+        "per_train_seed": [
+          0.234375
+        ],
+        "relative": 0.40540540540540543,
+        "ties": 39,
+        "train_sd": null,
+        "wins": 20
+      },
+      "clears": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "drops": {
+        "alpha": 0.05,
+        "ci": [
+          6.155859375,
+          26.516015624999994
+        ],
+        "delta": 16.09375,
+        "draws": 10000,
+        "env_only_ci": [
+          6.155859375,
+          26.516015624999994
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.38788399516526073,
+        "per_train_seed": [
+          16.09375
+        ],
+        "relative": 0.09054945054945054,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 42
+      },
+      "live_mass": {
+        "alpha": 0.05,
+        "ci": [
+          41.54609375,
+          165.92304687499998
+        ],
+        "delta": 102.515625,
+        "draws": 10000,
+        "env_only_ci": [
+          41.54609375,
+          165.92304687499998
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.40509398214488085,
+        "per_train_seed": [
+          102.515625
+        ],
+        "relative": 0.09405912205751642,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 42
+      },
+      "score": {
+        "alpha": 0.05,
+        "ci": [
+          79.74453125000001,
+          328.01874999999995
+        ],
+        "delta": 200.8125,
+        "draws": 10000,
+        "env_only_ci": [
+          79.74453125000001,
+          328.01874999999995
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.39656614149643843,
+        "per_train_seed": [
+          200.8125
+        ],
+        "relative": 0.12539637626718445,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 44
+      },
+      "ticks": {
+        "alpha": 0.05,
+        "ci": [
+          338.326171875,
+          1206.39765625
+        ],
+        "delta": 760.5,
+        "draws": 10000,
+        "env_only_ci": [
+          338.326171875,
+          1206.39765625
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.43400612156528207,
+        "per_train_seed": [
+          760.5
+        ],
+        "relative": 0.09242899572341186,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 42
+      },
+      "watermelon": {
+        "alpha": 0.05,
+        "ci": [
+          -0.015625,
+          0.125
+        ],
+        "delta": 0.046875,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.015625,
+          0.125
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.16878014200256244,
+        "per_train_seed": [
+          0.046875
+        ],
+        "relative": 3.0,
+        "ties": 59,
+        "train_sd": null,
+        "wins": 4
+      }
+    },
+    "one1-tie": {
+      "WM_held": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "WM_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.046875
+        ],
+        "delta": 0.015625,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.046875
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.125,
+        "per_train_seed": [
+          0.015625
+        ],
+        "relative": 0.3333333333333333,
+        "ties": 63,
+        "train_sd": null,
+        "wins": 1
+      },
+      "WW_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "W_held": {
+        "alpha": 0.05,
+        "ci": [
+          -0.046875,
+          0.046875
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.046875,
+          0.046875
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.0,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": 0.0,
+        "ties": 62,
+        "train_sd": null,
+        "wins": 1
+      },
+      "W_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": 0.0,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "clears": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "drops": {
+        "alpha": 0.05,
+        "ci": [
+          -1.59375,
+          5.984375
+        ],
+        "delta": 1.9375,
+        "draws": 10000,
+        "env_only_ci": [
+          -1.59375,
+          5.984375
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.12529005724114492,
+        "per_train_seed": [
+          1.9375
+        ],
+        "relative": 0.010096897646771436,
+        "ties": 58,
+        "train_sd": null,
+        "wins": 4
+      },
+      "live_mass": {
+        "alpha": 0.05,
+        "ci": [
+          -10.859375,
+          35.92265624999999
+        ],
+        "delta": 11.328125,
+        "draws": 10000,
+        "env_only_ci": [
+          -10.859375,
+          35.92265624999999
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.11881838178164318,
+        "per_train_seed": [
+          11.328125
+        ],
+        "relative": 0.00959121576928165,
+        "ties": 58,
+        "train_sd": null,
+        "wins": 4
+      },
+      "score": {
+        "alpha": 0.05,
+        "ci": [
+          -24.628124999999997,
+          67.26679687499998
+        ],
+        "delta": 18.234375,
+        "draws": 10000,
+        "env_only_ci": [
+          -24.628124999999997,
+          67.26679687499998
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.0978646607247561,
+        "per_train_seed": [
+          18.234375
+        ],
+        "relative": 0.010221062219730941,
+        "ties": 57,
+        "train_sd": null,
+        "wins": 5
+      },
+      "ticks": {
+        "alpha": 0.05,
+        "ci": [
+          -89.859375,
+          243.84375
+        ],
+        "delta": 69.1875,
+        "draws": 10000,
+        "env_only_ci": [
+          -89.859375,
+          243.84375
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.10141957070615924,
+        "per_train_seed": [
+          69.1875
+        ],
+        "relative": 0.007757098410740813,
+        "ties": 57,
+        "train_sd": null,
+        "wins": 5
+      },
+      "watermelon": {
+        "alpha": 0.05,
+        "ci": [
+          -0.046875,
+          0.046875
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.046875,
+          0.046875
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.0,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": 0.0,
+        "ties": 62,
+        "train_sd": null,
+        "wins": 1
+      }
+    },
+    "tie-one0": {
+      "WM_held": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "WM_live": {
+        "alpha": 0.05,
+        "ci": [
+          -0.03125,
+          0.09375
+        ],
+        "delta": 0.03125,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.03125,
+          0.09375
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.125,
+        "per_train_seed": [
+          0.03125
+        ],
+        "relative": 2.0,
+        "ties": 60,
+        "train_sd": null,
+        "wins": 3
+      },
+      "WW_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "W_held": {
+        "alpha": 0.05,
+        "ci": [
+          -0.015625,
+          0.125
+        ],
+        "delta": 0.046875,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.015625,
+          0.125
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.16878014200256244,
+        "per_train_seed": [
+          0.046875
+        ],
+        "relative": 3.0,
+        "ties": 59,
+        "train_sd": null,
+        "wins": 4
+      },
+      "W_live": {
+        "alpha": 0.05,
+        "ci": [
+          0.09375,
+          0.375
+        ],
+        "delta": 0.234375,
+        "draws": 10000,
+        "env_only_ci": [
+          0.09375,
+          0.375
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.40134716325713016,
+        "per_train_seed": [
+          0.234375
+        ],
+        "relative": 0.40540540540540543,
+        "ties": 39,
+        "train_sd": null,
+        "wins": 20
+      },
+      "clears": {
+        "alpha": 0.05,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0,
+          0.0
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": null,
+        "per_train_seed": [
+          0.0
+        ],
+        "relative": null,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 0
+      },
+      "drops": {
+        "alpha": 0.05,
+        "ci": [
+          3.6871093750000004,
+          24.96875
+        ],
+        "delta": 14.15625,
+        "draws": 10000,
+        "env_only_ci": [
+          3.6871093750000004,
+          24.96875
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.3273246380581793,
+        "per_train_seed": [
+          14.15625
+        ],
+        "relative": 0.07964835164835164,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 41
+      },
+      "live_mass": {
+        "alpha": 0.05,
+        "ci": [
+          27.124609375,
+          157.50117187499998
+        ],
+        "delta": 91.1875,
+        "draws": 10000,
+        "env_only_ci": [
+          27.124609375,
+          157.50117187499998
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.3448118376416605,
+        "per_train_seed": [
+          91.1875
+        ],
+        "relative": 0.08366545287725435,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 41
+      },
+      "score": {
+        "alpha": 0.05,
+        "ci": [
+          57.731640625000004,
+          313.0625
+        ],
+        "delta": 182.578125,
+        "draws": 10000,
+        "env_only_ci": [
+          57.731640625000004,
+          313.0625
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.35135245692994527,
+        "per_train_seed": [
+          182.578125
+        ],
+        "relative": 0.11401001063508015,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 43
+      },
+      "ticks": {
+        "alpha": 0.05,
+        "ci": [
+          254.86875,
+          1144.7007812499999
+        ],
+        "delta": 691.3125,
+        "draws": 10000,
+        "env_only_ci": [
+          254.86875,
+          1144.7007812499999
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.3802233912814762,
+        "per_train_seed": [
+          691.3125
+        ],
+        "relative": 0.0840201447811192,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 40
+      },
+      "watermelon": {
+        "alpha": 0.05,
+        "ci": [
+          -0.015625,
+          0.125
+        ],
+        "delta": 0.046875,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.015625,
+          0.125
+        ],
+        "n_games": 64,
+        "n_train": 1,
+        "paired_d": 0.16878014200256244,
+        "per_train_seed": [
+          0.046875
+        ],
+        "relative": 3.0,
+        "ties": 59,
+        "train_sd": null,
+        "wins": 4
+      }
+    }
+  },
+  "physical_calls": 401424,
+  "plan": "cd89a708203d14123a1c24fba69e47951a9c3bd4db481fd7482858dad3ec5e83",
+  "primary": {
+    "alpha": 0.05,
+    "ci": [
+      79.74453125000001,
+      328.01874999999995
+    ],
+    "delta": 200.8125,
+    "draws": 10000,
+    "env_only_ci": [
+      79.74453125000001,
+      328.01874999999995
+    ],
+    "n_games": 64,
+    "n_train": 1,
+    "paired_d": 0.39656614149643843,
+    "per_train_seed": [
+      200.8125
+    ],
+    "relative": 0.12539637626718445,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 44
+  },
+  "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+  "replayed": 192,
+  "rows_sha256": "bf13d25594963b507967906b9bee3ab9f817e719fe8e94adf95adf58950482dc",
+  "scope": "Only final score one1 minus one0 is primary. One observed trial per assigned environment seed and fixed rule. Time counts the shared evaluator including all three rankings. Summed task time is not elapsed wall time. Search outcomes confer no policy-only deployment qualification.",
+  "signature": "46bf32061506aaf15241722d089874e796e770ddaef2b682caf9f50c8f85a02c",
+  "task_seconds": 30133.358156800023
+}
