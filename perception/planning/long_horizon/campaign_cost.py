@@ -1,6 +1,7 @@
 """Reconcile an idle Mac campaign with exported receipts. No controller changes."""
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -14,6 +15,7 @@ from perception.data.schemas import digest
 from .curves import read, read_lines
 from .evidence import ALLOWED, JOB
 from .freeze import PROTOCOL
+from .protocol import FOLDER
 from .public_records import check_ids, export, job_card, table
 
 
@@ -53,6 +55,58 @@ def snapshot(root):
     return dict(files_bytes=sizes, wall_s=wall, gpu_slot_s=gpu)
 
 
+def boundary(path, card, history):
+    """Only the reviewed, graceful stop can precede a completed B6 receipt."""
+    pin = read(FOLDER / "recovery_b6.json")
+    reasons = [q["reason"] for q in history]
+    if not history or any(
+        q["killed"]
+        or q["exit_code"] != 0
+        or q.get("preflight")
+        or not math.isfinite(q["elapsed"])
+        or q["elapsed"] <= 0
+        for q in history
+    ):
+        raise ValueError("unsuccessful campaign attempt")
+    if card["job"] != pin["job"]:
+        if any(q != "completed" for q in reasons):
+            raise ValueError("unreviewed stop")
+        return None
+    with (path / "guard_history.jsonl").open("rb") as stream:
+        first = stream.readline()
+    if (
+        reasons != ["warning_pressure", "completed"]
+        or hashlib.sha256(first).hexdigest() != pin["files"]["guard_history.jsonl"]
+        or card["config"] != pin["config"]
+        or card["seed"] != pin["seed"]
+        or card["git"] != pin["commit"]
+        or card["config_hash"] != pin["config_hash"]
+    ):
+        raise ValueError("unmatched B6 recovery")
+    for name in ("epochs.jsonl", "training-cycles.jsonl"):
+        marker = pin["journal"][name]
+        with (path / name).open("rb") as stream:
+            before = stream.read(marker["end"])
+            following = stream.readline()
+        if (
+            hashlib.sha256(before).hexdigest() != marker["sha"]
+            or not following
+            or not following.endswith(b"\n")
+        ):
+            raise ValueError("missing continuation or changed B6 prefix")
+        row = json.loads(following)
+        if name == "epochs.jsonl":
+            if (
+                row["epoch"] != pin["boundary"]["epoch"] + 1
+                or row["decisions"] != pin["collected_decisions"]
+                or row["step"] != pin["boundary"]["step"] + 64
+            ):
+                raise ValueError("invalid first epoch after B6 stop")
+        elif row["attempt"] != 2:
+            raise ValueError("uncommitted B6 cycle retained")
+    return pin["committed_decisions"]
+
+
 def record(folder, job, size):
     path = folder / job
     card = job_card(path)
@@ -60,12 +114,9 @@ def record(folder, job, size):
     cfg = card["config"]
     rq = read(path / "manifest.json")["request"]
     history = read_lines(path / "guard_history.jsonl")
+    resumed = boundary(path, card, history)
     if (
-        any(
-            q["reason"] != "completed" or q["killed"] or q["exit_code"] != 0
-            for q in history
-        )
-        or rq["job_id"] != job
+        rq["job_id"] != job
         or rq["config_hash"] != card["config_hash"]
         or type(size) != int
         or size <= 0
@@ -86,6 +137,8 @@ def record(folder, job, size):
         if (path / "resource.jsonl").is_file()
         else None,
         attempts=len(history),
+        attempt_reasons="|".join(q["reason"] for q in history),
+        resume_decisions=resumed,
         samples=c["samples"],
         wall_s=c["wall_s"],
         gpu_slots=slots,
@@ -161,7 +214,7 @@ def summary(rows, host):
             key: total([q for q in rows if q["kind"] == key])
             for key in sorted({r["kind"] for r in rows})
         },
-        scope="Complete Mac nm-lh and nm-spatial job directories at an idle boundary. GPU slot seconds include evaluation inside training. Wall time sums guarded task durations. Disk includes job files only. External CPU studies, pretraining and analysis machines are separate. Temperature unavailable.",
+        scope="Complete Mac nm-lh and nm-spatial job directories at an idle boundary. GPU slot seconds include evaluation inside training. Wall time includes all guarded attempts, including the reviewed pressure stop. Disk includes job files only. External CPU studies, pretraining and report generation are separate. Temperature unavailable.",
     )
 
 

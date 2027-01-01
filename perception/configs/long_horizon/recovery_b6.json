@@ -1,0 +1,38 @@
+{
+  "job": "j5cfd5216ada244bc",
+  "config": "nm-spatial-b6-long",
+  "seed": 101131,
+  "commit": "4d3ef4ec0d67e20bf0efd6a7e5c3cab5d9c1e615",
+  "config_hash": "d68478ebb6b3671a8ebd2b6fd520fbfe55d2d1a2972afdec891f687afd2087ee",
+  "checkpoint": "a8cb51d48ab319d3c1b441640",
+  "notice": "eb27c02c319eef55992b27402d356c787aed29280e371b090bf63da94517e338",
+  "boundary": {
+    "epoch": 287,
+    "step": 18368
+  },
+  "committed_decisions": 587776,
+  "collected_decisions": 589824,
+  "cycle_rows": 3936,
+  "journal": {
+    "epochs.jsonl": {
+      "end": 1039003,
+      "sha": "20e84c5adfe58652ccf260893cd2caffb49944a0e8928c8165424a029faf87fe"
+    },
+    "training-cycles.jsonl": {
+      "end": 1678043,
+      "sha": "a0adaf693348635ebe148591248f9cade91563d9f6e1f7b7424a2e83ace75f68"
+    }
+  },
+  "files": {
+    "latest.pt": "75a79d43ad557d03e23d3b9d8b67dac19f0eb375d045df1bc19e2f2650e4446d",
+    "resume.json": "b9c00a7998445094bb9d4dace4bd8a81b2e3dd8cfbf3489b4757a260c1d6d0d7",
+    "request.json": "1be134088982444a3bdb6f348dcf55c155b85e52bcfed241c33d375db3fb9b14",
+    "best.pt": "1d7a79e07616758ef3dd842bd818ba1a647bc95f21499236cd4f3ffdb8beef37",
+    "guard_history.jsonl": "863320ff04b811bb769043ba65998ac01456d51e31939cce50b4ad958c6f48e5",
+    "resource.jsonl": "a5b7d15c3311305f391d26b60d7837a025a22cfa22310d4d32dc8ad98bf986ac",
+    "epochs.jsonl": "20e84c5adfe58652ccf260893cd2caffb49944a0e8928c8165424a029faf87fe",
+    "training-cycles.jsonl": "e0c87fc7db5b70d1b95bfcbd8003b90068adb9be478e6321f9709237a27bf676",
+    "checkpoint_index.json": "cba203b6580aff077828d324d6b8bd4e4d8ccc215c849b363797158a4151b659",
+    "first-rollout.npz": "06bf2ed7f39f75a9abfba7784b42d5ad5c5668595b888fea3d2796743efd6b91"
+  }
+}
