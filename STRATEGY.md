@@ -181,8 +181,12 @@ python -m planning.spatial.next_bench games --count 8
 python -m planning.spatial.compare_next games --count 8
 python -m planning.spatial.stage_replay search --count 8
 python -m planning.spatial.search_report
+python -m planning.spatial.one_step_games
+python -m planning.spatial.one_step_report
 python -m planning.spatial.selected
 ```
+
+`one_step_games`는 앞에서 사용한 8개의 시작 시드에서 16곳의 첫 수만 판단하는 대조군 두 개를 매 수 다시 계산한다. [기존 NEXT와의 대조](perception/planning/spatial/one_step_games.py)는 두 정책이 처음 달라진 결정까지 모든 공통 판면의 1순위 행동, 예상 점수와 종료 예측을 검사한다. 모든 경기에서 실제 투하를 한 뒤 다음 투하를 다시 결정한다. 같은 16곳에서 응답 단계를 더하는 효과와 64곳 대조군과의 차이를 구분한다.
 
 마지막 명령은 저장소에 포함한 단일 선별 사례만 사용한다. 별도 64칸 연구의 원본 표를 가진 경우 `python -m planning.spatial.drop_ancestry "$SCORES_CSV"`로 계보를 재생한다. 원본 표나 가중치가 없을 때는 해당 표본을 새로 만들었다고 간주하지 않는다.
 
