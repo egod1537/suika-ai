@@ -79,11 +79,22 @@ def publish(folder, out):
                 if k in series:
                     raise ValueError("duplicate seed")
                 series[k] = replay(env, p, game, trace_drops=True)
-                row = episode_record(tag, info, series[k]["row"])
-                records.append(row | dict(diverged_from_next=game.get("diverged_at")))
+                # The simulator's stage ledger has no policy identity.
+                # Preserve the arm from the signed trace for the join.
+                row = episode_record(
+                    tag, info, {"arm": game["arm"], **series[k]["row"]}
+                )
+                records.append(row | {"diverged_from_next": game.get("diverged_at")})
             replayed[tag] = series
             stage[tag] = summarize([u["row"] for u in series.values()])
     deltas = paired_results(raw, prior)
+    # Added after inspecting the six decompositions. Keep this separate
+    # from the original comparisons in paired_results.
+    for x, y in zip(raw["one0"], raw["one1"], strict=True):
+        if (x["seed"], x["episode"]) != (y["seed"], y["episode"]):
+            raise ValueError("different one-step starts")
+        matches([x["tokens"], y["tokens"]])
+    deltas["one1-one0"] = matched(raw, "one0", "one1", N)
     split = {}
     for k, d in deltas.items():
         left, right = replayed[d["baseline"]], replayed[d["treatment"]]
@@ -103,17 +114,18 @@ def publish(folder, out):
     export(path, table(tuple(records[0]), records))
     export(
         path.with_suffix(".json"),
-        dict(
-            signature=signature(sig),
-            games=N,
-            original_sha256=digest(original),
-            rows_sha256=digest(path),
-            arms=models,
-            stages=stage,
-            comparisons=deltas,
-            progress=split,
-            scope="Exploratory on the same eight game seeds. Original references repeated once for pairing. one uses 16 calls and next adds at most 48. Divergence is the first different action, one-based. Common survival is defined retrospectively.",
-        ),
+        {
+            "signature": signature(sig),
+            "games": N,
+            "original_sha256": digest(original),
+            "rows_sha256": digest(path),
+            "arms": models,
+            "stages": stage,
+            "comparisons": deltas,
+            "post_hoc": ["one1-one0"],
+            "progress": split,
+            "scope": "Exploratory on the same eight game seeds. Original references repeated once for pairing. one uses 16 calls and next adds at most 48. Divergence is the first different action, one-based. Common survival is defined retrospectively.",
+        },
     )
 
 
