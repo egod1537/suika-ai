@@ -19,6 +19,10 @@ operator = [
   "httpx>=0.28,<1", "itsdangerous>=2.2,<3",
 ]
 transfer = ["paramiko==5.1.0"]
+spatial = [
+    "networkx>=3.4,<4",
+    "pyarrow>=18,<25",
+]
 
 [dependency-groups]
 dev = ["pytest==9.0.2"]
