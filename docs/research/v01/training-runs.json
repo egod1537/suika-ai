@@ -3499,6 +3499,3592 @@
         "python": "3.12.13",
         "torch": "2.8.0"
       }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 837,
+        "candidates": [],
+        "events": {
+          "changing": 4,
+          "uncertain": 39
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-a-101041-p4",
+      "config_hash": "f9c7704c52b55adf249608d186e86040511de0a4059a0c9131f032036c83028e",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 323217481728,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 525697024,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 191,
+        "temperature": null,
+        "wall_s": 973.9406287502497
+      },
+      "design": {
+        "arm": "a",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "f99bfa7a530f1f8e3e0e3f4025b72d296ac3c5faa7db2412d54b1fb8c4341a94",
+        "change-points": "6792985442cc137e4a4beabe466e1cb702937c04eabf1a82f4c7af90260d1b25",
+        "checkpoint-index": "5b07a5e4765d36fee389adaeca18170ebafdf09fb6d3a6e43130431508921741",
+        "checkpoint-table": "847c146b40db544807c03a2d2d176ee01174b25893dd3cfcca15129ddd700cb5",
+        "latest": "65230de7f8af38ad6246728471dacd13abefb455013328e00b1c25d4b5f6ffca",
+        "manifest": "364ad1e7640d9722942a3702a71d70035fe57b3eab794f45685e13a38550e61c",
+        "metrics": "edf0d2619abe2e438a6d585a136f3f5039bbb05d0a40d86b00754b1100c33abb",
+        "result": "7635269ba02114ea6834adf13f07a7665380815dde3e0531b50924991acf4b67",
+        "run-manifest": "dcb054ddcb9dd15870d4a50e5107915d2a0be705359055f7dd28bcc58bd02757",
+        "scores": "810232a55ee26e25b409e022cc6c9e045fc746aa0eba6be951c0cd26b7d549aa"
+      },
+      "job": "j0a224ff6fcd945aa",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17187338.0,
+          "top_tier_games": 44,
+          "total_completed_score": 17176541,
+          "total_drops": 1998848,
+          "total_episodes": 12830,
+          "total_removals": 0,
+          "total_ticks": 94666595,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2827,
+          "training_reward": 358069.5417175293
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T08:17:34.138Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "b2ce8e40f68e3d063a4b825b5acd29bb38fac199f89f77fc35e93b58ff3e4a8a",
+          "continuation_actor_hash": "e5aaf9256a92ad4ddf0b04409ea6421b99a4c0ce1b2ab9f5402be9f34be46a37",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "6eed700f076146ca35788da6c276019e69f76c9c53e599ab55440c640c795adf",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "ad2181dc804bce20c65d0a3c7",
+            "job": "jb7e58de23f39478e",
+            "sha256": "970973c58d5107016465159be922090ff9500dd02ea573638f79c2ae82bcce34"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 41,
+            "ticks": 47471595,
+            "updates": 31232,
+            "wall_s": 912.945075375028
+          },
+          "previous": {
+            "arm": "a",
+            "id": "a1f0f7e1f494570580550cb3a",
+            "index_sha256": "bf42ef0fa043dd574672e99857177b6badb1b853b25c6ab3a0d2cd80dd0e6142",
+            "job": "jb45fe3399d9d44b9",
+            "seed": 101041,
+            "sha256": "9250e1e5f6851963e67019db943d0554ffd303870b921cf1f0c2e4f76958365d"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "38f4c601ba97406b6142314a6f8a9b597c71aa7837d2d7fa6ecdece2628e1aca",
+          "start_seconds": 984.2454264997505,
+          "start_ticks": 47393145
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18604778184,
+          "gpu_seconds": 36800.70427317079,
+          "wall_seconds": 49998.60806442099
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T08:01:23.374Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101041,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 720,
+        "candidates": [],
+        "events": {
+          "changing": 2,
+          "uncertain": 41
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-b-101041-p4",
+      "config_hash": "828866022c34f436263828b41a3ad94dc841f195e77640c42c2f0f67787dc9d4",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 323139170304,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 672579584,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 189,
+        "temperature": null,
+        "wall_s": 960.2896253746003
+      },
+      "design": {
+        "arm": "b",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "6d55b0dbce7871d320ee7759bd8c0dc79e52f4dae4adc2a116eee712a12389be",
+        "change-points": "fdda0f2bac5244542559ff6ced0a1bd7c3f15cd76bdc81cce08c17ee888ae0d0",
+        "checkpoint-index": "9c1897e8ab7dfdc92f3c21662eadd2c0c18cdded3c82bc0cd941f5b89023703f",
+        "checkpoint-table": "3698d7f92053387cb48294ff3bb47e1bf1b269cb778493c21843e90a63c1409d",
+        "latest": "1ad96f20412e394110e9d059055d15a4cfba6103807d28472c0128d4d96c3d59",
+        "manifest": "5ca3d946f8a59f031b2cfcea564390d2f1346776c14ed398b6ef8e2b9a72b680",
+        "metrics": "4c0c0466b2147aa6a490a6d1d5562b93b8cc8686e62b492731461c68b4689378",
+        "result": "1bc4012d090b539d20e630620c7ce36a2165674a8eb364acf9e7ee01f91440e9",
+        "run-manifest": "dd4dfe5a258a604a351eefbf7924e32bf897958f006faff8a31160ddc433658f",
+        "scores": "c4512806efd2bb7cfb5cb501b6998ef937f588a7b5f7f60c852d52212c0759e8"
+      },
+      "job": "j56a8e2a37bfb42d9",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17209659.0,
+          "top_tier_games": 42,
+          "total_completed_score": 17199824,
+          "total_drops": 1998848,
+          "total_episodes": 12802,
+          "total_removals": 0,
+          "total_ticks": 94688832,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2782,
+          "training_reward": 357017.0366821289
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T08:33:35.103Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "b2ce8e40f68e3d063a4b825b5acd29bb38fac199f89f77fc35e93b58ff3e4a8a",
+          "continuation_actor_hash": "18af6e259eeb9db842c15cffeea2fd99d81d74086a45b1e04fc5ffa9736a10f7",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "6eed700f076146ca35788da6c276019e69f76c9c53e599ab55440c640c795adf",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "ad2181dc804bce20c65d0a3c7",
+            "job": "jb7e58de23f39478e",
+            "sha256": "970973c58d5107016465159be922090ff9500dd02ea573638f79c2ae82bcce34"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 41,
+            "ticks": 47471595,
+            "updates": 31232,
+            "wall_s": 912.945075375028
+          },
+          "previous": {
+            "arm": "b",
+            "id": "a056631d0df332ed1a361566d",
+            "index_sha256": "accd2b94c720a538391051745202b7cda46b2c96dd3737620706141044121794",
+            "job": "jf49b5452d2674cac",
+            "seed": 101041,
+            "sha256": "ad26be8813c2d35e2c95f4d0f63a872d9e9377af165d3377c173a6ddc9e80989"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "38f4c601ba97406b6142314a6f8a9b597c71aa7837d2d7fa6ecdece2628e1aca",
+          "start_seconds": 979.5600647502579,
+          "start_ticks": 47355094
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18535065733,
+          "gpu_seconds": 35826.76364442054,
+          "wall_seconds": 49024.66743567074
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T08:17:38.077Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101041,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 837,
+        "candidates": [],
+        "events": {
+          "changing": 4,
+          "uncertain": 39
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-c-101041-p4",
+      "config_hash": "8af243ae084fd2ea978d134185be618441f029688ed755a4baa21da95b0edb90",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 323067998208,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 733069312,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 189,
+        "temperature": null,
+        "wall_s": 960.6597110829316
+      },
+      "design": {
+        "arm": "c",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "89873b572b5813599190e3a6760b0bd3d4291328e103c91d5054ed589c1f9102",
+        "change-points": "bd3ba65e4dfbd4f00d22879a7df169377f8d2552db12cc617db75e6b35508fba",
+        "checkpoint-index": "14da63713468ae54f2756188857e58bfa324b1f83ea4190c4380f43eff6d07e0",
+        "checkpoint-table": "88e67b333730a48261d0dec7de986d84620e23c9d47efe9c26a92f3d0a112c26",
+        "latest": "d9f982f8d0a7d52d8a7e83f7a64c619477cd94f0df553db11d0fcb25bc632299",
+        "manifest": "d57c5f4b4c8770049d3bfbc614b9198c0fdebe541b782ea67572df4c6d8381bf",
+        "metrics": "158c9ac78c484be5838b48772b88740a8c1b2205ebdf213dc967834df952c1fd",
+        "result": "72d7e4330ff8faa092c02ea1cb18f8c08779fbc15b98150481294fc9084e1060",
+        "run-manifest": "a8a8d30c9df4a23ac6e3c6ceb5cc64a9eaac57eb44d7a3b60a6e953f48ee7410",
+        "scores": "1ed03cf0b01a48ed4d450da0793b3952a7a8a9a43817931b28d4377d3d55d93b"
+      },
+      "job": "j95341243544a4e86",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17115102.0,
+          "top_tier_games": 38,
+          "total_completed_score": 17106894,
+          "total_drops": 1998848,
+          "total_episodes": 13032,
+          "total_removals": 0,
+          "total_ticks": 94752363,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2867,
+          "training_reward": 355027.20108032227
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T08:49:36.313Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "0967fcd210c475289770f889998036265479dd374f270e789cbff10de19b5cf2",
+          "continuation_actor_hash": "359f908cf5010dd4eb3dfbb6dd6c630b7bf4f1e045c7958ca5358eec6a387274",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "4df410b36c21c7293f74a538b0d1f5e6b524bef2cea06f5705dccabada801836",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "c",
+            "id": "ae6a8ed3479a2430368ad5247",
+            "index_sha256": "16dccf12e0eb4ff821590ba02f71d72c796260a273c01dd5b21125117d7578bd",
+            "job": "j398d646ae1854cbc",
+            "seed": 101041,
+            "sha256": "acfcbeefbb2804b96c53e1152f00698ff584c70da0201790f1ba38ae4ffde0a4"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 978.9870384582318,
+          "start_ticks": 47395107
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18465246224,
+          "gpu_seconds": 34866.47401904594,
+          "wall_seconds": 48064.37781029614
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T08:33:38.918Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101041,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 697,
+        "candidates": [],
+        "events": {
+          "changing": 3,
+          "uncertain": 40
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-d-101041-p4",
+      "config_hash": "18d8605c133c02e4b9e669ca0c317937f41c15efe1a4fbf8d5c6cdee83d979ad",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322998165504,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 670056448,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 955.6278272089548
+      },
+      "design": {
+        "arm": "d",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "31fc8d68c1ad122ec5aadcb551fc8c230a5f8ad4ea523113a8055bf322733f00",
+        "change-points": "d64019fde8e76318ed9454c32673a3cbe300eb2c52a604e9adc101a29da30394",
+        "checkpoint-index": "68e81e6bec97fe0e75478fe5de25a963a106ac2320cafd197cb12f0a7bfa414c",
+        "checkpoint-table": "8a820aec4b0e17d53420d9ccb7713a22d6ab0babcdeb2efa6f2a270e8b8e0445",
+        "latest": "df05a09686d6eb97d7ff3ebea30fea4a0a1485ae8312f3d723339c9a2a2eb912",
+        "manifest": "d0c82929c840ba24837974397964760bea5489feb1ea956bdb5fe18626e7b5d8",
+        "metrics": "b3d4306aae431556bc05c2dfca71e176febdfcd89c3e2d29f315523f1b4a60e5",
+        "result": "317319671905eec125aec14a0404add300370ee1abe8ee1f1f488976054cac39",
+        "run-manifest": "a8ab3f4327123021993f18876bc793a9dc27ff87b372d8a064b39c373654c20f",
+        "scores": "c5f3e957bf945e21c56f2995a6df42ca3913de09df55480df3c150f99b8e8313"
+      },
+      "job": "jedd5639d04604adc",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17122085.0,
+          "top_tier_games": 30,
+          "total_completed_score": 17113353,
+          "total_drops": 1998848,
+          "total_episodes": 13034,
+          "total_removals": 0,
+          "total_ticks": 94712176,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2779,
+          "training_reward": 356710.1042175293
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T09:05:32.587Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "0967fcd210c475289770f889998036265479dd374f270e789cbff10de19b5cf2",
+          "continuation_actor_hash": "c409034578395fb9735036a9b3745eb8c6974df42ab92f151c31dd599926a8a6",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "4df410b36c21c7293f74a538b0d1f5e6b524bef2cea06f5705dccabada801836",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "d",
+            "id": "ab6a0809ababd2feeecfcd1d6",
+            "index_sha256": "758a12769bd43ee607b4b9be6077fbe90a058e9c4e65757a646354066e192207",
+            "job": "jb343dc5f8c414180",
+            "seed": 101041,
+            "sha256": "88741111ac109ba4dee23ff776fc2485596433c3fc755d8d24946d724e17974f"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 981.4327410827391,
+          "start_ticks": 47421578
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18395437361,
+          "gpu_seconds": 33905.81430796301,
+          "wall_seconds": 47103.718099213205
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T08:49:40.250Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101041,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 558,
+        "candidates": [],
+        "events": {
+          "changing": 3,
+          "uncertain": 40
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-a-101073-p4",
+      "config_hash": "aabde50f3a192ac09481c1b684c1bd97e2533960899ced99ab786b8e903ecd48",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322903875584,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 708165632,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 187,
+        "temperature": null,
+        "wall_s": 954.1258976249956
+      },
+      "design": {
+        "arm": "a",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "eac79ed4b9e11ef02c83aba9a02e7fa54f34345a54a1f8d5d40a3724eca9597e",
+        "change-points": "35bced83de328d7ee186169ad2a1ed2674f5500a23cd80f267e705a991b5d3b3",
+        "checkpoint-index": "b67cb48b542d3b655cdb4730853a34ef33ae934bb53c337e79d2daf8b5cbd6a1",
+        "checkpoint-table": "a9a4c50ed4749d67a987da83c552f5969b56475dbfe149a4e5fec0cd82304a62",
+        "latest": "203d3e4baa0428d678bf5576032cd831ea7a2987d0b59d6bbcc3719ba435cddb",
+        "manifest": "d8c026bf6c1371172d2029d30577fd04a1333a11326a15335d94ae5e1c2d0228",
+        "metrics": "d9612e2ed9df589b833ed221182cca06f298dee98a5673c0050f9dbacaac30a8",
+        "result": "171de2a4315f4e1eccb5e60ae7591707ccd2ccd3faee00343bfa21f5a832dfcd",
+        "run-manifest": "80d0973b621bc56649af959f5c45989748783584cb0938f2de58046214190e52",
+        "scores": "ce636a04bbb58212f3636921a9ded7109470d72ff2d0b0a1155e95ee7bd21a39"
+      },
+      "job": "je3b53faf8fbc4095",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17246761.0,
+          "top_tier_games": 51,
+          "total_completed_score": 17236914,
+          "total_drops": 1998848,
+          "total_episodes": 12758,
+          "total_removals": 0,
+          "total_ticks": 94711310,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2894,
+          "training_reward": 359307.52059936523
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T09:21:27.446Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "afaf41b4a3a59b8afc553e96a8cd7bcdcce69d7429a0dcfac1c9b9d6683f4123",
+          "continuation_actor_hash": "238af62ae0d713e611e50e2cbe6a27b5ffbdd451c4f5b37408123c7207b6590c",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "61e9b03e3017db03b21a45e35b39d8c0804bbd90d5af6ed2c13d0cef1a46cdd1",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "a8953969ce77fb7c1a2515524",
+            "job": "jcd0d813b62154053",
+            "sha256": "5862ab06bea0a17fd23b51cd0c339dd8c63b99ddeb67f1a3daeb009e07259679"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 73,
+            "ticks": 47442853,
+            "updates": 31232,
+            "wall_s": 912.3848180421628
+          },
+          "previous": {
+            "arm": "a",
+            "id": "ad0b61a460b01f6ef43f1dccc",
+            "index_sha256": "7896af221183e7b7f266ffaa7739298a09780aa892a112183282206ff7444403",
+            "job": "j4532b0b8f16349a8",
+            "seed": 101073,
+            "sha256": "df6f0e966f146e9e3228919adfcba38f3356dbc8a6c848147131e3c490214890"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "728e0ece36b2284cf9a6f856db6eebec608b64027ff2ab3b5be0f350d26d4c1e",
+          "start_seconds": 981.6261857082136,
+          "start_ticks": 47376566
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18325704817,
+          "gpu_seconds": 32950.186480754055,
+          "wall_seconds": 46148.09027200425
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T09:05:36.509Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101073,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 930,
+        "candidates": [],
+        "events": {
+          "uncertain": 43
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-b-101073-p4",
+      "config_hash": "1c74d6ef32d8daf512f2919b7bea045eda9510eea45b40749790f3f5e3fab583",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322831286272,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 707821568,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 956.079405750148
+      },
+      "design": {
+        "arm": "b",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "b6c690fb8007712d3fbff5deccbb029bcaf87e01f20ace0d982d0d47d1e9313e",
+        "change-points": "c64e34ba8a46ccd94fb9181865a636d62479444bc49b0d85d468c2563f2e8905",
+        "checkpoint-index": "97f00551ea0f4efed553b5d8829512d757dd8f5a82ba14442c2ea1ae9b7d6090",
+        "checkpoint-table": "428818ba1dd7f411417c790203121e58ffd633f4cf117d326c3ffa57bde6a226",
+        "latest": "f63189005451530504490521d9be91b52a9621ac4a3228fd93e3b851d89f19f0",
+        "manifest": "8d9982d92e975644c1aa943a934b33f069fbc7a70b1053178858c68c94d384cb",
+        "metrics": "c658ceb809575a53f405ecf4d6b0f42f3d9b9e4164c9bc8f96276735e37569f8",
+        "result": "8da9f4df58cb769e93c724e4afd5a8de9c51006434239f83ce3eb360a953b839",
+        "run-manifest": "2ebd63a75d79cb412a5ece09c57a6d1557b8b9d23552f277cc42a2fcb082c334",
+        "scores": "8ae979a56643e0e0dba829d015ffbaa15dfedc90995c933b7c842cd16409ebf7"
+      },
+      "job": "j3bc82b7ce9c545c7",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17242910.0,
+          "top_tier_games": 61,
+          "total_completed_score": 17228963,
+          "total_drops": 1998848,
+          "total_episodes": 12756,
+          "total_removals": 0,
+          "total_ticks": 94828206,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2849,
+          "training_reward": 357712.56872558594
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T09:37:24.248Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "afaf41b4a3a59b8afc553e96a8cd7bcdcce69d7429a0dcfac1c9b9d6683f4123",
+          "continuation_actor_hash": "199a752daeccffe8b08dbda1fff649be95b88b4bc6620eae3e6841c69f81a42e",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "61e9b03e3017db03b21a45e35b39d8c0804bbd90d5af6ed2c13d0cef1a46cdd1",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "a8953969ce77fb7c1a2515524",
+            "job": "jcd0d813b62154053",
+            "sha256": "5862ab06bea0a17fd23b51cd0c339dd8c63b99ddeb67f1a3daeb009e07259679"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 73,
+            "ticks": 47442853,
+            "updates": 31232,
+            "wall_s": 912.3848180421628
+          },
+          "previous": {
+            "arm": "b",
+            "id": "ad8607377f065acbf0d03c998",
+            "index_sha256": "e1ec663a14f38b33ae3f6614f219ff542bf295ff1a1b8db49e2e16954233ca63",
+            "job": "j03358bb332204ecc",
+            "seed": 101073,
+            "sha256": "5630da194f2d2beee57be03eaafbd7fde5fbdd2cc5f4c977a49ad6dc1fe4e420"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "728e0ece36b2284cf9a6f856db6eebec608b64027ff2ab3b5be0f350d26d4c1e",
+          "start_seconds": 981.4586423332803,
+          "start_ticks": 47453447
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18255980705,
+          "gpu_seconds": 31996.06058312906,
+          "wall_seconds": 45193.964374379255
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T09:21:31.486Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101073,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 558,
+        "candidates": [],
+        "events": {
+          "changing": 4,
+          "uncertain": 39
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-c-101073-p4",
+      "config_hash": "bc1b3edcd0a3df91955f9e95667632bf6379ce5dd4108f1602f7a36cc30d0dbb",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322753720320,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 692715520,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 957.2838884578086
+      },
+      "design": {
+        "arm": "c",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "abfdfb10f577c5fd1628164864ed2e57087d83efb168253ed750096f425f795e",
+        "change-points": "b293a4be6359a29939a3495cfd5c56fb9e67a18ec793bf416eda8ecb10903922",
+        "checkpoint-index": "dd19262c1becd42b3dc90d442e1de29c4f8254d5ea18fc35ceb991567202645f",
+        "checkpoint-table": "67699fe3fc2123e67aa2214979f994c35842a4995405d6dd8ab5605bf7184949",
+        "latest": "30856f4fca449a9450a5741ce7335365252130c1f858b6325b574ae9b9239bfd",
+        "manifest": "03508d7ffbcf9bb7f0935a5c96e4e7d212dd3a322ac0f83166afea108435e5b0",
+        "metrics": "426bebe431b74bc58e1a959b841f639362ffd8885ce8b405c7a64a8a357abcb8",
+        "result": "7c530c6cf5676f43e57b2aeb7644db235c060442768736e37c6725be53df0543",
+        "run-manifest": "63a022de5752b4d6d8cd72c47fd2ac42231fd3853df3a2b22906a8fa15153bd0",
+        "scores": "e070ce655018da037ebacfae03cbaf9460602576be44d05df0ece6d55ea8af94"
+      },
+      "job": "j9a0607465b83483c",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17160418.0,
+          "top_tier_games": 47,
+          "total_completed_score": 17145584,
+          "total_drops": 1998848,
+          "total_episodes": 13023,
+          "total_removals": 0,
+          "total_ticks": 94811584,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2812,
+          "training_reward": 355970.5121765137
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T09:53:22.529Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "9e2a1751e3d0552381e902b26d1d74f24ff16b9a1bbbab268e3fb20376c0bba0",
+          "continuation_actor_hash": "95cd93c17923959e2b45d36617b386d93c1e60a1d6c129a77d3dbca105bac918",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "be169b1fcf3a041c3827cfb9c8f83ce41babdea20cd99085b091fa453e2fb878",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "c",
+            "id": "a61d6950bdc353f9d599d3ec6",
+            "index_sha256": "34662907f249c7c615616e7351be2da5c21b6dc01681aca7233c460a68f41664",
+            "job": "jf8ec6d8e133743ab",
+            "seed": 101073,
+            "sha256": "e4c7e4c498f2e29fcdfc7a4d5d149c3dda14bc0381f0c295ae1329f03b045ffc"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 979.5220790412277,
+          "start_ticks": 47420447
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18186220959,
+          "gpu_seconds": 31039.98117737891,
+          "wall_seconds": 44237.88496862911
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T09:37:28.651Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101073,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 744,
+        "candidates": [],
+        "events": {
+          "changing": 1,
+          "uncertain": 42
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-d-101073-p4",
+      "config_hash": "c10f5491ef171fdaf521f0af7389fd0db67a62fffc4ad9dcb345daed73e9e2b7",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322664218624,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 725270528,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 955.9066110840067
+      },
+      "design": {
+        "arm": "d",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "a850f97627ee6afce2c6a36172779edebd9cd37e3aaa0e6a2d0b053c0e90d667",
+        "change-points": "5d934405b88d37b34a532bda3ab376e61f8534f2cce26de6d229121dcde91952",
+        "checkpoint-index": "eb7a2e94102c7bd3e379ffe51257de38e07fed68082b576037b6b6180a514502",
+        "checkpoint-table": "7fdaaac9d60c2c751ada06308daa55f9c7bdc0f4da639bd74ea157f172903c97",
+        "latest": "d1bdbacf3a32b7c1416c500ec981d58de56ef63f4142611d8ce670e20d9f16b8",
+        "manifest": "c357e16d2b6ff54a8333ccaee91e269b0b7da782ca8093599c0333004478ce6f",
+        "metrics": "6bd29959354492a60b3a8baa9e9de39d2bee92a58a2308b080f3bb1c31772318",
+        "result": "b8f5f00e2624d79bf8e8485275b6a7645bd58ef42ae5531004f612801d4b7cee",
+        "run-manifest": "fcf66e2ca0610a57284b3a0a6509b4c02b3af932b2311ee7c9a629771474ef22",
+        "scores": "60d42e6b1fd426a0a405eb785d32da4250953d330d748f4c8d4ff594a7161344"
+      },
+      "job": "jebc94b9223e9441f",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17180577.0,
+          "top_tier_games": 42,
+          "total_completed_score": 17169770,
+          "total_drops": 1998848,
+          "total_episodes": 12961,
+          "total_removals": 0,
+          "total_ticks": 94802168,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 3016,
+          "training_reward": 357928.68768310547
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T10:09:18.871Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "9e2a1751e3d0552381e902b26d1d74f24ff16b9a1bbbab268e3fb20376c0bba0",
+          "continuation_actor_hash": "825111cfa52d38783e6d89b90f3233d4263093004422a28b1bcf044dfbb6ef64",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "be169b1fcf3a041c3827cfb9c8f83ce41babdea20cd99085b091fa453e2fb878",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "d",
+            "id": "ad49ac1eac5b5a632a06bae69",
+            "index_sha256": "717945b8208f1a89cd802b6a7026fc20b65e861af6a1ea1ba93c7fd8e372118b",
+            "job": "jd6e97247b04044a2",
+            "seed": 101073,
+            "sha256": "83f714b4d601fb44a5ef617ca84eb13eddc21f4911206bda836535bbb8225286"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 976.9565517911687,
+          "start_ticks": 47469969
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18116374884,
+          "gpu_seconds": 30082.697288921103,
+          "wall_seconds": 43280.6010801713
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T09:53:26.343Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101073,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 837,
+        "candidates": [],
+        "events": {
+          "uncertain": 43
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-a-101097-p4",
+      "config_hash": "48b8ce5b4583a89e2fe79fc822a1ffa4a14ec136bf0bb8783552698b634f4197",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 322586660864,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 680181760,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 189,
+        "temperature": null,
+        "wall_s": 963.9255723748356
+      },
+      "design": {
+        "arm": "a",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "9622d4c82e15da6524fda4219e7f942dde5a3bb74e443076eed3c29eb9955fab",
+        "change-points": "a89fdacba5eb4d31ef9d50f906a870dc5e8a9ee74354b53463441c95168fae28",
+        "checkpoint-index": "f2675ec0e65447689cac692db8d67d7859d6c6c9666bb5a74a73ad3b0373073c",
+        "checkpoint-table": "63b7cceb041d17a55e3e119cf26a6f2918ec875803d589482c960dc473b630ff",
+        "latest": "0e79e30a7e6f995a7c45d1e6c8cc676c853470981c07c7d54e28953d1277c524",
+        "manifest": "25434d3d6cf1e8264f6e763a232385b683983d7346927da1e794ddd338c2da8f",
+        "metrics": "351e3cc1c4dcdd2f8e0dd6f182580b81eb47192ffc0b12803566569fbab93a2a",
+        "result": "7929e334c684378a96de5072bea77a43c5546fe8107ecb7c9a1ddb29dbb1fb2d",
+        "run-manifest": "b0466a4f08bbeed78186199c7d95f592af0a234b1de465cf006ebc269722ddff",
+        "scores": "98b40da792ec42fe4eb656713e87198025568d306c4607d6ae5cc0c73e67f1c6"
+      },
+      "job": "ja5f3096d68af4a22",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17164150.0,
+          "top_tier_games": 37,
+          "total_completed_score": 17152742,
+          "total_drops": 1998848,
+          "total_episodes": 12874,
+          "total_removals": 0,
+          "total_ticks": 94629078,
+          "total_updates": 62384,
+          "total_waits": 0,
+          "training_peak": 2808,
+          "training_reward": 357586.458404541
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T10:25:23.303Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "d2e34780a9659e41c4af2f3feddefd8b49f3ddc612f1b839af3c0ec43e2c55b8",
+          "continuation_actor_hash": "5d775899114593575f2d4c96072da7bfc5f2bee7609182873e459500ff971a69",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "3609da15fbd0b427fde94fa1602f1f2cba3a8f57492141b27cd2ddaada2317dc",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "a39e525cef46d6f210384dfd6",
+            "job": "jf710db46650743f5",
+            "sha256": "80177f9ea1a9911b5cb48b73817ff917f6828c618029f02271e61138ca6d2a94"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 97,
+            "ticks": 47380416,
+            "updates": 31232,
+            "wall_s": 911.7922375840135
+          },
+          "previous": {
+            "arm": "a",
+            "id": "afa477c23f2c7d6d962b5298b",
+            "index_sha256": "88eedb3c346d67f97bcb2e8722bac53ba3bcc9d19d77b331563d7a6abe5724e7",
+            "job": "j951161ef0e3743e8",
+            "seed": 101097,
+            "sha256": "8f7d34148fbfc77f9edc1d75c448064e4223fef5c66f95cc2d2b7666fb9974d0"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "c848ba7df2dfff251e595179ef9215b8f1b48939027cc26f1dc4c14efe7ab26b",
+          "start_seconds": 981.6934323329479,
+          "start_ticks": 47341136
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 18046668348,
+          "gpu_seconds": 29126.790677837096,
+          "wall_seconds": 42324.69446908729
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T10:09:22.791Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101097,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 930,
+        "candidates": [],
+        "events": {
+          "changing": 1,
+          "uncertain": 42
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-b-101097-p4",
+      "config_hash": "2b19cc8baec9c2a0fe28f2b2718c6309cc5b8c1fe36c2bc4dd64ef6e79c5d46d",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 321192091648,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 696254464,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 959.1221345411614
+      },
+      "design": {
+        "arm": "b",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "50d9c11af3c3943da719b1447cfdb7e44902f4bc4d414df3fe836450aac8784c",
+        "change-points": "8e1aea40002a9290ffa2316c779a6952251cb3d03f729fd99c6d119074dd9a49",
+        "checkpoint-index": "68fc2897260ea300966462a17a7a880ffdba63b5cf3bf073d7aa83feef6aa9d5",
+        "checkpoint-table": "d28848c93fcfcddc35d143bee47abd1bf2630f5cd195c115c7f21af33e37602a",
+        "latest": "269d3aeaad71ea573daae210b4f14935d64ed41d87a69996a84ea16f115ad470",
+        "manifest": "ab99748f2524ccf47532a3464f0418f1d8820264824777d53d7b54e278cb5c44",
+        "metrics": "bdf6411e658e710555a366c0a99d59ad09bba81ce552f52e8b29f6f042807e8f",
+        "result": "9a1d74209cb142402067834c21ac93cacf8cb638d8bc35075b18623c8e373a52",
+        "run-manifest": "eedfeb1f12aacfb72c6e3007a39f97d1365e0573527dedcb1b1f0a9cb83268be",
+        "scores": "a0c1aa6642f759e894225929124915a2574ae641b85871bbf4425894796f10ee"
+      },
+      "job": "j8dd85e30cb7843ad",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17173102.0,
+          "top_tier_games": 36,
+          "total_completed_score": 17164325,
+          "total_drops": 1998848,
+          "total_episodes": 12862,
+          "total_removals": 0,
+          "total_ticks": 94570413,
+          "total_updates": 62432,
+          "total_waits": 0,
+          "training_peak": 2777,
+          "training_reward": 356250.23638916016
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T10:41:23.288Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "d2e34780a9659e41c4af2f3feddefd8b49f3ddc612f1b839af3c0ec43e2c55b8",
+          "continuation_actor_hash": "626bc45c2e5bdffbb541bf29e865e621520a9382b09450bbb70c4e4f9f668b82",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "3609da15fbd0b427fde94fa1602f1f2cba3a8f57492141b27cd2ddaada2317dc",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "optimizer_slots": 0,
+          "parent": {
+            "id": "a39e525cef46d6f210384dfd6",
+            "job": "jf710db46650743f5",
+            "sha256": "80177f9ea1a9911b5cb48b73817ff917f6828c618029f02271e61138ca6d2a94"
+          },
+          "pretrain": {
+            "decisions": 999424,
+            "drops": 999424,
+            "seed": 97,
+            "ticks": 47380416,
+            "updates": 31232,
+            "wall_s": 911.7922375840135
+          },
+          "previous": {
+            "arm": "b",
+            "id": "a766640f470b7e824acca0d71",
+            "index_sha256": "c49b342514a0bfd71e38b43cacf2b4708fa88d2dea972adeb00b5fec2ed8f951",
+            "job": "jbbdbcf7db23f4252",
+            "seed": 101097,
+            "sha256": "b598ef68ed40d24bcb2c915b1547c608a1ee5a6f3928217ff0c471da5e9b9ac1"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "source_model_hash": "c848ba7df2dfff251e595179ef9215b8f1b48939027cc26f1dc4c14efe7ab26b",
+          "start_seconds": 980.9884650842287,
+          "start_ticks": 47345550
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 17976906441,
+          "gpu_seconds": 28162.86510546226,
+          "wall_seconds": 41360.768896712456
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T10:25:27.612Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101097,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 883,
+        "candidates": [],
+        "events": {
+          "changing": 3,
+          "uncertain": 40
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-c-101097-p4",
+      "config_hash": "4da158469048918eafd4b926053e2aa136a676323ca23444df3dee1e70ff5a6d",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 323380232192,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 691552256,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 188,
+        "temperature": null,
+        "wall_s": 958.8222502092831
+      },
+      "design": {
+        "arm": "c",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "e45a03cbfbb332f0f89b4868301cca38635c64664050ca55c7321ff5816f12f5",
+        "change-points": "d29e3ec1e2ffc37736cd6291be5c251e8169e64fb273124276fdd97c0bfbae31",
+        "checkpoint-index": "ca0fec283a7ea55b7b6779ea271c5cffdd8b6f48d962ec836614856fcfd2a0c7",
+        "checkpoint-table": "b915e8b3d74c335c1f7cb6ca78807679faa46ef312bc9bd32ef05ea0699bba75",
+        "latest": "b9b1a751c2a4eddbbebd559eaf4002b9beb83e02017c7a90638e1122f44f0a3c",
+        "manifest": "e033eaa4e9e17ae30f652880d8dcd60f67712bba597827584e1ce24a9306ce13",
+        "metrics": "d09f99be03e838711ab3ea7070f2db5b42a03250276ab3efaf91e2557c36a17d",
+        "result": "aa7367c258a055bab4d244dcb18c1497682c2e6bc9b373135d782451cb03ec27",
+        "run-manifest": "4e90c66477ebf65d693e64ab5f04a5b09e3783bd8f85603dfc22f0dd30e5cc35",
+        "scores": "34e7457327add927d7de443b1ebbd46cba0e8600354ab115d8b11932839a6207"
+      },
+      "job": "j6a822076775a4112",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "608e0a10617039cd9bd675a71de2a74a7fef2e0ee2b7275984163c5fe37a0cf6",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17069650.0,
+          "top_tier_games": 48,
+          "total_completed_score": 17063243,
+          "total_drops": 1998848,
+          "total_episodes": 13094,
+          "total_removals": 0,
+          "total_ticks": 94717185,
+          "total_updates": 62416,
+          "total_waits": 0,
+          "training_peak": 2803,
+          "training_reward": 354079.05627441406
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T10:57:23.070Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "9c1808bac908ea751cd299bc1d78fb893b7bbca3702a4723b2f9d1ab54fd5107",
+          "continuation_actor_hash": "4e316992703cd7956faa48965423f60edc7e231fa73c683f336e64e105280f1c",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "251ba3942bd8906b106fef0f8b2eaabebb4b30a877a6eaae062c091d1395ce96",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "c",
+            "id": "ae41c1e2c850e06e73a52fe2f",
+            "index_sha256": "e2be9fc37a57bb3fb1ab82eb47470b20321319a54eab2eeb728c6903e67e911b",
+            "job": "j0cc4f90addd74f9c",
+            "seed": 101097,
+            "sha256": "2b1e9563a835f300176e211645b6aec2583ecb88642d991e08da204f18f5c4b7"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 980.7629255410284,
+          "start_ticks": 47403568
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 17907071408,
+          "gpu_seconds": 27203.7429709211,
+          "wall_seconds": 40401.646762171295
+        },
+        "reward_hash": "f183f321e88620a3f976e6be94b55c2e916e42160606455238a43e7d8e478568",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T10:41:27.716Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b7",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "potential"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101097,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
+    },
+    {
+      "actor_parameters": 194577,
+      "audit": {
+        "best_validation": 604,
+        "candidates": [],
+        "events": {
+          "changing": 4,
+          "uncertain": 39
+        },
+        "latest": 976,
+        "steps": 488,
+        "validations": 21
+      },
+      "config": "nm-lh-d-101097-p4",
+      "config_hash": "fac63dc2591a66fce1f9371cd429da06f617deb009c9c9b71f96ee51187c160b",
+      "cost": {
+        "attempts": 1,
+        "free_disk_min_bytes": 323289559040,
+        "killed": false,
+        "peak_driver_bytes": 1155448832,
+        "peak_pressure": 1,
+        "peak_rss_bytes": 709918720,
+        "peak_swap_delta": 0.0,
+        "reasons": [
+          "completed"
+        ],
+        "samples": 187,
+        "temperature": null,
+        "wall_s": 953.7181602083147
+      },
+      "design": {
+        "arm": "d",
+        "begin_epoch": 488,
+        "end_epoch": 976,
+        "schedule_decisions": 999424,
+        "selection": "fixed_last",
+        "stage": 4
+      },
+      "environment_sha256": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "git": "7820a07293bfc00b933e998a074e7eab7628a2ff",
+      "hashes": {
+        "actor": "2e772cb77d0abc8ec195456e145607b831dab3f13c5bda389665853fc45eb139",
+        "change-points": "80c08ffd7e645a757011834e3f614dff7f46253dc659f3395186c791a6caff6b",
+        "checkpoint-index": "874006ebb69c6369b57be18aa26ec13b54dbc663f92073cfbdc667bb6762844c",
+        "checkpoint-table": "a1d2b122fba1d2a0e66fc245cc8af67d223e2a98a932d50d16951285192a444e",
+        "latest": "f633e78f294d020dd9d5fd9355ce293c8d14eae0fa3f198fd91d05574e858e1c",
+        "manifest": "369c96f914a9c89f46585f6b1596583e86c64bc712c54c502cb80c21b877dbfe",
+        "metrics": "280a173507d28590f5d7f131e0a1bd24de3e44c6c758c8cdd903c0b6b5054dde",
+        "result": "e69d4366ad4f039865ea2d2e6d23f9a15bdb567ec669321dc78e0d8de9688cf2",
+        "run-manifest": "302188b87d8733b6e26c2ab8eb48132e3675995770bd7f576e210db17527d8f2",
+        "scores": "43563935e4a7ff5ca98448d010fbbf83ee599c01def68fb51593a3596722c03d"
+      },
+      "job": "jb31d4b8e0e4f4339",
+      "limits": {
+        "max_episodes": null,
+        "max_epochs": null,
+        "max_steps": 488,
+        "max_wall_seconds": 3600,
+        "safety_profile_id": "mac-safe-v1"
+      },
+      "lock_sha256": "a80cd69bc10c2cea69dcae5e17df24d6ad8d8d8b527cd7cad9ea37938b3ba836",
+      "native": {
+        "commit": "c7145cbd32c2efec62702d2abe9cea45912e6659",
+        "full": true,
+        "sha256": "dcb8b78692603a52b22a015796f7a29a3c266fa9c22282e866185414768147c9"
+      },
+      "resources": {
+        "cpu_threads_per_worker": 1,
+        "cpu_workers": 4,
+        "estimated_disk_bytes": 251658240,
+        "estimated_driver_bytes": 1992294400,
+        "estimated_rss_bytes": 1614807040,
+        "gpu_slots": 1,
+        "queue_limit": 8
+      },
+      "run": {
+        "contract": "aa6c6d4ac9867164acb38a527cd85570ad46157c572c42864f80a745ed099280",
+        "counters": {
+          "decisions": 1998848,
+          "errors": 0,
+          "kl_streak": 0,
+          "raw_reward": 17183045.0,
+          "top_tier_games": 34,
+          "total_completed_score": 17174465,
+          "total_drops": 1998848,
+          "total_episodes": 12966,
+          "total_removals": 0,
+          "total_ticks": 94815050,
+          "total_updates": 62464,
+          "total_waits": 0,
+          "training_peak": 2908,
+          "training_reward": 357980.1037902832
+        },
+        "device": "mps",
+        "dirty_flag": false,
+        "ended": "2027-01-01T11:13:17.680Z",
+        "env": {
+          "arm_after_drop": true,
+          "danger_line": 7.979,
+          "decision_limit_eval": 400000,
+          "drop_positions": 512,
+          "eval_budget": 180000,
+          "eval_grace_seconds": 12,
+          "fixed_hold_ticks": 16,
+          "hold_mode": "fixed_drop",
+          "hz": 50,
+          "max_consecutive_waits": 2,
+          "max_decisions": 400000,
+          "max_drops": 200000,
+          "max_ticks": 20000000,
+          "max_time_per_episode_s": 180,
+          "nominal_wait_ms": [
+            50,
+            100,
+            250,
+            500,
+            1000
+          ],
+          "profile_columns": 64,
+          "reserve_open": 1.2,
+          "tick_limit_eval": 20000000,
+          "train_ticks": 80000000,
+          "wait_ticks": [
+            3,
+            5,
+            13,
+            25,
+            50
+          ]
+        },
+        "env_profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+        "experiment_id": "long_horizon_v0_1",
+        "host": {
+          "arch": "arm64",
+          "cores": 10,
+          "memory_bytes": 17179869184,
+          "os": "macOS-26.3.1-arm64-arm-64bit",
+          "python": "3.12.13",
+          "torch": "2.8.0"
+        },
+        "initialization": {
+          "actor_hash": "9c1808bac908ea751cd299bc1d78fb893b7bbca3702a4723b2f9d1ab54fd5107",
+          "continuation_actor_hash": "680bc3591697ee7894c5d06b87c052c19b0d11a3d528085645e11eb87dece626",
+          "critic_reset": false,
+          "env": "journal",
+          "mode": "resume",
+          "model_hash": "251ba3942bd8906b106fef0f8b2eaabebb4b30a877a6eaae062c091d1395ce96",
+          "normalizer": "fixed scale, no running state",
+          "optimizer_reset": false,
+          "pretrain": {},
+          "previous": {
+            "arm": "d",
+            "id": "a05170d4634bd34bfc14a0a0d",
+            "index_sha256": "90cc051ceb941dcf63adcf96b791ceb3d20d853ed6d5f3e5d207995b08735698",
+            "job": "j9ad8cb9db2714d64",
+            "seed": 101097,
+            "sha256": "df40d5e8b9815097340d1270d308e9608b17f5eed715a4de8be6c41ca3c47cbb"
+          },
+          "rng": "restored",
+          "rollout_reused": false,
+          "scheduler": "continued",
+          "start_seconds": 975.0553466249257,
+          "start_ticks": 47458968
+        },
+        "lookahead": 0,
+        "physics_hz": 50,
+        "remaining_at_admission": {
+          "disk_bytes": 17837275310,
+          "gpu_seconds": 26244.920720711816,
+          "wall_seconds": 39442.82451196201
+        },
+        "reward_hash": "a162a41a4d051d05408cd20364a5ac2db94c2f3dfc2755ffb73bb82ad21b4b69",
+        "scheduler": {
+          "limits": {
+            "max_episodes": null,
+            "max_epochs": null,
+            "max_steps": 488,
+            "max_wall_seconds": 3600,
+            "safety_profile_id": "mac-safe-v1"
+          },
+          "resources": {
+            "cpu_threads_per_worker": 1,
+            "cpu_workers": 4,
+            "estimated_disk_bytes": 251658240,
+            "estimated_driver_bytes": 1992294400,
+            "estimated_rss_bytes": 1614807040,
+            "gpu_slots": 1,
+            "queue_limit": 8
+          }
+        },
+        "schema": {
+          "actions": 512,
+          "cap": 128,
+          "config_hash": "673317f3a6d0d410b735b1016f1feff184ab97cdcc4df438797ab50eb989cd3a",
+          "epsilon": 0.01,
+          "head": "surface",
+          "height": 8.979,
+          "hidden": 128,
+          "hold_ticks": 16,
+          "hz": 50,
+          "profile_id": "classic-web-512-v1-12cd20e823c6",
+          "radii": [
+            0.23,
+            0.3,
+            0.42,
+            0.48,
+            0.6,
+            0.79,
+            0.9,
+            1.1,
+            1.25,
+            1.52,
+            1.78
+          ],
+          "spawnable": 5,
+          "types": 11,
+          "velocity_reference": 10.0,
+          "version": "classic-public-512-v1",
+          "width": 6.208,
+          "x_bounds": [
+            0.4440000057220459,
+            5.604000091552734
+          ]
+        },
+        "seed_rule": "nm-game/val, tag disjoint by panel and allocation",
+        "started": "2027-01-01T10:57:27.183Z",
+        "stop_reason": "completed",
+        "strategy": {
+          "arm": "b1",
+          "config": {
+            "blocker_decay": 1.5,
+            "corner_floor_h": 0.18,
+            "corner_side_w": 0.12,
+            "diagnostic_log_interval_decisions": 50,
+            "ladder_max_edges": 4,
+            "ladder_min_edge": 0.25,
+            "omitted": null,
+            "pair_matching": "greedy",
+            "pair_radius_scale": 0.75,
+            "potential_scale": 0.2,
+            "ray_samples": 64,
+            "tolerance": 0.0001,
+            "use_opposite_corner": false,
+            "use_row": false,
+            "version": "spatial_v0_1",
+            "weights": {
+              "corner": 0.2,
+              "ladder": 0.15,
+              "open": 0.15,
+              "pair": 0.25,
+              "safety": 0.15,
+              "trap_avoid": 0.1
+            }
+          },
+          "config_hash": "c3a623f7b3a74a9e933b675cb072f0c001de4fd7394470c9ffab5717fea66f58",
+          "feature_mode": "none",
+          "input_mode": "observable_gt",
+          "reward_mode": "score"
+        },
+        "trainer": {
+          "clip": 0.2,
+          "cycle_aware": false,
+          "cycle_tail": 64,
+          "discount": "decision",
+          "entropy": 0.01,
+          "envs": 16,
+          "gae_lambda": 0.95,
+          "gamma": 0.995,
+          "grad_clip": 0.5,
+          "horizon": 128,
+          "initial_wait_mass": 0,
+          "interval_recheck": 32,
+          "lr": 0.0003,
+          "minibatch": 128,
+          "reference_source": "jf91defbbaa984a7c",
+          "reference_ticks": 48,
+          "reward_scale": 48,
+          "target_kl": 0.02,
+          "updates": 4,
+          "value_coef": 0.5
+        },
+        "training_stream": "ppo-environment"
+      },
+      "seed": 101097,
+      "versions": {
+        "arch": "arm64",
+        "macos": "26.3.1",
+        "numpy": "2.3.5",
+        "python": "3.12.13",
+        "torch": "2.8.0"
+      }
     }
   ],
   "protocol": "2bfae196a13b634de089bd6dcf205060ff526c5c12c221ff29c016b2ec05a85e",

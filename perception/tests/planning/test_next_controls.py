@@ -1,15 +1,21 @@
 """Keep the first-action list constant when separating the two NEXT decisions."""
 
 import copy
+import csv
+import json
+from pathlib import Path
 
 import pytest
 
+from perception.data.schemas import digest
+from planning.long_horizon.statistics import cluster_mean
 from planning.spatial.next_controls import alternatives, variants
 from planning.spatial.next_decomposition import (
     METRICS,
     PATHS,
     contrasts,
     public_rows,
+    tie_summary,
     validate,
 )
 
@@ -108,3 +114,80 @@ def test_budget_and_replay_identity():
     row["values"]["one0"]["score_20"] = 1000
     with pytest.raises(ValueError, match="same action"):
         validate([row], [p])
+
+
+def test_published_controls_keep_every_changed_action_and_paired_outcome():
+    folder = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    doc = json.loads((folder / "next-controls.json").read_bytes())
+    assert digest(folder / "next-controls.csv") == doc["rows_sha256"]
+    assert digest(folder / "next-development.csv") == doc["reference_sha256"]
+
+    def read(name):
+        with (folder / name).open(newline="", encoding="utf8") as f:
+            return list(csv.DictReader(f))
+
+    old = read("next-development.csv")
+    tasks = {}
+    for r in read("next-controls.csv"):
+        k = int(r["index"])
+        a = r["method"]
+        t = tasks.setdefault(
+            k,
+            dict(
+                index=k,
+                episode=int(r["episode"]),
+                phase=r["phase"],
+                values={},
+                actions={},
+                calls={},
+                choices={},
+            ),
+        )
+        assert (
+            int(r["episode"]) == t["episode"]
+            and r["phase"] == t["phase"]
+            and a not in t["actions"]
+        )
+        t["values"][a] = {m: float(r[m]) for m in METRICS}
+        t["actions"][a] = int(r["action"])
+        t["calls"][a] = int(r["calls"])
+        if r["checked_replies"]:
+            t["choices"][a] = {
+                "live_replies": int(r["surviving_replies"]),
+                "replies": int(r["checked_replies"]),
+            }
+    assert len(tasks) == 840 and len({q["episode"] for q in tasks.values()}) == 210
+    items = list(tasks.values())
+    validate(items, old)
+    extra = 0
+    for q, ref in zip(items, old, strict=True):
+        before = {
+            int(ref[k + "_action"])
+            for k in ("g0", "g1", "g0_safe", "g1_safe", "next0", "next1")
+        }
+        extra += len(set(q["actions"].values()) - before)
+    assert extra == doc["additional_actions"]
+    assert tie_summary(items) == doc["tie_breakdown"]
+    for key, parts in doc["tie_breakdown"].items():
+        assert (
+            sum(q["changed"] for q in parts.values()) == doc["pairs"][key]["disagree"]
+        )
+        for k in ("score_1", "score_5", "score_20", "survived_20"):
+            assert sum(q[k]["mean"] for q in parts.values()) == pytest.approx(
+                doc["pairs"][key]["all"][k]["mean"]
+            )
+    for chain in PATHS:
+        for first, second in zip(chain, chain[1:]):
+            pair = doc["pairs"][second + "-" + first]
+            assert pair["disagree"] == sum(
+                x["actions"][first] != x["actions"][second] for x in items
+            )
+            for metric in ("score_20", "survived_20"):
+                d = [
+                    x["values"][second][metric] - x["values"][first][metric]
+                    for x in items
+                ]
+                assert (
+                    cluster_mean([x["episode"] for x in items], d)
+                    == pair["all"][metric]
+                )

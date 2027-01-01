@@ -1,0 +1,308 @@
+{
+  "moving": {
+    "dev": {
+      "games": 210,
+      "n": 840,
+      "next": {
+        "4": {
+          "both": 3140,
+          "changed": 459,
+          "effect_both": {
+            "ci": [
+              -0.04632624872750738,
+              0.011657306717775274
+            ],
+            "games": 210,
+            "mean": -0.011464968152866241,
+            "n": 3140
+          },
+          "improved": 2,
+          "live_change": 19,
+          "lost": 0,
+          "moving": 486,
+          "neither": 36,
+          "newly_live": 1,
+          "nodes": 3177,
+          "positive_change": 154,
+          "worse": 3
+        },
+        "8": {
+          "both": 3140,
+          "changed": 446,
+          "effect_both": {
+            "ci": [
+              -0.04980799870225411,
+              0.0
+            ],
+            "games": 210,
+            "mean": -0.01751592356687898,
+            "n": 3140
+          },
+          "improved": 0,
+          "live_change": 16,
+          "lost": 0,
+          "moving": 486,
+          "neither": 37,
+          "newly_live": 0,
+          "nodes": 3177,
+          "positive_change": 147,
+          "worse": 3
+        }
+      },
+      "root": {
+        "4": {
+          "both": 806,
+          "changed": 80,
+          "effect_both": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 806
+          },
+          "improved": 0,
+          "live_change": 3,
+          "lost": 0,
+          "moving": 82,
+          "neither": 34,
+          "newly_live": 0,
+          "nodes": 840,
+          "positive_change": 21,
+          "worse": 0
+        },
+        "8": {
+          "both": 806,
+          "changed": 78,
+          "effect_both": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 210,
+            "mean": 0.0,
+            "n": 806
+          },
+          "improved": 0,
+          "live_change": 3,
+          "lost": 0,
+          "moving": 82,
+          "neither": 34,
+          "newly_live": 0,
+          "nodes": 840,
+          "positive_change": 20,
+          "worse": 0
+        }
+      }
+    },
+    "terminal": {
+      "games": 128,
+      "n": 128,
+      "next": null,
+      "root": {
+        "4": {
+          "both": 89,
+          "changed": 9,
+          "effect_both": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 89,
+            "mean": 0.0,
+            "n": 89
+          },
+          "improved": 0,
+          "live_change": 1,
+          "lost": 0,
+          "moving": 9,
+          "neither": 39,
+          "newly_live": 0,
+          "nodes": 128,
+          "positive_change": 1,
+          "worse": 0
+        },
+        "8": {
+          "both": 89,
+          "changed": 8,
+          "effect_both": {
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "games": 89,
+            "mean": 0.0,
+            "n": 89
+          },
+          "improved": 0,
+          "live_change": 2,
+          "lost": 0,
+          "moving": 9,
+          "neither": 39,
+          "newly_live": 0,
+          "nodes": 128,
+          "positive_change": 2,
+          "worse": 0
+        }
+      }
+    }
+  },
+  "moving_sha256": "e9d37cb19c80116e8e1b024a4accce74bb6640992a9e715557485fa19370d2c8",
+  "scope": "Diagnostic only. The original NEXT1 shortlist is held fixed for child comparisons. Each proposed list has the same size. Surviving maxima do not establish future policy performance.",
+  "wall": {
+    "discovery": [
+      101,
+      141,
+      244,
+      356,
+      377,
+      430,
+      525,
+      738,
+      992
+    ],
+    "excluded": 9,
+    "source": {
+      "interval_proposals": "822f0a6b2161bce9c4f488172677460cb035e532ffc7b5629cc06d2efac26e06",
+      "reply_proposals": "4d3d51685b194e021cd172ae37fee69a4f7ff4d0e2e6b95df622ae040370edb1",
+      "wall_audit": "0bd15d5c99d588fc6e94853ced92c942770724b1d6c112841cf3f089ecac4e0f"
+    },
+    "specification": {
+      "anchors": [
+        0,
+        102,
+        204,
+        307,
+        409,
+        511
+      ],
+      "minimum_kind": 5,
+      "offset": 3
+    },
+    "summary": {
+      "audit_extra_calls": 570,
+      "base_calls": 49476,
+      "changed": 285,
+      "considered": 3051,
+      "discarded": {
+        "all_points": 2414,
+        "live": 259,
+        "n": 285,
+        "old_points": 938,
+        "ticks": 12291,
+        "with_old_pair": 52
+      },
+      "episodes": 201,
+      "reasons": {
+        "no_pair": 2766,
+        "swap": 285
+      },
+      "replacement": {
+        "all_points": 1486,
+        "live": 263,
+        "n": 285,
+        "old_points": 1012,
+        "ticks": 12662,
+        "with_old_pair": 58
+      },
+      "replies": {
+        "both": 3015,
+        "difference": {
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "games": 201,
+          "mean": 0.0,
+          "n": 3015
+        },
+        "found": 0,
+        "losses": 0,
+        "lost": 0,
+        "n": 3051,
+        "neither": 36,
+        "ties": 3015,
+        "wins": 0
+      },
+      "roots": 804,
+      "spot_delta": {
+        "old_points": {
+          "ci": [
+            -0.5275978718561511,
+            1.109937505056225
+          ],
+          "games": 86,
+          "mean": 0.2596491228070175,
+          "n": 285
+        },
+        "raw": {
+          "ci": [
+            -5.254759869344426,
+            -1.2870961540846586
+          ],
+          "games": 86,
+          "mean": -3.256140350877193,
+          "n": 285
+        },
+        "terminal": {
+          "ci": [
+            -0.07046979865771812,
+            0.0397144274886015
+          ],
+          "games": 86,
+          "mean": -0.014035087719298246,
+          "n": 285
+        },
+        "with_old_pair": {
+          "ci": [
+            -0.01311583261432269,
+            0.057971014492753624
+          ],
+          "games": 86,
+          "mean": 0.021052631578947368,
+          "n": 285
+        }
+      },
+      "swaps": {
+        "both": 280,
+        "difference": {
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "games": 82,
+          "mean": 0.0,
+          "n": 280
+        },
+        "found": 0,
+        "losses": 0,
+        "lost": 0,
+        "n": 285,
+        "neither": 5,
+        "ties": 280,
+        "wins": 0
+      },
+      "two_drop": {
+        "both": 765,
+        "difference": {
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "games": 201,
+          "mean": 0.0,
+          "n": 765
+        },
+        "found": 0,
+        "losses": 0,
+        "lost": 0,
+        "n": 804,
+        "neither": 39,
+        "ties": 765,
+        "wins": 0
+      }
+    }
+  },
+  "wall_sha256": "4d064f8195aff1b1c204a1ba7d18f8298407754b7cf5a197391f68a26784926f"
+}

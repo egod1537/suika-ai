@@ -180,6 +180,41 @@ python -m pytest -q tests/planning/test_public_records.py tests/planning/test_le
 
 같은 분석 호스트에서 `python -m planning.long_horizon.collection_cost`로 학습 수집 비용을 계산한다. [공개 학습 목록](docs/research/v01/training-runs.json)의 모든 원본 `epochs.jsonl` 해시를 검사한다. 각 구간의 `spatial_s`는 일괄 공간 보상 처리에 사용한 시간이다. 이후의 진단 통계 산출은 제외한다. 원본이 없어도 [비용 표](docs/research/v01/collection-cost.csv)에서 학습 단계와 보상별로 재집계할 수 있다. `python -m pytest -q tests/planning/test_cost_reports.py`가 이 계산과 별도 단일 투하 실험의 쌍별 평균 차이를 검산한다.
 
+### 같은 시간과 투하 수에서 비교
+
+[공통 예산 계산](perception/planning/long_horizon/matched_budget.py)은 공개된 고정 검증 20판의 각 점수 열을 유지한다. 모든 정책과 학습 시드가 실제로 관측된 구간의 교집합을 구해 그 끝에서의 점수와 구간 평균 점수를 나란히 보고한다.
+
+- 추가 예산 비교는 A·B·C·D의 각 단계에서 재개 또는 초기화부터 추가한 결정, 투하, 물리 틱, 경과 시간을 쓴다. 총예산 비교는 기존 사전학습까지 더한 A·B의 P3와 C·D의 P4다. 공간 보상 비교는 공통 시작 모델에서 출발한 B1·B4·B6·B7의 P3를 같은 시드 수로 묶는다.
+- X축에서 두 검증 지점 사이에는 직전 관측값을 유지한다. 마지막 공통 시각까지 새 검증이 없었다면 그 직전 점수를 쓰고 시차를 기록한다. 예산 구간이 겹치지 않으면 비교하지 않는다.
+- 표의 `score`는 공통 예산 끝에서 마지막으로 관측한 점수다. `auc`는 학습 곡선 아래 넓이를 공통 구간의 길이로 나눈 원점수 평균이다. 학습 시드와 공통 평가 시드의 두 축을 10,000회 재표집한다. 이 구간은 관측한 소요 시간에 조건을 둔다. 시스템 부하가 달라지면 시간축의 값도 달라진다.
+- 시작 시점의 정책과 모델 텐서 해시 및 20판의 점수를 대조한다. 작업별 설정을 담은 체크포인트 파일 전체의 해시와 모델 텐서의 해시를 구분한다.
+
+```sh
+python -m planning.long_horizon.matched_budget
+python -m pytest -q tests/planning/test_matched_budget.py
+```
+
+### 자원 사용량 전수 대조
+
+마지막 작업을 포함해 이 실험의 모든 작업이 성공한 시점에 Mac의 동일한 런타임 경로에서 `python -m planning.long_horizon.campaign_cost --snapshot > campaign-host.json`을 실행한다. 읽기 전용 조회로 `nm-lh-`와 `nm-spatial-`의 모든 작업 ID와 파일 크기, 감시기 기록의 경과 시간 합계를 읽는다. 대기 중이거나 검토할 중단이 남은 경우 최종 표를 내지 않는다. 분석 호스트로 파일을 복사한 뒤 `python -m planning.long_horizon.campaign_cost --host campaign-host.json`을 실행한다.
+
+[비용 대조](perception/planning/long_horizon/campaign_cost.py)는 같은 작업마다 검증한 원본 영수증과 감시기 기록을 합산한다. GPU 시간은 작업이 GPU 슬롯을 점유한 시간으로 학습 도중 검증을 포함한다. 전체 작업 시간 합계는 대기 시간을 제외하고, 디스크는 원격 작업 디렉터리의 파일 크기를 합산한다. 분석용 사본에는 복구 체크포인트가 없어 사본의 크기로 대체할 수 없다. 기존 정책의 사전 훈련, Windows 분석과 별도 영상 연구용 CPU 실험은 이 한도의 집계 범위 밖이다.
+
+### 학습 중 각 재료량에 도달한 뒤 실제로 둔 수
+
+종료한 경기 수와 학습에 쓰인 결정 수를 따로 센다. [오프라인 계산기](perception/scripts/classic_mass/main.cpp)는 Classic의 원래 과일 생성 코드를 사용해 기록된 투하 수까지의 재료량과 1,024·1,536·2,048 도달 시점을 구한다. 입력은 봉인된 기록의 경기 시드와 실제 투하 수다. 판의 상태, 정책, 파이썬 바인딩을 수정하지 않으며 투하한 과일 목록이나 미래 과일을 출력하지 않는다. 별도 빌드에 물리 엔진 실행은 필요 없다.
+
+```sh
+cmake -S scripts/classic_mass -B runtime/spatial/mass-build
+cmake --build runtime/spatial/mass-build --target classic-mass --config Release
+python -m planning.long_horizon.training_exposure runtime/spatial/mass-build/classic-mass
+python -m pytest -q tests/planning/test_training_exposure.py
+```
+
+다중 구성 빌드에서 실행 파일은 `runtime/spatial/mass-build/Release/classic-mass.exe` 등 해당 구성의 출력 경로를 쓴다. [집계기](perception/planning/long_horizon/training_exposure.py)는 P3의 재생 6,264건에서 마지막 투하 전후의 재료량과 세 도달 시점을 대조한다. 제거·대기·오류가 없고 한 결정에 한 번 투하하는 학습 기록만 지원한다. 학습에 쓰이는 관측은 투하 직전이므로 마지막 투하로 조건을 충족하고 패배하면 그 경기에서 해당 조건을 본 결정은 0회다.
+
+`ready`는 최종 투하까지 조건에 도달한 종료 경기, `live`는 조건 도달 뒤 실제 후속 결정이 있었던 종료 경기다. `decisions`와 `rollouts`는 조건을 충족한 상태에서 실행한 결정 수와 그런 관측을 한 번 이상 포함한 2,048결정 묶음 수다. P3와 P4를 걸친 판은 종료한 단계에서 한 경기로 세고, 결정은 해당 결정을 실제로 학습한 단계에서만 센다. 미완료 판에서 이미 실행한 결정도 포함한다. 이전 단계와 이어지는 시드, 환경 슬롯, 경기 번호, 입력 정책의 버전과 전체 점수·물리 틱·투하 수·수박 생성 경기 수를 원장과 대조한다.
+
 ## 6. 운영 콘솔
 
 [인증된 콘솔](perception/docs/DASHBOARD.md)의 `#strategy`에서 한 실험과 최대 세 개의 비교 대상을 고른다. 검증 지점, 보상 보정항, PPO 진단, 사이클 성과와 재생 가능한 판을 구분한다. `#strategy/<작업 ID>`는 해당 실험이 이전 목록에 있어도 직접 연다. 재생 비교는 동일 시드의 공통 구간과 실제 합체 시점에 맞춘다. 관측할 수 없는 이벤트나 측정값은 빈칸으로 표시한다.

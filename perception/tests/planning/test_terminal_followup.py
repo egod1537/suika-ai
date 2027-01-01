@@ -1,10 +1,21 @@
 """One-step retrospective diagnosis. Do not use future survival to select a bin."""
 
+import csv
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
-from planning.spatial.terminal_followup import POOLS, STRATEGIES, choose, rows, summary
+from perception.data.schemas import digest
+from planning.spatial.terminal_followup import (
+    MEASURES,
+    POOLS,
+    STRATEGIES,
+    choose,
+    rows,
+    summary,
+)
 
 
 def positions():
@@ -82,3 +93,29 @@ def test_dies_on_third_drop_after_two_successful_moves():
         copy["1"].update(update)
         with pytest.raises(ValueError):
             rows(0, game, g, copy)
+
+
+def test_real_game_scores_keep_one_intervention_and_return_to_the_same_policy():
+    base = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    doc = json.loads((base / "terminal-followup.json").read_bytes())
+    src = base / "terminal-followup.csv"
+    assert digest(src) == doc["rows_sha256"]
+    with src.open(newline="", encoding="utf8") as f:
+        data = list(csv.DictReader(f))
+    assert len(data) == 128 * len(STRATEGIES)
+    outcomes = {}
+    for r in data:
+        for k in ("index", "seed", "turn", "action", "ticks", "calls", *MEASURES):
+            r[k] = int(r[k])
+        assert r["alive_1"] >= r["alive_2"] >= r["alive_5"] >= r["alive_20"]
+        assert all(r[f"alive_{n}"] == int(r["extra_drops"] >= n) for n in (1, 2, 5, 20))
+        assert r["final_score"] >= r["score_first"]
+        k = (r["seed"], r["action"])
+        assert outcomes.setdefault(k, r["trace_sha256"]) == r["trace_sha256"]
+    for k, v in summary(data).items():
+        assert doc[k] == v
+    ref = json.loads((base / "terminal-512.json").read_bytes())
+    assert ref["contract"] == doc["grid"]
+    assert all(
+        doc["totals"][k]["alive_1"] == ref["summary"]["waits"]["16"][k] for k in POOLS
+    )

@@ -112,7 +112,21 @@ def check_arm(block, summary):
     rows = pooled(block)
     stat = describe(rows)
     for key, val in stat.items():
-        if key != "latency_ms" and val != summary["overall"][key]:
+        reported = summary["overall"][key]
+        if key == "first_ci":
+            # NormalDist.inv_cdf(.975) differs by one ULP between the two hosts.
+            # Allow roundoff only for the Wilson endpoints, in probability units.
+            if (
+                not isinstance(reported, list)
+                or len(reported) != 2
+                or not 0 <= reported[0] <= reported[1] <= 1
+                or any(
+                    abs(a - b) > 2 * math.ulp(1.0)
+                    for a, b in zip(val, reported, strict=True)
+                )
+            ):
+                raise ValueError("changed summary first_ci")
+        elif key != "latency_ms" and val != reported:
             raise ValueError(f"changed summary {key}")
     for unit, key in [("drops", "survival"), ("ticks", "survival_ticks")]:
         if survival(rows, unit) != summary[key]:
@@ -153,33 +167,33 @@ def paired_row(name, x, y, ref):
         k: paired_games(x, y, k)
         for k in ("W_live", "W_achieved", "WM_live", "WM_achieved", "WW_live")
     }
-    out = dict(
-        pair=name,
-        training_seeds=r["n_train"],
-        environment_seeds=r["n_games"],
-        mean_base=base["mean"],
-        mean_new=new["mean"],
-        delta=r["delta"],
-        low=r["ci"][0],
-        high=r["ci"][1],
-        relative=r["relative"],
-        paired_d=r["paired_d"],
-        wins=r["wins"],
-        ties=r["ties"],
-        positive_training=sum(v > 0 for v in r["per_train_seed"]),
-        train_sd=r["train_sd"],
-        p10_base=base["p10"],
-        p10_new=new["p10"],
-        drops_delta=results["drops"]["delta"],
-        first_base=base["first_n"],
-        first_new=new["first_n"],
-        repeat_base=base["repeat_n"],
-        repeat_new=new["repeat_n"],
-        censored_base=base["censored"],
-        censored_new=new["censored"],
-        common_delta=ref["common"]["common"]["delta"] if ref["common"] else None,
-        tail_delta=ref["common"]["tail"]["delta"] if ref["common"] else None,
-    )
+    out = {
+        "pair": name,
+        "training_seeds": r["n_train"],
+        "environment_seeds": r["n_games"],
+        "mean_base": base["mean"],
+        "mean_new": new["mean"],
+        "delta": r["delta"],
+        "low": r["ci"][0],
+        "high": r["ci"][1],
+        "relative": r["relative"],
+        "paired_d": r["paired_d"],
+        "wins": r["wins"],
+        "ties": r["ties"],
+        "positive_training": sum(v > 0 for v in r["per_train_seed"]),
+        "train_sd": r["train_sd"],
+        "p10_base": base["p10"],
+        "p10_new": new["p10"],
+        "drops_delta": results["drops"]["delta"],
+        "first_base": base["first_n"],
+        "first_new": new["first_n"],
+        "repeat_base": base["repeat_n"],
+        "repeat_new": new["repeat_n"],
+        "censored_base": base["censored"],
+        "censored_new": new["censored"],
+        "common_delta": ref["common"]["common"]["delta"] if ref["common"] else None,
+        "tail_delta": ref["common"]["tail"]["delta"] if ref["common"] else None,
+    }
     for k, t in live.items():
         out.update(
             {k + "_delta": t["delta"], k + "_low": t["ci"][0], k + "_high": t["ci"][1]}

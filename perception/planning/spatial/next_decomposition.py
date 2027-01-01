@@ -9,6 +9,7 @@ import numpy as np
 
 from perception.data.schemas import digest
 from planning.long_horizon.public_records import export, table
+from planning.long_horizon.statistics import cluster_mean
 
 from .compare_next import effect
 from .futures import STREAMS
@@ -89,6 +90,42 @@ def contrasts(rows):
     return pairs
 
 
+def tie_summary(rows):
+    """Post hoc partition of the live-to-next gain, retaining the full denominator."""
+    groups = [r["episode"] for r in rows]
+    result = {}
+    for _, _, a, b in PATHS:
+        parts = {}
+        for key in ("same", "lower", "higher"):
+            changes = []
+            for r in rows:
+                delta = r["values"][b]["score_1"] - r["values"][a]["score_1"]
+                kind = "same" if delta == 0 else "lower" if delta < 0 else "higher"
+                changed = r["actions"][a] != r["actions"][b] and kind == key
+                if changed and not all(
+                    r["choices"][name]["live_replies"] for name in (a, b)
+                ):
+                    raise ValueError(
+                        "this partition assumes feasible replies on every change"
+                    )
+                changes.append(changed)
+            parts[key] = dict(
+                changed=sum(changes),
+                **{
+                    m: cluster_mean(
+                        groups,
+                        [
+                            r["values"][b][m] - r["values"][a][m] if changed else 0.0
+                            for r, changed in zip(rows, changes, strict=True)
+                        ],
+                    )
+                    for m in ("score_1", "score_5", "score_20", "survived_20")
+                },
+            )
+        result[b + "-" + a] = parts
+    return result
+
+
 def public_rows(rows):
     for r in rows:
         for ref, one, live, full in PATHS:
@@ -134,6 +171,7 @@ def publish(folder, out):
             additional_actions=sum(r["new"] for r in rows),
             methods=methods,
             pairs=pairs,
+            tie_breakdown=tie_summary(rows),
             reference_sha256=digest(history),
             rows_sha256=digest(dest),
             signature=tasks[0][3],
