@@ -1,0 +1,100 @@
+{
+  "cases": {
+    "grid": {
+      "actions": 41,
+      "at_least_2048": [
+        [
+          330,
+          2055,
+          11
+        ]
+      ],
+      "first_clear": null,
+      "first_live_pair": 270,
+      "first_live_watermelon": 214,
+      "hold": 28,
+      "label": "2수 · 730061",
+      "max_live_mass": 2055,
+      "points": 3539,
+      "profile": "cef30351dfd5c5eaf7163550cb4c52c4a0f3d34cdefbfbdcc306d1b3703378e9",
+      "source_sha": "88abafd8ce441681f7c0d0d77bc3c46724591ef726cf4aeb2b52b0a35184cac0",
+      "ticks": 18549,
+      "trajectory": "ad91befc64aa07fc803443db58ce4be63c4014514c7a0050de7cf1ccc02ac53e",
+      "turns": 331
+    },
+    "search": {
+      "actions": 512,
+      "at_least_2048": [],
+      "first_clear": null,
+      "first_live_pair": null,
+      "first_live_watermelon": 201,
+      "hold": 16,
+      "label": "M1 · 001",
+      "max_live_mass": 1881,
+      "points": 3378,
+      "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+      "source_sha": "809e4905c61f35280993d01ff6cac51b5172291b44e863aba10f51e1afe842d2",
+      "ticks": 15924,
+      "trajectory": "a25b5511a55a8475b1138765bdd5ad35fd25c334ba87c8279f98f274fc47a959",
+      "turns": 344
+    },
+    "selected": {
+      "actions": 64,
+      "at_least_2048": [
+        [
+          368,
+          2048,
+          10
+        ],
+        [
+          369,
+          2056,
+          8
+        ],
+        [
+          370,
+          2060,
+          8
+        ],
+        [
+          371,
+          2068,
+          3
+        ]
+      ],
+      "first_clear": 372,
+      "first_live_pair": 297,
+      "first_live_watermelon": 187,
+      "hold": 28,
+      "label": "225",
+      "max_live_mass": 2068,
+      "points": 6595,
+      "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+      "source_sha": "3dcdeddf412b6d6a0f54ff568fc5c7e34e094e8ad52f02b4f6e0bdb1949de1ab",
+      "ticks": 35357,
+      "trajectory": "9071c9b535014559e1e76dd7eb27b9ff41c92388a162d5f57c7bbf1953bbd5b6",
+      "turns": 608
+    },
+    "training": {
+      "actions": 512,
+      "at_least_2048": [],
+      "first_clear": null,
+      "first_live_pair": null,
+      "first_live_watermelon": 225,
+      "hold": 16,
+      "label": "jd6e97247b04044a2",
+      "max_live_mass": 1748,
+      "points": 3016,
+      "profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+      "source_sha": "05401ff1f337a10d4757225641109e116570fe46d8926cbed70869c0d7cbe30e",
+      "ticks": 13393,
+      "trajectory": "68c6503d6bea1df76ed70d472cf73f3cacc6210cf333f84e03b48be2dc303501",
+      "turns": 302
+    }
+  },
+  "files": {
+    "case-stock.csv": "e0e3ce8890e8885f3fd088acba6ddd55c48f24583bb2f87e526e2cd741767fb3",
+    "grid-material.csv": "63f09e762b14871aeb428a23ac99ecf11e25eebbb78e7884de571be6ccd3f530"
+  },
+  "method": "Selected trajectories. Turn-end stock from merge events. One existing watermelon is reserved and the fewest additional merges to clear are counted with no new inputs or position constraints. Terminal boards have no further actions. Grid material uses only observed drop counts."
+}
