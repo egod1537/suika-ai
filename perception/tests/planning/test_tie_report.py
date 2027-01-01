@@ -97,3 +97,44 @@ def test_reject_changed_decision_or_outcome(panel, i, update):
     rows[i].update(update)
     with pytest.raises(ValueError):
         tr.validate(rows, seeds)
+
+
+def test_public_panel_rebuilds_from_all_assigned_starts():
+    import csv
+    import json
+    from pathlib import Path
+
+    from experiment_runtime.contracts import digest_obj
+    from perception.data.schemas import digest
+    from planning.state import seed_for
+
+    folder = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    dest = folder / "next-ties.csv"
+    data = json.loads(dest.with_suffix(".json").read_bytes())
+    cfg = tr.read(tr.PLAN)
+    assert digest(dest) == data["rows_sha256"]
+    assert digest_obj(cfg) == data["config"]
+    assert cfg["reference_rows_sha256"] == digest(folder / "next-controls.csv")
+    with dest.open(encoding="utf8", newline="") as f:
+        rows = [
+            {k: int(v) if v else None for k, v in r.items()} for r in csv.DictReader(f)
+        ]
+    assert len(rows) == tr.N == cfg["games"]
+    seeds = [seed_for(cfg["seed_domain"], i) for i in range(tr.N)]
+    tr.validate(rows, seeds)
+    assert data["reached"] == sum(r["reached"] for r in rows)
+    assert data["changed"] == sum(r["changed_tie"] for r in rows)
+    assert data["earlier_losses"] == len(rows) - data["reached"]
+    a, b = [[r[k + "_points_20"] for r in rows] for k in ("live", "tie")]
+    assert (
+        data["primary"] == data["overall"]["tie-live"]["points_20"] == tr.paired(a, b)
+    )
+    assert data["positive"] == (data["primary"]["ci"][0] > 0)
+    for x, y in tr.PAIRS:
+        for metric in tr.METRICS:
+            estimate = data["overall"][y + "-" + x][metric]
+            diffs = [r[y + "_" + metric] - r[x + "_" + metric] for r in rows]
+            assert estimate["delta"] == sum(diffs) / len(diffs)
+            assert estimate["n_games"] == tr.N
+            assert estimate["ties"] == diffs.count(0)
+            assert estimate["wins"] == sum(v > 0 for v in diffs)
