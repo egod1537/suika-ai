@@ -183,6 +183,13 @@ def score_at_tick(trace, horizon, terminal):
     )
 
 
+def policy_tag(arm, stage):
+    """Keep long-horizon arm B at P4 distinct from spatial treatment B4 at P3."""
+    if arm in ("a", "b", "c", "d"):
+        return arm + str(stage)
+    return "sp-" + arm
+
+
 def metadata(path):
     rec, study = identity(path)
     ev = study["evaluation"]
@@ -245,7 +252,7 @@ def metadata(path):
     ):
         raise ValueError("wrong training parent")
     stage = m["training"]["stage"]
-    tag = m["arm"] + str(stage) if m["arm"] in ("a", "b", "c", "d") else m["arm"]
+    tag = policy_tag(m["arm"], stage)
     if m["panel"] == "confirmation":
         tag = pin["name"]
     elif pin and "epoch" in pin:

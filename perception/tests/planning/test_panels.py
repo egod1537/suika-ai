@@ -6,7 +6,7 @@ import pytest
 
 from experiment_runtime.contracts import digest_obj
 from planning.long_horizon import freeze, panels
-from planning.long_horizon.panel_data import score_at_tick
+from planning.long_horizon.panel_data import policy_tag, score_at_tick
 from planning.long_horizon.protocol import panel
 
 
@@ -132,13 +132,17 @@ def test_incomparable_sources_fail_closed():
 def test_spatial_weights_do_not_duplicate_primary_groups():
     seeds = freeze.ANALYSIS["spatial"]["seed_order"]
     core = {k: {s: [] for s in seeds[:3]} for k in ("a3", "b3", "c3", "d3", "s0")}
-    extra = {k: {s: [] for s in seeds[3:]} for k in ("b1", "b7")}
-    extra["b4"] = {s: [] for s in seeds}
-    extra["b6"] = {s: [] for s in seeds[:3]}
+    extra = {policy_tag(k, 3): {s: [] for s in seeds[3:]} for k in ("b1", "b7")}
+    extra[policy_tag("b4", 3)] = {s: ["ladder"] for s in seeds}
+    extra[policy_tag("b6", 3)] = {s: [] for s in seeds[:3]}
+    core[policy_tag("b", 4)] = {s: ["warm"] for s in seeds[:3]}
+    selected = {k: b for k, a, b in panels.comparisons(core | extra)}
+    assert selected["b4-b3"][seeds[0]] == ["warm"]
+    assert selected["b4-b1-3"][seeds[0]] == ["ladder"]
     pairs = {name: sorted(a) for name, a, b in panels.comparisons(core | extra)}
     assert pairs["b4-b1-5"] == pairs["b7-b1-5"] == seeds
     assert pairs["b6-b1-3"] == seeds[:3] and "b6-b1-5" not in pairs
-    extra["b7"][seeds[0]] = []
+    extra[policy_tag("b7", 3)][seeds[0]] = []
     with pytest.raises(ValueError, match="duplicate"):
         list(panels.comparisons(core | extra))
 

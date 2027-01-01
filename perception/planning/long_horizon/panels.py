@@ -277,7 +277,7 @@ def comparisons(groups):
             yield b + "-" + a, groups[a], groups[b]
     if not {"d3", "c3"} <= set(groups):
         return
-    spatial = {k: groups.get(k, {}).copy() for k in SPATIAL}
+    spatial = {k: groups.get("sp-" + k, {}).copy() for k in SPATIAL}
     for target, other in (("b1", "d3"), ("b7", "c3")):
         if set(spatial[target]) & set(groups[other]):
             raise ValueError("duplicate reusable training arm")
