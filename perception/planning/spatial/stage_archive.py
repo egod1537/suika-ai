@@ -18,6 +18,7 @@ from planning.long_horizon.curves import identity, load_segment, read
 from planning.long_horizon.evidence import JOB, NAME
 from planning.long_horizon.protocol import FOLDER
 
+from .drop_ancestry import summarize as ancestry_summary
 from .futures import new_world
 from .stage_replay import replay
 from .stages import summarize
@@ -188,6 +189,7 @@ def summary(rows):
         k: dict(
             **summarize(v),
             supports=support_summary([s for r in v for s in r["supports"]]),
+            ancestry=ancestry_summary(v) if k != "curve" else None,
         )
         for k, v in groups.items()
     }
@@ -219,7 +221,13 @@ def run(c):
         q, waits = commands(original, ref["mode"])
         try:
             result = replay(
-                env, p, q, hold=ref["hold"], waits=waits, save=group != "curve"
+                env,
+                p,
+                q,
+                hold=ref["hold"],
+                waits=waits,
+                save=group != "curve",
+                trace_drops=group != "curve",
             )
         except ValueError as error:
             raise ValueError(f"replay failed {ref['job']} row {i}: {error}") from error

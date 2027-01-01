@@ -25,7 +25,7 @@ from .stages import LIMITS, StageLedger, summarize, wm_geometry
 from .supports import Supports, disks, layout, support_summary
 
 
-def replay(env, p, game, *, hold=16, waits=None, save=True):
+def replay(env, p, game, *, hold=16, waits=None, save=True, trace_drops=False):
     """Validate a whole trace on the original platform. Capture only live entry boards."""
     actions = game["actions"]
     n = len(actions)
@@ -39,6 +39,10 @@ def replay(env, p, game, *, hold=16, waits=None, save=True):
     if p.actions not in (64, 512) or p.config_hash != digest(path):
         raise ValueError("unidentified Classic geometry")
     supports = Supports(p, path)
+    if trace_drops:
+        from .drop_ancestry import DropAudit
+
+        audit = DropAudit(env, p, path)
     tokens, scores, entries, durations = [], [], [], []
     for i, a in enumerate(actions):
         if (
@@ -79,6 +83,8 @@ def replay(env, p, game, *, hold=16, waits=None, save=True):
         durations.append(elapsed)
         scores.append(info["score"])
         kinds = ob["objects"][ob["object_mask"], 4:].argmax(1)
+        if trace_drops:
+            audit.record(env, token, a, events, info["score"] - ledger.points, term)
         starts = ledger.step(
             token, events, live=live, observed=np.bincount(kinds, minlength=11)
         )
@@ -106,6 +112,8 @@ def replay(env, p, game, *, hold=16, waits=None, save=True):
             record["layout"] = layout(list(disks(objects, p, path)), p.width)[0]
             entries.append(record)
     row = ledger.finish(seed=game["seed"], score=game["score"], ended=term)
+    if trace_drops:
+        row["ancestry"] = audit.finish(row)
     row["supports"] = supports.finish(row)
     for k, v in dict(
         tokens=tokens,
@@ -193,6 +201,13 @@ def save_report(folder, label, groups, source, **other):
         for k, v in groups.items()
         for q in v.values()
     ]
+    if any("ancestry" in row for row in rows):
+        from .drop_ancestry import summarize as summarize_ancestry
+
+        other["ancestry"] = {
+            k: summarize_ancestry([r["row"] for r in group.values()])
+            for k, group in groups.items()
+        }
     write_json(folder / f"stage-{label}-rows.json", rows)
     write_json(
         folder / f"stage-{label}.json",
@@ -373,7 +388,11 @@ def local(folder, which, n):
                     scores=[t["score"] for t in trace],
                 )
                 q = replay(
-                    env, p, rec, waits=[[w[2] for w in t["waits"]] for t in trace]
+                    env,
+                    p,
+                    rec,
+                    waits=[[w[2] for w in t["waits"]] for t in trace],
+                    trace_drops=True,
                 )
                 groups[r["mode"]][r["seed"]] = q
             if (index + 1) % 8 == 0:
@@ -390,7 +409,7 @@ def local(folder, which, n):
                     if arm in ALL
                     else check(folder, arm, i, old["spec"], old["signature"])
                 )
-                groups[arm][r["seed"]] = replay(env, p, r)
+                groups[arm][r["seed"]] = replay(env, p, r, trace_drops=True)
     comparisons = {}
     a = "fixed16" if which == "motion" else "g0"
     for k, v in groups.items():
