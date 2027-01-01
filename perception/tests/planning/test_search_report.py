@@ -1,9 +1,14 @@
 """Pair whole-game scores with independently replayed stage and lineage labels."""
 
+import csv
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
+from perception.data.schemas import digest
+from planning.long_horizon.statistics import paired
 from planning.spatial.search_report import episode_record, join, summarize
 
 
@@ -111,3 +116,53 @@ def test_rejects_replayed_end_and_unmatched_search_inputs():
     ):
         with pytest.raises(ValueError, match="unmatched replay"):
             episode_record("g0", orig["arms"]["g0"]["episodes"][0], rows[0] | changed)
+
+
+def test_release_whole_episodes_and_score_deltas():
+    public = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    p = public / "search-games.csv"
+    doc = json.loads(p.with_suffix(".json").read_bytes())
+    assert doc["rows_sha256"] == digest(p)
+    with p.open(encoding="utf8", newline="") as src:
+        games = list(csv.DictReader(src))
+    assert len(games) == len({(q["arm"], q["seed"]) for q in games}) == 72
+    assert (
+        set(doc["arms"])
+        == {r["arm"] for r in games}
+        == {
+            "random",
+            "ppo",
+            "g0",
+            "g1",
+            "g0_safe",
+            "g1_safe",
+            "next0",
+            "next1",
+            "m0",
+            "m1",
+        }
+    )
+    scores = {}
+    for a, obj in doc["arms"].items():
+        rows = sorted(
+            (q for q in games if q["arm"] == a), key=lambda q: int(q["episode"])
+        )
+        assert len(rows) == (4 if a in ("m0", "m1") else 8)
+        for row, e in zip(rows, obj["episodes"], strict=True):
+            assert (int(row["seed"]), int(row["score"]), row["sha256"]) == (
+                e["seed"],
+                e["score"],
+                e["sha256"],
+            )
+            assert int(row["own_gain"]) + int(row["other_gain"]) == e["score"]
+            assert e["terminal"] and not e["censored"]
+        scores[a] = [(int(q["seed"]), int(q["score"])) for q in rows]
+    for d in doc["comparisons"].values():
+        n = d["count"]
+        estimate = paired(
+            *[
+                [v for k, v in sorted(scores[d[arm]][:n])]
+                for arm in ("baseline", "treatment")
+            ]
+        )
+        assert d["score"] == estimate
