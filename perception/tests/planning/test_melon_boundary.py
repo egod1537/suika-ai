@@ -124,3 +124,33 @@ def test_role_overlap_mask_polarity_and_exhaustive_count():
 def test_reject_changed_scores_or_anchor(update):
     with pytest.raises(ValueError):
         decode(sample()[0] | update)
+
+
+def test_full_cohort_matches_public_movements_and_exact_event_inventory():
+    import csv
+    import json
+    from pathlib import Path
+
+    from experiment_runtime.contracts import digest_obj
+    from perception.data.schemas import digest
+    from planning.spatial.melon_boundary import PLAN
+
+    out = Path(__file__).resolve().parents[3] / "docs/research/v01"
+    path = out / "melon-boundary.csv"
+    records = out / "stock-study.csv"
+    report = json.loads(path.with_suffix(".json").read_bytes())
+    config = json.loads(PLAN.read_bytes())
+    assert report["rows_sha256"] == digest(path)
+    assert report["stock_sha256"] == digest(records) == config["stock_rows"]
+    assert report["catalog"] == digest_obj(config)
+    with records.open(encoding="utf8", newline="") as f:
+        games = {(q["arm"], int(q["seed"])): q for q in csv.DictReader(f)}
+    with path.open(encoding="utf8", newline="") as f:
+        data = list(csv.DictReader(f))
+    assert len(games) == report["episodes"] == 1536
+    assert len(data) * WIDTH == report["probes"]
+    assert describe(data, games) == {k: report[k] for k in ("visible", "second")}
+    anchors = report["second"]["all"]
+    assert anchors["n"] == anchors["second"]["recorded"] == 200
+    assert anchors["watermelon"]["recorded"] == 130
+    assert report["visible"]["all"]["n"] >= 208
