@@ -123,6 +123,20 @@ python -m planning.long_horizon.stage_gate 3 $FRESH3
 
 최종 시험 전에 `python -m planning.long_horizon.freeze test $TRAIN`으로 대상 목록을 동결한다. P3까지만 실행한 캠페인은 끝에 `--stages 3`을 붙인다. 시험용 설정은 `nm-lh-test-<등록된 이름>`이다. 공통 시험용 작업을 모두 수집한 뒤 `python -m planning.long_horizon.panels final $TEST_IDS`로 집계한다.
 
+### 같은 판에서 행동과 후속 점수 비교
+
+정상 시작 경기의 평가 외에 별도로 [공간 실험](STRATEGY.md)의 저장 상태 1,000개 중 개발용 840개를 재사용한다. 원래 경기 210개에 대해 각 상태마다 같은 8개 생성 순서를 쓰고, 각 정책은 첫 수부터 마지막 수까지 자신의 행동을 결정한다. 첫 수 일치율, 512칸에서 위치 차이, 5·20·50수 뒤 점수와 생존을 비교한다. 한 판의 여러 상태와 한 상태의 8개 미래는 묶어서 취급한다. 분석에서 학습 시드 쌍과 원래 경기를 따로 복원 추출한다. 첫 수만 바꾼 실험과 구분한다.
+
+스냅샷을 수집한 호스트에서 검증된 부모 가중치와 각 단계의 마지막 정책이 필요하다. `CORE`는 위의 P3 ID 목록이고 `P4`는 그 뒤를 이은 12개 훈련 ID다. 같은 묶음을 나눠 실행할 때는 겹치지 않는 정책이나 `--start`와 `--count` 범위를 지정한다. [공개 표 생성기](perception/planning/long_horizon/policy_report.py)가 마지막 정책 해시, 원본 상태, 행동 가능 범위 및 생성 순서를 확인한다. P4 표에는 P3 비교도 포함된다.
+
+```sh
+python -m planning.long_horizon.policy_bank $CORE --parents 41 73 97 --count 1000
+python -m planning.long_horizon.policy_report 3
+python -m planning.long_horizon.policy_bank $P4 --count 1000
+python -m planning.long_horizon.policy_report 4
+python -m pytest -q tests/planning/test_policy_bank.py tests/planning/test_policy_report.py
+```
+
 ### 공개 기록 검산
 
 공개 표에는 [원래 3개 모델의 재현 결과](docs/research/v01/baseline.json)와 [파일럿 16개 실행](docs/research/v01/pilot-runs.json), 갱신별 진단값과 환경 시드 순서별 개별 점수가 있다. 원본 학습 상태와 운영자 정보는 제외했다. 49회 구간의 검증 지점은 0, 1, 12, 24, 36, 49다. 파일럿 비교는 마지막 49번째 구간의 공통 검증 20판을 사용한다. 새 학습 시드 간 재현성은 이후 장기 실험에서 확인한다.
@@ -130,8 +144,11 @@ python -m planning.long_horizon.stage_gate 3 $FRESH3
 ```sh
 python -m planning.long_horizon.figures pilot
 python -m planning.long_horizon.figures study
-python -m pytest -q tests/planning/test_public_records.py
+python -m planning.long_horizon.learning_figures
+python -m pytest -q tests/planning/test_public_records.py tests/planning/test_learning_figures.py tests/planning/test_publish_panels.py
 ```
+
+[P3 별도 평가](docs/research/v01/fresh-p3.json)의 `models`에 기록된 `job` 15개가 위의 `FRESH3`다. 원본 평가 묶음을 검증해 풀어 둔 분석 호스트에서 `python -m planning.long_horizon.publish_panels fresh-p3 $FRESH3`를 실행하면 경기별 표, 요약과 [단계 판정](docs/research/v01/fresh-p3-gate.json)을 함께 만든다. 같은 환경 시드의 짝을 유지한다. 학습 곡선은 고정 검증 자료를 쓰며 이 별도 평가 점수를 섞지 않는다.
 
 비공개 원본에서 표를 다시 생성하려면 `python -m planning.long_horizon.public_records baseline "$EXACT"`, `python -m planning.long_horizon.public_records pilot $PILOTS`, `python -m planning.long_horizon.public_records training $TRAIN`을 실행한다. 가중치 해시, 원본 기록 해시, 관측과 입력의 일치, 마지막 학습 구간과 평가 시드를 대조한 후 쓴다.
 

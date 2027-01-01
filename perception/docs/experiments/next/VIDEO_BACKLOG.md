@@ -1,10 +1,10 @@
 # 영상 연구의 추가 전략 50개
 
-[후보와 원문 전체](../../../configs/experiments/video_backlog.json) · [이동헌 전략 60개](LEE_BACKLOG.md) · [VX01·02 검증](SEARCH_CANDIDATES.md)
+[후보와 원문 전체](../../../configs/experiments/video_backlog.json) · [이동헌 전략 60개](LEE_BACKLOG.md) · [VX01~03 검증](SEARCH_CANDIDATES.md)
 
 영상 연구 노트 30절에서 받은 AI 영상 35편과 플레이·기술 해설 12편을 연결했다. 영상 47편의 출처 연결 146개를 원문 제목, 근거, 시험 방법, 측정 항목과 함께 보관한다. 같은 해설도 실험 조건에 따라 여러 항목에서 참조한다. 영상마다 다른 물리와 점수는 합산하지 않는다.
 
-**등록 상태**  별도 분석 2개 · 관련 자료 37개 · 계획 11개
+**등록 상태**  별도 분석 3개 · 관련 자료 36개 · 계획 11개
 
 별도 분석은 이 목록에서 직접 비교한 경우다. 관련 자료는 이미 있는 일부 조건이나 비교 도구에 연결했다. 계획 항목은 설계에 참고할 코드와 문서를 표시했다. 등록으로 실행한 Mac 작업은 0건이다. LD 항목을 대체하지 않는다.
 
@@ -19,8 +19,8 @@ VX35는 단계별 평가 가중치, VX36은 특정 과일에서 정책 교대, V
 | ID | 가설과 출처 | 순위 | 상태와 기존 자료 | 관련 LD | 다음 검증 |
 |---|---|---:|---|---|---|
 | VX01 | 다음 짝 쪽으로 비켜 맞히기 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=375s) | 1 | 별도 분석 · [aim](../../../../perception/planning/spatial/aim_bench.py) · [vx1](../../../../docs/research/v01/vx01.json) | 31·36·40·42·46 | 16곳의 최고점 동률을 넘는지 두 수의 생존과 목표 합체로 판정 |
-| VX02 | 짝의 바깥쪽을 치거나 그대로 두기 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=406s) | 1 | 별도 분석 · [nudge](../../../../perception/planning/spatial/nudge_bench.py) · [vx2](../../../../docs/research/v01/vx02.json) | 14·15·47 | 물체를 건드리지 않고 기다린 분기와 같은 물리 틱으로 비교 |
-| VX03 | 체리·딸기·포도의 세 진입로 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1318s) [2](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1372s) | 1 | 관련 자료 · [contact](../../../../perception/planning/spatial/interval_proposals.py) · [kinds](../../../../perception/planning/spatial/conditional_value.py) | 26·42·43·46 | 실제 NEXT 종류마다 세 위치에서 두 수 생존과 점수를 짝지어 대조 |
+| VX02 | 짝의 바깥쪽을 치거나 그대로 두기 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=406s) | 1 | 별도 분석 · [nudge](../../../../perception/planning/spatial/nudge_bench.py) · [vx2](../../../../docs/research/v01/vx02.json) · [시간대조](../../../../docs/research/v01/vx02-time.json) | 14·15·47 | 대기보다 합체가 앞당겨진 장면과 새로 성공한 장면을 새 시드로 확인 |
+| VX03 | 체리·딸기·포도의 세 진입로 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1318s) [2](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1372s) | 1 | 별도 분석 · [bridge](../../../../perception/planning/spatial/bridge_bench.py) · [vx3](../../../../docs/research/v01/vx03.json) · [새시드](../../../../docs/research/v01/vx03-followup.json) · [contact](../../../../perception/planning/spatial/interval_proposals.py) · [kinds](../../../../perception/planning/spatial/conditional_value.py) | 26·42·43·46 | 새 시드에서 바깥쪽 연쇄 95/189, 포도 쪽 57/189, 기존 정책 98/189. 강제 적용은 보류하고 첫 조준과 둘째 조준을 분리 |
 | VX04 | 잠깐 비켜난 과일이 돌아오기 전에 잇기 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=685s) [2](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=704s) | 2 | 관련 자료 · [motion](../../../../perception/planning/spatial/motion.py) · [moving](../../../../perception/planning/spatial/moving_audit.py) | 10·46·47 | 원래 통로가 다시 닫히는 틱까지 NEXT 성공 범위를 측정 |
 | VX05 | 작은 받침을 남겨 바닥을 지키기 [1](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1144s) [2](https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1204s) [3](https://www.youtube.com/watch?v=bnmyUnUEpLU&t=27s) | 2 | 관련 자료 · [supports](../../../../perception/planning/spatial/supports.py) · [floor](../../../../docs/research/v01/floor.json) | 44·45 | 작은 받침을 없앤 뒤 바닥에 더 작은 과일이 들어가는 빈도 측정 |
 | VX06 | 한쪽은 크게 키우고 반대쪽은 작업 공간으로 [1](https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=320s) [2](https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=382s) [3](https://www.youtube.com/watch?v=VNHnm3iU6jU&t=34s) [4](https://www.youtube.com/watch?v=ZXCNh16aztY&t=172s) | 3 | 계획 · [B1](../../../../STRATEGY.md) · [floor](../../../../docs/research/v01/floor.json) | 43·44·45 | 큰 과일의 첫 정착 방향을 고정한 뒤 좌우 대칭 검증 |

@@ -2,7 +2,7 @@
 
 [후속 실험 후보 LD01~LD60](LEE_BACKLOG.md)과 [A05S의 기능 검증](EDGE_ATTENTION.md)은 아래의 기존 선별 결과와 구분한다.
 
-[추가 영상 전략 VX01~VX50](VIDEO_BACKLOG.md)은 출처와 LD 항목을 연결한다. [VX01·02 분석](SEARCH_CANDIDATES.md)은 같은 과일과의 연쇄 조준과 큰 짝을 간접적으로 밀어 붙이는 조건을 각각 검증했다.
+[추가 영상 전략 VX01~VX50](VIDEO_BACKLOG.md)은 출처와 LD 항목을 연결한다. [VX01~03 분석](SEARCH_CANDIDATES.md)은 연쇄 조준, 큰 짝을 간접적으로 밀어 붙이는 조건, 실제 NEXT에 따른 체리 투하를 검증했다.
 
 ## 판정 방법
 

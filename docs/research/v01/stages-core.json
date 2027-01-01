@@ -1,0 +1,5160 @@
+{
+  "archive": "2350a5a2d7864c8ff7af6b81b9e1f462fd3d963b248ceff083337f224a5a5892",
+  "by_config": [
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-41",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1545,
+      "max_mass": 1561,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 185,
+          "held": 2,
+          "median_extra": 17.0,
+          "rate": 0.010810810810810811,
+          "threshold": 1024,
+          "through_last": 197
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 81,
+          "alive_censored": 0,
+          "entries": 185,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 31,
+          "alive_censored": 0,
+          "entries": 185,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 185,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 7,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-73",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1752,
+      "max_mass": 1768,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 203,
+          "held": 6,
+          "median_extra": 22.0,
+          "rate": 0.029556650246305417,
+          "threshold": 1024,
+          "through_last": 217
+        },
+        "WM": {
+          "eligible": 4,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 4
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 98,
+          "alive_censored": 0,
+          "entries": 203,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 36,
+          "alive_censored": 0,
+          "entries": 203,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 9,
+          "alive_censored": 0,
+          "entries": 203,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-97",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1603,
+      "max_mass": 1619,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 206,
+          "held": 2,
+          "median_extra": 29.5,
+          "rate": 0.009708737864077669,
+          "threshold": 1024,
+          "through_last": 212
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 95,
+          "alive_censored": 0,
+          "entries": 206,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 36,
+          "alive_censored": 0,
+          "entries": 206,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 206,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 1,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-41",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1504,
+      "max_mass": 1508,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 184,
+          "held": 1,
+          "median_extra": 43,
+          "rate": 0.005434782608695652,
+          "threshold": 1024,
+          "through_last": 196
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 89,
+          "alive_censored": 0,
+          "entries": 184,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 26,
+          "alive_censored": 0,
+          "entries": 184,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 184,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 4,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-73",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1656,
+      "max_mass": 1664,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 186,
+          "held": 4,
+          "median_extra": 28.0,
+          "rate": 0.021505376344086023,
+          "threshold": 1024,
+          "through_last": 200
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 78,
+          "alive_censored": 0,
+          "entries": 186,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 20,
+          "alive_censored": 0,
+          "entries": 186,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 4,
+          "alive_censored": 0,
+          "entries": 186,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 4,
+          "reached_censored": 0,
+          "sustained": 3,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 4,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 4,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 6,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-97",
+      "first_clear_live": 0,
+      "games": 500,
+      "group": "curve",
+      "max_live_mass": 1701,
+      "max_mass": 1702,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 201,
+          "held": 6,
+          "median_extra": 23.5,
+          "rate": 0.029850746268656716,
+          "threshold": 1024,
+          "through_last": 213
+        },
+        "WM": {
+          "eligible": 2,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 3
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 100,
+          "alive_censored": 0,
+          "entries": 201,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 41,
+          "alive_censored": 0,
+          "entries": 201,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 201,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 3,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 8,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-c",
+      "first_clear_live": 0,
+      "games": 1500,
+      "group": "curve",
+      "max_live_mass": 1688,
+      "max_mass": 1696,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 488,
+          "held": 6,
+          "median_extra": 23.0,
+          "rate": 0.012295081967213115,
+          "threshold": 1024,
+          "through_last": 514
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 225,
+          "alive_censored": 0,
+          "entries": 488,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 71,
+          "alive_censored": 0,
+          "entries": 488,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 5,
+          "reached_censored": 0,
+          "sustained": 5,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 10,
+          "alive_censored": 0,
+          "entries": 488,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 3,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-d",
+      "first_clear_live": 0,
+      "games": 1500,
+      "group": "curve",
+      "max_live_mass": 1556,
+      "max_mass": 1572,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 522,
+          "held": 3,
+          "median_extra": 20,
+          "rate": 0.005747126436781609,
+          "threshold": 1024,
+          "through_last": 550
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 2
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 220,
+          "alive_censored": 0,
+          "entries": 522,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 87,
+          "alive_censored": 0,
+          "entries": 522,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 7,
+          "alive_censored": 0,
+          "entries": 522,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 3,
+          "reached_censored": 0,
+          "sustained": 3,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 3,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 3,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 3,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-41",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1197,
+      "max_mass": 1213,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 6,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 6
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 1,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-73",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1479,
+      "max_mass": 1487,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 10,
+          "held": 1,
+          "median_extra": 35,
+          "rate": 0.1,
+          "threshold": 1024,
+          "through_last": 11
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 10,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 10,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 10,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-97",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1215,
+      "max_mass": 1231,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 9,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 10
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 5,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-41",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1270,
+      "max_mass": 1286,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 9,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 9
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 7,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 9,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-73",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1250,
+      "max_mass": 1266,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 8,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 8
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 8,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 8,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 8,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-97",
+      "first_clear_live": 0,
+      "games": 20,
+      "group": "final",
+      "max_live_mass": 1234,
+      "max_mass": 1238,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 7,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 7
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-c",
+      "first_clear_live": 0,
+      "games": 60,
+      "group": "final",
+      "max_live_mass": 1284,
+      "max_mass": 1286,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 23,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 27
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 10,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 4,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 0,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-d",
+      "first_clear_live": 0,
+      "games": 60,
+      "group": "final",
+      "max_live_mass": 1261,
+      "max_mass": 1265,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 24,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1024,
+          "through_last": 26
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 11,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-41",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1577,
+      "max_mass": 1593,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 2,
+          "median_extra": 15.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-73",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1718,
+      "max_mass": 1720,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 1,
+          "median_extra": 15,
+          "rate": 0.5,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-a-97",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1580,
+      "max_mass": 1596,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 2,
+          "median_extra": 26.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-41",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1599,
+      "max_mass": 1600,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 2,
+          "median_extra": 25.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-73",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1660,
+      "max_mass": 1668,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 2,
+          "median_extra": 17.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 2,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 2
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-b-97",
+      "first_clear_live": 0,
+      "games": 2,
+      "group": "selected",
+      "max_live_mass": 1633,
+      "max_mass": 1634,
+      "seeds": 2,
+      "stages": {
+        "W": {
+          "eligible": 2,
+          "held": 2,
+          "median_extra": 21.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 2
+        },
+        "WM": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 1
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 6,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-c",
+      "first_clear_live": 0,
+      "games": 6,
+      "group": "selected",
+      "max_live_mass": 1663,
+      "max_mass": 1679,
+      "seeds": 6,
+      "stages": {
+        "W": {
+          "eligible": 6,
+          "held": 6,
+          "median_extra": 35.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 6
+        },
+        "WM": {
+          "eligible": 4,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 4
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    {
+      "birth_games": 6,
+      "censored": 0,
+      "clear_games": 0,
+      "config": "nm-lh-d",
+      "first_clear_live": 0,
+      "games": 6,
+      "group": "selected",
+      "max_live_mass": 1748,
+      "max_mass": 1750,
+      "seeds": 6,
+      "stages": {
+        "W": {
+          "eligible": 6,
+          "held": 6,
+          "median_extra": 26.0,
+          "rate": 1.0,
+          "threshold": 1024,
+          "through_last": 6
+        },
+        "WM": {
+          "eligible": 4,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 4
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 4,
+          "reached_censored": 0,
+          "sustained": 4,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 5,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 5,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 4,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "attempts": 1,
+    "free_disk_min_bytes": 323298533376,
+    "killed": false,
+    "peak_driver_bytes": null,
+    "peak_pressure": 1,
+    "peak_rss_bytes": 230916096,
+    "peak_swap_delta": 0.0,
+    "reasons": [
+      "completed"
+    ],
+    "samples": 99,
+    "temperature": null,
+    "wall_s": 502.04609733307734
+  },
+  "git": "b50e15190049369cfa73704cc0d055b3e453e8ea",
+  "groups": {
+    "curve": {
+      "ancestry": null,
+      "birth_games": 33,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 6000,
+      "max_live_mass": 1752,
+      "max_mass": 1768,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 2175,
+          "held": 30,
+          "median_extra": 23.0,
+          "rate": 0.013793103448275862,
+          "threshold": 1024,
+          "through_last": 2299
+        },
+        "WM": {
+          "eligible": 11,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 13
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "supports": {
+        "10": {
+          "all": {
+            "kept_mass": 521,
+            "kept_n": 69,
+            "later_w": 0,
+            "live_32": 30,
+            "n": 30,
+            "under_mass": 654,
+            "under_n": 93,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 495,
+            "kept_n": 62,
+            "later_w": 0,
+            "live_32": 27,
+            "n": 27,
+            "under_mass": 624,
+            "under_n": 84,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 26,
+            "kept_n": 7,
+            "later_w": 0,
+            "live_32": 3,
+            "n": 3,
+            "under_mass": 30,
+            "under_n": 9,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "8": {
+          "all": {
+            "kept_mass": 75172,
+            "kept_n": 8470,
+            "later_w": 33,
+            "live_32": 5163,
+            "n": 5452,
+            "under_mass": 96938,
+            "under_n": 11781,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 83,
+            "kept_n": 61,
+            "later_w": 5,
+            "live_32": 150,
+            "n": 150,
+            "under_mass": 114,
+            "under_n": 80,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 168,
+            "kept_n": 131,
+            "later_w": 4,
+            "live_32": 406,
+            "n": 406,
+            "under_mass": 230,
+            "under_n": 171,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 58297,
+            "kept_n": 5820,
+            "later_w": 16,
+            "live_32": 3271,
+            "n": 3487,
+            "under_mass": 76202,
+            "under_n": 8418,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 16624,
+            "kept_n": 2458,
+            "later_w": 8,
+            "live_32": 1336,
+            "n": 1409,
+            "under_mass": 20392,
+            "under_n": 3112,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "9": {
+          "all": {
+            "kept_mass": 31529,
+            "kept_n": 3595,
+            "later_w": 33,
+            "live_32": 1471,
+            "n": 1694,
+            "under_mass": 40457,
+            "under_n": 5018,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 16,
+            "kept_n": 11,
+            "later_w": 0,
+            "live_32": 9,
+            "n": 10,
+            "under_mass": 22,
+            "under_n": 14,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 66,
+            "kept_n": 38,
+            "later_w": 4,
+            "live_32": 58,
+            "n": 60,
+            "under_mass": 90,
+            "under_n": 50,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 23770,
+            "kept_n": 2530,
+            "later_w": 17,
+            "live_32": 1029,
+            "n": 1180,
+            "under_mass": 30523,
+            "under_n": 3572,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 7677,
+            "kept_n": 1016,
+            "later_w": 12,
+            "live_32": 375,
+            "n": 444,
+            "under_mass": 9822,
+            "under_n": 1382,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 986,
+          "alive_censored": 0,
+          "entries": 2175,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 5,
+          "reached_censored": 0,
+          "sustained": 5,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 348,
+          "alive_censored": 0,
+          "entries": 2175,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 25,
+          "reached_censored": 0,
+          "sustained": 25,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 38,
+          "alive_censored": 0,
+          "entries": 2175,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 30,
+          "reached_censored": 0,
+          "sustained": 26,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 5,
+          "alive_censored": 0,
+          "entries": 11,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 11,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 11,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 30,
+          "alive_censored": 0,
+          "entries": 30,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 30,
+          "alive_censored": 0,
+          "entries": 30,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 30,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    "final": {
+      "ancestry": {
+        "absent": {
+          "ended": 95,
+          "live_multi": 229,
+          "merged": 988,
+          "multi": 231,
+          "other_only": 2163,
+          "own_points": 8103,
+          "points": 61466,
+          "scored": 3151,
+          "targeted_first": 0,
+          "targeted_second": 79,
+          "turns": 19375
+        },
+        "absent_elsewhere": {
+          "ended": 68,
+          "live_multi": 147,
+          "merged": 881,
+          "multi": 148,
+          "other_only": 1862,
+          "own_points": 6463,
+          "points": 52888,
+          "scored": 2743,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 16515
+        },
+        "absent_toward_higher": {
+          "ended": 27,
+          "live_multi": 82,
+          "merged": 107,
+          "multi": 83,
+          "other_only": 301,
+          "own_points": 1640,
+          "points": 8578,
+          "scored": 408,
+          "targeted_first": 0,
+          "targeted_second": 79,
+          "turns": 2860
+        },
+        "all": {
+          "ended": 240,
+          "live_multi": 4923,
+          "merged": 18428,
+          "multi": 4940,
+          "other_only": 2634,
+          "own_points": 241801,
+          "points": 332452,
+          "scored": 21062,
+          "targeted_first": 17118,
+          "targeted_second": 129,
+          "turns": 37754
+        },
+        "boundary": {
+          "ended": 5,
+          "live_multi": 335,
+          "merged": 385,
+          "multi": 335,
+          "other_only": 14,
+          "own_points": 8399,
+          "points": 9067,
+          "scored": 399,
+          "targeted_first": 329,
+          "targeted_second": 49,
+          "turns": 450
+        },
+        "boundary_direct": {
+          "ended": 5,
+          "live_multi": 285,
+          "merged": 330,
+          "multi": 285,
+          "other_only": 10,
+          "own_points": 7489,
+          "points": 8054,
+          "scored": 340,
+          "targeted_first": 329,
+          "targeted_second": 0,
+          "turns": 383
+        },
+        "boundary_toward_higher": {
+          "ended": 0,
+          "live_multi": 50,
+          "merged": 55,
+          "multi": 50,
+          "other_only": 4,
+          "own_points": 910,
+          "points": 1013,
+          "scored": 59,
+          "targeted_first": 0,
+          "targeted_second": 49,
+          "turns": 67
+        },
+        "direct": {
+          "ended": 140,
+          "live_multi": 4604,
+          "merged": 17154,
+          "multi": 4619,
+          "other_only": 453,
+          "own_points": 230542,
+          "points": 267107,
+          "scored": 17607,
+          "targeted_first": 17118,
+          "targeted_second": 0,
+          "turns": 18033
+        },
+        "elsewhere": {
+          "ended": 73,
+          "live_multi": 186,
+          "merged": 1111,
+          "multi": 187,
+          "other_only": 1875,
+          "own_points": 8678,
+          "points": 55698,
+          "scored": 2986,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 16792
+        },
+        "skip_elsewhere": {
+          "ended": 5,
+          "live_multi": 39,
+          "merged": 230,
+          "multi": 39,
+          "other_only": 13,
+          "own_points": 2215,
+          "points": 2810,
+          "scored": 243,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 277
+        },
+        "skip_toward_higher": {
+          "ended": 0,
+          "live_multi": 51,
+          "merged": 56,
+          "multi": 51,
+          "other_only": 5,
+          "own_points": 941,
+          "points": 1069,
+          "scored": 61,
+          "targeted_first": 0,
+          "targeted_second": 50,
+          "turns": 69
+        },
+        "skipped": {
+          "ended": 5,
+          "live_multi": 90,
+          "merged": 286,
+          "multi": 90,
+          "other_only": 18,
+          "own_points": 3156,
+          "points": 3879,
+          "scored": 304,
+          "targeted_first": 0,
+          "targeted_second": 50,
+          "turns": 346
+        },
+        "toward_higher": {
+          "ended": 27,
+          "live_multi": 133,
+          "merged": 163,
+          "multi": 134,
+          "other_only": 306,
+          "own_points": 2581,
+          "points": 9647,
+          "scored": 469,
+          "targeted_first": 0,
+          "targeted_second": 129,
+          "turns": 2929
+        },
+        "visible": {
+          "ended": 145,
+          "live_multi": 4694,
+          "merged": 17440,
+          "multi": 4709,
+          "other_only": 471,
+          "own_points": 233698,
+          "points": 270986,
+          "scored": 17911,
+          "targeted_first": 17118,
+          "targeted_second": 50,
+          "turns": 18379
+        }
+      },
+      "birth_games": 1,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 240,
+      "max_live_mass": 1479,
+      "max_mass": 1487,
+      "seeds": 20,
+      "stages": {
+        "W": {
+          "eligible": 96,
+          "held": 1,
+          "median_extra": 35,
+          "rate": 0.010416666666666666,
+          "threshold": 1024,
+          "through_last": 104
+        },
+        "WM": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1536,
+          "through_last": 0
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "supports": {
+        "10": {
+          "all": {
+            "kept_mass": 17,
+            "kept_n": 2,
+            "later_w": 0,
+            "live_32": 1,
+            "n": 1,
+            "under_mass": 17,
+            "under_n": 2,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 17,
+            "kept_n": 2,
+            "later_w": 0,
+            "live_32": 1,
+            "n": 1,
+            "under_mass": 17,
+            "under_n": 2,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "8": {
+          "all": {
+            "kept_mass": 3225,
+            "kept_n": 360,
+            "later_w": 1,
+            "live_32": 203,
+            "n": 217,
+            "under_mass": 3767,
+            "under_n": 473,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 4,
+            "n": 4,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 1,
+            "kept_n": 1,
+            "later_w": 0,
+            "live_32": 8,
+            "n": 8,
+            "under_mass": 4,
+            "under_n": 3,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 2610,
+            "kept_n": 250,
+            "later_w": 0,
+            "live_32": 132,
+            "n": 143,
+            "under_mass": 3045,
+            "under_n": 340,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 614,
+            "kept_n": 109,
+            "later_w": 1,
+            "live_32": 59,
+            "n": 62,
+            "under_mass": 718,
+            "under_n": 130,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "9": {
+          "all": {
+            "kept_mass": 1677,
+            "kept_n": 183,
+            "later_w": 1,
+            "live_32": 64,
+            "n": 80,
+            "under_mass": 2294,
+            "under_n": 244,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 3,
+            "kept_n": 2,
+            "later_w": 0,
+            "live_32": 1,
+            "n": 1,
+            "under_mass": 3,
+            "under_n": 2,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 1213,
+            "kept_n": 125,
+            "later_w": 1,
+            "live_32": 49,
+            "n": 60,
+            "under_mass": 1792,
+            "under_n": 178,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 461,
+            "kept_n": 56,
+            "later_w": 0,
+            "live_32": 14,
+            "n": 19,
+            "under_mass": 499,
+            "under_n": 64,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 42,
+          "alive_censored": 0,
+          "entries": 96,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 12,
+          "alive_censored": 0,
+          "entries": 96,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 96,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    "selected": {
+      "ancestry": {
+        "absent": {
+          "ended": 15,
+          "live_multi": 22,
+          "merged": 113,
+          "multi": 22,
+          "other_only": 425,
+          "own_points": 946,
+          "points": 12644,
+          "scored": 538,
+          "targeted_first": 0,
+          "targeted_second": 8,
+          "turns": 3016
+        },
+        "absent_elsewhere": {
+          "ended": 13,
+          "live_multi": 13,
+          "merged": 99,
+          "multi": 13,
+          "other_only": 356,
+          "own_points": 580,
+          "points": 10407,
+          "scored": 455,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 2562
+        },
+        "absent_toward_higher": {
+          "ended": 2,
+          "live_multi": 9,
+          "merged": 14,
+          "multi": 9,
+          "other_only": 69,
+          "own_points": 366,
+          "points": 2237,
+          "scored": 83,
+          "targeted_first": 0,
+          "targeted_second": 8,
+          "turns": 454
+        },
+        "all": {
+          "ended": 24,
+          "live_multi": 822,
+          "merged": 3127,
+          "multi": 826,
+          "other_only": 526,
+          "own_points": 40743,
+          "points": 62471,
+          "scored": 3653,
+          "targeted_first": 2905,
+          "targeted_second": 18,
+          "turns": 6279
+        },
+        "boundary": {
+          "ended": 1,
+          "live_multi": 70,
+          "merged": 81,
+          "multi": 71,
+          "other_only": 4,
+          "own_points": 1888,
+          "points": 2065,
+          "scored": 85,
+          "targeted_first": 74,
+          "targeted_second": 5,
+          "turns": 93
+        },
+        "boundary_direct": {
+          "ended": 1,
+          "live_multi": 65,
+          "merged": 74,
+          "multi": 66,
+          "other_only": 3,
+          "own_points": 1795,
+          "points": 1947,
+          "scored": 77,
+          "targeted_first": 74,
+          "targeted_second": 0,
+          "turns": 84
+        },
+        "boundary_toward_higher": {
+          "ended": 0,
+          "live_multi": 5,
+          "merged": 7,
+          "multi": 5,
+          "other_only": 1,
+          "own_points": 93,
+          "points": 118,
+          "scored": 8,
+          "targeted_first": 0,
+          "targeted_second": 5,
+          "turns": 9
+        },
+        "direct": {
+          "ended": 9,
+          "live_multi": 780,
+          "merged": 2922,
+          "multi": 784,
+          "other_only": 88,
+          "own_points": 38916,
+          "points": 48444,
+          "scored": 3010,
+          "targeted_first": 2905,
+          "targeted_second": 0,
+          "turns": 3096
+        },
+        "elsewhere": {
+          "ended": 13,
+          "live_multi": 23,
+          "merged": 177,
+          "multi": 23,
+          "other_only": 367,
+          "own_points": 1173,
+          "points": 11450,
+          "scored": 544,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 2706
+        },
+        "skip_elsewhere": {
+          "ended": 0,
+          "live_multi": 10,
+          "merged": 78,
+          "multi": 10,
+          "other_only": 11,
+          "own_points": 593,
+          "points": 1043,
+          "scored": 89,
+          "targeted_first": 0,
+          "targeted_second": 0,
+          "turns": 144
+        },
+        "skip_toward_higher": {
+          "ended": 0,
+          "live_multi": 10,
+          "merged": 14,
+          "multi": 10,
+          "other_only": 2,
+          "own_points": 288,
+          "points": 340,
+          "scored": 16,
+          "targeted_first": 0,
+          "targeted_second": 10,
+          "turns": 23
+        },
+        "skipped": {
+          "ended": 0,
+          "live_multi": 20,
+          "merged": 92,
+          "multi": 20,
+          "other_only": 13,
+          "own_points": 881,
+          "points": 1383,
+          "scored": 105,
+          "targeted_first": 0,
+          "targeted_second": 10,
+          "turns": 167
+        },
+        "toward_higher": {
+          "ended": 2,
+          "live_multi": 19,
+          "merged": 28,
+          "multi": 19,
+          "other_only": 71,
+          "own_points": 654,
+          "points": 2577,
+          "scored": 99,
+          "targeted_first": 0,
+          "targeted_second": 18,
+          "turns": 477
+        },
+        "visible": {
+          "ended": 9,
+          "live_multi": 800,
+          "merged": 3014,
+          "multi": 804,
+          "other_only": 101,
+          "own_points": 39797,
+          "points": 49827,
+          "scored": 3115,
+          "targeted_first": 2905,
+          "targeted_second": 10,
+          "turns": 3263
+        }
+      },
+      "birth_games": 24,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 24,
+      "max_live_mass": 1748,
+      "max_mass": 1750,
+      "seeds": 24,
+      "stages": {
+        "W": {
+          "eligible": 24,
+          "held": 23,
+          "median_extra": 26,
+          "rate": 0.9583333333333334,
+          "threshold": 1024,
+          "through_last": 24
+        },
+        "WM": {
+          "eligible": 15,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 15
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "supports": {
+        "10": {
+          "all": {
+            "kept_mass": 373,
+            "kept_n": 53,
+            "later_w": 0,
+            "live_32": 23,
+            "n": 23,
+            "under_mass": 671,
+            "under_n": 88,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 345,
+            "kept_n": 44,
+            "later_w": 0,
+            "live_32": 20,
+            "n": 20,
+            "under_mass": 629,
+            "under_n": 75,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 28,
+            "kept_n": 9,
+            "later_w": 0,
+            "live_32": 3,
+            "n": 3,
+            "under_mass": 42,
+            "under_n": 13,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "8": {
+          "all": {
+            "kept_mass": 76,
+            "kept_n": 29,
+            "later_w": 24,
+            "live_32": 24,
+            "n": 24,
+            "under_mass": 148,
+            "under_n": 39,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 2,
+            "kept_n": 2,
+            "later_w": 2,
+            "live_32": 2,
+            "n": 2,
+            "under_mass": 4,
+            "under_n": 3,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 4,
+            "live_32": 4,
+            "n": 4,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 39,
+            "kept_n": 12,
+            "later_w": 10,
+            "live_32": 10,
+            "n": 10,
+            "under_mass": 95,
+            "under_n": 18,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 35,
+            "kept_n": 15,
+            "later_w": 8,
+            "live_32": 8,
+            "n": 8,
+            "under_mass": 49,
+            "under_n": 18,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        },
+        "9": {
+          "all": {
+            "kept_mass": 326,
+            "kept_n": 41,
+            "later_w": 24,
+            "live_32": 24,
+            "n": 24,
+            "under_mass": 457,
+            "under_n": 65,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "corner": {
+            "kept_mass": 5,
+            "kept_n": 2,
+            "later_w": 1,
+            "live_32": 1,
+            "n": 1,
+            "under_mass": 5,
+            "under_n": 2,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "floor": {
+            "kept_mass": 0,
+            "kept_n": 0,
+            "later_w": 0,
+            "live_32": 0,
+            "n": 0,
+            "under_mass": 0,
+            "under_n": 0,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "neither": {
+            "kept_mass": 173,
+            "kept_n": 21,
+            "later_w": 12,
+            "live_32": 12,
+            "n": 12,
+            "under_mass": 242,
+            "under_n": 31,
+            "unknown": 0,
+            "unknown_32": 0
+          },
+          "wall": {
+            "kept_mass": 148,
+            "kept_n": 18,
+            "later_w": 11,
+            "live_32": 11,
+            "n": 11,
+            "under_mass": 210,
+            "under_n": 32,
+            "unknown": 0,
+            "unknown_32": 0
+          }
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 24,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 6,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 24,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 16,
+          "reached_censored": 0,
+          "sustained": 16,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 23,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 23,
+          "reached_censored": 0,
+          "sustained": 22,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 7,
+          "alive_censored": 0,
+          "entries": 15,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 15,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 15,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 23,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 23,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 10,
+          "alive_censored": 0,
+          "entries": 23,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    }
+  },
+  "inputs": "77adc8ac4ae78f903f33cd55181a082e110d0342e6236818c00f34ef362c4f6d",
+  "job": "j9f0ef349889e4151",
+  "profile": "4b8d5ca4e448ab64d7d2add3fd634599667faa507b46ee79095166989eb94872",
+  "rows_sha256": "208f08ccc8290335843f982d9cb668230d94204acc2c94d06b18c431aef4cd0d"
+}

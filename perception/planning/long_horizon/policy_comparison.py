@@ -201,6 +201,10 @@ def analyze(folder, arms, seeds, count):
         raise ValueError("missing sample")
     roots = [q for q in bank[:count] if q["split"] != "test"]
     models, receipts, values, actions = load_data(folder, sig, roots, arms, seeds)
+    return summarize(roots, sig, arms, seeds, models, receipts, values, actions)
+
+
+def summarize(roots, sig, arms, seeds, models, receipts, values, actions):
     means = {}
     for name in arms:
         bins = np.bincount(actions[name].ravel(), minlength=512)

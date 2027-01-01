@@ -7,6 +7,10 @@
     "vx1": "docs/research/v01/vx01.json",
     "nudge": "perception/planning/spatial/nudge_bench.py",
     "vx2": "docs/research/v01/vx02.json",
+    "시간대조": "docs/research/v01/vx02-time.json",
+    "bridge": "perception/planning/spatial/bridge_bench.py",
+    "vx3": "docs/research/v01/vx03.json",
+    "새시드": "docs/research/v01/vx03-followup.json",
     "contact": "perception/planning/spatial/interval_proposals.py",
     "kinds": "perception/planning/spatial/conditional_value.py",
     "motion": "perception/planning/spatial/motion.py",
@@ -84,9 +88,10 @@
       "progress": "analysis",
       "links": [
         "nudge",
-        "vx2"
+        "vx2",
+        "시간대조"
       ],
-      "next": "물체를 건드리지 않고 기다린 분기와 같은 물리 틱으로 비교",
+      "next": "대기보다 합체가 앞당겨진 장면과 새로 성공한 장면을 새 시드로 확인",
       "source": {
         "area": "조준",
         "basis": "해설",
@@ -112,12 +117,15 @@
       "id": "VX03",
       "title": "체리·딸기·포도의 세 진입로",
       "priority": 1,
-      "progress": "related",
+      "progress": "analysis",
       "links": [
+        "bridge",
+        "vx3",
+        "새시드",
         "contact",
         "kinds"
       ],
-      "next": "실제 NEXT 종류마다 세 위치에서 두 수 생존과 점수를 짝지어 대조",
+      "next": "새 시드에서 바깥쪽 연쇄 95/189, 포도 쪽 57/189, 기존 정책 98/189. 강제 적용은 보류하고 첫 조준과 둘째 조준을 분리",
       "source": {
         "area": "조준",
         "basis": "해설",
