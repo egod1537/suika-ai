@@ -1,11 +1,23 @@
 """The public snapshot comparison must use the prescribed actor, split and units."""
 
+import csv
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from planning.long_horizon.policy_report import FIELDS, LABELS, matched_models, records
+from perception.data.schemas import digest
+from planning.long_horizon.policy_comparison import bootstrap
+from planning.long_horizon.policy_report import (
+    COHORT,
+    FIELDS,
+    LABELS,
+    LEVELS,
+    matched_models,
+    records,
+)
 
 
 def test_unique_final_actors_only_and_unchanged_policy_hash():
@@ -64,3 +76,45 @@ def test_public_observations_are_per_root_and_training_seed():
     roots[0]["split"] = "test"
     with pytest.raises(ValueError, match="development"):
         export()
+
+
+RELEASED = Path(__file__).resolve().parents[3] / "docs/research/v01"
+
+
+@pytest.mark.parametrize(
+    "phase", [v for v in (3, 4) if (RELEASED / f"policy-p{v}.csv").is_file()]
+)
+def test_crossed_root_comparison_matches_the_actual_report(phase):
+    path = RELEASED / f"policy-p{phase}.csv"
+    report = json.loads(path.with_suffix(".json").read_bytes())
+    assert report["rows_sha256"] == digest(path)
+    with path.open(newline="", encoding="utf8") as src:
+        rows = list(csv.DictReader(src))
+    assert len(rows) == 840 * len(COHORT) * len(LEVELS[phase])
+    assert set(r["split"] for r in rows) == {"train", "val"}
+    keys = {(r["policy"], int(r["train_seed"]), int(r["index"])): r for r in rows}
+    assert len(keys) == len(rows)
+    indices = sorted({int(q["index"]) for q in rows})
+    roots = [int(keys["s0", COHORT[0], i]["episode_seed"]) for i in indices]
+    assert len(indices) == 840 and len(set(roots)) == 210
+    values = {}
+    variables = ("score_20", "score_50", "survived_50")
+    for a in LEVELS[phase]:
+        items = [[keys[a, s, i] for i in indices] for s in COHORT]
+        assert all(roots == [int(r["episode_seed"]) for r in group] for group in items)
+        values[a] = np.array(
+            [[[float(r[k]) for k in variables] for r in group] for group in items]
+        )
+        for col, field in enumerate(variables):
+            assert values[a][:, :, col].mean() == pytest.approx(
+                report["means"][a]["values"][field]
+            )
+    for pair, info in report["paired"].items():
+        new, base = pair.split("-")
+        out = bootstrap(roots, values[new] - values[base])
+        for col, name in enumerate(variables):
+            q = info["effects"][name]
+            np.testing.assert_allclose(out["ci"][col], q["ci"], rtol=1e-8, atol=1e-12)
+            np.testing.assert_allclose(
+                out["per_seed"][:, col], q["per_seed"], atol=1e-12
+            )
