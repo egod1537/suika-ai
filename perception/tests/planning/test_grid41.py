@@ -176,3 +176,68 @@ def test_training_loader_rejects_test_partition(tmp_path):
         dataset(tmp_path, "test")
     with pytest.raises(ValueError, match="test games"):
         block(tmp_path, "test", 0, 1, None, "")
+
+
+def test_grid_history_preserves_128_seed_pairs_and_decomposes_survival():
+    from planning.grid41.design import PUBLIC
+    from planning.grid41.previous import audit, exposure
+
+    actual = audit(PUBLIC)
+    saved = read(PUBLIC / "grid-exposure.json")
+    assert actual["rows_sha256"] == saved["rows_sha256"]
+    for k in ("41", "512", "both"):
+        group = actual["results"][k]
+        ref = saved["results"][k]
+        for key, series in group["effects"].items():
+            for metric, z in series.items():
+                for field, value in z.items():
+                    np.testing.assert_allclose(
+                        value, ref["effects"][key][metric][field], atol=1e-10, rtol=1e-9
+                    )
+            assert series["drops"]["mean"] == pytest.approx(
+                series["through_W"]["mean"] + series["after_W"]["mean"]
+            )
+    assert actual["results"]["both"]["effects"]["2-1"]["score"][
+        "mean"
+    ] == pytest.approx(105.0234375)
+    row = {
+        "drops": 160,
+        "score": 1500,
+        "live_mass": 1020,
+        "total_mass": 1024,
+        "W_drop": 160,
+        "WM_drop": "",
+        "WW_drop": "",
+        "first_watermelon": "",
+    }
+    assert exposure(row)["after_W"] == 0 and exposure(row)["W_live"] == 0
+    with pytest.raises(ValueError, match="material"):
+        exposure(row | {"W_drop": 159})
+
+
+def test_mask_is_applied_before_selection_and_replay_checks_every_action():
+    pytest.importorskip("merge_sim")
+    torch = pytest.importorskip("torch")
+    from planning.grid41.evaluate import action, episode
+    from planning.spatial.futures import actor_move
+
+    class Fixed:
+        spec = None
+
+        def __call__(self, b):
+            result = torch.zeros_like(b["action_mask"], dtype=torch.float)
+            result[:, 13] = 3.0
+            result[:, 10] = 4.0
+            return result
+
+    env, _ = world(512)
+    o, _ = env.reset(41882)
+    assert action(Fixed(), "prior512", o) == actor_move(Fixed(), o) == 10
+    assert action(Fixed(), "mask41", o) == 13
+    g, ns = episode("mask41", 41882, Fixed())
+    assert len(ns) == g["drops"] and g["actions"] == [13] * len(ns)
+    assert episode("mask41", 41882, actions=g["actions"]) == (g, [])
+    with pytest.raises(ValueError, match="grid"):
+        episode("mask41", 41882, actions=[10])
+    with pytest.raises(ValueError, match="incomplete"):
+        episode("mask41", 41882, actions=g["actions"][:-1])
