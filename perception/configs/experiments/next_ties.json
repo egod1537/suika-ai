@@ -1,0 +1,17 @@
+{
+  "id": "next-ties-v1",
+  "scheduler_enabled": false,
+  "boundary": "After the exploratory comparison of candidate, reply feasibility and ranking effects on 840 development roots. Before simulating the new games. Independent Windows diagnostic only.",
+  "reference_rows_sha256": "7d454fd3cf6ff7f514cc9792ecf61a9867e69e713e0dc601bd9d2800dd21f625",
+  "seed_domain": "spatial-next-ties-replication-v1",
+  "plan_domain": "spatial-next-ties-planner-v1",
+  "games": 2048,
+  "turns": [40,80,120,160],
+  "assignment": "One decision per game, one-based. Assign turns by game index modulo four in the given order. Use the unchanged policy to reach the decision. An earlier loss contributes zero paired difference. No replacement seeds.",
+  "profile": {"bins":512,"hold":16,"width":16,"beam":4,"children":12,"spatial":false},
+  "arms": ["unchanged","live","tie","next","commit"],
+  "decision": "Compute the existing score-only NEXT0 shortlist once. live retains immediate order and prefers a branch with a surviving reply. next takes the existing full ranked winner. tie replaces live by next only when both have a live reply and equal first raw gain. The unchanged arm uses the legacy policy. All four return to that policy immediately. commit reproduces tie but plays the planned second action only on a changed tie. Reuse identical actions and never modify the natural game stream.",
+  "primary": "tie minus live in additional raw points at 20 drops including the assigned drop, or earlier gameover. Mean over all 2048 assigned seeds. One paired two-sided 95 percent bootstrap interval with 10000 draws. Positive if the lower bound exceeds zero.",
+  "secondary": ["raw at 1, 2 and 5 drops","survival after 20 drops","final raw score","drops","watermelon","first clear","contrasts with unrestricted next or unchanged policy","commit minus tie","changed ties only","by assigned turn"],
+  "stop": "One fixed sample. No monitoring effects for early stopping, no tuning or policy adoption. No data pooling with the exploratory boards, PPO validation, locked evaluation, or the separate Mac study."
+}
