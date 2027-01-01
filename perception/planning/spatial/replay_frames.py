@@ -61,6 +61,65 @@ def grid_peak(path):
 
 
 def source(kind, path=None):
+    if kind in ("student41", "teacher41", "survival41"):
+        from planning.grid41.design import HOLD as STUDY_HOLD
+        from planning.grid41.design import PROFILE as STUDY_PROFILE
+        from planning.grid41.design import world
+
+        item = json.loads(path.read_bytes())
+        r = item["game"]
+        name = item["id"]
+        survival = {
+            "base2": "기존 2수",
+            "life2": "생존 2수",
+            "life16": "생존 16수",
+            "gain16": "점수 16수",
+        }
+        is_survival = kind == "survival41"
+        if (
+            item["format"]
+            != ("classic-life41-v1" if is_survival else "classic-grid41-v1")
+            or digest_obj(r) != item["hash"]
+            or r["censored"]
+            or r["hold"] != STUDY_HOLD
+            or r["drops"] != len(r["actions"])
+            or len(r["tokens"]) != r["drops"]
+            or kind == "student41"
+            and not name.startswith(("d2-", "d4-"))
+            or kind == "teacher41"
+            and name not in ("teacher2", "teacher4")
+            or is_survival
+            and (name not in survival or not 0 < r["opening"] <= r["drops"])
+        ):
+            raise ValueError("different grid41 recording")
+        if is_survival:
+            label = survival[name]
+        else:
+            n = name[1] if kind == "student41" else name[-1]
+            label = f"{n}수 " + ("모방" if kind == "student41" else "탐색")
+        if "panel_index" in item:
+            label += f" · 시험 {item['panel_index'] + 1}"
+        env, p = world()
+        env.reset(r["seed"])
+        spec = {
+            k: r[k]
+            for k in (
+                "seed",
+                "score",
+                "ticks",
+                "actions",
+                "tokens",
+                "clears",
+                "hold",
+                "final",
+            )
+        }
+        return (
+            env,
+            p,
+            STUDY_PROFILE,
+            spec | {"label": label, "finished": True, "source_sha": digest(path)},
+        )
     if kind == "grid":
         from merge_sim import Simulator
 
@@ -205,7 +264,7 @@ def capture(kind, path=None):
             and token != run["tokens"][turn - 1]
         ):
             raise ValueError("unverified action or fruit")
-        if profile == PROFILE:
+        if profile == PROFILE or kind in ("student41", "teacher41", "survival41"):
             expected = desktop(reference, p, a, run["hold"])
             merges = expected["events"]
         else:
@@ -252,6 +311,8 @@ def capture(kind, path=None):
         or len(clears) != run.get("clears", len(clears))
         or clears != run.get("removals", clears)
         or births != run.get("births", births)
+        or "final" in run
+        and env.state_hash() != run["final"]
         or kind == "grid"
         and env.last_result()[-1]["termination_reason"] != "danger_line"
     ):
@@ -336,12 +397,27 @@ def load(path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "kind", choices=("left", "right", "selected", "search", "training", "grid")
+        "kind",
+        choices=(
+            "left",
+            "right",
+            "selected",
+            "search",
+            "training",
+            "grid",
+            "student41",
+            "teacher41",
+            "survival41",
+        ),
     )
     ap.add_argument("output", type=Path)
     ap.add_argument("--source", type=Path)
     args = ap.parse_args()
-    if args.kind in ("training", "search", "grid") and args.source is None:
+    if (
+        args.kind
+        in ("training", "search", "grid", "student41", "teacher41", "survival41")
+        and args.source is None
+    ):
         ap.error("missing source")
     d = capture(args.kind, args.source)
     write(args.output, d)

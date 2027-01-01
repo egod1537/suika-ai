@@ -241,3 +241,48 @@ def test_mask_is_applied_before_selection_and_replay_checks_every_action():
         episode("mask41", 41882, actions=[10])
     with pytest.raises(ValueError, match="incomplete"):
         episode("mask41", 41882, actions=g["actions"][:-1])
+
+
+def test_public_runner_and_tick_replay_match_a_policy_without_search(tmp_path):
+    import json
+
+    from experiment_runtime.contracts import digest_obj
+    from planning.grid41.actor import batch
+    from planning.grid41.evaluate import episode
+    from planning.grid41.play import play
+    from planning.spatial.replay_frames import capture
+
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("merge_sim")
+
+    class Demo:
+        def __call__(self, b):
+            out = torch.zeros_like(b["action_mask"], dtype=torch.float32)
+            out[:, 15] = 1.0
+            return out
+
+        def action(self, ob):
+            return int(self(batch([ob]))[0].argmax())
+
+    trace = play(Demo(), 41882)
+    game, costs = episode("distill4", 41882, Demo())
+    assert all(trace[k] == game[k] for k in trace if k != "hold")
+    assert len(costs) == len(trace["actions"])
+    data = {
+        "format": "classic-grid41-v1",
+        "id": "d4-unit",
+        "game": trace,
+        "hash": digest_obj(trace),
+    }
+    src = tmp_path / "case.json"
+    src.write_text(json.dumps(data), encoding="utf8")
+    actual = capture("student41", src)
+    assert actual["actions"] == 41 and actual["score"] == game["score"]
+    assert actual["ticks"] == game["ticks"] and actual["hold"] == 28
+    with pytest.raises(ValueError, match="recording"):
+        capture("teacher41", src)
+    trace["final"] = "changed"
+    data["hash"] = digest_obj(trace)
+    src.write_text(json.dumps(data), encoding="utf8")
+    with pytest.raises(ValueError, match="ending"):
+        capture("student41", src)

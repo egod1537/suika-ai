@@ -52,7 +52,7 @@
 
 ## 교사 선택을 신경망으로 옮기는 방법
 
-시드 41882의 빌드 확인 게임은 제외했다. [분할 코드](../../../perception/planning/grid41/design.py)는 학습 384판, 검증 48판, 최종 시험 128판을 별개의 시드로 만든다. 기존 PPO의 시험·검증·전환 확인 및 다른 규칙 비교용 시드와 충돌하는지도 점검한다. Windows에서 기록한 원본을 같은 엔진으로 재생해 매 수 공개 과일 두 개, 행동 전 상태 해시, 점수, 물리 틱, 종료와 최종 해시를 맞춘다.
+시드 41882의 빌드 확인 게임은 제외했다. [분할 코드](../../../perception/planning/grid41/design.py)는 학습 384판, 검증 48판, 최종 시험 128판을 별개의 시드로 만든다. 기존 PPO의 시험·검증·전환 확인 및 다른 규칙 비교용 시드와 충돌하는지도 점검한다. 수집 호스트에서 원본을 같은 엔진으로 재생해 매 수 공개 과일 두 개, 행동 전 상태 해시, 점수, 물리 틱, 종료와 최종 해시를 맞춘다.
 
 학습과 검증은 4수 교사가 실제로 도달한 판면이다. 각 판면에서 앞의 두 수까지만 본 선택도 함께 저장한다. 두 학생은 같은 입력, 난수 초기값, 배치 순서로 서로 다른 교사 선택을 학습한다. 이 비교는 4수 교사가 방문한 판면 분포에 한정된다. 최종 시험에서 두 교사는 각자 실제 행동을 실행한다.
 
@@ -63,16 +63,78 @@
 
 ## 실행
 
-별도 Windows 분석 트리의 `perception`에서 실행한다. PhysX가 포함된 Release 빌드와 같은 버전의 Python 바인딩, 공개 훈련 기록과 해시가 일치하는 D4 부모 가중치가 필요하다. 기존 학습 트리, 운영 큐, 맥미니의 AI-study 전용 도구는 이 실험에서 수정하지 않는다.
+최초 계획 파일의 Windows 표기는 최초 착수 환경이다. 277판, 총 61,029수에서 데스크탑 수집을 멈추고 원본과 입력 묶음 16개를 맥미니로 복사해 체크섬을 확인했다. 같은 빌드 검사 시드 41882에서 2수 교사는 Windows 2,906점, macOS arm64 2,466점이었다. Windows 수집본 4개를 맥에서 재생해 보니 모두 행동 전 해시가 달랐다. 이 277판은 별도로 보관한다. 학습·검증·시험에 쓰는 모든 경기는 기존 시드 배정과 설정을 유지해 맥에서 새로 수집한다.
 
-```powershell
-cmake -S scripts/grid41 -B runtime/spatial/grid41-build -G "Visual Studio 17 2022" -A x64
-cmake --build runtime/spatial/grid41-build --target grid41-teacher --config Release --parallel 2
-$Teacher = "runtime/spatial/grid41-build/Release/grid41-teacher.exe"
-python -m planning.grid41.collect $Teacher --workers 4
+맥미니의 독립 작업 트리 `perception`에서 실행한다. PhysX가 포함된 Release 빌드와 같은 버전의 Python 바인딩, 공개 훈련 기록과 해시가 일치하는 D4 부모 가중치가 필요하다. 기존 학습 트리, 운영 큐, AI-study 전용 도구는 이 실험에서 수정하지 않는다. 실제 실행 파일은 동일 버전의 기존 arm64 엔진 정적 라이브러리에 링크했다. 새로 빌드하면 실행 파일 해시가 달라질 수 있어 별도 폴더에 수집한다.
+
+```sh
+cmake -S scripts/grid41 -B runtime/spatial/grid41-build -DCMAKE_BUILD_TYPE=Release
+cmake --build runtime/spatial/grid41-build --target grid41-teacher --parallel 2
+Teacher=runtime/spatial/grid41-build/grid41-teacher
+python -m planning.grid41.collect $Teacher --workers 2
 python -m planning.grid41.dataset $Teacher
 python -m planning.grid41.fit
 python -m pytest -q tests/planning/test_grid41.py
 ```
 
 [수집기](../../../perception/planning/grid41/collect.py)는 중단된 실행을 같은 명령으로 재개한다. 입력과 실행 파일의 해시가 일치하고 재생 검사를 통과한 경기만 재사용한다. 로컬 학습 데이터와 모델은 `runtime/spatial/grid41`에 둔다. 학습은 완료한 에포크에서 재개하며 선택이 끝나면 `students/frozen.json`에 여섯 파일의 해시를 남긴다.
+
+## 평가와 실행 파일 확인
+
+학생을 고정한 후에만 다음 명령을 실행한다. [가중치 목록](../../../perception/planning/grid41/release_fit.py)은 훈련 시드별 검증 최솟값을 다시 계산한다. [평가 코드](../../../perception/planning/grid41/evaluate.py)가 게임 순서와 가중치를 고정하고 [결과 집계](../../../perception/planning/grid41/report.py)가 모든 실제 경로를 재생한다. 같은 시드에서 한쪽이 먼저 종료하면 더 짧은 쪽까지 과일 순서가 일치해야 한다.
+
+```sh
+python -m planning.grid41.release_fit $Teacher
+python -m planning.grid41.imitation_audit
+python -m planning.grid41.evaluate $Teacher --workers 3
+python -m planning.grid41.report $Teacher --workers 3
+python -m planning.grid41.forecast_audit $Teacher
+python -m planning.grid41.export --archive runtime/spatial/grid41/students.zip
+python -m pytest -q tests/planning/test_grid41.py tests/planning/test_grid41_report.py
+```
+
+[모방 검사](../../../perception/planning/grid41/imitation_audit.py)는 두 교사가 서로 다른 칸을 선택한 검증 판면에서 학생이 어느 교사를 따르는지 센다. 선택에 이미 쓴 검증 자료이므로 점수 개선은 별도 시험 경기에서 판단한다. [예측 검사](../../../perception/planning/grid41/forecast_audit.py)는 시험 경기에서 실제로 패배한 수 중 몇 수를 놓쳤는지 집계한다. 두 교사가 처음 다른 수를 고를 때까지는 첫 수와 둘째 수의 예측값, 공개 과일, 실제 상태가 동일해야 한다.
+
+가중치 묶음을 풀면 `d2-101041`부터 `d4-101097`까지 여섯 폴더가 있다. `d2`와 `d4`는 무엇을 보고 학습했는지를 가리킨다. [한 판 실행기](../../../perception/planning/grid41/play.py)는 부모 모델이나 탐색 프로그램을 별도로 불러오지 않는다. 다음 예시에서 `$Students`를 압축을 푼 폴더로 바꿔도 된다. 빌드 검사에 사용한 시작 시드가 들어 있으며, 훈련용 파일과 독립된 경로에 결과를 기록한다.
+
+```sh
+Students=runtime/spatial/grid41/students
+python -m planning.grid41.play $Students --name d4-101041 --seed 41882 --save runtime/spatial/grid41/demo.json
+python -m planning.spatial.replay_frames student41 runtime/spatial/grid41/demo.json.gz --source runtime/spatial/grid41/demo.json
+python -m planning.spatial.replay_film runtime/spatial/grid41/demo.mp4 runtime/spatial/grid41/demo.json.gz
+```
+
+교사는 `teacher41`, 학생은 `student41`로 재생할 수 있다. [재생 절차](CASE_STUDY.md#경기-영상과-원본-빌드)에 따라 실제로 기록한 호스트에서 행동을 검증한다. 플랫폼이 바뀌어 동일한 경로가 재현되지 않으면 원본 영상과 점수를 섞지 않는다.
+
+## 후속 가설 · 16수까지의 생존과 예상 점수
+
+[고정 계획](../../../perception/configs/experiments/survival41.json) · [의사결정](../../../perception/scripts/survival41/survival.hpp) · [수집과 재생](../../../perception/planning/grid41/survival.py) · [집계](../../../perception/planning/grid41/survival_report.py)
+
+한 수를 더 버티면 공개 NEXT 뒤의 과일도 볼 수 있다. 특히 수박 하나 분량의 재료를 쌓은 다음에 이 효과가 커지는지 본다. 앞선 41칸 2수 실험에서 늘어난 투하 수의 대부분이 이 구간에서 나왔다. 가장 먼 미래를 잘 맞히는지와 그 예상으로 행동을 고쳤을 때 실제로 오래 사는지는 별개다. 생존 효과는 끝까지 플레이한 실제 투하 수로 판단한다.
+
+- 앞 실험과 겹치지 않는 시드 192개를 사용한다. 과일 등급을 0부터 세고 재료량은 투하마다 2의 등급 거듭제곱만큼 늘린다. 합계가 1,024 이상이 된 직후의 다음 결정부터 네 가지 방식으로 갈라진다. 이때까지는 기존 2수 교사의 행동을 그대로 실행한다. 일찍 탈락한 경기도 모든 방식에 포함한다.
+- 총 768개 경로에서 분기 직전의 실제 상태 해시, 공통 구간 행동, 짧은 쪽까지의 과일 순서, 매 수의 점수와 시간, 종료를 대조한다. 두 16수 방식은 첫 행동 차이 전까지 후보와 가상 결과, 물리 호출 횟수가 모두 같아야 한다.
+- 기존 2수 이외의 세 방식은 배치 평가에서 직접 점수와 더블 보너스를 모두 0으로 둔다. 첫 수는 41곳 전부 본다. 살아남은 서로 다른 평가의 상위 세 위치에 대해 NEXT를 각각 열 곳에서 시험한다. 그중 가장 좋은 판면 하나를 남긴다. 세 번째 과일부터는 다섯 가지 가상 경로를 만든다. 각 깊이에서 과일 다섯 종류가 한 번씩 등장하도록 따로 섞고 세 위치를 시험해 가장 좋은 판면으로 진행한다. 이때 공개된 턴 번호만 섞기 순서를 정한다.
+- 같은 종류가 노출된 곳을 찾을 때는 과일 콜라이더 중심과 반지름으로 첫 접촉을 계산한다. 남는 자리에는 낮은 곳과 탐색 후 틈이 큰 곳을 포함한다. 16수의 가상 경로마다 현재 과일만 써서 한 위치를 고른다. 실제 게임은 한 수를 실행할 때마다 다시 탐색한다. 공개되지 않은 실제 과일 순서는 읽지 않는다.
+
+| 방식 | 분기 이후 첫 수를 고르는 순서 | 결정당 최대 물리 호출 |
+|---|---|---:|
+| 기존 2수 `base2` | 앞선 점수·배치 혼합 2수 교사를 그대로 사용 | 71 |
+| 생존 2수 `life2` | 생존한 NEXT 후보 수, 배치 평가 | 71 |
+| 점수 16수 `gain16` | 생존 가능한 NEXT 유무, 가상 누적 점수 합, 생존 2수 순서 | 701 |
+| 생존 16수 `life16` | 가상으로 살아남은 수의 합, 16수 완주 경로 수, 생존 2수 순서 | 701 |
+
+두 16수 방식은 첫 수와 NEXT 이후 최대 3갈래 × 5경로 × 14수 × 3후보를 추가한다. 가상 경로가 끝나면 더 계산하지 않는다. 실제 게임에서 보이는 물체를 정지 상태로 복원하는 예측 오차가 있으므로 실제 패배를 미리 보지 못한 횟수도 기록한다. 가상 생존 합은 각 투하 뒤 살아남은 횟수다. 실제 경기 길이는 마지막 투하까지 센다. 두 기준 모두 같은 대기 규칙을 적용한다.
+
+주 비교는 생존 16수에서 기존 2수를 뺀 판당 평균 투하 수다. 시드 단위 대응 재표집 10,000회의 양측 95% 구간 하한이 0보다 크고 평균 5수 이상 연장되며 검열이 없어야 개선으로 본다. 탐색 깊이만 바꾼 생존 16수와 생존 2수, 순위 기준만 바꾼 생존 16수와 점수 16수는 보조 비교다. 네 조건 모두 실제 최종 점수와 수박, 수박·멜론 동시 보유, 더블 제거, 누적 재료 1,536과 2,048 이후 생존 수를 남긴다. 이 실험의 기록은 앞선 학생의 학습과 선택에 쓰지 않는다.
+
+동작 검사 시드 41882에서 172번째 투하 뒤 재료 1,025로 갈라졌다. 기존 2수 246수, 생존 2수와 생존 16수 각각 257수, 점수 16수 277수였다. 이 한 판은 192개에 포함하지 않는다.
+
+```sh
+cmake -S scripts/survival41 -B runtime/spatial/survival41-build -DCMAKE_BUILD_TYPE=Release
+cmake --build runtime/spatial/survival41-build --target survival41 --parallel 2
+Life=runtime/spatial/survival41-build/survival41
+python -m planning.grid41.survival $Teacher $Life --workers 2
+python -m planning.grid41.survival_report $Teacher $Life --workers 2
+python -m pytest -q tests/planning/test_survival41.py
+```
