@@ -180,6 +180,12 @@ python -m pytest -q tests/planning/test_public_records.py tests/planning/test_le
 
 같은 분석 호스트에서 `python -m planning.long_horizon.collection_cost`로 학습 수집 비용을 계산한다. [공개 학습 목록](docs/research/v01/training-runs.json)의 모든 원본 `epochs.jsonl` 해시를 검사한다. 각 구간의 `spatial_s`는 일괄 공간 보상 처리에 사용한 시간이다. 이후의 진단 통계 산출은 제외한다. 원본이 없어도 [비용 표](docs/research/v01/collection-cost.csv)에서 학습 단계와 보상별로 재집계할 수 있다. `python -m pytest -q tests/planning/test_cost_reports.py`가 이 계산과 별도 단일 투하 실험의 쌍별 평균 차이를 검산한다.
 
+### 자원 사용량 전수 대조
+
+마지막 작업을 포함해 이 실험의 모든 작업이 성공한 시점에 Mac의 동일한 런타임 경로에서 `python -m planning.long_horizon.campaign_cost --snapshot > campaign-host.json`을 실행한다. 읽기 전용 조회로 `nm-lh-`와 `nm-spatial-`의 모든 작업 ID와 파일 크기, 감시기 기록의 경과 시간 합계를 읽는다. 대기 중이거나 검토할 중단이 남은 경우 최종 표를 내지 않는다. 분석 호스트로 파일을 복사한 뒤 `python -m planning.long_horizon.campaign_cost --host campaign-host.json`을 실행한다.
+
+[비용 대조](perception/planning/long_horizon/campaign_cost.py)는 같은 작업마다 검증한 원본 영수증과 감시기 기록을 합산한다. GPU 시간은 작업이 GPU 슬롯을 점유한 시간으로 학습 도중 검증을 포함한다. 전체 작업 시간 합계는 대기 시간을 제외하고, 디스크는 원격 작업 디렉터리의 파일 크기를 합산한다. 분석용 사본에는 복구 체크포인트가 없어 사본의 크기로 대체할 수 없다. 기존 정책의 사전 훈련, Windows 분석과 별도 영상 연구용 CPU 실험은 이 한도의 집계 범위 밖이다.
+
 ## 6. 운영 콘솔
 
 [인증된 콘솔](perception/docs/DASHBOARD.md)의 `#strategy`에서 한 실험과 최대 세 개의 비교 대상을 고른다. 검증 지점, 보상 보정항, PPO 진단, 사이클 성과와 재생 가능한 판을 구분한다. `#strategy/<작업 ID>`는 해당 실험이 이전 목록에 있어도 직접 연다. 재생 비교는 동일 시드의 공통 구간과 실제 합체 시점에 맞춘다. 관측할 수 없는 이벤트나 측정값은 빈칸으로 표시한다.
