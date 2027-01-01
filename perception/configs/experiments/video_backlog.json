@@ -1,0 +1,2185 @@
+{
+  "schema": "classic-video-backlog-v1",
+  "source": "docs/ai-video-study/other-candidates.json",
+  "scheduler_enabled": false,
+  "links": {
+    "aim": "perception/planning/spatial/aim_bench.py",
+    "vx1": "docs/research/v01/vx01.json",
+    "nudge": "perception/planning/spatial/nudge_bench.py",
+    "vx2": "docs/research/v01/vx02.json",
+    "contact": "perception/planning/spatial/interval_proposals.py",
+    "kinds": "perception/planning/spatial/conditional_value.py",
+    "motion": "perception/planning/spatial/motion.py",
+    "moving": "perception/planning/spatial/moving_audit.py",
+    "supports": "perception/planning/spatial/supports.py",
+    "floor": "docs/research/v01/floor.json",
+    "B1": "STRATEGY.md",
+    "terminal": "docs/research/v01/terminal.json",
+    "ancestry": "perception/planning/spatial/drop_ancestry.py",
+    "next": "perception/planning/spatial/next_search.py",
+    "search": "perception/planning/spatial/search.py",
+    "reply": "perception/planning/spatial/reply_proposals.py",
+    "grid": "perception/planning/spatial/terminal_grid.py",
+    "routes": "docs/research/v01/routes.json",
+    "policy": "perception/docs/experiments/next/POLICY_EXPERIMENTS.md",
+    "evaluator": "perception/planning/spatial/evaluator.py",
+    "B7": "STRATEGY.md",
+    "pilot": "STRATEGY_BENCHMARK.md",
+    "stage": "perception/planning/spatial/stages.py",
+    "reward": "perception/planning/spatial/reward.py",
+    "ppo": "LONG_HORIZON.md",
+    "safe": "perception/planning/spatial/safe_audit.py",
+    "F03": "perception/configs/experiments/next.json",
+    "A05S": "perception/docs/experiments/next/EDGE_ATTENTION.md",
+    "surface": "perception/planning/policy.py",
+    "A02S": "perception/docs/experiments/next/surface-20270101.csv",
+    "sensor": "perception/planning/long_horizon/sensor.py",
+    "bins": "docs/research/v01/study-next.json",
+    "protocol": "perception/configs/long_horizon/protocol.json",
+    "ledger": "perception/planning/long_horizon/ledger.py",
+    "high": "docs/research/v01/static-high.json",
+    "cycles": "perception/planning/cycles.py",
+    "selected": "perception/configs/strategy/selected_case.json",
+    "study": "docs/research/v01/study.json",
+    "margin": "docs/research/v01/margins-base.json"
+  },
+  "entries": [
+    {
+      "id": "VX01",
+      "title": "다음 짝 쪽으로 비켜 맞히기",
+      "priority": 1,
+      "progress": "analysis",
+      "links": [
+        "aim",
+        "vx1"
+      ],
+      "next": "16곳의 최고점 동률을 넘는지 두 수의 생존과 목표 합체로 판정",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "같은 짝을 맞혀도 첫 합체로 생긴 과일의 위치가 바뀐다.",
+        "proposal": "처음 닿을 상대가 같은 구간 안에서 중심과 한 단계 큰 이웃 쪽을 따로 시험한다. 이웃은 화면 NEXT와 구분한다.",
+        "measure": "두 목표와 연속 합체, 같은 호출 수에서의 최고 생존 점수",
+        "related": [
+          "LD31",
+          "LD36",
+          "LD40",
+          "LD42",
+          "LD46"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 375,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=375s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX02",
+      "title": "짝의 바깥쪽을 치거나 그대로 두기",
+      "priority": 1,
+      "progress": "analysis",
+      "links": [
+        "nudge",
+        "vx2"
+      ],
+      "next": "물체를 건드리지 않고 기다린 분기와 같은 물리 틱으로 비교",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "작은 과일로 큰 짝의 바깥쪽을 맞혀 서로 밀착시킨다.",
+        "proposal": "가까운 두 큰 동종 중 하나에 바깥쪽·중앙·안쪽을 시험하고 멀리 두거나 기다린 경로와 비교한다.",
+        "measure": "지정한 두 개의 합체, 기존 접근 속도, 같은 틱의 생존",
+        "related": [
+          "LD14",
+          "LD15",
+          "LD47"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 406,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=406s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX03",
+      "title": "체리·딸기·포도의 세 진입로",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "contact",
+        "kinds"
+      ],
+      "next": "실제 NEXT 종류마다 세 위치에서 두 수 생존과 점수를 짝지어 대조",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "딸기 바깥쪽에 체리를 놓으면 체리·딸기·포도 어느 것이 와도 한라봉에 도달할 수 있는 형태를 설명한다. 체리가 사이에 끼는 반례도 있다.",
+        "proposal": "붙어 있는 딸기와 포도가 보일 때 체리를 딸기 바깥과 포도 쪽에 놓고 실제 NEXT로 양쪽을 시험한다.",
+        "measure": "NEXT 종류별 한라봉 도달, 실제 합체 상대, 두 수 득점",
+        "related": [
+          "LD26",
+          "LD42",
+          "LD43",
+          "LD46"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 1318,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1318s"
+          },
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 1372,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1372s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX04",
+      "title": "잠깐 비켜난 과일이 돌아오기 전에 잇기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "motion",
+        "moving"
+      ],
+      "next": "원래 통로가 다시 닫히는 틱까지 NEXT 성공 범위를 측정",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "포도를 옆으로 튕겨 감 둘이 만날 공간을 만든다. 되돌아오기 전에 감을 만들라고 설명한다.",
+        "proposal": "과일이 밀려 열린 경로가 이전 위치로 복귀할 때까지 NEXT를 놓는 시점을 바꾼다.",
+        "measure": "투하 가능한 시간 폭, 되돌아온 뒤 놓쳤던 합체",
+        "related": [
+          "LD10",
+          "LD46",
+          "LD47"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 685,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=685s"
+          },
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 704,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=704s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX05",
+      "title": "작은 받침을 남겨 바닥을 지키기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "supports",
+        "floor"
+      ],
+      "next": "작은 받침을 없앤 뒤 바닥에 더 작은 과일이 들어가는 빈도 측정",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "큰 과일을 낮게 만들기 위해 평평한 자리를 유지하는 해설과 포도를 받침으로 쓰는 해설이다.",
+        "proposal": "작은 과일을 일괄 감점하는 조건과 아래로 더 작은 과일이 들어가는 것을 막는 지지점을 구별하는 조건을 비교한다.",
+        "measure": "큰 과일 바닥 간격, 32수 뒤 묻힘, 연쇄 경로 폭",
+        "related": [
+          "LD44",
+          "LD45"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 1144,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1144s"
+          },
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 1204,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=1204s"
+          },
+          {
+            "video": "bnmyUnUEpLU",
+            "seconds": 27,
+            "author": "りょうすけGames",
+            "url": "https://www.youtube.com/watch?v=bnmyUnUEpLU&t=27s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX06",
+      "title": "한쪽은 크게 키우고 반대쪽은 작업 공간으로",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "B1",
+        "floor"
+      ],
+      "next": "큰 과일의 첫 정착 방향을 고정한 뒤 좌우 대칭 검증",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "여러 영상이 좌우로 크기를 나누며, 한쪽 멜론을 두고 다른 쪽에서 새 과일을 키우자는 설명이 있다.",
+        "proposal": "좌우를 미리 고정한 정책과 첫 큰 과일이 자리 잡는 쪽에 따라 방향을 바꾸는 정책을 비교한다. 플레이 주체가 구두 설명대로 학습했는지는 별개다.",
+        "measure": "남은 폭, 첫 수박 생성, 첫 수박 뒤 멜론 동시 보유",
+        "related": [
+          "LD43",
+          "LD44",
+          "LD45"
+        ],
+        "references": [
+          {
+            "video": "jBe8vcwS7Zk",
+            "seconds": 320,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=320s"
+          },
+          {
+            "video": "jBe8vcwS7Zk",
+            "seconds": 382,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=382s"
+          },
+          {
+            "video": "VNHnm3iU6jU",
+            "seconds": 34,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=VNHnm3iU6jU&t=34s"
+          },
+          {
+            "video": "ZXCNh16aztY",
+            "seconds": 172,
+            "author": "AIの悪魔",
+            "url": "https://www.youtube.com/watch?v=ZXCNh16aztY&t=172s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX07",
+      "title": "막힌 위쪽부터 치우는 전환",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "contact",
+        "terminal"
+      ],
+      "next": "위쪽 합체 후보를 늘릴 조건을 개발 장면에 한정해 비교",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "유효 공간이 줄면 위쪽의 동종을 먼저 정리하는 방법을 설명한다.",
+        "proposal": "높이 또는 투하 가능한 가로 구간이 임계치를 지날 때만 위쪽 동종의 직접 합체 후보를 늘린다.",
+        "measure": "둘 공간의 증가량, 현재·NEXT 생존, 전환 횟수",
+        "related": [
+          "LD40",
+          "LD41",
+          "LD50"
+        ],
+        "references": [
+          {
+            "video": "jBe8vcwS7Zk",
+            "seconds": 176,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=176s"
+          },
+          {
+            "video": "jBe8vcwS7Zk",
+            "seconds": 198,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=jBe8vcwS7Zk&t=198s"
+          },
+          {
+            "video": "VNHnm3iU6jU",
+            "seconds": 692,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=VNHnm3iU6jU&t=692s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX08",
+      "title": "예측과 다르게 구르는 즉시 다시 관찰",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "ancestry",
+        "moving"
+      ],
+      "next": "예상 첫 상대와 실제 상대가 달라진 경우 재계획 이득 측정",
+      "source": {
+        "area": "조준",
+        "basis": "해설",
+        "evidence": "실제 움직임을 보고 예상 위치를 수정하거나 실패 원인을 다음 판에 반영하자고 말한다.",
+        "proposal": "착지 후 예측 충돌 상대와 실제 움직인 과일이 달라지면 남은 사전 계획을 폐기하고 다시 계산한다.",
+        "measure": "오차별 재탐색 빈도, 추가 호출, 오판 복구율",
+        "related": [
+          "LD28",
+          "LD36",
+          "LD48"
+        ],
+        "references": [
+          {
+            "video": "VNHnm3iU6jU",
+            "seconds": 252,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=VNHnm3iU6jU&t=252s"
+          },
+          {
+            "video": "VNHnm3iU6jU",
+            "seconds": 314,
+            "author": "ちゃぴのAI人生",
+            "url": "https://www.youtube.com/watch?v=VNHnm3iU6jU&t=314s"
+          },
+          {
+            "video": "ZXCNh16aztY",
+            "seconds": 120,
+            "author": "AIの悪魔",
+            "url": "https://www.youtube.com/watch?v=ZXCNh16aztY&t=120s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX09",
+      "title": "즉시 합체와 7곳 한 수·두 수 비교",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "next",
+        "search"
+      ],
+      "next": "7칸의 전수 비교와 같은 호출 수의 두 수 비교를 구별",
+      "source": {
+        "area": "탐색",
+        "basis": "설명",
+        "evidence": "자체 물리의 16개 조건에서 기본형, 7곳 한 수, 7곳 두 수, 11곳 두 수의 평균 순위가 달랐다.",
+        "proposal": "같은 과일 순서에 놓고 호출 제한이 없는 비교와 똑같은 계산 예산을 둔 비교를 나눈다.",
+        "measure": "평균, 시드별 승패, 수당 호출, 수박 횟수",
+        "related": [
+          "LD30",
+          "LD51",
+          "LD56"
+        ],
+        "references": [
+          {
+            "video": "aFi2wNa1cHQ",
+            "seconds": 100,
+            "author": "AI攻略ラボ",
+            "url": "https://www.youtube.com/watch?v=aFi2wNa1cHQ&t=100s"
+          },
+          {
+            "video": "aFi2wNa1cHQ",
+            "seconds": 150,
+            "author": "AI攻略ラボ",
+            "url": "https://www.youtube.com/watch?v=aFi2wNa1cHQ&t=150s"
+          },
+          {
+            "video": "aFi2wNa1cHQ",
+            "seconds": 200,
+            "author": "AI攻略ラボ",
+            "url": "https://www.youtube.com/watch?v=aFi2wNa1cHQ&t=200s"
+          },
+          {
+            "video": "aFi2wNa1cHQ",
+            "seconds": 245,
+            "author": "AI攻略ラボ",
+            "url": "https://www.youtube.com/watch?v=aFi2wNa1cHQ&t=245s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX10",
+      "title": "첫 수와 NEXT의 후보 수를 다르게 배정",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "next",
+        "reply"
+      ],
+      "next": "15×9와 상위 일부만 확장하는 방법의 첫 수 포함 호출 수 고정",
+      "source": {
+        "area": "탐색",
+        "basis": "설명",
+        "evidence": "현재 15곳에 각각 보이는 다음 과일 9곳을 전개해 135가지 두 수 경로를 비교한다.",
+        "proposal": "15×9 전개와 15곳 중 상위 일부에만 NEXT를 쓰는 방식을 비교한다. 첫 수 계산까지 포함해 비용을 센다.",
+        "measure": "평균, 135가지 중 최선의 누락률, 물리 계산 수",
+        "related": [
+          "LD49",
+          "LD51"
+        ],
+        "references": [
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 334,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=334s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX11",
+      "title": "전체 투하 후보를 먼저 시험하는 기준",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "grid",
+        "terminal"
+      ],
+      "next": "전수 후보와 제한 후보의 누락을 정지·이동 장면별 집계",
+      "source": {
+        "area": "탐색",
+        "basis": "설명",
+        "evidence": "첫 영상 설명란은 내부 상태로 후보를 모두 모의하고, 두 번째는 수마다 물리를 멈춰 생각한다고 밝혔다.",
+        "proposal": "관측 자세가 동일한 판에서 모든 가로 채점과 일부 후보만 채점한 결정을 대조한다. 정지 상태와 실시간도 분리한다.",
+        "measure": "놓친 생존 수, 놓친 점수, 실제 경과 시간",
+        "related": [
+          "LD04",
+          "LD28",
+          "LD30",
+          "LD49"
+        ],
+        "references": [
+          {
+            "video": "zGEnVLAk7Do",
+            "seconds": 245,
+            "author": "QOO (くー)",
+            "url": "https://www.youtube.com/watch?v=zGEnVLAk7Do&t=245s"
+          },
+          {
+            "video": "fWCL4DRVg_Q",
+            "seconds": 41,
+            "author": "AIにやらせてみる研究所",
+            "url": "https://www.youtube.com/watch?v=fWCL4DRVg_Q&t=41s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX12",
+      "title": "과일이 보일 때마다 다시 결정하는 트리 탐색",
+      "priority": 3,
+      "progress": "related",
+      "links": [
+        "search",
+        "next"
+      ],
+      "next": "새 NEXT를 공개한 뒤에만 가지를 재사용해 같은 호출 수로 비교",
+      "source": {
+        "area": "탐색",
+        "basis": "자료",
+        "evidence": "시연은 여러 판과 확대 화면을 보여 준다. 몬테카를로 트리 탐색은 연결한 공개 프로젝트에 명시된 방식이다.",
+        "proposal": "무작위 과일은 확률 노드로 다루고 새 NEXT가 보일 때만 맞는 하위 가지를 재사용한다. 같은 모의 횟수에서 제한 폭 탐색과 비교한다.",
+        "measure": "물리 호출 수, 결정 지연, 재사용률, 평균",
+        "related": [
+          "LD28",
+          "LD51",
+          "LD52"
+        ],
+        "references": [
+          {
+            "video": "twEAu-zlFsA",
+            "seconds": 23,
+            "author": "まさぞう",
+            "url": "https://www.youtube.com/watch?v=twEAu-zlFsA&t=23s"
+          },
+          {
+            "video": "twEAu-zlFsA",
+            "seconds": 59,
+            "author": "まさぞう",
+            "url": "https://www.youtube.com/watch?v=twEAu-zlFsA&t=59s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX13",
+      "title": "큰 과일이 움직이는 동안의 최소 간격과 재이탈",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "motion",
+        "routes"
+      ],
+      "next": "접촉 직전의 간격 최솟값과 재이탈을 제거 사건과 분리",
+      "source": {
+        "area": "탐색",
+        "basis": "관찰",
+        "evidence": "수박 두 개가 보이고 가까워지다가 떨어진다. 제작자는 두 개의 제거에 실패했다고 밝혔다.",
+        "proposal": "두 원의 최소 표면 간격을 갱신하고 서로 멀어진 시점, 중간 방해물과 실제 제거 사건을 별개로 기록한다.",
+        "measure": "재이탈 비율, 접촉 경과 틱, 수박 쌍 제거",
+        "related": [
+          "LD14",
+          "LD47",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "zGEnVLAk7Do",
+            "seconds": 383,
+            "author": "QOO (くー)",
+            "url": "https://www.youtube.com/watch?v=zGEnVLAk7Do&t=383s"
+          },
+          {
+            "video": "zGEnVLAk7Do",
+            "seconds": 390,
+            "author": "QOO (くー)",
+            "url": "https://www.youtube.com/watch?v=zGEnVLAk7Do&t=390s"
+          },
+          {
+            "video": "KE8DSnZQ1jA",
+            "seconds": 23,
+            "author": "#BAtouchGames #ばたっちゲームズ",
+            "url": "https://www.youtube.com/watch?v=KE8DSnZQ1jA&t=23s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX14",
+      "title": "이동과 대기, 가로 좌표 직접 지정 구분",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "motion",
+        "policy"
+      ],
+      "next": "입력 지연을 맞추고 가로 이동 시간과 대기 선택의 효과 분리",
+      "source": {
+        "area": "탐색",
+        "basis": "설명",
+        "evidence": "좌우로 움직이고 기다리거나 던지는 제어와, 놓을 가로 좌표만 지정하는 제어가 나온다.",
+        "proposal": "행동을 가로 위치 하나로 단순화한 뒤 대기만 이산 선택으로 복원한다. 실제 입력 가능 시간을 보존한다.",
+        "measure": "투하 지연, 행동 수, 같은 시간당 득점, 종료",
+        "related": [
+          "LD03",
+          "LD30"
+        ],
+        "references": [
+          {
+            "video": "xGfSq6Ig7EU",
+            "seconds": 278,
+            "author": "Dismany0",
+            "url": "https://www.youtube.com/watch?v=xGfSq6Ig7EU&t=278s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 516,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=516s"
+          },
+          {
+            "video": "ghGym",
+            "seconds": 48,
+            "author": "tomomimu12345",
+            "url": "https://github.com/user-attachments/assets/359e31f6-6d82-46f0-b608-0d26b554bbe9#t=48"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX15",
+      "title": "입력 가능 시점과 착지 안정 시점 비교",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "motion",
+        "moving"
+      ],
+      "next": "최초 입력 가능·고정 지연·속도 기반 대기의 생존과 틱 비교",
+      "source": {
+        "area": "탐색",
+        "basis": "설명",
+        "evidence": "이전 투하 결과가 보이기 전 결정을 내리는 문제가 나왔다. 느리게 하는 것만으로 성과가 보장되지는 않았다.",
+        "proposal": "고정 지연, 다음 입력 허용 직후, 바닥 접촉과 속도 기준으로 기다리는 세 가지를 같은 게임에서 비교한다.",
+        "measure": "위험선 직전 구조, 오래 기다린 손실, 평균 실행 시간",
+        "related": [
+          "LD03",
+          "LD10"
+        ],
+        "references": [
+          {
+            "video": "ghGym",
+            "seconds": 107,
+            "author": "tomomimu12345",
+            "url": "https://github.com/user-attachments/assets/359e31f6-6d82-46f0-b608-0d26b554bbe9#t=107"
+          },
+          {
+            "video": "ghGym",
+            "seconds": 129,
+            "author": "tomomimu12345",
+            "url": "https://github.com/user-attachments/assets/359e31f6-6d82-46f0-b608-0d26b554bbe9#t=129"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 9,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=9s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX16",
+      "title": "판면 평가용 열한 가지 특징",
+      "priority": 3,
+      "progress": "related",
+      "links": [
+        "evaluator",
+        "B7"
+      ],
+      "next": "11개 항의 척도와 방향을 고정한 뒤 한 항씩 제외",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "점수 증가, 과일 수, 천장 여유, 위험선 근접, 묻힘, 한 단계 차이 이웃, 가장 큰 과일의 모서리, 동종 근접, 종류 수, 작은 과일 수, 큰 과일이 아래에 있는지를 소개한다.",
+        "proposal": "각 항을 고정된 척도로 정규화하고 하나씩 뺀다. 235초 목록에서 빠진 아래 배치 항은 380초 가중치 그림에서 확인했다.",
+        "measure": "판면 순위와 생존 점수, 재학습 전후 항의 영향",
+        "related": [
+          "LD10",
+          "LD14",
+          "LD35"
+        ],
+        "references": [
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 235,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=235s"
+          },
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 380,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=380s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX17",
+      "title": "평가 가중치의 진화와 선읽기 결합",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "evaluator",
+        "search"
+      ],
+      "next": "가중치 선택용 시드로 깊이별 학습 후 깊이를 교차 검증",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "처음의 선호도 10개와 이후 30세대에 걸쳐 조정한 판면 평가를 구분한다. 선읽기 깊이만 늘려 점수가 낮아진 예도 있다.",
+        "proposal": "같은 훈련 시드에서 한 수와 두 수에 맞춘 평가 가중치를 각자 조정한 뒤 깊이를 교차해 시험한다.",
+        "measure": "깊이별 평균, 미사용 시드로 옮겼을 때 하락폭",
+        "related": [
+          "LD35",
+          "LD51",
+          "LD54"
+        ],
+        "references": [
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 129,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=129s"
+          },
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 239,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=239s"
+          },
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 345,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=345s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX18",
+      "title": "작은 과일을 줄이는 보상과 모서리 배치 분리",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "pilot",
+        "floor"
+      ],
+      "next": "작은 과일의 수와 분산을 모서리 보상과 분리",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "작은 과일 수, 점수 증가, 큰 과일의 모서리, 위험선이 중요하다고 보고한다. 한 단계 차이의 이웃 항은 약했다.",
+        "proposal": "작은 과일 수와 분산, 가장 큰 과일의 가장자리 거리, 위험선 비용을 따로 바꾼다. 모서리 항 하나만 늘릴 때도 대조한다.",
+        "measure": "작은 과일 수, 수박 아래 잔류물, 평균·중앙값",
+        "related": [
+          "LD08",
+          "LD42",
+          "LD44"
+        ],
+        "references": [
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 380,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=380s"
+          },
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 400,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=400s"
+          },
+          {
+            "video": "c0aJ5SNNcpw",
+            "seconds": 17,
+            "author": "AI 키우기",
+            "url": "https://www.youtube.com/watch?v=c0aJ5SNNcpw&t=17s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX19",
+      "title": "가장 큰 과일부터 실제 접촉한 순서의 길이",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "evaluator",
+        "routes"
+      ],
+      "next": "최댓값에 이어진 접촉 사슬만 세어 모서리 지표와 대조",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "모서리와 큰 것부터 한 단계씩 작아지며 맞닿는 사슬의 길이를 이용해 진화 적합도를 바꾼다.",
+        "proposal": "현재 최댓값에 연결된 실제 접촉 경로만 계산한다. 같은 점수에서 모서리 단독, 사슬 단독, 양쪽을 비교한다.",
+        "measure": "연쇄 길이별 후속 합체, 모서리 별도 효과",
+        "related": [
+          "LD14",
+          "LD44",
+          "LD45"
+        ],
+        "references": [
+          {
+            "video": "QbwgQSwMSGM",
+            "seconds": 580,
+            "author": "Code Bullet",
+            "url": "https://www.youtube.com/watch?v=QbwgQSwMSGM&t=580s"
+          },
+          {
+            "video": "QbwgQSwMSGM",
+            "seconds": 603,
+            "author": "Code Bullet",
+            "url": "https://www.youtube.com/watch?v=QbwgQSwMSGM&t=603s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX20",
+      "title": "한 단계 커지면 닿는 이웃과 아래 묻힘",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "evaluator",
+        "supports"
+      ],
+      "next": "성장 가정과 묻힌 과일 제외 조건을 별도로 바꿔 검증",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "작은 과일이 성장할 때 닿을 수 있으면 연결하고 큰 과일 아래에 묻힌 작은 과일은 빼는 조건이다.",
+        "proposal": "실제 접촉, 성장 후 접촉, 성장 후 접촉에서 아래의 과일 제외를 비교한다. 모든 사슬과 최댓값에 이어진 사슬을 나눈다.",
+        "measure": "최대 과일로 연결되는 길이, 실제 합체 전환율",
+        "related": [
+          "LD14",
+          "LD42",
+          "LD45"
+        ],
+        "references": [
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 545,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=545s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 554,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=554s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX21",
+      "title": "사슬이 완성되어 사라질 때의 점수",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "ancestry",
+        "stage"
+      ],
+      "next": "사슬이 사라진 원인을 성공 소비와 경로 단절로 구분",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "사슬을 늘리거나 그 안의 과일을 합치는 과정과 최댓값이 바뀌는 사건에 서로 다른 보상을 설명한다.",
+        "proposal": "사슬 길이의 감소 중 성공한 소비와 끊김을 분리한다. 최대 과일 갱신 뒤 새 사슬을 측정한다.",
+        "measure": "성공적인 소비 횟수, 다시 사슬을 갖추는 수",
+        "related": [
+          "LD08",
+          "LD35",
+          "LD58"
+        ],
+        "references": [
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 569,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=569s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 577,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=577s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX22",
+      "title": "큰 과일 사이에 낀 작은 방해물 찾기",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "supports",
+        "floor"
+      ],
+      "next": "큰 짝의 통로를 막는 물체와 제거 가능성이 단순 개수보다 유용한지 확인",
+      "source": {
+        "area": "평가 함수",
+        "basis": "관찰",
+        "evidence": "큰 과일이 흩어지거나 그 사이에 작은 과일이 끼는 여러 변형판 시연이다. 색상과 등급을 그대로 서로 비교할 수는 없다.",
+        "proposal": "가까운 동종의 중심을 잇는 통로와 겹치는 물체의 종류와 제거 가능성을 측정한다. 작은 과일 총수만 센 경우와 비교한다.",
+        "measure": "가로막은 원의 수, 8수 안의 통로 회복, 동종 합체",
+        "related": [
+          "LD13",
+          "LD14",
+          "LD42",
+          "LD47"
+        ],
+        "references": [
+          {
+            "video": "GH154737",
+            "seconds": 5,
+            "author": "GaiaChagnon",
+            "url": "https://raw.githubusercontent.com/GaiaChagnon/Suika_AI_Challenge/main/contestants/baseline_lidar/videos/baseline_lidar_20260123_154737_s42.mp4#t=5"
+          },
+          {
+            "video": "GH182506",
+            "seconds": 4,
+            "author": "GaiaChagnon",
+            "url": "https://raw.githubusercontent.com/GaiaChagnon/Suika_AI_Challenge/main/contestants/baseline_lidar/videos/baseline_lidar_20260123_182506_s42.mp4#t=4"
+          },
+          {
+            "video": "GH183414",
+            "seconds": 6,
+            "author": "GaiaChagnon",
+            "url": "https://raw.githubusercontent.com/GaiaChagnon/Suika_AI_Challenge/main/contestants/baseline_lidar/videos/baseline_lidar_20260123_183414_s42.mp4#t=6"
+          },
+          {
+            "video": "GHjas",
+            "seconds": 6,
+            "author": "jasondhan72",
+            "url": "https://raw.githubusercontent.com/jasondhan72/suika_rl/main/suika/suika_run.mp4#t=6"
+          },
+          {
+            "video": "GHyi",
+            "seconds": 35,
+            "author": "yikezhang22",
+            "url": "https://raw.githubusercontent.com/yikezhang22/RL-Suikagame-agent/main/DQN_FruitMerger-final/ppo_playback.mp4#t=35"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 744,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=744s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX23",
+      "title": "합체 횟수만 키우는 편법 막기",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "reward",
+        "stage"
+      ],
+      "next": "합체 빈도와 중간 단계 반복을 원점수 및 수박 도달과 대조",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "같은 합체당 보상을 주는 훈련과 합체·투하 수를 공개한 별도 시연이다. 많이 합쳤어도 최고 등급은 다르다.",
+        "proposal": "합체 한 건당 같은 보상, 환경 점수, 생성된 단계별 보상에서 중간 과일만 반복하는 정도를 비교한다.",
+        "measure": "투하당 합체, 생성 등급, 최종 점수, 수박까지 소요 수",
+        "related": [
+          "LD08",
+          "LD35"
+        ],
+        "references": [
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 126,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=126s"
+          },
+          {
+            "video": "OiYID2P5Pf4",
+            "seconds": 81,
+            "author": "コロナで暇なフリーター",
+            "url": "https://www.youtube.com/watch?v=OiYID2P5Pf4&t=81s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX24",
+      "title": "복잡한 보상과 탐색의 조기 쏠림",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "pilot",
+        "ppo"
+      ],
+      "next": "보상 항별 조기 집중을 검증군에서 검사하고 정책 선택 사전 고정",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "큰 합체·연쇄·첫 짝·묻힘을 반영한 보상에서도 한 위치에 선택이 쏠렸다. 두 실험은 훈련량이 다르다.",
+        "proposal": "훈련량을 맞춰 기본 보상에서 항을 하나씩 늘린다. 최고 체크포인트와 마지막 정책을 같은 시험 세트에서 비교한다.",
+        "measure": "최다 선택 칸 비율, 엔트로피, 평균, 시드별 하락",
+        "related": [
+          "LD08",
+          "LD37",
+          "LD39"
+        ],
+        "references": [
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 228,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=228s"
+          },
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 340,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=340s"
+          },
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 367,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=367s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX25",
+      "title": "기다리기만 해도 보상이 쌓이는 문제",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "reward",
+        "motion"
+      ],
+      "next": "대기만 계속한 경로의 보상 합과 실제 상태 개선 비교",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "쌓인 높이가 일정 기준 이하면 보상을 주자 멈춰 있는 행동을 했다고 설명한다.",
+        "proposal": "대기 보상이 있는 기존 정책에 대해 같은 판에서 투하 없이 시간을 보내 점수가 늘어나는지 검사한다. 투하나 상태 개선 시점 지급과 비교한다.",
+        "measure": "무투하 누적 보상, 장기 정지 빈도, 실제 득점",
+        "related": [
+          "LD07",
+          "LD08"
+        ],
+        "references": [
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 460,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=460s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 475,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=475s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX26",
+      "title": "첫 짝과 다음 짝, 종료 감점의 상호작용",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "next",
+        "safe"
+      ],
+      "next": "첫 짝·후속 짝·종료 감점의 효과를 생존 필터별로 나누기",
+      "source": {
+        "area": "평가 함수",
+        "basis": "설명",
+        "evidence": "직접 맞히기나 다음 과일 옆에 놓기를 보상해도 개선되지 않은 시도가 있다. 다른 제작자는 종료 감점 강화를 후속 아이디어로 냈다.",
+        "proposal": "첫 짝, 다음 짝, 종료 감점 항을 독립적으로 바꾸고 종료 필터를 고정한 상태에서도 비교한다.",
+        "measure": "직접 합체율, 선택한 즉사 수, 평균과 최하위 10%",
+        "related": [
+          "LD08",
+          "LD26",
+          "LD40",
+          "LD50"
+        ],
+        "references": [
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 483,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=483s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 491,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=491s"
+          },
+          {
+            "video": "QbwgQSwMSGM",
+            "seconds": 728,
+            "author": "Code Bullet",
+            "url": "https://www.youtube.com/watch?v=QbwgQSwMSGM&t=728s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX27",
+      "title": "물체별 좌표·속도와 조종 위치 입력",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "F03",
+        "A05S"
+      ],
+      "next": "좌표와 속도 및 실제 조종 제약을 따로 검증",
+      "source": {
+        "area": "관측",
+        "basis": "설명",
+        "evidence": "투하 위치를 움직이는 에이전트에 현재의 조종 위치, 현재와 다음 종류, 기존 과일의 위치와 속도를 준다.",
+        "proposal": "위치만, 속도 포함, 조종 위치와 최대 이동량 포함을 교차한다. 조종 시간이 있는 환경과 즉시 좌표를 실행하는 환경을 구별한다.",
+        "measure": "속도별 오판, 실현 가능한 좌표 비율, 평균",
+        "related": [
+          "LD09",
+          "LD10",
+          "LD15",
+          "LD25"
+        ],
+        "references": [
+          {
+            "video": "xGfSq6Ig7EU",
+            "seconds": 294,
+            "author": "Dismany0",
+            "url": "https://www.youtube.com/watch?v=xGfSq6Ig7EU&t=294s"
+          },
+          {
+            "video": "xGfSq6Ig7EU",
+            "seconds": 302,
+            "author": "Dismany0",
+            "url": "https://www.youtube.com/watch?v=xGfSq6Ig7EU&t=302s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 317,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=317s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX28",
+      "title": "세로로 훑은 요약과 전체 과일 목록 비교",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "surface",
+        "A02S"
+      ],
+      "next": "비슷한 표면 아래 구조가 다른 판을 따로 모아 대조",
+      "source": {
+        "area": "관측",
+        "basis": "설명",
+        "evidence": "11개 열의 위쪽 과일, 높이, 직접 합체와 묻힘 위험을 입력하는 예가 있다. 저장소 녹화들은 위쪽에서 안 보이는 틈을 예시한다.",
+        "proposal": "같은 행동 위치에 표면 요약만 주거나 과일 목록과 함께 준다. 비슷한 표면에 아래 과일이 다른 판을 별도 평가한다.",
+        "measure": "숨은 방해물 판별, 다음 수 생존, 추론 비용",
+        "related": [
+          "LD09",
+          "LD10",
+          "LD31",
+          "LD32"
+        ],
+        "references": [
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 101,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=101s"
+          },
+          {
+            "video": "eCuq3dWOabQ",
+            "seconds": 118,
+            "author": "Trial & Reward",
+            "url": "https://www.youtube.com/watch?v=eCuq3dWOabQ&t=118s"
+          },
+          {
+            "video": "GH154737",
+            "seconds": 3,
+            "author": "GaiaChagnon",
+            "url": "https://raw.githubusercontent.com/GaiaChagnon/Suika_AI_Challenge/main/contestants/baseline_lidar/videos/baseline_lidar_20260123_154737_s42.mp4#t=3"
+          },
+          {
+            "video": "GH183414",
+            "seconds": 5,
+            "author": "GaiaChagnon",
+            "url": "https://raw.githubusercontent.com/GaiaChagnon/Suika_AI_Challenge/main/contestants/baseline_lidar/videos/baseline_lidar_20260123_183414_s42.mp4#t=5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX29",
+      "title": "회색 화면과 물체별 상태 비교",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "sensor",
+        "policy"
+      ],
+      "next": "화면·물체 입력과 누적 프레임 수의 효과를 같은 물리에서 분리",
+      "source": {
+        "area": "관측",
+        "basis": "설명",
+        "evidence": "한 프로젝트는 회색조 입력으로 강화학습 방법을 비교했고 다른 변형판은 상태 벡터를 설명한다.",
+        "proposal": "기본 규칙과 학습량을 고정하고 화면 입력과 물체별 입력, 누적 프레임 수를 비교한다. 구현 간 점수는 섞지 않는다.",
+        "measure": "물체 구분 오차, 수렴 속도, 처리 시간",
+        "related": [
+          "LD09",
+          "LD11",
+          "LD12"
+        ],
+        "references": [
+          {
+            "video": "ghGym",
+            "seconds": 48,
+            "author": "tomomimu12345",
+            "url": "https://github.com/user-attachments/assets/359e31f6-6d82-46f0-b608-0d26b554bbe9#t=48"
+          },
+          {
+            "video": "ghGym",
+            "seconds": 143,
+            "author": "tomomimu12345",
+            "url": "https://github.com/user-attachments/assets/359e31f6-6d82-46f0-b608-0d26b554bbe9#t=143"
+          },
+          {
+            "video": "mF5P22BpY6Y",
+            "seconds": 116,
+            "author": "Eric Wang",
+            "url": "https://www.youtube.com/watch?v=mF5P22BpY6Y&t=116s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX30",
+      "title": "비슷한 색의 오분류를 거친 학습",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "sensor"
+      ],
+      "next": "실측 혼동 행렬을 평가에 먼저 적용하고 훈련 잡음은 따로 검증",
+      "source": {
+        "area": "관측",
+        "basis": "설명",
+        "evidence": "유사색 분류를 고치고 일부러 잘못 분류된 관측에서도 연습한 설명과 인식 상자를 함께 보여 주는 시연이다.",
+        "proposal": "실제 혼동되는 종류 쌍과 누락 비율을 측정해 훈련 입력에만 오차를 넣는다. 상태를 바로 읽는 정책에는 별도로 적용한다.",
+        "measure": "혼동행렬, 잘못 선택한 짝, 관측 오차별 손실",
+        "related": [
+          "LD11",
+          "LD12",
+          "LD36"
+        ],
+        "references": [
+          {
+            "video": "I4LXF6B28E0",
+            "seconds": 383,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I4LXF6B28E0&t=383s"
+          },
+          {
+            "video": "I4LXF6B28E0",
+            "seconds": 418,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I4LXF6B28E0&t=418s"
+          },
+          {
+            "video": "BV1Tz4y1U7HE",
+            "seconds": 280,
+            "author": "BIT可达鸭",
+            "url": "https://www.bilibili.com/video/BV1Tz4y1U7HE/?t=280"
+          },
+          {
+            "video": "BV1Wy4y1n73E",
+            "seconds": 653,
+            "author": "BIT可达鸭",
+            "url": "https://www.bilibili.com/video/BV1Wy4y1n73E/?t=653"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX31",
+      "title": "화면보다 큰 충돌 반경과 구르는 거리 보정",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "sensor"
+      ],
+      "next": "외부 환경별 충돌 반경과 시간을 측정하고 같은 단위로 변환",
+      "source": {
+        "area": "관측",
+        "basis": "설명",
+        "evidence": "실전 443수에서 덜 구르는 현상과 크기 차이를 조사한 사례가 있다. 다른 제작자도 원본 움직임을 측정했다.",
+        "proposal": "녹화로 반경·낙하 시간·굴러간 거리를 각각 추정한 뒤 보정 전후 오차를 본다. 영상의 2%는 해당 환경의 관찰이다.",
+        "measure": "첫 접촉·정지 위치 오차, 종료 판정 오차",
+        "related": [
+          "LD02",
+          "LD03",
+          "LD10",
+          "LD15"
+        ],
+        "references": [
+          {
+            "video": "I4LXF6B28E0",
+            "seconds": 533,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I4LXF6B28E0&t=533s"
+          },
+          {
+            "video": "I4LXF6B28E0",
+            "seconds": 558,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I4LXF6B28E0&t=558s"
+          },
+          {
+            "video": "VPQp1VnFOJA",
+            "seconds": 46,
+            "author": "nakataman",
+            "url": "https://www.youtube.com/watch?v=VPQp1VnFOJA&t=46s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX32",
+      "title": "다른 열 개수와 구현의 정책 비교",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "bins",
+        "ppo"
+      ],
+      "next": "같은 행동 수에서 알고리즘 비교 후 가로 해상도만 따로 변경",
+      "source": {
+        "area": "관측",
+        "basis": "자료",
+        "evidence": "중국판 DQN, 행성 변형판의 이산 행동과 공개 저장소 PPO 시연은 행동 수와 점수가 서로 다르다.",
+        "proposal": "동일 물리와 입력, 동일한 수의 행동을 사용하는 DQN과 PPO를 비교한다. 해상도는 실험을 나눠 바꾼다.",
+        "measure": "새 시드 점수, 학습량, 결정 시간과 행동 분포",
+        "related": [
+          "LD02",
+          "LD07",
+          "LD30",
+          "LD56"
+        ],
+        "references": [
+          {
+            "video": "BV1gN411d7dr",
+            "seconds": 343,
+            "author": "BIT可达鸭",
+            "url": "https://www.bilibili.com/video/BV1gN411d7dr/?t=343"
+          },
+          {
+            "video": "mF5P22BpY6Y",
+            "seconds": 116,
+            "author": "Eric Wang",
+            "url": "https://www.youtube.com/watch?v=mF5P22BpY6Y&t=116s"
+          },
+          {
+            "video": "GHyi",
+            "seconds": 35,
+            "author": "yikezhang22",
+            "url": "https://raw.githubusercontent.com/yikezhang22/RL-Suikagame-agent/main/DQN_FruitMerger-final/ppo_playback.mp4#t=35"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX33",
+      "title": "짧은 구간부터 진화 학습을 연장",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "protocol"
+      ],
+      "next": "게임 접두 구간 연장과 다중 시드 진화를 같은 투하 예산에서 비교",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "처음 10수에서 세대가 진행됨에 따라 평가 길이를 늘린다. 한 판에서 잘한 개체와 새 판에서 잘하는 개체를 구분할 필요가 있다.",
+        "proposal": "정해진 접두 구간을 늘리는 진화와 매 세대 여러 시작 순서를 섞는 진화를 같은 총 투하 수로 비교한다.",
+        "measure": "미사용 과일 순서 성적, 후반 도달률, 세대별 변동",
+        "related": [
+          "LD06",
+          "LD07",
+          "LD39"
+        ],
+        "references": [
+          {
+            "video": "QbwgQSwMSGM",
+            "seconds": 434,
+            "author": "Code Bullet",
+            "url": "https://www.youtube.com/watch?v=QbwgQSwMSGM&t=434s"
+          },
+          {
+            "video": "QbwgQSwMSGM",
+            "seconds": 440,
+            "author": "Code Bullet",
+            "url": "https://www.youtube.com/watch?v=QbwgQSwMSGM&t=440s"
+          },
+          {
+            "video": "c0aJ5SNNcpw",
+            "seconds": 22,
+            "author": "AI 키우기",
+            "url": "https://www.youtube.com/watch?v=c0aJ5SNNcpw&t=22s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX34",
+      "title": "판이 여러 개일 때의 시드와 평가 분리",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "protocol",
+        "ledger"
+      ],
+      "next": "동시 환경의 난수·재설정·실제 투하와 평가 시드 분리를 감사",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "여러 판을 병행하는 훈련과 시연이다. 한 판이 새로 시작할 때 다른 판에서는 같은 에피소드가 계속된다.",
+        "proposal": "판별 난수·종료·리셋과 누적 점수를 보존한다. 훈련에 소비한 투하 수와 미사용 게임을 독립적으로 센다.",
+        "measure": "중복 시드, 리셋 혼입, 시간당 학습량",
+        "related": [
+          "LD01",
+          "LD02",
+          "LD07"
+        ],
+        "references": [
+          {
+            "video": "xGfSq6Ig7EU",
+            "seconds": 333,
+            "author": "Dismany0",
+            "url": "https://www.youtube.com/watch?v=xGfSq6Ig7EU&t=333s"
+          },
+          {
+            "video": "zERB8Jcc1Rk",
+            "seconds": 18,
+            "author": "Ben Mingst",
+            "url": "https://www.youtube.com/watch?v=zERB8Jcc1Rk&t=18s"
+          },
+          {
+            "video": "zERB8Jcc1Rk",
+            "seconds": 67,
+            "author": "Ben Mingst",
+            "url": "https://www.youtube.com/watch?v=zERB8Jcc1Rk&t=67s"
+          },
+          {
+            "video": "twEAu-zlFsA",
+            "seconds": 8,
+            "author": "まさぞう",
+            "url": "https://www.youtube.com/watch?v=twEAu-zlFsA&t=8s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX35",
+      "title": "평가 가중치의 단계별 확장과 과적합 감시",
+      "priority": 2,
+      "progress": "planned",
+      "links": [
+        "evaluator",
+        "protocol"
+      ],
+      "next": "입력 개수와 탐색 예산을 맞춘 단계별 가중치 비교",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "제작자는 결정론적 환경과 시드 분리, 16개 가중치에서 단계별 88개 변수로의 확장, 과적합 문제를 설명한다.",
+        "proposal": "하나의 평가 함수와 단계에 따라 달라지는 평가 함수를 비교한다. 특성 수와 가중치 학습량의 효과를 따로 본다.",
+        "measure": "훈련·검증 차이, 단계별 실패율, 미사용 평균",
+        "related": [
+          "LD07",
+          "LD35",
+          "LD54"
+        ],
+        "references": [
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 41,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=41s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 50,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=50s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 58,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=58s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX36",
+      "title": "복숭아 시점에 후반 전용 정책으로 전환",
+      "priority": 2,
+      "progress": "planned",
+      "links": [
+        "stage",
+        "policy"
+      ],
+      "next": "복숭아·멜론·수박에서 후반 정책으로 교대하되 시작 상태 고정",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "복숭아부터 큰 과일을 따로 연습한 정책으로 교대한다. 이전 영상들은 첫 수박 이후 공간 부족을 보여 준다.",
+        "proposal": "공유 정책과 복숭아·멜론·첫 수박에서 후반 담당으로 바꾸는 조건을 비교한다. 교대 시점의 판을 동일하게 유지한다.",
+        "measure": "첫 수박, 생존 32수, 수박과 멜론 동시 보유",
+        "related": [
+          "LD07",
+          "LD35",
+          "LD44",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "ojCLkCcXiOQ",
+            "seconds": 10,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=ojCLkCcXiOQ&t=10s"
+          },
+          {
+            "video": "ojCLkCcXiOQ",
+            "seconds": 16,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=ojCLkCcXiOQ&t=16s"
+          },
+          {
+            "video": "I9v2IKe5Q3I",
+            "seconds": 24,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I9v2IKe5Q3I&t=24s"
+          },
+          {
+            "video": "Bs5vz-jt5mU",
+            "seconds": 10,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=Bs5vz-jt5mU&t=10s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX37",
+      "title": "희귀한 제거까지 이어지는 중간 과제",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "stage",
+        "high"
+      ],
+      "next": "수박 이후 전환별 성공과 실패 상태를 모두 수집해 중간 과제 구성",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "2,720번의 탐색에서 쌍 제거가 없어도 두 번째 멜론 단계에 간 14개 경로를 다음 학습에 활용했다고 설명한다.",
+        "proposal": "수박 이후 파인애플·멜론·두 번째 수박·제거 직전의 판을 저장한다. 각 전환에서 막힌 경우와 성공을 같이 학습한다.",
+        "measure": "단계별 진입·전환 확률, 누적 투하량, 처음부터 제거 성공",
+        "related": [
+          "LD05",
+          "LD55",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 67,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=67s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 81,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=81s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 86,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=86s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX38",
+      "title": "한 쌍을 지운 뒤 다시 쌓는 연습",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "cycles",
+        "selected"
+      ],
+      "next": "제거 직후 잔여물별 연습 후 처음부터 무재시도 반복 제거 평가",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "첫 제거 뒤의 판부터 재구축을 훈련해 세 번째 제거까지 찾은 사례와 반복 성공 기록이 있다. 재시도 경로와 첫 시도 성공률은 별개다.",
+        "proposal": "제거 직후의 잔여물과 공간을 저장해 연습한다. 평가에서는 시작부터 재시도 없이 연속 수행한다.",
+        "measure": "첫 제거 뒤 32수, 두 번째 제거, 재시도 비용",
+        "related": [
+          "LD01",
+          "LD57",
+          "LD58",
+          "LD59"
+        ],
+        "references": [
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 100,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=100s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 108,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=108s"
+          },
+          {
+            "video": "yVPGSKbG6c0",
+            "seconds": 112,
+            "author": "Tiny Click Club",
+            "url": "https://www.youtube.com/watch?v=yVPGSKbG6c0&t=112s"
+          },
+          {
+            "video": "Z3_GzZGXbK8",
+            "seconds": 756,
+            "author": "이동헌",
+            "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=756s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX39",
+      "title": "은닉층 크기와 먼 미래 보상 비교",
+      "priority": 3,
+      "progress": "planned",
+      "links": [
+        "protocol",
+        "ppo"
+      ],
+      "next": "용량과 할인율을 교차하고 투하 수와 시간을 각각 맞춰 비교",
+      "source": {
+        "area": "학습",
+        "basis": "설명",
+        "evidence": "은닉층의 크기와 보상 할인율을 함께 바꾼 사례다. 어느 항의 기여인지 구분되지 않는다.",
+        "proposal": "동일 관측과 보상에서 은닉층 크기와 할인율을 각각 두 수준으로 교차한다. 같은 총 투하와 계산 시간을 함께 기록한다.",
+        "measure": "단기 수렴, 장기 보상 예측 오차, 최고 등급",
+        "related": [
+          "LD07",
+          "LD22",
+          "LD35",
+          "LD54"
+        ],
+        "references": [
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 657,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=657s"
+          },
+          {
+            "video": "Uh8kNTog1q8",
+            "seconds": 664,
+            "author": "V2F",
+            "url": "https://www.youtube.com/watch?v=Uh8kNTog1q8&t=664s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX40",
+      "title": "첫 수박과 이후 공간을 독립적으로 학습",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "high",
+        "floor"
+      ],
+      "next": "첫 수박 아래의 여유와 받침을 맞춘 후속 정책 비교",
+      "source": {
+        "area": "학습",
+        "basis": "관찰",
+        "evidence": "멜론 위가 막히거나 수박이 다른 과일 위에 떠서 다음 큰 과일을 키울 공간이 부족한 사례다.",
+        "proposal": "수박을 만든 순간 판을 저장하고 수박의 바닥 여유와 그 아래 과일을 기준으로 비슷한 시작 상태를 맞춰 후속 정책을 비교한다.",
+        "measure": "아래 과일 잔류, 다음 멜론까지 생존, 첫 제거",
+        "related": [
+          "LD35",
+          "LD44",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "Fov_fiOKZA4",
+            "seconds": 27,
+            "author": "별나침판",
+            "url": "https://www.youtube.com/watch?v=Fov_fiOKZA4&t=27s"
+          },
+          {
+            "video": "JeIUhzrXZRg",
+            "seconds": 31,
+            "author": "트루",
+            "url": "https://www.youtube.com/watch?v=JeIUhzrXZRg&t=31s"
+          },
+          {
+            "video": "Bs5vz-jt5mU",
+            "seconds": 14,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=Bs5vz-jt5mU&t=14s"
+          },
+          {
+            "video": "I9v2IKe5Q3I",
+            "seconds": 24,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=I9v2IKe5Q3I&t=24s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX41",
+      "title": "리셋과 편집 구간을 구별해 장기 플레이 집계",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "cycles",
+        "study"
+      ],
+      "next": "편집으로 반복된 구간을 게임 단위로 합쳐 무편집 실행과 구분",
+      "source": {
+        "area": "평가",
+        "basis": "관찰",
+        "evidence": "장시간 자동 플레이와 짧은 편집, 다중 화면에서 큰 과일의 받침과 재시작 시점이 다르다.",
+        "proposal": "배치가 겹치면 같은 판으로 묶고 리셋을 따로 기록한다. 일부 장면의 점수를 여러 번 센 평균과 섞지 않는다.",
+        "measure": "독립 게임 수, 중복 경로, 단일 시도와 선별 기록",
+        "related": [
+          "LD01",
+          "LD59"
+        ],
+        "references": [
+          {
+            "video": "wYOnG1C_sRE",
+            "seconds": 138,
+            "author": "Arisa Spencer",
+            "url": "https://www.youtube.com/watch?v=wYOnG1C_sRE&t=138s"
+          },
+          {
+            "video": "KJmh02Hphpo",
+            "seconds": 1920,
+            "author": "Arisa Spencer",
+            "url": "https://www.youtube.com/watch?v=KJmh02Hphpo&t=1920s"
+          },
+          {
+            "video": "KJmh02Hphpo",
+            "seconds": 4190,
+            "author": "Arisa Spencer",
+            "url": "https://www.youtube.com/watch?v=KJmh02Hphpo&t=4190s"
+          },
+          {
+            "video": "zERB8Jcc1Rk",
+            "seconds": 67,
+            "author": "Ben Mingst",
+            "url": "https://www.youtube.com/watch?v=zERB8Jcc1Rk&t=67s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX42",
+      "title": "한 번 성공한 던지기의 주변도 살펴보기",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "bins",
+        "grid",
+        "margin"
+      ],
+      "next": "실제 41칸 전수와 512칸에서 고른 41곳의 생존·인접 여유를 별도 산출",
+      "source": {
+        "area": "평가",
+        "basis": "관찰",
+        "evidence": "투하 위치가 한 곳만 살아남거나 모델이 낮은 위험으로 본 수가 실패하는 사례가 있다.",
+        "proposal": "41곳에서 정확히 생존하는 칸 수를 세고 512칸에서 41곳을 균등 샘플링한 경우와 구별한다. 같은 판에서 예측한 최선의 수를 다시 던진다.",
+        "measure": "유일한 생존 칸 적중, 살아남을 판 전체 누락, 추가 비용",
+        "related": [
+          "LD04",
+          "LD05",
+          "LD36",
+          "LD37",
+          "LD48"
+        ],
+        "references": [
+          {
+            "video": "Z3_GzZGXbK8",
+            "seconds": 63,
+            "author": "이동헌",
+            "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=63s"
+          },
+          {
+            "video": "Z3_GzZGXbK8",
+            "seconds": 650,
+            "author": "이동헌",
+            "url": "https://www.youtube.com/watch?v=Z3_GzZGXbK8&t=650s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX43",
+      "title": "종료 전과 연쇄 종료 뒤를 따로 보기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "stage",
+        "cycles"
+      ],
+      "next": "두 번째 수박·제거·다음 투하 생존 시점을 각각 기록",
+      "source": {
+        "area": "평가",
+        "basis": "관찰",
+        "evidence": "판을 비운 성공 장면과 수박 둘이 보여도 위가 막힌 채 끝난 사례다.",
+        "proposal": "두 번째 수박이 생긴 틱, 쌍이 사라진 틱, 다음 투하 가능 시점의 생존을 분리해 표기한다.",
+        "measure": "수박 2개 동시 존재, 제거, 제거 뒤 생존",
+        "related": [
+          "LD02",
+          "LD03",
+          "LD57",
+          "LD58"
+        ],
+        "references": [
+          {
+            "video": "QcSgcu7kJb0",
+            "seconds": 671,
+            "author": "MKのゆっくり実況",
+            "url": "https://www.youtube.com/watch?v=QcSgcu7kJb0&t=671s"
+          },
+          {
+            "video": "QcSgcu7kJb0",
+            "seconds": 1396,
+            "author": "MKのゆっくり実況",
+            "url": "https://www.youtube.com/watch?v=QcSgcu7kJb0&t=1396s"
+          },
+          {
+            "video": "zGEnVLAk7Do",
+            "seconds": 390,
+            "author": "QOO (くー)",
+            "url": "https://www.youtube.com/watch?v=zGEnVLAk7Do&t=390s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX44",
+      "title": "큰 둘을 바닥에 두고 배부터 역으로 만들기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "routes",
+        "floor"
+      ],
+      "next": "좌우를 반전한 배치에서도 낮은 수박과 반대편 멜론 경로 확보",
+      "source": {
+        "area": "종반",
+        "basis": "관찰",
+        "evidence": "거울 배치로도 여러 차례 큰 과일이 사라진다. 배와 복숭아가 연쇄에 진입하는 공간이 다르다.",
+        "proposal": "낮은 수박과 반대쪽 멜론, 그 위로 파인애플과 복숭아, 중앙 배에 진입하는 경로를 목표로 삼되 좌우를 고정하지 않는다.",
+        "measure": "배까지 배치, 두 번째 멜론, 첫 제거와 반복 제거",
+        "related": [
+          "LD44",
+          "LD45",
+          "LD57",
+          "LD58"
+        ],
+        "references": [
+          {
+            "video": "C9ZL4N5hRY4",
+            "seconds": 850,
+            "author": "TriforceTK",
+            "url": "https://www.youtube.com/watch?v=C9ZL4N5hRY4&t=850s"
+          },
+          {
+            "video": "C9ZL4N5hRY4",
+            "seconds": 1840,
+            "author": "TriforceTK",
+            "url": "https://www.youtube.com/watch?v=C9ZL4N5hRY4&t=1840s"
+          },
+          {
+            "video": "C9ZL4N5hRY4",
+            "seconds": 2960,
+            "author": "TriforceTK",
+            "url": "https://www.youtube.com/watch?v=C9ZL4N5hRY4&t=2960s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 145,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=145s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX45",
+      "title": "수박이 멜론 위에 있으면 옆의 세로 연쇄 보기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "routes",
+        "selected"
+      ],
+      "next": "수박이 위에 있는 세로 연쇄를 살려 둔 후보와 가지치기 대조",
+      "source": {
+        "area": "종반",
+        "basis": "관찰",
+        "evidence": "수박이 떠 있어도 옆 열의 파인애플이 합쳐져 멜론으로 이어지는 예다.",
+        "proposal": "수박이 바닥에 없다는 이유만으로 가지를 자르지 않고 옆 열에 같은 단계 둘을 쌓는 후보를 남긴다.",
+        "measure": "세로 배치의 단계 전환, 성공 포기 비율, 종료",
+        "related": [
+          "LD44",
+          "LD45",
+          "LD53",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "q5iqLPDpUIs",
+            "seconds": 2,
+            "author": "バシリスク　引退済み",
+            "url": "https://www.youtube.com/watch?v=q5iqLPDpUIs&t=2s"
+          },
+          {
+            "video": "q5iqLPDpUIs",
+            "seconds": 9,
+            "author": "バシリスク　引退済み",
+            "url": "https://www.youtube.com/watch?v=q5iqLPDpUIs&t=9s"
+          },
+          {
+            "video": "mPOUI-OAETI",
+            "seconds": 1530,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=mPOUI-OAETI&t=1530s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX46",
+      "title": "배 높이와 복숭아 아래 받침의 종류",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "supports",
+        "floor"
+      ],
+      "next": "질량이 비슷한 판의 배 높이와 받침별로 사과 진입 폭 비교",
+      "source": {
+        "area": "종반",
+        "basis": "해설",
+        "evidence": "작은 과일 중 무엇이 벽과 복숭아 사이에 있는지에 따라 가운데 배 높이와 사과가 놓일 여유가 바뀐다.",
+        "proposal": "총량이 비슷한 판끼리 지지점의 종류와 위치를 나눠 중앙 사과를 만들 수 있는 가로 폭을 비교한다.",
+        "measure": "배 중심 높이, 사과 진입 폭, 연쇄 완성률",
+        "related": [
+          "LD14",
+          "LD45",
+          "LD57"
+        ],
+        "references": [
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 302,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=302s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 350,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=350s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 378,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=378s"
+          },
+          {
+            "video": "bnmyUnUEpLU",
+            "seconds": 31,
+            "author": "りょうすけGames",
+            "url": "https://www.youtube.com/watch?v=bnmyUnUEpLU&t=31s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX47",
+      "title": "받침을 없애 움직이는 틈에 NEXT 투하",
+      "priority": 1,
+      "progress": "related",
+      "links": [
+        "motion",
+        "next"
+      ],
+      "next": "받침 제거 뒤 NEXT가 성공하는 시점과 위치를 공동 측정",
+      "source": {
+        "area": "종반",
+        "basis": "관찰",
+        "evidence": "받침이 사라지거나 사과가 기울 때 다음 과일이 들어가는 시차 장면이다.",
+        "proposal": "첫 투하 뒤 기다리는 시간을 바꾸고 가능한 위치·시점 쌍을 찾는다. 두 수 합계와 첫 수만 살아남은 상황을 구분한다.",
+        "measure": "실제 허용 시간 폭, 두 수 생존, 한 쌍 제거",
+        "related": [
+          "LD03",
+          "LD46",
+          "LD49",
+          "LD51"
+        ],
+        "references": [
+          {
+            "video": "7r514Gm6qfg",
+            "seconds": 11,
+            "author": "森のぷにさん",
+            "url": "https://www.youtube.com/watch?v=7r514Gm6qfg&t=11s"
+          },
+          {
+            "video": "6MEdIbf97vw",
+            "seconds": 19,
+            "author": "ひざ丸",
+            "url": "https://www.youtube.com/watch?v=6MEdIbf97vw&t=19s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 420,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=420s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 433,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=433s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX48",
+      "title": "모서리를 키우기 전 바닥의 소과일 정리",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "supports",
+        "floor"
+      ],
+      "next": "모서리 선택 전후의 소과일 잔류와 접근성을 나누어 측정",
+      "source": {
+        "area": "종반",
+        "basis": "해설",
+        "evidence": "초반 작은 과일의 흐름과 큰 과일 밑에 남는 실패 예시다.",
+        "proposal": "모서리 보상을 주기 전에 바닥의 체리·딸기가 남을지, 이후에도 위에서 닿을 수 있을지 비교한다.",
+        "measure": "모서리 달성 시점, 회수 가능성, 32수 뒤 잔류물",
+        "related": [
+          "LD40",
+          "LD43",
+          "LD44"
+        ],
+        "references": [
+          {
+            "video": "4Fb68Opcuy8",
+            "seconds": 510,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=4Fb68Opcuy8&t=510s"
+          },
+          {
+            "video": "JeIUhzrXZRg",
+            "seconds": 40,
+            "author": "트루",
+            "url": "https://www.youtube.com/watch?v=JeIUhzrXZRg&t=40s"
+          },
+          {
+            "video": "Bs5vz-jt5mU",
+            "seconds": 14,
+            "author": "alc_mei",
+            "url": "https://www.youtube.com/watch?v=Bs5vz-jt5mU&t=14s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX49",
+      "title": "모일 짝의 틈에 새 과일을 넣지 않기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "supports",
+        "routes"
+      ],
+      "next": "짝 사이에 새 방해물을 놓은 경로와 받침 제거 경로를 대조",
+      "source": {
+        "area": "종반",
+        "basis": "해설",
+        "evidence": "모이려는 두 과일 사이로 포도가 들어가면 길을 나누는 경우를 설명한다. 옆 받침을 먼저 합쳐 좁힐 수 있는 판도 있다.",
+        "proposal": "큰 동종 사이의 통로에 방해물을 새로 넣는 수와 옆 받침을 먼저 처리하는 수를 비교한다. 빈틈의 넓이 변화를 추적한다.",
+        "measure": "통로 점유, 큰 짝 합체, 접근 가능한 후속 위치",
+        "related": [
+          "LD14",
+          "LD47",
+          "LD53"
+        ],
+        "references": [
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 624,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=624s"
+          },
+          {
+            "video": "RrcutMrJMOQ",
+            "seconds": 632,
+            "author": "ねむゅ【難チャレ】",
+            "url": "https://www.youtube.com/watch?v=RrcutMrJMOQ&t=632s"
+          },
+          {
+            "video": "_OhGpVK1v6E",
+            "seconds": 17,
+            "author": "#BAtouchGames #ばたっちゲームズ",
+            "url": "https://www.youtube.com/watch?v=_OhGpVK1v6E&t=17s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VX50",
+      "title": "배가 내려앉기 전후의 기회 남기기",
+      "priority": 2,
+      "progress": "related",
+      "links": [
+        "margin",
+        "moving"
+      ],
+      "next": "실제로 종료하지 않은 판에서 최고 높이와 안정 이후 위험 비교",
+      "source": {
+        "area": "종반",
+        "basis": "해설",
+        "evidence": "배가 잠시 높은 위치에 있다가 아래 작은 과일의 이동 후 낮아지는 장면이다.",
+        "proposal": "한 장면 최고 높이만으로 제외한 수를 시간 경과 후 다시 확인한다. 실제 종료한 수는 복구 후보로 남기지 않는다.",
+        "measure": "시간에 따른 높이, 과도한 가지치기, 실제 종료율",
+        "related": [
+          "LD03",
+          "LD10",
+          "LD36",
+          "LD50"
+        ],
+        "references": [
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 954,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=954s"
+          },
+          {
+            "video": "Qra8APaYEMw",
+            "seconds": 1399,
+            "author": "市川",
+            "url": "https://www.youtube.com/watch?v=Qra8APaYEMw&t=1399s"
+          }
+        ]
+      }
+    }
+  ]
+}

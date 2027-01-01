@@ -1,0 +1,7070 @@
+[
+  {
+    "board": "9987c6b7df06376f",
+    "closing": 1.0383406773953958,
+    "episode": 0,
+    "gap": 0.48926602424571963,
+    "k": 3,
+    "left": 338,
+    "level": 4,
+    "mid": 445,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.006107906570484249,
+      "far": -7.483129008611044,
+      "inner": -0.9868471001614484,
+      "outer": 0.9990629133024169
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 445,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 145,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 100,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 386,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 100,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 504,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 145,
+        "ticks": 44
+      }
+    },
+    "turn": 102
+  },
+  {
+    "board": "44e36d4dd3d9aaf1",
+    "closing": 0.9166991130043738,
+    "episode": 2,
+    "gap": 0.3858160137994251,
+    "k": 0,
+    "left": 257,
+    "level": 5,
+    "mid": 357,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0025259227961052684,
+      "far": -4.565730437749549,
+      "inner": 0.99447674433658,
+      "outer": -0.9995285899287905
+    },
+    "right": 458,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 357,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3389452087288751,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3155790538665313,
+        "score": 0,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 435,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2838044135273565,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 279,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31317267593015474,
+        "score": 0,
+        "ticks": 47
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "7a357bd8f07a8442",
+    "closing": -0.1665265345306728,
+    "episode": 3,
+    "gap": 0.33173220516827784,
+    "k": 1,
+    "left": 162,
+    "level": 6,
+    "mid": 249,
+    "offset": 87,
+    "relative_x": {
+      "center": 0.0055590452736269886,
+      "far": 2.9451546584235295,
+      "inner": -0.970566215581494,
+      "outer": 0.9816843061287475
+    },
+    "right": 353,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 249,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5853842180978431,
+        "score": 0,
+        "ticks": 49
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5909545757556914,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 162,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5845394570826395,
+        "score": 0,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 336,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5870396307596611,
+        "score": 0,
+        "ticks": 50
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "4d8c4f40be784973",
+    "closing": 0.26201005543696887,
+    "episode": 4,
+    "gap": 0.24317646249384595,
+    "k": 4,
+    "left": 75,
+    "level": 5,
+    "mid": 194,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.002490490415847874,
+      "far": -2.4772340919398053,
+      "inner": 0.9994931575485325,
+      "outer": -0.9945121767168376
+    },
+    "right": 286,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 194,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 18,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 37
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 18,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 272,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 18,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 116,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 18,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 42
+      }
+    },
+    "turn": 110
+  },
+  {
+    "board": "d368e514dabb7281",
+    "closing": -0.002001859881982213,
+    "episode": 5,
+    "gap": 0.30729181728405197,
+    "k": 3,
+    "left": 256,
+    "level": 4,
+    "mid": 362,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.002327996189892545,
+      "far": -6.094696003595989,
+      "inner": 0.99062701054204,
+      "outer": -0.9952830029218251
+    },
+    "right": 435,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 362,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.30053632154113097,
+        "score": 0,
+        "ticks": 33
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3177749204993523,
+        "score": 0,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 421,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31191246763632274,
+        "score": 0,
+        "ticks": 35
+      },
+      "outer": {
+        "action": 303,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.30717783441299895,
+        "score": 0,
+        "ticks": 35
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "3d0dc021ebc20fcf",
+    "closing": 0.08350311808987618,
+    "episode": 6,
+    "gap": 0.6899985680910783,
+    "k": 2,
+    "left": 331,
+    "level": 5,
+    "mid": 450,
+    "offset": 61,
+    "relative_x": {
+      "center": -0.005991149393390612,
+      "far": -5.75792961362042,
+      "inner": -0.7856983634330548,
+      "outer": 0.7737160646462735
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 450,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 57,
+        "ticks": 36
+      },
+      "far": {
+        "action": 0,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 57,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 389,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 57,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 511,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 57,
+        "ticks": 34
+      }
+    },
+    "turn": 112
+  },
+  {
+    "board": "2d069014c0e77f2a",
+    "closing": -0.008754781130291793,
+    "episode": 7,
+    "gap": 0.7771097224430275,
+    "k": 2,
+    "left": 155,
+    "level": 5,
+    "mid": 250,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0033439758413422865,
+      "far": 3.3327803334103354,
+      "inner": -1.0003466429740275,
+      "outer": 0.9936586912913429
+    },
+    "right": 360,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 250,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.773863094421785,
+        "score": 0,
+        "ticks": 51
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7703477085601298,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 172,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.786158759329084,
+        "score": 0,
+        "ticks": 51
+      },
+      "outer": {
+        "action": 328,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7714796984433732,
+        "score": 0,
+        "ticks": 52
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "3b557eec4f210200",
+    "closing": -0.035841739917527045,
+    "episode": 8,
+    "gap": 0.5857648737420382,
+    "k": 2,
+    "left": 293,
+    "level": 3,
+    "mid": 371,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.009953253563134886,
+      "far": -7.794841396808626,
+      "inner": 0.9987008238258654,
+      "outer": -0.9787943166995948
+    },
+    "right": 443,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 371,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6259417774530824,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6122053365185667,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 418,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8214936689511028,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 324,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5690664036139221,
+        "score": 0,
+        "ticks": 40
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "35aade869d2e3a55",
+    "closing": -0.22360370296022558,
+    "episode": 9,
+    "gap": 0.5916175558042769,
+    "k": 2,
+    "left": 94,
+    "level": 4,
+    "mid": 189,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.00503125073158565,
+      "far": -3.175790719985962,
+      "inner": 0.997986257463519,
+      "outer": -0.987923756000347
+    },
+    "right": 286,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 189,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5935168223477066,
+        "score": 0,
+        "ticks": 8
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5972736118861227,
+        "score": 0,
+        "ticks": 10
+      },
+      "inner": {
+        "action": 248,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5984728292796403,
+        "score": 0,
+        "ticks": 12
+      },
+      "outer": {
+        "action": 130,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5903066920765193,
+        "score": 0,
+        "ticks": 11
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "82a189acaa5826e0",
+    "closing": -0.9513780990864106,
+    "episode": 11,
+    "gap": 0.26605007849411355,
+    "k": 0,
+    "left": 76,
+    "level": 3,
+    "mid": 134,
+    "offset": 26,
+    "relative_x": {
+      "center": 0.0030325294474100226,
+      "far": 7.934050273895264,
+      "inner": -0.5439342115489937,
+      "outer": 0.5499992704438138
+    },
+    "right": 160,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 134,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.35755973392488505,
+        "score": 0,
+        "ticks": 48
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.18902843865075192,
+        "score": 0,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 108,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3755805173387874,
+        "score": 0,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 160,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.354976400219597,
+        "score": 0,
+        "ticks": 48
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "d1bf2823459dcc1f",
+    "closing": 0.12072908147825363,
+    "episode": 12,
+    "gap": 0.17196911790718383,
+    "k": 0,
+    "left": 203,
+    "level": 4,
+    "mid": 282,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.0008640066160540509,
+      "far": 3.8531477991739904,
+      "inner": -0.9938190133479867,
+      "outer": 0.9920910001158786
+    },
+    "right": 351,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 282,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 11,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 50
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 11,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 223,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 11,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 341,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 11,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 50
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "f6b5c6206ae63489",
+    "closing": 0.7848953056121845,
+    "episode": 13,
+    "gap": 0.31713015619282714,
+    "k": 0,
+    "left": 168,
+    "level": 2,
+    "mid": 225,
+    "offset": 41,
+    "relative_x": {
+      "center": 0.008638712771284817,
+      "far": -5.400922461918422,
+      "inner": 0.9943809712702986,
+      "outer": -0.977103545727728
+    },
+    "right": 288,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 225,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 9,
+        "ticks": 49
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 9,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 266,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 9,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 184,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 9,
+        "ticks": 48
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "8d53210922ac0401",
+    "closing": 0.01148359603369168,
+    "episode": 14,
+    "gap": 0.5488143101504606,
+    "k": 3,
+    "left": 169,
+    "level": 5,
+    "mid": 291,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.005919797937452058,
+      "far": -3.7255066714709315,
+      "inner": 0.9910828691952326,
+      "outer": -1.0029224650701372
+    },
+    "right": 412,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 291,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6053890891705151,
+        "score": 0,
+        "ticks": 42
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4926701648163303,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 369,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5484337180206817,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 213,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.49707892809485443,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "9a07f31cbcc8a365",
+    "closing": 0.0023883319072377763,
+    "episode": 15,
+    "gap": 0.6429033273612168,
+    "k": 4,
+    "left": 151,
+    "level": 5,
+    "mid": 286,
+    "offset": 74,
+    "relative_x": {
+      "center": 0.0036830954119494034,
+      "far": -3.6519933507412294,
+      "inner": 0.9495574206403938,
+      "outer": -0.9421912298164956
+    },
+    "right": 360,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 286,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6403427000933548,
+        "score": 0,
+        "ticks": 35
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6461174775159697,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 360,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6735274982492201,
+        "score": 0,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 212,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6395775399768624,
+        "score": 0,
+        "ticks": 36
+      }
+    },
+    "turn": 143
+  },
+  {
+    "board": "77f5718d11ea0dc6",
+    "closing": 0.3569837741312688,
+    "episode": 16,
+    "gap": 0.417917855425358,
+    "k": 2,
+    "left": 167,
+    "level": 4,
+    "mid": 266,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.007625254060579234,
+      "far": -4.484337657292684,
+      "inner": 0.9853297526713534,
+      "outer": -1.0005802607925127
+    },
+    "right": 356,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 266,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4173694473044326,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.412876644615095,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 325,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4298229183080041,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 207,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.44529245223506353,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "a1a7ccbfe739cf9d",
+    "closing": 0.7771546001578282,
+    "episode": 17,
+    "gap": 0.1801074897766346,
+    "k": 1,
+    "left": 237,
+    "level": 5,
+    "mid": 345,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.006054424083762263,
+      "far": -4.403765065156961,
+      "inner": -0.9909482430489229,
+      "outer": 1.0030570912164474
+    },
+    "right": 451,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 345,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 17,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 33
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 17,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 267,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 17,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 423,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 17,
+        "remaining": 0,
+        "score": 24,
+        "ticks": 40
+      }
+    },
+    "turn": 113
+  },
+  {
+    "board": "62a2d06f773c8774",
+    "closing": -0.7789471652173461,
+    "episode": 19,
+    "gap": 0.4424392998871587,
+    "k": 2,
+    "left": 106,
+    "level": 4,
+    "mid": 206,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.005972994314791999,
+      "far": -3.4729006449381514,
+      "inner": 0.9869820124171407,
+      "outer": -0.9989280010467254
+    },
+    "right": 298,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 206,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7048999894397033,
+        "score": 0,
+        "ticks": 36
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7059263993367076,
+        "score": 6,
+        "ticks": 39
+      },
+      "inner": {
+        "action": 265,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7231230540320334,
+        "score": 0,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 147,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7059817028159251,
+        "score": 0,
+        "ticks": 36
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "e86f4e818ea036f3",
+    "closing": -0.8075396127315027,
+    "episode": 20,
+    "gap": 0.43907384345463285,
+    "k": 0,
+    "left": 260,
+    "level": 4,
+    "mid": 341,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.005266845190517641,
+      "far": -5.744210189183553,
+      "inner": -0.9982218519224503,
+      "outer": 0.9876881615414157
+    },
+    "right": 405,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 341,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4306267951809005,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4347109541217652,
+        "score": 0,
+        "ticks": 46
+      },
+      "inner": {
+        "action": 282,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4397162487396066,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 400,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.40971258374179087,
+        "score": 0,
+        "ticks": 44
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "0ec27ccb5eef61d5",
+    "closing": 0.47348053375698873,
+    "episode": 21,
+    "gap": 0.34379208261448846,
+    "k": 0,
+    "left": 274,
+    "level": 4,
+    "mid": 275,
+    "offset": 1,
+    "relative_x": {
+      "center": 0.0006049189035676565,
+      "far": -4.627575197219849,
+      "inner": 0.01743466478037951,
+      "outer": -0.016224826973244937
+    },
+    "right": 336,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 275,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 65,
+        "ticks": 38
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 30
+      },
+      "inner": {
+        "action": 276,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 65,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 274,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 65,
+        "ticks": 38
+      }
+    },
+    "turn": 123
+  },
+  {
+    "board": "47bbf8d24bc0bc05",
+    "closing": -0.029550798035518897,
+    "episode": 22,
+    "gap": 0.20321034179125985,
+    "k": 2,
+    "left": 348,
+    "level": 3,
+    "mid": 409,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.002072775589432678,
+      "far": -8.602134803930918,
+      "inner": 0.9908203458521614,
+      "outer": -0.9866747946732979
+    },
+    "right": 474,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 409,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.20580454102430346,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.18129535996401236,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 456,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.19717373779834158,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 362,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.20941668272627334,
+        "score": 0,
+        "ticks": 44
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "517a015c4ce0a886",
+    "closing": 0.013769216840865838,
+    "episode": 24,
+    "gap": 0.5569035918703036,
+    "k": 2,
+    "left": 106,
+    "level": 5,
+    "mid": 197,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.00512535505609752,
+      "far": -2.5231961938399303,
+      "inner": 0.9918773120765882,
+      "outer": -1.0021280221887825
+    },
+    "right": 299,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 197,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7078519370309664,
+        "score": 0,
+        "ticks": 42
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5859058356947826,
+        "score": 6,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 275,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7731254503040148,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 119,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4861929550089137,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 117
+  },
+  {
+    "board": "0bcfff6361215f94",
+    "closing": -0.2773630767827099,
+    "episode": 25,
+    "gap": 0.4439408129602529,
+    "k": 0,
+    "left": 23,
+    "level": 5,
+    "mid": 123,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.002160275369589574,
+      "far": 4.957288889341717,
+      "inner": 0.9948423917630959,
+      "outer": -0.9991629425022748
+    },
+    "right": 224,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 123,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.43987098660509805,
+        "score": 0,
+        "ticks": 41
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4463156422835248,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 201,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4408582829269734,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 45,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4538305282671571,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "2b3d440a66a91fc1",
+    "closing": 0.37178493667186435,
+    "episode": 26,
+    "gap": 0.24023043518727683,
+    "k": 4,
+    "left": 142,
+    "level": 5,
+    "mid": 241,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.004701034001414265,
+      "far": -3.0851836337318903,
+      "inner": 0.992301633131271,
+      "outer": -1.0017037011340995
+    },
+    "right": 378,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 241,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 27,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 38
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 31,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 319,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.049066887466583387,
+        "score": 0,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 163,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 27,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 41
+      }
+    },
+    "turn": 109
+  },
+  {
+    "board": "164cb709fcac816f",
+    "closing": -0.23361029992557994,
+    "episode": 27,
+    "gap": 0.28435823009191585,
+    "k": 3,
+    "left": 110,
+    "level": 5,
+    "mid": 216,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.002161664097423849,
+      "far": 3.7728768795351435,
+      "inner": -0.9948410030352614,
+      "outer": 0.9991643312301091
+    },
+    "right": 318,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 216,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2907526567263845,
+        "score": 0,
+        "ticks": 45
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.29994922910766997,
+        "score": 0,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 138,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31805738024455166,
+        "score": 0,
+        "ticks": 46
+      },
+      "outer": {
+        "action": 294,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 74,
+        "ticks": 46
+      }
+    },
+    "turn": 104
+  },
+  {
+    "board": "677b04f5daa122f4",
+    "closing": -0.02765221509522914,
+    "episode": 28,
+    "gap": 1.0372590933185633,
+    "k": 4,
+    "left": 0,
+    "level": 5,
+    "mid": 58,
+    "offset": 58,
+    "relative_x": {
+      "center": -0.0040028114368929205,
+      "far": 5.786281909218316,
+      "inner": 0.7373581461745908,
+      "outer": -0.745363769048377
+    },
+    "right": 195,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 58,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.034306941239973,
+        "score": 0,
+        "ticks": 42
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0362510463129064,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 116,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0267503800374533,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0352410084032333,
+        "score": 0,
+        "ticks": 45
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "e83bca9c7ea72bc5",
+    "closing": 2.484791682237379,
+    "episode": 29,
+    "gap": 0.3994027393376094,
+    "k": 0,
+    "left": 77,
+    "level": 6,
+    "mid": 189,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.001967804442801757,
+      "far": 3.6147532526652015,
+      "inner": -0.9965971175814017,
+      "outer": 1.0005327264670056
+    },
+    "right": 300,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 189,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 48
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 100,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 278,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 46
+      }
+    },
+    "turn": 114
+  },
+  {
+    "board": "1615dbe3bf370157",
+    "closing": 1.9455500003771755,
+    "episode": 30,
+    "gap": 0.05617911910504292,
+    "k": 4,
+    "left": 179,
+    "level": 5,
+    "mid": 306,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.006245069454882433,
+      "far": -3.9050730862194976,
+      "inner": 1.0032477365875683,
+      "outer": -0.9907575976778028
+    },
+    "right": 403,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 306,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 2,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 2,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 384,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 2,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 228,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 2,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 41
+      }
+    },
+    "turn": 116
+  },
+  {
+    "board": "73a82e9656c65dc8",
+    "closing": 0.3882094306600899,
+    "episode": 31,
+    "gap": 0.26495168626548926,
+    "k": 2,
+    "left": 152,
+    "level": 4,
+    "mid": 236,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.004011945618730787,
+      "far": -3.967808081309001,
+      "inner": 0.9969669523506635,
+      "outer": -0.9889430611132026
+    },
+    "right": 336,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 236,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 32
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 21,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 39
+      },
+      "inner": {
+        "action": 295,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 33
+      },
+      "outer": {
+        "action": 177,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 35
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "419bcdeb82fba08f",
+    "closing": 0.05921988029737648,
+    "episode": 32,
+    "gap": 0.7230606226777909,
+    "k": 3,
+    "left": 283,
+    "level": 5,
+    "mid": 409,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.004942802373068875,
+      "far": -5.222930157335498,
+      "inner": -0.9920598647596163,
+      "outer": 1.0019454695057541
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 409,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7279275943148953,
+        "score": 0,
+        "ticks": 2
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7294478850054142,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 331,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7339870783286475,
+        "score": 0,
+        "ticks": 8
+      },
+      "outer": {
+        "action": 487,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7321157827271376,
+        "score": 0,
+        "ticks": 8
+      }
+    },
+    "turn": 107
+  },
+  {
+    "board": "da901bd8d768851e",
+    "closing": -0.6453099839372577,
+    "episode": 33,
+    "gap": 0.4186743124143322,
+    "k": 0,
+    "left": 202,
+    "level": 6,
+    "mid": 306,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.0009765155151060985,
+      "far": -3.4322916433546276,
+      "inner": 0.9995414375393106,
+      "outer": -0.9975884065090973
+    },
+    "right": 417,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 306,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4167635197766154,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.41805082203788924,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 395,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4132846104603515,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 217,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.39580185702999227,
+        "score": 3,
+        "ticks": 43
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "ee54ef1b2882262c",
+    "closing": 0.14638928685632988,
+    "episode": 34,
+    "gap": 0.3262220692753889,
+    "k": 0,
+    "left": 246,
+    "level": 2,
+    "mid": 292,
+    "offset": 41,
+    "relative_x": {
+      "center": -0.001499576309099957,
+      "far": -7.021907856350854,
+      "inner": 0.9842426821899127,
+      "outer": -0.9872418348081138
+    },
+    "right": 356,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 292,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 42
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 333,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 251,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 40
+      }
+    },
+    "turn": 130
+  },
+  {
+    "board": "0117851eed6c1806",
+    "closing": -0.015447061363439018,
+    "episode": 35,
+    "gap": 0.5162315471724921,
+    "k": 3,
+    "left": 179,
+    "level": 5,
+    "mid": 302,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.003236921997833627,
+      "far": -3.8569528917723064,
+      "inner": 1.000239589130519,
+      "outer": -0.9937657451348516
+    },
+    "right": 425,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 302,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.520836882524955,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5227831103394047,
+        "score": 0,
+        "ticks": 35
+      },
+      "inner": {
+        "action": 380,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5160217224847474,
+        "score": 0,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 224,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5157977395057878,
+        "score": 10,
+        "ticks": 39
+      }
+    },
+    "turn": 114
+  },
+  {
+    "board": "0ac91fccf63d7b5b",
+    "closing": 0.13695164324419068,
+    "episode": 36,
+    "gap": 0.32323726716346424,
+    "k": 3,
+    "left": 119,
+    "level": 5,
+    "mid": 221,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.00562693267442791,
+      "far": 3.7011778553829915,
+      "inner": -1.002629599807113,
+      "outer": 0.9913757344582573
+    },
+    "right": 342,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 221,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3193261297544381,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3164080297601044,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 143,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.32388043555294055,
+        "score": 0,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 299,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.32313731803173473,
+        "score": 0,
+        "ticks": 39
+      }
+    },
+    "turn": 109
+  },
+  {
+    "board": "65697833e7edacfc",
+    "closing": -0.2544594316356792,
+    "episode": 37,
+    "gap": 0.29960733474716883,
+    "k": 4,
+    "left": 0,
+    "level": 5,
+    "mid": 65,
+    "offset": 65,
+    "relative_x": {
+      "center": -0.002523002276295031,
+      "far": 5.698287120046495,
+      "inner": 0.8283125536676093,
+      "outer": -0.8333585582201993
+    },
+    "right": 162,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 65,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6076304483534734,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4187332798427654,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 130,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6238064032051636,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6068810219025678,
+        "score": 0,
+        "ticks": 45
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "6544b393ba814ccd",
+    "closing": 0.146856085358923,
+    "episode": 38,
+    "gap": 0.41559848862490156,
+    "k": 0,
+    "left": 378,
+    "level": 4,
+    "mid": 460,
+    "offset": 51,
+    "relative_x": {
+      "center": -0.0019982225787614403,
+      "far": -7.743681325912476,
+      "inner": -0.8603152622961948,
+      "outer": 0.856318817138672
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 460,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 40,
+        "ticks": 48
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 36,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 409,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 36,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 16,
+        "remaining": 0,
+        "score": 36,
+        "ticks": 45
+      }
+    },
+    "turn": 127
+  },
+  {
+    "board": "627c5e899ee58439",
+    "closing": 0.1265261532204093,
+    "episode": 41,
+    "gap": 0.8396634125532723,
+    "k": 2,
+    "left": 152,
+    "level": 5,
+    "mid": 254,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.004697457022277749,
+      "far": -3.241952253896979,
+      "inner": 1.001700124154963,
+      "outer": -0.9923052101104068
+    },
+    "right": 373,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 254,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7578897358227148,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7896926466774654,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 332,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8018816741844055,
+        "score": 0,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 176,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7475055570045854,
+        "score": 0,
+        "ticks": 39
+      }
+    },
+    "turn": 114
+  },
+  {
+    "board": "b8e9e27001c9fc99",
+    "closing": 1.3944048622414482,
+    "episode": 42,
+    "gap": 0.2943334340585664,
+    "k": 2,
+    "left": 64,
+    "level": 5,
+    "mid": 183,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0048929167938402225,
+      "far": 4.187631119353862,
+      "inner": -1.0018955839265253,
+      "outer": 0.992109750338845
+    },
+    "right": 286,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 183,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 85,
+        "ticks": 38
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 85,
+        "ticks": 36
+      },
+      "inner": {
+        "action": 105,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 85,
+        "ticks": 35
+      },
+      "outer": {
+        "action": 261,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 91,
+        "ticks": 37
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "a07826fb2ab0e70b",
+    "closing": 0.09055893237712209,
+    "episode": 43,
+    "gap": 0.36263349490721253,
+    "k": 2,
+    "left": 97,
+    "level": 4,
+    "mid": 170,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.0024428025523744643,
+      "far": 5.74138614654541,
+      "inner": -0.9905122041795585,
+      "outer": 0.9953978092843071
+    },
+    "right": 265,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 170,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.35472674937193394,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.366420207389744,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 111,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3681659433043687,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 229,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3600696748059877,
+        "score": 0,
+        "ticks": 40
+      }
+    },
+    "turn": 161
+  },
+  {
+    "board": "ad72f30495617eaa",
+    "closing": 0.039348971411006003,
+    "episode": 44,
+    "gap": 0.5367597146328302,
+    "k": 4,
+    "left": 94,
+    "level": 5,
+    "mid": 172,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.0007483441467820217,
+      "far": -2.1977703577355494,
+      "inner": 0.9977510112794672,
+      "outer": -0.9962543229859032
+    },
+    "right": 280,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 172,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5131812253968748,
+        "score": 0,
+        "ticks": 38
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5059404847889537,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 250,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5046031266910558,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 94,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5263322931025574,
+        "score": 0,
+        "ticks": 40
+      }
+    },
+    "turn": 102
+  },
+  {
+    "board": "f14c01787371293d",
+    "closing": 0.15797643141801435,
+    "episode": 45,
+    "gap": 0.683090367141914,
+    "k": 2,
+    "left": 200,
+    "level": 6,
+    "mid": 329,
+    "offset": 89,
+    "relative_x": {
+      "center": -0.0022511156799224588,
+      "far": 2.0397580507066513,
+      "inner": -1.000816037704126,
+      "outer": 0.9963138063442815
+    },
+    "right": 451,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 329,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5994176986490641,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6413096618131106,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 240,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6799199313454033,
+        "score": 0,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 418,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6223584193757062,
+        "score": 0,
+        "ticks": 41
+      }
+    },
+    "turn": 139
+  },
+  {
+    "board": "b0da0606a9b05481",
+    "closing": -0.68717438935721,
+    "episode": 46,
+    "gap": 0.5142623067898049,
+    "k": 2,
+    "left": 58,
+    "level": 4,
+    "mid": 158,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.0007403336641294741,
+      "far": 5.941640628178914,
+      "inner": 0.9936953403960621,
+      "outer": -0.9922146730678039
+    },
+    "right": 244,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 158,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5399301281199224,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.49412397113609663,
+        "score": 0,
+        "ticks": 40
+      },
+      "inner": {
+        "action": 217,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5606313944417766,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 99,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5121850868068313,
+        "score": 0,
+        "ticks": 39
+      }
+    },
+    "turn": 116
+  },
+  {
+    "board": "6b61c46ea87456f5",
+    "closing": -1.3629449862389875,
+    "episode": 47,
+    "gap": 0.5273385719760335,
+    "k": 2,
+    "left": 29,
+    "level": 5,
+    "mid": 148,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0008988030443648515,
+      "far": 4.638998224765439,
+      "inner": 0.9961038640883203,
+      "outer": -0.99790147017705
+    },
+    "right": 245,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 148,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.769593210310008,
+        "score": 0,
+        "ticks": 35
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7360847669806998,
+        "score": 0,
+        "ticks": 40
+      },
+      "inner": {
+        "action": 226,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.794507750351126,
+        "score": 0,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 70,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7797220701911765,
+        "score": 0,
+        "ticks": 37
+      }
+    },
+    "turn": 115
+  },
+  {
+    "board": "645113f30de8944e",
+    "closing": 0.27510023794802346,
+    "episode": 48,
+    "gap": 0.553040181715333,
+    "k": 2,
+    "left": 180,
+    "level": 6,
+    "mid": 277,
+    "offset": 89,
+    "relative_x": {
+      "center": -0.004831276785993093,
+      "far": 2.6206090799967448,
+      "inner": -1.003396198810197,
+      "outer": 0.9937336452382108
+    },
+    "right": 407,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 277,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 38
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 188,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 366,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 23,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 44
+      }
+    },
+    "turn": 124
+  },
+  {
+    "board": "9940bfb8ff338770",
+    "closing": -0.4943221405732335,
+    "episode": 49,
+    "gap": 0.07848902801912783,
+    "k": 1,
+    "left": 326,
+    "level": 2,
+    "mid": 396,
+    "offset": 41,
+    "relative_x": {
+      "center": -0.010880373237673456,
+      "far": -9.531708040691557,
+      "inner": -0.9966226317366862,
+      "outer": 0.9748618852613414
+    },
+    "right": 462,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 396,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 6,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 41
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 6,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 40
+      },
+      "inner": {
+        "action": 355,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 6,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 437,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 6,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 41
+      }
+    },
+    "turn": 110
+  },
+  {
+    "board": "61c32360e79551aa",
+    "closing": -1.1284954522904633,
+    "episode": 50,
+    "gap": 0.2934300043221054,
+    "k": 2,
+    "left": 325,
+    "level": 3,
+    "mid": 389,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.0028338089847738486,
+      "far": -8.180630123615266,
+      "inner": 0.9915813792475044,
+      "outer": -0.9859137612779558
+    },
+    "right": 445,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 389,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4008142330646818,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4022880910307589,
+        "score": 0,
+        "ticks": 35
+      },
+      "inner": {
+        "action": 436,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.406097587015096,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 342,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4066613920684623,
+        "score": 0,
+        "ticks": 40
+      }
+    },
+    "turn": 131
+  },
+  {
+    "board": "9c16f0869858167c",
+    "closing": -0.0025467077476531074,
+    "episode": 51,
+    "gap": 1.0786685954314144,
+    "k": 4,
+    "left": 175,
+    "level": 5,
+    "mid": 250,
+    "offset": 75,
+    "relative_x": {
+      "center": -0.005665067022457752,
+      "far": -3.2011864360374744,
+      "inner": 0.9529913436820474,
+      "outer": -0.9643214777269623
+    },
+    "right": 354,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 250,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0859585738809754,
+        "score": 0,
+        "ticks": 36
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0811282956784862,
+        "score": 15,
+        "ticks": 40
+      },
+      "inner": {
+        "action": 325,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0965271778804015,
+        "score": 0,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 175,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 37
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "27cb505528ea411a",
+    "closing": 0.4459512545086706,
+    "episode": 52,
+    "gap": 0.6886002068349453,
+    "k": 3,
+    "left": 323,
+    "level": 5,
+    "mid": 448,
+    "offset": 63,
+    "relative_x": {
+      "center": -0.002965921997631187,
+      "far": -5.729340215272541,
+      "inner": -0.8082373069894156,
+      "outer": 0.8023054629941533
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 448,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2911601487288822,
+        "score": 0,
+        "ticks": 29
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.13235584240161713,
+        "score": 0,
+        "ticks": 36
+      },
+      "inner": {
+        "action": 385,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.47825335732613894,
+        "score": 0,
+        "ticks": 31
+      },
+      "outer": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.17476023887343284,
+        "score": 0,
+        "ticks": 31
+      }
+    },
+    "turn": 134
+  },
+  {
+    "board": "9050f58329605dba",
+    "closing": -0.038303807243361146,
+    "episode": 53,
+    "gap": 0.39425396348211095,
+    "k": 0,
+    "left": 354,
+    "level": 3,
+    "mid": 423,
+    "offset": 47,
+    "relative_x": {
+      "center": -0.006891675673507495,
+      "far": -8.905619808038075,
+      "inner": -0.9956392459362381,
+      "outer": 0.9818558945892231
+    },
+    "right": 493,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 423,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.41994533975261583,
+        "score": 0,
+        "ticks": 41
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.41948997596834214,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 376,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.42384036596467345,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 470,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4072262274870533,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 111
+  },
+  {
+    "board": "5e855e8866fca4d9",
+    "closing": 0.8567718627185166,
+    "episode": 54,
+    "gap": 0.15381009625743602,
+    "k": 0,
+    "left": 294,
+    "level": 6,
+    "mid": 406,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.0034778514554329515,
+      "far": -4.5517733658684625,
+      "inner": -0.9950870705687704,
+      "outer": 1.0020427734796369
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 406,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 41
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 317,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 495,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 43
+      }
+    },
+    "turn": 130
+  },
+  {
+    "board": "0fec8a88d4ed47d4",
+    "closing": 0.10615851152145238,
+    "episode": 55,
+    "gap": 0.2690187690652486,
+    "k": 1,
+    "left": 0,
+    "level": 5,
+    "mid": 34,
+    "offset": 34,
+    "relative_x": {
+      "center": -0.0033842541954197934,
+      "far": 6.093670517885233,
+      "inner": 0.43120665199062236,
+      "outer": -0.43797516038146195
+    },
+    "right": 135,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 34,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3782033854682396,
+        "score": 0,
+        "ticks": 46
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31247557119437763,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 68,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.38564434200813325,
+        "score": 0,
+        "ticks": 46
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.379253392146361,
+        "score": 0,
+        "ticks": 46
+      }
+    },
+    "turn": 104
+  },
+  {
+    "board": "e3418688009f3c41",
+    "closing": -0.004739397249799256,
+    "episode": 56,
+    "gap": 0.2643149132266953,
+    "k": 0,
+    "left": 205,
+    "level": 5,
+    "mid": 296,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0033048195363967275,
+      "far": 2.7448435578165173,
+      "inner": -1.000307486669082,
+      "outer": 0.9936978475962884
+    },
+    "right": 390,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 296,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.26539306246925953,
+        "score": 0,
+        "ticks": 45
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2571006967037144,
+        "score": 0,
+        "ticks": 46
+      },
+      "inner": {
+        "action": 218,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.26107980631211714,
+        "score": 0,
+        "ticks": 46
+      },
+      "outer": {
+        "action": 374,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.26142006966747955,
+        "score": 0,
+        "ticks": 46
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "398583a74cbdd700",
+    "closing": -0.01375404663261579,
+    "episode": 57,
+    "gap": 0.7708724301412149,
+    "k": 3,
+    "left": 228,
+    "level": 5,
+    "mid": 261,
+    "offset": 33,
+    "relative_x": {
+      "center": -0.005275846890158648,
+      "far": -3.341400156141836,
+      "inner": 0.41653297381982335,
+      "outer": -0.4270846676001412
+    },
+    "right": 371,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 261,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7900420323407586,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7496591396501775,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 294,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7876147483974356,
+        "score": 0,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 228,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7714509840089643,
+        "score": 0,
+        "ticks": 37
+      }
+    },
+    "turn": 114
+  },
+  {
+    "board": "e28a70ab18eac33e",
+    "closing": 1.1710683406376052,
+    "episode": 58,
+    "gap": 0.2398339157229179,
+    "k": 1,
+    "left": 321,
+    "level": 4,
+    "mid": 408,
+    "offset": 59,
+    "relative_x": {
+      "center": 8.771506307662473e-05,
+      "far": -6.866448602676392,
+      "inner": 0.9930427217950093,
+      "outer": -0.992867291668856
+    },
+    "right": 497,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 408,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 40
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 467,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 349,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 40
+      }
+    },
+    "turn": 126
+  },
+  {
+    "board": "227b1b269a55ad50",
+    "closing": 0.8391205348020109,
+    "episode": 59,
+    "gap": 0.2551539835077632,
+    "k": 2,
+    "left": 44,
+    "level": 8,
+    "mid": 82,
+    "offset": 38,
+    "relative_x": {
+      "center": 0.0010036388673427155,
+      "far": 3.466584909820557,
+      "inner": 0.3079782036604014,
+      "outer": -0.3059709259257158
+    },
+    "right": 219,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 82,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2302229418394326,
+        "score": 4,
+        "ticks": 47
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.23654860240423892,
+        "score": 1,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 120,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3214619922257569,
+        "score": 1,
+        "ticks": 47
+      },
+      "outer": {
+        "action": 44,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.22854315038790274,
+        "score": 4,
+        "ticks": 47
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "d964f57bafe8bf62",
+    "closing": 0.07495222748956172,
+    "episode": 60,
+    "gap": 0.27880718822439676,
+    "k": 1,
+    "left": 191,
+    "level": 5,
+    "mid": 294,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.004581725628388445,
+      "far": 2.769130822676646,
+      "inner": -1.0015843927610737,
+      "outer": 0.9924209415042967
+    },
+    "right": 391,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 294,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.34241478618029153,
+        "score": 0,
+        "ticks": 41
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3488009924394755,
+        "score": 0,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 216,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.38701994237476645,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 372,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.34244457188747024,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "fc9ff99a6463d601",
+    "closing": 1.341138415304742,
+    "episode": 61,
+    "gap": 0.2817890448795135,
+    "k": 1,
+    "left": 264,
+    "level": 6,
+    "mid": 382,
+    "offset": 47,
+    "relative_x": {
+      "center": -0.0035288463268212666,
+      "far": -4.289504129621718,
+      "inner": -0.5308608838002771,
+      "outer": 0.523803191146635
+    },
+    "right": 429,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 382,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 53
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 335,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 49
+      },
+      "outer": {
+        "action": 429,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 9,
+        "remaining": 0,
+        "score": 28,
+        "ticks": 47
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "1873a297064c533c",
+    "closing": 0.010820551467308306,
+    "episode": 62,
+    "gap": 0.7836405413406933,
+    "k": 2,
+    "left": 145,
+    "level": 5,
+    "mid": 253,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.005605690894291654,
+      "far": -3.239473316337489,
+      "inner": 0.9913969762383935,
+      "outer": -1.002608358026977
+    },
+    "right": 373,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 253,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7820068958283644,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8369567784470862,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 331,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7762184303779947,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 175,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8083045528796426,
+        "score": 0,
+        "ticks": 41
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "7979f844d74f38fc",
+    "closing": -0.008287305998456512,
+    "episode": 63,
+    "gap": 0.15806613044467221,
+    "k": 0,
+    "left": 365,
+    "level": 2,
+    "mid": 426,
+    "offset": 41,
+    "relative_x": {
+      "center": 0.008140418100930464,
+      "far": -10.233962072644916,
+      "inner": 0.9938826765999432,
+      "outer": -0.9776018403980844
+    },
+    "right": 474,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 426,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.15719718153694145,
+        "score": 0,
+        "ticks": 44
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.15172113565175688,
+        "score": 0,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 467,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.16117440331224792,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 385,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.1505712811283379,
+        "score": 0,
+        "ticks": 44
+      }
+    },
+    "turn": 109
+  },
+  {
+    "board": "a2ce8f066731b300",
+    "closing": 0.12142449591398434,
+    "episode": 64,
+    "gap": 0.35834746058042866,
+    "k": 0,
+    "left": 32,
+    "level": 4,
+    "mid": 114,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.003388841464794605,
+      "far": 6.684797954559326,
+      "inner": 0.9963438481967276,
+      "outer": -0.9895661652671383
+    },
+    "right": 188,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 114,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3194189181124063,
+        "score": 0,
+        "ticks": 35
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3412832139418027,
+        "score": 0,
+        "ticks": 32
+      },
+      "inner": {
+        "action": 173,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4135990818798213,
+        "score": 0,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 55,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3211619552528955,
+        "score": 0,
+        "ticks": 37
+      }
+    },
+    "turn": 131
+  },
+  {
+    "board": "c8144362c3e1b729",
+    "closing": 0.018234059310095908,
+    "episode": 67,
+    "gap": 0.10772268343561064,
+    "k": 1,
+    "left": 0,
+    "level": 5,
+    "mid": 67,
+    "offset": 67,
+    "relative_x": {
+      "center": -0.0015062850958387022,
+      "far": 5.673739666274831,
+      "inner": 0.8548934418001858,
+      "outer": -0.8579060119918631
+    },
+    "right": 172,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 67,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 37,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 40
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 38,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 134,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.16104437308135644,
+        "score": 0,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 27,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 42
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "9768bb4a0e8fdc50",
+    "closing": -0.18337285918813867,
+    "episode": 68,
+    "gap": 0.3753774000119605,
+    "k": 4,
+    "left": 146,
+    "level": 6,
+    "mid": 284,
+    "offset": 89,
+    "relative_x": {
+      "center": -0.003527091159642263,
+      "far": -3.1899589771694608,
+      "inner": 0.9950378308645612,
+      "outer": -1.0020920131838462
+    },
+    "right": 423,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 284,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3808499170421834,
+        "score": 0,
+        "ticks": 2
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4748072729899627,
+        "score": 0,
+        "ticks": 15
+      },
+      "inner": {
+        "action": 373,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.42654138962650767,
+        "score": 0,
+        "ticks": 8
+      },
+      "outer": {
+        "action": 195,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3968967840921497,
+        "score": 0,
+        "ticks": 7
+      }
+    },
+    "turn": 154
+  },
+  {
+    "board": "2ee2971d313bc4ac",
+    "closing": -0.02631081580542551,
+    "episode": 69,
+    "gap": 0.3028998884341725,
+    "k": 0,
+    "left": 108,
+    "level": 5,
+    "mid": 202,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0019518253012979427,
+      "far": -2.5839330914654313,
+      "inner": 0.9950508418313873,
+      "outer": -0.9989544924339828
+    },
+    "right": 296,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 202,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2830432054212104,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.30183235368691097,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 280,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.43212652521390593,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 124,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.29605400425656603,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "0dd3783922f8941f",
+    "closing": 0.07645267599639202,
+    "episode": 70,
+    "gap": 0.33055117903283104,
+    "k": 2,
+    "left": 197,
+    "level": 5,
+    "mid": 309,
+    "offset": 73,
+    "relative_x": {
+      "center": -0.0014834230615698967,
+      "far": -3.9511478351641305,
+      "inner": 0.9316088166908149,
+      "outer": -0.9345756628139547
+    },
+    "right": 382,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 309,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.28210541564793545,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.27991527719310794,
+        "score": 6,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 382,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2932053552294229,
+        "score": 0,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 236,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.27921899845965403,
+        "score": 0,
+        "ticks": 38
+      }
+    },
+    "turn": 102
+  },
+  {
+    "board": "96cbfc817e1954b6",
+    "closing": 2.014365614719559,
+    "episode": 71,
+    "gap": 0.6137885978057194,
+    "k": 3,
+    "left": 153,
+    "level": 6,
+    "mid": 290,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.005123916815923143,
+      "far": 2.48470647599962,
+      "inner": -0.9934410052082803,
+      "outer": 1.0036888388401275
+    },
+    "right": 426,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 290,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.21400338092389048,
+        "score": 0,
+        "ticks": 9
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 201,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.03725714994272944,
+        "score": 0,
+        "ticks": 12
+      },
+      "outer": {
+        "action": 379,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 36
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "edefb17e80a67c46",
+    "closing": 1.1975998282825564,
+    "episode": 73,
+    "gap": 0.47760395322509464,
+    "k": 1,
+    "left": 130,
+    "level": 5,
+    "mid": 237,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0006002395956087215,
+      "far": 3.50169118084485,
+      "inner": -0.9976029067282933,
+      "outer": 0.9964024275370764
+    },
+    "right": 344,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 237,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 15,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 46
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 15,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 159,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 15,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 315,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 15,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 45
+      }
+    },
+    "turn": 126
+  },
+  {
+    "board": "94914c1bd5b2d96d",
+    "closing": 0.2042039789738632,
+    "episode": 74,
+    "gap": 0.11437151625326325,
+    "k": 3,
+    "left": 354,
+    "level": 4,
+    "mid": 390,
+    "offset": 36,
+    "relative_x": {
+      "center": 0.005408311415869468,
+      "far": -6.558192580540975,
+      "inner": 0.611279162981117,
+      "outer": -0.6004625401493779
+    },
+    "right": 480,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 390,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.0507861020359055,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.02818793570903866,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 426,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.10598123164569384,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 354,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 26,
+        "remaining": 0,
+        "score": 36,
+        "ticks": 40
+      }
+    },
+    "turn": 131
+  },
+  {
+    "board": "df6c4955fafaadbf",
+    "closing": 2.6801906288717863,
+    "episode": 75,
+    "gap": 0.22697873998910634,
+    "k": 4,
+    "left": 17,
+    "level": 5,
+    "mid": 154,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0012833324900032052,
+      "far": 4.561921182463441,
+      "inner": 0.9957193346426823,
+      "outer": -0.9982859996226884
+    },
+    "right": 276,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 154,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 5,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 46
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 5,
+        "remaining": 0,
+        "score": 64,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 232,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 5,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 76,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 5,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 47
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "113e126b57e8b229",
+    "closing": -0.00694159718180215,
+    "episode": 76,
+    "gap": 0.6722872757486551,
+    "k": 4,
+    "left": 106,
+    "level": 6,
+    "mid": 238,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.0025373830461426924,
+      "far": -2.6677822960747615,
+      "inner": 1.0011023050703467,
+      "outer": -0.996027538978061
+    },
+    "right": 367,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 238,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6543274848590589,
+        "score": 0,
+        "ticks": 34
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7053896926706019,
+        "score": 0,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 327,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.695442495570921,
+        "score": 0,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 149,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6636213525759181,
+        "score": 0,
+        "ticks": 36
+      }
+    },
+    "turn": 110
+  },
+  {
+    "board": "bad7d0ac1f2a304e",
+    "closing": -0.20178254697060874,
+    "episode": 77,
+    "gap": 0.6098268170818786,
+    "k": 3,
+    "left": 178,
+    "level": 5,
+    "mid": 247,
+    "offset": 69,
+    "relative_x": {
+      "center": 0.0020622545267962667,
+      "far": 3.376532820206654,
+      "inner": -0.8799016433213482,
+      "outer": 0.8840261523749409
+    },
+    "right": 318,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 247,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7724024760260741,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7649545251780632,
+        "score": 0,
+        "ticks": 32
+      },
+      "inner": {
+        "action": 178,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7689701783933325,
+        "score": 0,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 316,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7688206080132676,
+        "score": 0,
+        "ticks": 38
+      }
+    },
+    "turn": 147
+  },
+  {
+    "board": "3f2c27a41582bd24",
+    "closing": -0.33782055362019536,
+    "episode": 78,
+    "gap": 0.2778200117760943,
+    "k": 2,
+    "left": 154,
+    "level": 5,
+    "mid": 257,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0004783270011705446,
+      "far": -3.285474294348608,
+      "inner": 0.9965243401315147,
+      "outer": -0.9974809941338563
+    },
+    "right": 342,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 257,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.23408587927667024,
+        "score": 0,
+        "ticks": 44
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.24390445650893544,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 335,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.24257276182950305,
+        "score": 0,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 179,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.24369602192700368,
+        "score": 0,
+        "ticks": 45
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "001f41a5bfcd57b6",
+    "closing": -0.005037211223466663,
+    "episode": 79,
+    "gap": 0.8128002365326559,
+    "k": 3,
+    "left": 0,
+    "level": 5,
+    "mid": 34,
+    "offset": 34,
+    "relative_x": {
+      "center": -0.0033836687118204978,
+      "far": 6.093671103368831,
+      "inner": 0.4312072374742217,
+      "outer": -0.4379745748978627
+    },
+    "right": 160,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 34,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8184156934959397,
+        "score": 0,
+        "ticks": 44
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7662904210630792,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 68,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8194143180712756,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.815865834368521,
+        "score": 0,
+        "ticks": 46
+      }
+    },
+    "turn": 101
+  },
+  {
+    "board": "7a78ef7b5964f7bf",
+    "closing": 0.30207592491112456,
+    "episode": 80,
+    "gap": 0.30344264094515117,
+    "k": 1,
+    "left": 112,
+    "level": 5,
+    "mid": 215,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0009320729706493966,
+      "far": 3.7825652279431305,
+      "inner": -0.9979347401033343,
+      "outer": 0.9960705941620358
+    },
+    "right": 321,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 215,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9759263089700854,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0093180024572086,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 137,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0050740555927846,
+        "score": 3,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 293,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0100932289609355,
+        "score": 0,
+        "ticks": 40
+      }
+    },
+    "turn": 131
+  },
+  {
+    "board": "c148269a898c22d6",
+    "closing": 0.031421464598481774,
+    "episode": 81,
+    "gap": 0.30071143304563286,
+    "k": 2,
+    "left": 6,
+    "level": 4,
+    "mid": 106,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.008062349706402147,
+      "far": 6.807984730402629,
+      "inner": 0.9848926570255309,
+      "outer": -1.0010173564383351
+    },
+    "right": 193,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 106,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3113333598870045,
+        "score": 0,
+        "ticks": 31
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3024304638202726,
+        "score": 0,
+        "ticks": 32
+      },
+      "inner": {
+        "action": 165,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31275825338385843,
+        "score": 0,
+        "ticks": 33
+      },
+      "outer": {
+        "action": 47,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3042885936816422,
+        "score": 0,
+        "ticks": 33
+      }
+    },
+    "turn": 119
+  },
+  {
+    "board": "cb593bc0ded518c1",
+    "closing": 0.034175013688150825,
+    "episode": 82,
+    "gap": 0.08393182791128906,
+    "k": 1,
+    "left": 288,
+    "level": 8,
+    "mid": 307,
+    "offset": 19,
+    "relative_x": {
+      "center": 0.0013935853782697904,
+      "far": 1.6493623016357422,
+      "inner": -0.15209369701825928,
+      "outer": 0.1548808677747992
+    },
+    "right": 335,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 307,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.03467524488653062,
+        "score": 0,
+        "ticks": 51
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.043550494030117015,
+        "score": 0,
+        "ticks": 50
+      },
+      "inner": {
+        "action": 288,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.0517106281670876,
+        "score": 0,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 326,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.03625551097501223,
+        "score": 0,
+        "ticks": 51
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "8d8d747565efc8f0",
+    "closing": -0.9549847153312716,
+    "episode": 84,
+    "gap": 0.3968857725069814,
+    "k": 1,
+    "left": 66,
+    "level": 4,
+    "mid": 140,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.005855745550704672,
+      "far": 6.237979974746705,
+      "inner": 0.9870992611812284,
+      "outer": -0.9988107522826377
+    },
+    "right": 221,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 140,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 43
+      },
+      "far": {
+        "action": 511,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 128,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 199,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 81,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 45
+      }
+    },
+    "turn": 102
+  },
+  {
+    "board": "e4d00144053e0d64",
+    "closing": -0.3898273604255439,
+    "episode": 85,
+    "gap": 0.5208021682754231,
+    "k": 3,
+    "left": 81,
+    "level": 4,
+    "mid": 188,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.007134174812251834,
+      "far": 5.443142093022665,
+      "inner": -0.9858208319196804,
+      "outer": 1.0000891815441852
+    },
+    "right": 284,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 188,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 43
+      },
+      "far": {
+        "action": 511,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 110,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 129,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 247,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 36,
+        "ticks": 40
+      }
+    },
+    "turn": 109
+  },
+  {
+    "board": "267e172d6d9898a2",
+    "closing": 0.7036829098872784,
+    "episode": 86,
+    "gap": 0.3207119853898299,
+    "k": 3,
+    "left": 95,
+    "level": 5,
+    "mid": 211,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0016762724458758084,
+      "far": 3.8329493703721442,
+      "inner": -0.9986789395785607,
+      "outer": 0.9953263946868094
+    },
+    "right": 336,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 211,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.08156926945578502,
+        "score": 0,
+        "ticks": 37
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.1318510710409726,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 133,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.10845221657602888,
+        "score": 0,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 289,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.11141194184388659,
+        "score": 0,
+        "ticks": 39
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "02c13706c4e75583",
+    "closing": 0.5029821847770398,
+    "episode": 88,
+    "gap": 0.19925072582477843,
+    "k": 1,
+    "left": 168,
+    "level": 5,
+    "mid": 275,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.004540018572428821,
+      "far": -3.5105334873440897,
+      "inner": 1.0015426857051135,
+      "outer": -0.9924626485602569
+    },
+    "right": 382,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 275,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 13,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 47
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 13,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 353,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 13,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 197,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 13,
+        "remaining": 0,
+        "score": 21,
+        "ticks": 44
+      }
+    },
+    "turn": 112
+  },
+  {
+    "board": "675ed7835e9651ce",
+    "closing": -0.006325147121790696,
+    "episode": 89,
+    "gap": 0.6133655969910901,
+    "k": 3,
+    "left": 73,
+    "level": 4,
+    "mid": 179,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.0064623921475837065,
+      "far": 5.593938023249309,
+      "inner": -0.9864926145843486,
+      "outer": 0.9994173988795171
+    },
+    "right": 253,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 179,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6060365904110473,
+        "score": 0,
+        "ticks": 36
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6043840514896043,
+        "score": 0,
+        "ticks": 39
+      },
+      "inner": {
+        "action": 120,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6107833738996061,
+        "score": 0,
+        "ticks": 37
+      },
+      "outer": {
+        "action": 238,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5771654172624637,
+        "score": 0,
+        "ticks": 37
+      }
+    },
+    "turn": 113
+  },
+  {
+    "board": "f3f841c3030b056d",
+    "closing": 0.013314338336160192,
+    "episode": 91,
+    "gap": 0.10890056948414806,
+    "k": 2,
+    "left": 235,
+    "level": 5,
+    "mid": 342,
+    "offset": 37,
+    "relative_x": {
+      "center": 0.0013200785118046656,
+      "far": -4.370153154300738,
+      "inner": 0.474257241126028,
+      "outer": -0.47161708410241754
+    },
+    "right": 379,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 342,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.11261242989037923,
+        "score": 0,
+        "ticks": 35
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.11564461111488455,
+        "score": 0,
+        "ticks": 37
+      },
+      "inner": {
+        "action": 379,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.11445101935725122,
+        "score": 0,
+        "ticks": 34
+      },
+      "outer": {
+        "action": 305,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.11045876919072217,
+        "score": 0,
+        "ticks": 35
+      }
+    },
+    "turn": 141
+  },
+  {
+    "board": "34c2f524e0b01bda",
+    "closing": -0.20494238171768106,
+    "episode": 92,
+    "gap": 0.5577237849753427,
+    "k": 2,
+    "left": 0,
+    "level": 5,
+    "mid": 85,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.00139874175983428,
+      "far": 5.443769671041753,
+      "inner": 0.9956039253728506,
+      "outer": -0.9984014088925195
+    },
+    "right": 163,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 85,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6865961410306372,
+        "score": 0,
+        "ticks": 46
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6683656513200051,
+        "score": 0,
+        "ticks": 45
+      },
+      "inner": {
+        "action": 163,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6762497218077579,
+        "score": 0,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 7,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6777671746842775,
+        "score": 0,
+        "ticks": 48
+      }
+    },
+    "turn": 103
+  },
+  {
+    "board": "ee723636964fae72",
+    "closing": 1.098096490429301,
+    "episode": 93,
+    "gap": 0.16363591701399827,
+    "k": 1,
+    "left": 342,
+    "level": 3,
+    "mid": 413,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.005979904301089967,
+      "far": -8.682376404603323,
+      "inner": 0.9947274745638206,
+      "outer": -0.9827676659616388
+    },
+    "right": 474,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 413,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 25,
+        "ticks": 45
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 25,
+        "ticks": 34
+      },
+      "inner": {
+        "action": 460,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 25,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 366,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 7,
+        "remaining": 0,
+        "score": 25,
+        "ticks": 47
+      }
+    },
+    "turn": 167
+  },
+  {
+    "board": "954572fb9a711c3e",
+    "closing": -0.32103737472699445,
+    "episode": 94,
+    "gap": 0.6690778163533879,
+    "k": 2,
+    "left": 117,
+    "level": 4,
+    "mid": 182,
+    "offset": 59,
+    "relative_x": {
+      "center": 0.007056756476833126,
+      "far": 5.54404314994812,
+      "inner": -0.9858982502550999,
+      "outer": 1.0000117632087657
+    },
+    "right": 282,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 182,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6797011495174395,
+        "score": 0,
+        "ticks": 46
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6381321015181599,
+        "score": 6,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 123,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8432953276897176,
+        "score": 0,
+        "ticks": 46
+      },
+      "outer": {
+        "action": 241,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9326952987776914,
+        "score": 0,
+        "ticks": 47
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "dba9988dd5a5e1ca",
+    "closing": -0.08510569490536829,
+    "episode": 96,
+    "gap": 0.19472959136446644,
+    "k": 0,
+    "left": 299,
+    "level": 4,
+    "mid": 377,
+    "offset": 56,
+    "relative_x": {
+      "center": -0.003039163028345134,
+      "far": -6.3478533585866295,
+      "inner": 0.9394266060731498,
+      "outer": -0.9455049321298414
+    },
+    "right": 433,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 377,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.22529345069228146,
+        "score": 0,
+        "ticks": 32
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.23100953132688296,
+        "score": 0,
+        "ticks": 28
+      },
+      "inner": {
+        "action": 433,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.23300476237358914,
+        "score": 0,
+        "ticks": 33
+      },
+      "outer": {
+        "action": 321,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.23548328586178946,
+        "score": 0,
+        "ticks": 33
+      }
+    },
+    "turn": 140
+  },
+  {
+    "board": "48bfbc70e018b5da",
+    "closing": -0.03593020745228804,
+    "episode": 97,
+    "gap": 0.5665235552712244,
+    "k": 3,
+    "left": 33,
+    "level": 4,
+    "mid": 137,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.0025568234928278573,
+      "far": 6.291768134435018,
+      "inner": 0.9903981832391051,
+      "outer": -0.9955118302247609
+    },
+    "right": 237,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 137,
+        "competing": 0,
+        "dead": 1,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5614974412087103,
+        "score": 0,
+        "ticks": 13
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5661522741441526,
+        "score": 0,
+        "ticks": 37
+      },
+      "inner": {
+        "action": 196,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5670244385354933,
+        "score": 0,
+        "ticks": 30
+      },
+      "outer": {
+        "action": 78,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5648130666080428,
+        "score": 0,
+        "ticks": 30
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "048b69279fc3bb96",
+    "closing": -0.23359477436368223,
+    "episode": 98,
+    "gap": 0.7335109803652944,
+    "k": 4,
+    "left": 189,
+    "level": 6,
+    "mid": 321,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.00012086674606652062,
+      "far": 2.131888677808973,
+      "inner": -0.998444055278137,
+      "outer": 0.9986857887702705
+    },
+    "right": 449,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 321,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 28,
+        "ticks": 42
+      },
+      "far": {
+        "action": 511,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 43,
+        "ticks": 40
+      },
+      "inner": {
+        "action": 232,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 28,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 410,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 43,
+        "ticks": 41
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "23e4c68f773ff6bc",
+    "closing": 0.02086887869630842,
+    "episode": 99,
+    "gap": 0.5222846291212506,
+    "k": 2,
+    "left": 328,
+    "level": 3,
+    "mid": 387,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.003730212903380048,
+      "far": -8.13765935500463,
+      "inner": 0.9924777831661107,
+      "outer": -0.9850173573593487
+    },
+    "right": 436,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 387,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5232011906399148,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5211814339360348,
+        "score": 0,
+        "ticks": 36
+      },
+      "inner": {
+        "action": 434,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5270569072647531,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 340,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5235017374712834,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 118
+  },
+  {
+    "board": "93b037bafebddd18",
+    "closing": 5.756087317520466,
+    "episode": 100,
+    "gap": 0.29631143773504076,
+    "k": 1,
+    "left": 331,
+    "level": 2,
+    "mid": 402,
+    "offset": 41,
+    "relative_x": {
+      "center": 0.005529853595780716,
+      "far": -9.659552778516497,
+      "inner": -0.980212404903232,
+      "outer": 0.9912721120947935
+    },
+    "right": 466,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 402,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 49
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 51
+      },
+      "inner": {
+        "action": 361,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 48
+      },
+      "outer": {
+        "action": 443,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 6,
+        "ticks": 48
+      }
+    },
+    "turn": 104
+  },
+  {
+    "board": "bdf2e2ef12718738",
+    "closing": -0.06232753535269648,
+    "episode": 101,
+    "gap": 0.049045310742203974,
+    "k": 1,
+    "left": 219,
+    "level": 5,
+    "mid": 305,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.0012756771280512578,
+      "far": 2.6343852851964247,
+      "inner": -0.9957269900046339,
+      "outer": 0.9982783442607365
+    },
+    "right": 406,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 305,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.05556934987457818,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.05884626140816085,
+        "score": 0,
+        "ticks": 38
+      },
+      "inner": {
+        "action": 227,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.07386251929591459,
+        "score": 0,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 383,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 30,
+        "remaining": 0,
+        "score": 24,
+        "ticks": 41
+      }
+    },
+    "turn": 107
+  },
+  {
+    "board": "0d0030e1fc5a7d4c",
+    "closing": 0.045945282304730856,
+    "episode": 102,
+    "gap": 0.991926205425532,
+    "k": 4,
+    "left": 153,
+    "level": 5,
+    "mid": 260,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.003433297017032431,
+      "far": -3.319908926758585,
+      "inner": 1.0004359641497176,
+      "outer": -0.9935693701156527
+    },
+    "right": 354,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 260,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9815143119403573,
+        "score": 0,
+        "ticks": 34
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9691839031246845,
+        "score": 15,
+        "ticks": 36
+      },
+      "inner": {
+        "action": 338,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9956778115541236,
+        "score": 0,
+        "ticks": 36
+      },
+      "outer": {
+        "action": 182,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9555434536708032,
+        "score": 15,
+        "ticks": 36
+      }
+    },
+    "turn": 113
+  },
+  {
+    "board": "1720d9520cf248c3",
+    "closing": 4.278559998920146,
+    "episode": 103,
+    "gap": 0.3950317152668992,
+    "k": 2,
+    "left": 202,
+    "level": 3,
+    "mid": 277,
+    "offset": 47,
+    "relative_x": {
+      "center": 0.008434317909807495,
+      "far": -5.818865191936494,
+      "inner": 0.9971818881725372,
+      "outer": -0.9803132523529222
+    },
+    "right": 354,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 277,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 10,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 10,
+        "ticks": 46
+      },
+      "inner": {
+        "action": 324,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 10,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 230,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 4,
+        "remaining": 0,
+        "score": 10,
+        "ticks": 39
+      }
+    },
+    "turn": 126
+  },
+  {
+    "board": "7d869518f4eae68a",
+    "closing": -0.15216689865776808,
+    "episode": 104,
+    "gap": 0.2375122371467968,
+    "k": 1,
+    "left": 118,
+    "level": 5,
+    "mid": 213,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0031457528215403058,
+      "far": 3.8059157190443593,
+      "inner": -1.0001484199542254,
+      "outer": 0.9938569143111449
+    },
+    "right": 321,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 213,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.21896708610129778,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2224614616142646,
+        "score": 0,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 135,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2713081825805965,
+        "score": 0,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 291,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.22247905999335216,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 114
+  },
+  {
+    "board": "7918732c42e28a22",
+    "closing": 0.06525329450402885,
+    "episode": 105,
+    "gap": 0.7939325118031242,
+    "k": 4,
+    "left": 165,
+    "level": 5,
+    "mid": 264,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0023651656333406107,
+      "far": 3.154809946953496,
+      "inner": -0.9993678327660258,
+      "outer": 0.9946375014993446
+    },
+    "right": 401,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 264,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9832305633835374,
+        "score": 0,
+        "ticks": 41
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 1.0011171032471196,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 186,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9935553812127478,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 342,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9844381628750227,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 110
+  },
+  {
+    "board": "7724b5aab001402d",
+    "closing": 0.20060890271564707,
+    "episode": 106,
+    "gap": 0.08620178847752857,
+    "k": 0,
+    "left": 0,
+    "level": 5,
+    "mid": 79,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0009138604252735004,
+      "far": 5.520947065232676,
+      "inner": 0.9960888067074117,
+      "outer": -0.9979165275579588
+    },
+    "right": 168,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 79,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 22,
+        "ticks": 54
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 22,
+        "ticks": 50
+      },
+      "inner": {
+        "action": 157,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 22,
+        "ticks": 47
+      },
+      "outer": {
+        "action": 1,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 14,
+        "remaining": 0,
+        "score": 22,
+        "ticks": 53
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "5ba66f3275627639",
+    "closing": 0.5507178362662161,
+    "episode": 107,
+    "gap": 0.3077138752986712,
+    "k": 1,
+    "left": 251,
+    "level": 4,
+    "mid": 338,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.0022768945376701786,
+      "far": -5.690731000900269,
+      "inner": -0.9952319012696028,
+      "outer": 0.9906781121942625
+    },
+    "right": 420,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 338,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 29,
+        "remaining": 0,
+        "score": 100,
+        "ticks": 48
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 29,
+        "remaining": 0,
+        "score": 100,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 279,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 29,
+        "remaining": 0,
+        "score": 100,
+        "ticks": 45
+      },
+      "outer": {
+        "action": 397,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 29,
+        "remaining": 0,
+        "score": 36,
+        "ticks": 48
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "f7af15635cc18eb0",
+    "closing": 0.999824909583214,
+    "episode": 108,
+    "gap": 0.04252126934662659,
+    "k": 2,
+    "left": 0,
+    "level": 5,
+    "mid": 96,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.003083304536301448,
+      "far": 5.301482168028627,
+      "inner": 0.9939193625963837,
+      "outer": -1.0000859716689867
+    },
+    "right": 216,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 96,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 3,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 34
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 3,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 31
+      },
+      "inner": {
+        "action": 174,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 3,
+        "remaining": 0,
+        "score": 55,
+        "ticks": 35
+      },
+      "outer": {
+        "action": 18,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 3,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 36
+      }
+    },
+    "turn": 160
+  },
+  {
+    "board": "0f4c1bc9db25d61f",
+    "closing": 0.026771774835339594,
+    "episode": 109,
+    "gap": 0.0016740719079607613,
+    "k": 0,
+    "left": 79,
+    "level": 2,
+    "mid": 141,
+    "offset": 41,
+    "relative_x": {
+      "center": 0.003527087301457592,
+      "far": 8.899249907902309,
+      "inner": 0.9892693458004709,
+      "outer": -0.9822151711975556
+    },
+    "right": 184,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 141,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 50
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 182,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 49
+      },
+      "outer": {
+        "action": 100,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 20,
+        "remaining": 0,
+        "score": 16,
+        "ticks": 49
+      }
+    },
+    "turn": 112
+  },
+  {
+    "board": "30e8d3ef22d204b9",
+    "closing": -0.02155846497768323,
+    "episode": 110,
+    "gap": 0.7812233016005727,
+    "k": 3,
+    "left": 209,
+    "level": 4,
+    "mid": 315,
+    "offset": 59,
+    "relative_x": {
+      "center": -0.0055371590183206365,
+      "far": -5.306907110214233,
+      "inner": 0.9874178477136127,
+      "outer": -0.9984921657502532
+    },
+    "right": 411,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 315,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8263890304622669,
+        "score": 0,
+        "ticks": 34
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8398749912370934,
+        "score": 0,
+        "ticks": 46
+      },
+      "inner": {
+        "action": 374,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8297669905931994,
+        "score": 0,
+        "ticks": 35
+      },
+      "outer": {
+        "action": 256,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8267702406908565,
+        "score": 0,
+        "ticks": 35
+      }
+    },
+    "turn": 139
+  },
+  {
+    "board": "ae26e5cd8ce03212",
+    "closing": 0.05141631513893398,
+    "episode": 111,
+    "gap": 0.06307072945938375,
+    "k": 1,
+    "left": 360,
+    "level": 4,
+    "mid": 386,
+    "offset": 26,
+    "relative_x": {
+      "center": -0.005414541465971942,
+      "far": -6.501696449915568,
+      "inner": 0.43215885133115106,
+      "outer": -0.4429879342630964
+    },
+    "right": 449,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 386,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.10547408405903402,
+        "score": 0,
+        "ticks": 43
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 30,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 412,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.12611461954992897,
+        "score": 0,
+        "ticks": 43
+      },
+      "outer": {
+        "action": 360,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 28,
+        "remaining": 0,
+        "score": 15,
+        "ticks": 43
+      }
+    },
+    "turn": 141
+  },
+  {
+    "board": "92fffcc078e5feb1",
+    "closing": 1.2549877895484813,
+    "episode": 112,
+    "gap": 0.3481725275386842,
+    "k": 0,
+    "left": 218,
+    "level": 8,
+    "mid": 364,
+    "offset": 92,
+    "relative_x": {
+      "center": -0.0004158168217905711,
+      "far": 1.1870910522460938,
+      "inner": -0.7436173947418272,
+      "outer": 0.7427857610982457
+    },
+    "right": 456,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 364,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5615120396017708,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3847106622647787,
+        "score": 10,
+        "ticks": 49
+      },
+      "inner": {
+        "action": 272,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5441130544662363,
+        "score": 0,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 456,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6571314501565086,
+        "score": 10,
+        "ticks": 42
+      }
+    },
+    "turn": 113
+  },
+  {
+    "board": "0c8781eee790c443",
+    "closing": -1.4672872532959533,
+    "episode": 113,
+    "gap": 0.4631685126861158,
+    "k": 1,
+    "left": 391,
+    "level": 5,
+    "mid": 493,
+    "offset": 18,
+    "relative_x": {
+      "center": 0.0053655138917944505,
+      "far": -6.296202625805818,
+      "inner": -0.22471202467728685,
+      "outer": 0.23544305246087574
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 493,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8252302951352175,
+        "score": 0,
+        "ticks": 38
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.7887258414446938,
+        "score": 3,
+        "ticks": 42
+      },
+      "inner": {
+        "action": 475,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8233826311412251,
+        "score": 0,
+        "ticks": 38
+      },
+      "outer": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8224118631691861,
+        "score": 0,
+        "ticks": 38
+      }
+    },
+    "turn": 116
+  },
+  {
+    "board": "b110a0e593231e1c",
+    "closing": 0.00646838073908154,
+    "episode": 114,
+    "gap": 0.45273961151008213,
+    "k": 2,
+    "left": 136,
+    "level": 6,
+    "mid": 261,
+    "offset": 89,
+    "relative_x": {
+      "center": 0.005117715328355229,
+      "far": 2.810075361463759,
+      "inner": -0.9934472066958487,
+      "outer": 1.0036826373525587
+    },
+    "right": 374,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 261,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.45247713060881034,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4538059616191522,
+        "score": 0,
+        "ticks": 41
+      },
+      "inner": {
+        "action": 172,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.451303909607644,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 350,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4521437835152792,
+        "score": 0,
+        "ticks": 41
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "23161d2193a1582d",
+    "closing": -0.7880139305808925,
+    "episode": 115,
+    "gap": 0.21954732808904276,
+    "k": 1,
+    "left": 139,
+    "level": 5,
+    "mid": 210,
+    "offset": 71,
+    "relative_x": {
+      "center": -0.0008407119822410792,
+      "far": 3.846567016311839,
+      "inner": -0.908368780782506,
+      "outer": 0.9066873568180233
+    },
+    "right": 302,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 210,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.34743501484319106,
+        "score": 0,
+        "ticks": 40
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.25158023305862875,
+        "score": 0,
+        "ticks": 37
+      },
+      "inner": {
+        "action": 139,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.36860091718795096,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 281,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2590968790493975,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 124
+  },
+  {
+    "board": "e24ea83bc8c28d02",
+    "closing": 0.12286020473856721,
+    "episode": 116,
+    "gap": 0.3299204260708387,
+    "k": 0,
+    "left": 55,
+    "level": 2,
+    "mid": 114,
+    "offset": 41,
+    "relative_x": {
+      "center": 0.002251903662620598,
+      "far": 9.547122065226239,
+      "inner": -0.9834903548363927,
+      "outer": 0.9879941621616338
+    },
+    "right": 176,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 114,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5047856740550363,
+        "score": 3,
+        "ticks": 30
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4502755075817985,
+        "score": 3,
+        "ticks": 31
+      },
+      "inner": {
+        "action": 73,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5170380934260317,
+        "score": 3,
+        "ticks": 32
+      },
+      "outer": {
+        "action": 155,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4400373977739224,
+        "score": 3,
+        "ticks": 31
+      }
+    },
+    "turn": 153
+  },
+  {
+    "board": "ef073dec3b7892cf",
+    "closing": -0.6434662746559536,
+    "episode": 117,
+    "gap": 0.5088028096304629,
+    "k": 3,
+    "left": 165,
+    "level": 5,
+    "mid": 291,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.0035032093033262064,
+      "far": -3.7160836642301533,
+      "inner": 1.0005058764360109,
+      "outer": -0.993499457829359
+    },
+    "right": 407,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 291,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 21,
+        "ticks": 39
+      },
+      "far": {
+        "action": 0,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 49,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 369,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 21,
+        "ticks": 41
+      },
+      "outer": {
+        "action": 213,
+        "competing": 1,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": null,
+        "score": 49,
+        "ticks": 38
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "414d971227e618a6",
+    "closing": -0.4138562330959645,
+    "episode": 118,
+    "gap": 0.8464500298382198,
+    "k": 3,
+    "left": 139,
+    "level": 5,
+    "mid": 261,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.0025599055696669416,
+      "far": -3.3386842148213445,
+      "inner": 0.9944427615630183,
+      "outer": -0.9995625727023522
+    },
+    "right": 386,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 261,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4976984116210392,
+        "score": 0,
+        "ticks": 38
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5175358649347235,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 339,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5204818599762042,
+        "score": 0,
+        "ticks": 39
+      },
+      "outer": {
+        "action": 183,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5165199549595201,
+        "score": 0,
+        "ticks": 41
+      }
+    },
+    "turn": 142
+  },
+  {
+    "board": "e0cddd02491aa491",
+    "closing": -0.6485688748977785,
+    "episode": 119,
+    "gap": 0.2134449576753641,
+    "k": 0,
+    "left": 260,
+    "level": 4,
+    "mid": 330,
+    "offset": 59,
+    "relative_x": {
+      "center": 9.576365128142565e-05,
+      "far": -5.553720375696818,
+      "inner": -0.9928592430806512,
+      "outer": 0.9930507703832141
+    },
+    "right": 390,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 330,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.3772787156116133,
+        "score": 0,
+        "ticks": 42
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2820351438521267,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 271,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.4694039302918581,
+        "score": 0,
+        "ticks": 44
+      },
+      "outer": {
+        "action": 389,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.22607353420164622,
+        "score": 0,
+        "ticks": 43
+      }
+    },
+    "turn": 108
+  },
+  {
+    "board": "4960bd3b195e3615",
+    "closing": -0.0210783142503067,
+    "episode": 121,
+    "gap": 0.828427309677136,
+    "k": 3,
+    "left": 0,
+    "level": 5,
+    "mid": 105,
+    "offset": 78,
+    "relative_x": {
+      "center": -0.00583552156636551,
+      "far": 5.183691181714021,
+      "inner": 0.9911671455663197,
+      "outer": -1.002838188699051
+    },
+    "right": 229,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 105,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8298608925967113,
+        "score": 0,
+        "ticks": 33
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8779513405359092,
+        "score": 0,
+        "ticks": 44
+      },
+      "inner": {
+        "action": 183,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8490381277528023,
+        "score": 0,
+        "ticks": 35
+      },
+      "outer": {
+        "action": 27,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.77674113341418,
+        "score": 0,
+        "ticks": 35
+      }
+    },
+    "turn": 121
+  },
+  {
+    "board": "6652f113fb37a510",
+    "closing": 0.03938528097019683,
+    "episode": 122,
+    "gap": 0.7406933988778241,
+    "k": 3,
+    "left": 299,
+    "level": 6,
+    "mid": 430,
+    "offset": 81,
+    "relative_x": {
+      "center": 0.003076224890084707,
+      "far": -4.821450926462809,
+      "inner": -0.9057300524577854,
+      "outer": 0.9118825022379557
+    },
+    "right": 511,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 430,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.5839360326629864,
+        "score": 0,
+        "ticks": 45
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.6379144790925521,
+        "score": 0,
+        "ticks": 48
+      },
+      "inner": {
+        "action": 349,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8590325240975919,
+        "score": 0,
+        "ticks": 46
+      },
+      "outer": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.39528620980012474,
+        "score": 0,
+        "ticks": 46
+      }
+    },
+    "turn": 100
+  },
+  {
+    "board": "3f80ef4efa0a5fc7",
+    "closing": 0.8046554416832635,
+    "episode": 123,
+    "gap": 0.15695521058495632,
+    "k": 0,
+    "left": 0,
+    "level": 5,
+    "mid": 66,
+    "offset": 66,
+    "relative_x": {
+      "center": -0.006183638203332628,
+      "far": 5.681844398643397,
+      "inner": 0.8374340032166316,
+      "outer": -0.8498012796232971
+    },
+    "right": 158,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 66,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.31312998600772435,
+        "score": 0,
+        "ticks": 48
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.30020491778679337,
+        "score": 0,
+        "ticks": 47
+      },
+      "inner": {
+        "action": 132,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.320850228439453,
+        "score": 0,
+        "ticks": 51
+      },
+      "outer": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2992353451324472,
+        "score": 0,
+        "ticks": 48
+      }
+    },
+    "turn": 120
+  },
+  {
+    "board": "4958c0512bb8bcd3",
+    "closing": 0.671577816812087,
+    "episode": 124,
+    "gap": 0.13910959632653253,
+    "k": 1,
+    "left": 120,
+    "level": 5,
+    "mid": 205,
+    "offset": 78,
+    "relative_x": {
+      "center": 0.006307131538522319,
+      "far": 3.9176252872129025,
+      "inner": -0.9906955355941631,
+      "outer": 1.0033097986712076
+    },
+    "right": 312,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 205,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 54
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 46
+      },
+      "inner": {
+        "action": 127,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 49
+      },
+      "outer": {
+        "action": 283,
+        "competing": 0,
+        "dead": 0,
+        "pair": 1,
+        "pair_tick": 8,
+        "remaining": 0,
+        "score": 49,
+        "ticks": 53
+      }
+    },
+    "turn": 105
+  },
+  {
+    "board": "dac9ee314ed829e7",
+    "closing": 0.005410862017293971,
+    "episode": 125,
+    "gap": 0.8947692593003684,
+    "k": 4,
+    "left": 166,
+    "level": 5,
+    "mid": 276,
+    "offset": 66,
+    "relative_x": {
+      "center": 0.00532296897073432,
+      "far": 3.0091130558448502,
+      "inner": -0.8382946724492296,
+      "outer": 0.8489406103906988
+    },
+    "right": 342,
+    "toward_sign": -1,
+    "trials": {
+      "center": {
+        "action": 276,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9012231048997918,
+        "score": 0,
+        "ticks": 39
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.9306932232250889,
+        "score": 0,
+        "ticks": 43
+      },
+      "inner": {
+        "action": 210,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.919352363848049,
+        "score": 0,
+        "ticks": 40
+      },
+      "outer": {
+        "action": 342,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.8879269422919651,
+        "score": 0,
+        "ticks": 39
+      }
+    },
+    "turn": 106
+  },
+  {
+    "board": "f3637160f48e9796",
+    "closing": 0.05861310983459234,
+    "episode": 126,
+    "gap": 0.32418802789226475,
+    "k": 0,
+    "left": 338,
+    "level": 1,
+    "mid": 370,
+    "offset": 29,
+    "relative_x": {
+      "center": 0.016208165424445774,
+      "far": -12.437803783416749,
+      "inner": 0.9923334262795643,
+      "outer": -0.9599170954306773
+    },
+    "right": 419,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 370,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.26202003699725834,
+        "score": 0,
+        "ticks": 32
+      },
+      "far": {
+        "action": 0,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2527450915219199,
+        "score": 0,
+        "ticks": 34
+      },
+      "inner": {
+        "action": 399,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2870686751150087,
+        "score": 0,
+        "ticks": 32
+      },
+      "outer": {
+        "action": 341,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.17320111327468157,
+        "score": 0,
+        "ticks": 32
+      }
+    },
+    "turn": 118
+  },
+  {
+    "board": "642d1143597a4120",
+    "closing": -0.0018481683423396376,
+    "episode": 127,
+    "gap": 0.23567918031288448,
+    "k": 0,
+    "left": 161,
+    "level": 1,
+    "mid": 207,
+    "offset": 29,
+    "relative_x": {
+      "center": -0.007507421253401722,
+      "far": 10.224978071848552,
+      "inner": 0.9686178396017198,
+      "outer": -0.9836326821085217
+    },
+    "right": 244,
+    "toward_sign": 1,
+    "trials": {
+      "center": {
+        "action": 207,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2371634387670341,
+        "score": 0,
+        "ticks": 42
+      },
+      "far": {
+        "action": 511,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2307719979473884,
+        "score": 0,
+        "ticks": 39
+      },
+      "inner": {
+        "action": 236,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2496904997496912,
+        "score": 0,
+        "ticks": 42
+      },
+      "outer": {
+        "action": 178,
+        "competing": 0,
+        "dead": 0,
+        "pair": 0,
+        "pair_tick": null,
+        "remaining": 0.2346697568069152,
+        "score": 0,
+        "ticks": 42
+      }
+    },
+    "turn": 108
+  }
+]
