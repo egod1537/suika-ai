@@ -3,6 +3,7 @@
 공간 지표가 높은 판에서 이후 점수와 생존도 좋아지는지, 그 지표를 학습에 넣으면 같은 예산의 점수 정책을 이기는지 검증한다. 첫 번째 질문에는 저장된 장면과 공통 미래를, 두 번째 질문에는 독립적으로 학습한 여러 정책과 같은 시작 시드를 사용한다. 두 결과 모두 원래 게임 점수로 판단한다.
 
 - [공간 전략 실측 결과](STRATEGY_BENCHMARK.md)
+- [41칸에서 네 수를 탐색하고 신경망에 가르치기](docs/research/v01/GRID41.md)
 - [장기 학습과 단계 판정](LONG_HORIZON.md)
 - [고정한 가중치](perception/configs/strategy/spatial_v0_1.json)와 [평가 전 선택 계획](perception/configs/long_horizon/analysis_plan.json)
 - [영상 전략 VX01~50](perception/docs/experiments/next/VIDEO_BACKLOG.md)와 [이동헌 전략 LD01~60](perception/docs/experiments/next/LEE_BACKLOG.md)
