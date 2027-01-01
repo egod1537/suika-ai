@@ -126,6 +126,8 @@ python -m planning.spatial.audit_intervals --count 1000
 python -m planning.spatial.next_bench branches --count 1000
 python -m planning.spatial.compare_next branches --count 1000
 python -m planning.spatial.next_report
+python -m planning.spatial.next_controls --count 1000
+python -m planning.spatial.next_decomposition
 python -m planning.spatial.interval_bench --count 1000
 python -m planning.spatial.interval_bench --count 1000 --report
 python -m planning.spatial.kind_bench --count 1000
@@ -136,6 +138,8 @@ python -m planning.spatial.density_diagnostic --selected
 python -m planning.spatial.density_diagnostic
 python -m planning.spatial.wall_audit --count 1000
 ```
+
+[NEXT의 역할 분리](perception/planning/spatial/next_controls.py)는 원래 16개 첫 수의 순서를 보존한다. `one`은 살 수 있는 첫 수 중 가장 높은 순위를 고른다. 전부 끝나면 원래 순서의 최고점을 쓴다. `live`는 원래 조사한 응답 중 생존 수가 있는 첫 수를 같은 순서로 찾고, 없으면 `one`을 고른다. `next`는 그 응답의 점수까지 반영한다. 숫자 0은 점수만, 1은 공간 평가를 포함한 순위다. `one`의 응답 수는 사후에 집계한다. 이 선택에는 첫 수 16번만 필요하고, `live`와 `next`의 예산은 동일하다. [단계별 차이](perception/planning/spatial/next_decomposition.py)는 후보 목록 변경, 응답 생존 검사, 응답 순위 반영 순으로 집계한다. 각 변화의 평균만 더할 수 있다. 신뢰구간은 비교마다 새로 계산한다.
 
 [후보 비교](perception/planning/spatial/proposal_report.py)는 같은 시작 상태에서 같은 첫 칸을 고른 방법끼리 8개 미래의 결과가 일치하는지 확인한다. 두 번째 투하는 첫 칸을 결정할 때만 조사한다. 실제 후속 행동은 같은 동결 PPO가 결정한다. 동종 과일의 이동과 벽 반사 후보는 원래 두 번째 투하 목록을 따로 보존해서 진단한다.
 
