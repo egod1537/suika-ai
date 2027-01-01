@@ -130,10 +130,24 @@ python -m planning.spatial.interval_bench --count 1000
 python -m planning.spatial.interval_bench --count 1000 --report
 python -m planning.spatial.kind_bench --count 1000
 python -m planning.spatial.reply_bench --count 1000
+python -m planning.spatial.proposal_report
 python -m planning.spatial.moving_audit dev --count 1000
 python -m planning.spatial.density_diagnostic --selected
 python -m planning.spatial.density_diagnostic
 python -m planning.spatial.wall_audit --count 1000
+```
+
+[후보 비교](perception/planning/spatial/proposal_report.py)는 같은 시작 상태에서 같은 첫 칸을 고른 방법끼리 8개 미래의 결과가 일치하는지 확인한다. 두 번째 투하는 첫 칸을 결정할 때만 조사한다. 실제 후속 행동은 같은 동결 PPO가 결정한다. 동종 과일의 이동과 벽 반사 후보는 원래 두 번째 투하 목록을 따로 보존해서 진단한다.
+
+다음 절차는 별도 시드 128판의 마지막 투하를 되돌린다. 먼저 512칸 전체에서 원래 과일과 NEXT를 유지하며 추가 대기 0·16·28·55틱의 종료 여부를 검사한다. [한 번만 개입하는 재생](perception/planning/spatial/terminal_followup.py)에서는 각 목록에서 16틱에 살아남는 칸 중 즉시 득점이 가장 높은 칸을 고른다. 동점이면 낮은 칸을 우선하고, 전부 끝나면 원래 행동을 유지한다. 이웃 확인은 양쪽으로 1칸 또는 8칸 떨어진 유효 위치도 검사하며 추가 비용을 센다. 이후 투하는 모두 원 PPO로 원래 생성열에서 끝까지 진행한다. 마지막 실패를 알고 시작한 실험이므로 온라인 배포 성능을 추정하는 데 쓰지 않는다.
+
+```sh
+python -m planning.spatial.motion --games 128
+python -m planning.spatial.terminal_grid --count 128
+python -m planning.spatial.terminal_followup
+python -m planning.spatial.moving_audit terminal --count 128
+python -m planning.spatial.margin_audit terminal
+python -m planning.spatial.coverage_report
 ```
 
 분리한 스냅샷 시험 분할은 주요 세 정적 분석에만 최종 `--include-test`로 추가한다. 정책의 최종 시험용 시작 시드와 구별한다. Mac의 별도 수박 도달 자료와 두 정책의 후속 상태를 `runtime/spatial/baseline`에 검증한 뒤 아래 두 명령으로 공개 표를 생성한다. 첫 명령은 수박 도달 표본만, 다음은 일반 표본만 보고한다. 두 표에 공통인 출발 시드와 한쪽에만 있는 시드도 구분한다.
