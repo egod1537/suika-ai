@@ -137,6 +137,27 @@ python -m planning.long_horizon.policy_report 4
 python -m pytest -q tests/planning/test_policy_bank.py tests/planning/test_policy_report.py
 ```
 
+### 화면 추정과 오차 민감도
+
+[선택 규칙](perception/configs/long_horizon/analysis_plan.json)에 따라 P3의 첫 세 학습 시드와 공통 50판씩을 사용한다. B4·B6·B7의 평균 원점수를 경기별 표에서 재계산한 뒤 가장 높은 군을 B1과 비교한다. 두 정책은 모두 미리 정한 첫 학습 시드 101041의 마지막 업데이트다. B1은 D, B7은 C를 재사용한다. B4·B6은 별도로 훈련한 공간 실험군이다. 프로그램은 [기록된 창과 오차 표본](perception/experiment_runtime/strategy_evaluation.py)의 ID와 해시를 확인한다.
+
+먼저 보조군의 P3 평가 ID 목록인 `EXTRA`까지 합친 뒤 모델 두 개를 확인한다. 이 과정은 최종 시험 결과를 읽지 않는다.
+
+```sh
+python -m planning.long_horizon.publish_panels fresh-spatial $FRESH3 $EXTRA
+python -m planning.long_horizon.screen_report
+```
+
+같은 두 모델에 대해 각각 `nm-lh-screen`과 `nm-lh-sensor`를 제출한다. `--checkpoint-id`는 선택한 훈련 작업의 actor 산출물 ID, `--dataset-id`는 각각 SCREEN과 NOISE의 ID다. 회수한 두 종류의 평가 ID를 아래처럼 사용한다.
+
+```sh
+python -m planning.long_horizon.publish_panels sensor $SENSOR
+python -m planning.long_horizon.screen_report $SCREEN
+python -m pytest -q tests/planning/test_screen_report.py tests/planning/test_publish_panels.py
+```
+
+기록된 창은 한 시점의 실제 공개 상태와 CNN 추정 상태에서 결정이 달라지는지 본다. 추정하지 못한 창도 관측 가능 비율의 분모에 남긴다. 위치·종류 오차의 분모는 짝지은 물체 수다. 지연은 추정 상태를 받은 뒤 정책 응답까지의 시간이다. 게임 점수는 별도의 시뮬레이터 평가에서 측정한다. 오류 없는 입력, 측정 오류 결합, 좌표 오차, 누락, 오분류, 물체 상태 1회·2회 결정 지연의 일곱 조건이다. 이때 행동 마스크는 현재 입력을 유지한다.
+
 ### 공개 기록 검산
 
 공개 표에는 [원래 3개 모델의 재현 결과](docs/research/v01/baseline.json)와 [파일럿 16개 실행](docs/research/v01/pilot-runs.json), 갱신별 진단값과 환경 시드 순서별 개별 점수가 있다. 원본 학습 상태와 운영자 정보는 제외했다. 49회 구간의 검증 지점은 0, 1, 12, 24, 36, 49다. 파일럿 비교는 마지막 49번째 구간의 공통 검증 20판을 사용한다. 새 학습 시드 간 재현성은 이후 장기 실험에서 확인한다.

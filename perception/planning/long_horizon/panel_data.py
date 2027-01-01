@@ -227,6 +227,11 @@ def metadata(path):
         if pin["state_sha256"] != sha:
             raise ValueError("changed milestone")
     request = read(path / "manifest.json")["request"]
+    if m["panel"] == "sensor":
+        from experiment_runtime.strategy_evaluation import NOISE
+
+        if ev["source"] != NOISE or request["dataset_id"] != NOISE["id"]:
+            raise ValueError("changed error calibration")
     if (
         m["arm"] != parent["design"]["arm"]
         or m["training"] != parent["design"]
