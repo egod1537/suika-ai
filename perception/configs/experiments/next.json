@@ -367,7 +367,8 @@
     },
     "t04": {
       "ppo.discount": "time",
-      "env.fixed_hold_ticks": 50
+      "env.fixed_hold_ticks": 50,
+      "env.train_ticks": 84000000
     },
     "c02": {
       "model.curriculum": "C2"
