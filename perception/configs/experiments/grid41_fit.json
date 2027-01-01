@@ -1,0 +1,17 @@
+{
+  "id": "grid41-fit-v1",
+  "when": "Frozen after the single-build check and initial training rollouts, before optimizing a student on a teacher label. No validation or test outcome consulted.",
+  "epochs": 24,
+  "batch": 192,
+  "lr": 0.0015,
+  "end_lr": 0.000075,
+  "weight_decay": 0.0002,
+  "clip": 1,
+  "teacher_mix": 0.25,
+  "temperature": 1.5,
+  "first_weight": 0.2,
+  "safety_weight": 0.08,
+  "terminal_weight": 4,
+  "seed_domain": "grid41-cnn-v1",
+  "selection": "Minimize mean validation hard-label cross entropy. Earliest epoch wins ties. Train both labels on the same states, same optimizer and initial trainable tensors per parent. Fixed D4 model contributes the public per-location logit prior. No access to the teacher at inference."
+}

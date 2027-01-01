@@ -9,6 +9,7 @@
 | 연구 | 구현과 실행 | 실측 결과 |
 |---|---|---|
 | 공간 배치와 원점수·생존의 관계 | [공간 지표와 보상](STRATEGY.md) | [전략 비교](STRATEGY_BENCHMARK.md) |
+| 41칸에서 네 수를 내다본 선택을 학습 | [탐색과 신경망 학습](docs/research/v01/GRID41.md) | [비교 계획](perception/configs/experiments/grid41.json) |
 | 사전학습 연장과 급격한 상승의 검증 | [장기 PPO 설계](LONG_HORIZON.md) | [학습량·비용과 단계 판정](LONG_HORIZON_BENCHMARK.md) |
 
 [선별한 수박 쌍 제거와 실패 사례](docs/research/v01/CASE_STUDY.md) · [실험 콘솔 운영 방법](perception/docs/DASHBOARD.md)
