@@ -1,0 +1,1915 @@
+{
+  "candidates_at_loss": {
+    "edge": 24,
+    "edge_live": 1,
+    "stable": 80,
+    "stable_live": 46
+  },
+  "extra_neighbors": 49062,
+  "files": {
+    "margins-base.jsonl": "a347af4275aa0b5760bec825ed77da28f9c499c50099937c26b48d111ea717d9",
+    "scores.csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b"
+  },
+  "gated": {
+    "changed": 70,
+    "episodes": 49,
+    "final": 14,
+    "one_live": {
+      "after": 69,
+      "before": 56,
+      "delta": {
+        "ci": [
+          0.09722222222222222,
+          0.29092803030303
+        ],
+        "games": 49,
+        "mean": 0.18571428571428572,
+        "n": 70
+      },
+      "gains": 13,
+      "losses": 0
+    },
+    "one_points": {
+      "after": 1259,
+      "before": 1161,
+      "delta": {
+        "ci": [
+          -1.7361865942028984,
+          4.944598765432096
+        ],
+        "games": 49,
+        "mean": 1.4,
+        "n": 70
+      },
+      "gains": 10,
+      "losses": 7
+    },
+    "two_live": {
+      "after": 67,
+      "before": 53,
+      "delta": {
+        "ci": [
+          0.1111111111111111,
+          0.3064516129032258
+        ],
+        "games": 49,
+        "mean": 0.2,
+        "n": 70
+      },
+      "gains": 14,
+      "losses": 0
+    },
+    "two_points": {
+      "after": 2043,
+      "before": 1802,
+      "delta": {
+        "ci": [
+          -0.8414406268836647,
+          8.550802675585285
+        ],
+        "games": 49,
+        "mean": 3.442857142857143,
+        "n": 70
+      },
+      "gains": 13,
+      "losses": 11
+    }
+  },
+  "no_next": {
+    "changed": 11,
+    "episodes": 11,
+    "final": 3,
+    "one_live": {
+      "after": 9,
+      "before": 8,
+      "delta": {
+        "ci": [
+          -0.18181818181818182,
+          0.36363636363636365
+        ],
+        "games": 11,
+        "mean": 0.09090909090909091,
+        "n": 11
+      },
+      "gains": 2,
+      "losses": 1
+    },
+    "one_points": {
+      "after": 59,
+      "before": 123,
+      "delta": {
+        "ci": [
+          -17.181818181818183,
+          0.0
+        ],
+        "games": 11,
+        "mean": -5.818181818181818,
+        "n": 11
+      },
+      "gains": 0,
+      "losses": 2
+    },
+    "two_live": {
+      "after": 1,
+      "before": 0,
+      "delta": {
+        "ci": [
+          0.0,
+          0.2727272727272727
+        ],
+        "games": 11,
+        "mean": 0.09090909090909091,
+        "n": 11
+      },
+      "gains": 1,
+      "losses": 0
+    },
+    "two_points": {
+      "after": 144,
+      "before": 265,
+      "delta": {
+        "ci": [
+          -24.0,
+          -0.5454545454545454
+        ],
+        "games": 11,
+        "mean": -11.0,
+        "n": 11
+      },
+      "gains": 0,
+      "losses": 4
+    }
+  },
+  "panel": "base",
+  "rerank": {
+    "changed": 81,
+    "episodes": 56,
+    "final": 17,
+    "one_live": {
+      "after": 78,
+      "before": 64,
+      "delta": {
+        "ci": [
+          0.08641975308641975,
+          0.2692307692307692
+        ],
+        "games": 56,
+        "mean": 0.1728395061728395,
+        "n": 81
+      },
+      "gains": 15,
+      "losses": 1
+    },
+    "one_points": {
+      "after": 1318,
+      "before": 1284,
+      "delta": {
+        "ci": [
+          -2.790242165242165,
+          3.7536779575328603
+        ],
+        "games": 56,
+        "mean": 0.41975308641975306,
+        "n": 81
+      },
+      "gains": 10,
+      "losses": 9
+    },
+    "two_live": {
+      "after": 68,
+      "before": 53,
+      "delta": {
+        "ci": [
+          0.10388490819525303,
+          0.2784957315278184
+        ],
+        "games": 56,
+        "mean": 0.18518518518518517,
+        "n": 81
+      },
+      "gains": 15,
+      "losses": 0
+    },
+    "two_points": {
+      "after": 2187,
+      "before": 2067,
+      "delta": {
+        "ci": [
+          -2.554372434794121,
+          5.875
+        ],
+        "games": 56,
+        "mean": 1.4814814814814814,
+        "n": 81
+      },
+      "gains": 13,
+      "losses": 15
+    }
+  },
+  "rows": [
+    {
+      "a": 32,
+      "b": 30,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 30,
+      "outcomes": [
+        1,
+        1,
+        0,
+        25,
+        1,
+        1,
+        0,
+        25
+      ],
+      "proposal": 21,
+      "seed": 1000,
+      "turn": 195
+    },
+    {
+      "a": 31,
+      "b": 53,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 51,
+      "outcomes": [
+        1,
+        1,
+        25,
+        26,
+        1,
+        1,
+        25,
+        26
+      ],
+      "proposal": 30,
+      "seed": 1000,
+      "turn": 196
+    },
+    {
+      "a": 12,
+      "b": 11,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        1,
+        1,
+        31,
+        31,
+        1,
+        1,
+        31,
+        31
+      ],
+      "proposal": 21,
+      "seed": 1004,
+      "turn": 217
+    },
+    {
+      "a": 28,
+      "b": 12,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 12,
+      "outcomes": [
+        1,
+        1,
+        0,
+        3,
+        1,
+        1,
+        0,
+        3
+      ],
+      "proposal": 42,
+      "seed": 1004,
+      "turn": 219
+    },
+    {
+      "a": 42,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        0,
+        10,
+        1,
+        1,
+        0,
+        10
+      ],
+      "proposal": 53,
+      "seed": 1005,
+      "turn": 227
+    },
+    {
+      "a": 11,
+      "b": 31,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        36,
+        55,
+        1,
+        1,
+        36,
+        55
+      ],
+      "proposal": 21,
+      "seed": 1007,
+      "turn": 289
+    },
+    {
+      "a": 36,
+      "b": 21,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        1,
+        1,
+        6,
+        16,
+        1,
+        1,
+        6,
+        6
+      ],
+      "proposal": 32,
+      "seed": 1007,
+      "turn": 303
+    },
+    {
+      "a": 42,
+      "b": 32,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        3,
+        83,
+        1,
+        1,
+        3,
+        83
+      ],
+      "proposal": 32,
+      "seed": 1009,
+      "turn": 206
+    },
+    {
+      "a": 63,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        0,
+        61,
+        61,
+        1,
+        0,
+        0,
+        0
+      ],
+      "proposal": 43,
+      "seed": 1009,
+      "turn": 281
+    },
+    {
+      "a": 32,
+      "b": 34,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        1,
+        1,
+        0,
+        64,
+        1,
+        1,
+        0,
+        36
+      ],
+      "proposal": 63,
+      "seed": 1011,
+      "turn": 219
+    },
+    {
+      "a": 33,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        1,
+        1,
+        64,
+        64,
+        1,
+        1,
+        64,
+        64
+      ],
+      "proposal": 42,
+      "seed": 1011,
+      "turn": 220
+    },
+    {
+      "a": 53,
+      "b": 0,
+      "code": 1,
+      "last": true,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 0,
+      "seed": 1012,
+      "turn": 186
+    },
+    {
+      "a": 32,
+      "b": 32,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        1,
+        1,
+        0,
+        16,
+        1,
+        1,
+        0,
+        16
+      ],
+      "proposal": 11,
+      "seed": 1014,
+      "turn": 180
+    },
+    {
+      "a": 32,
+      "b": 63,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        0,
+        103,
+        103,
+        1,
+        0,
+        103,
+        103
+      ],
+      "proposal": 25,
+      "seed": 1014,
+      "turn": 182
+    },
+    {
+      "a": 43,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        36,
+        36,
+        1,
+        1,
+        36,
+        36
+      ],
+      "proposal": 53,
+      "seed": 1014,
+      "turn": 196
+    },
+    {
+      "a": 32,
+      "b": 63,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        15,
+        21,
+        1,
+        1,
+        15,
+        21
+      ],
+      "proposal": 21,
+      "seed": 1015,
+      "turn": 213
+    },
+    {
+      "a": 8,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 53,
+      "outcomes": [
+        1,
+        0,
+        0,
+        25,
+        1,
+        0,
+        0,
+        25
+      ],
+      "proposal": 11,
+      "seed": 1015,
+      "turn": 222
+    },
+    {
+      "a": 61,
+      "b": 0,
+      "code": 1,
+      "last": true,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        0,
+        0,
+        28,
+        28,
+        0,
+        0,
+        28,
+        28
+      ],
+      "proposal": 63,
+      "seed": 1016,
+      "turn": 312
+    },
+    {
+      "a": 37,
+      "b": 0,
+      "code": 4,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        0,
+        15,
+        15,
+        0,
+        0,
+        15,
+        15
+      ],
+      "proposal": 32,
+      "seed": 1017,
+      "turn": 246
+    },
+    {
+      "a": 24,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        10,
+        10,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 3,
+      "seed": 1020,
+      "turn": 231
+    },
+    {
+      "a": 48,
+      "b": 53,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        4
+      ],
+      "proposal": 53,
+      "seed": 1022,
+      "turn": 188
+    },
+    {
+      "a": 63,
+      "b": 42,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 21,
+      "seed": 1024,
+      "turn": 204
+    },
+    {
+      "a": 53,
+      "b": 53,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        0,
+        3,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 11,
+      "seed": 1024,
+      "turn": 218
+    },
+    {
+      "a": 53,
+      "b": 0,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        3,
+        3
+      ],
+      "proposal": 43,
+      "seed": 1024,
+      "turn": 219
+    },
+    {
+      "a": 63,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 32,
+      "seed": 1028,
+      "turn": 181
+    },
+    {
+      "a": 21,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        0,
+        0,
+        46,
+        1,
+        0,
+        0,
+        10
+      ],
+      "proposal": 63,
+      "seed": 1029,
+      "turn": 193
+    },
+    {
+      "a": 11,
+      "b": 11,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 36,
+      "seed": 1032,
+      "turn": 168
+    },
+    {
+      "a": 11,
+      "b": 42,
+      "code": 4,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        0,
+        0,
+        13,
+        13,
+        1,
+        1,
+        34,
+        70
+      ],
+      "proposal": 0,
+      "seed": 1036,
+      "turn": 192
+    },
+    {
+      "a": 53,
+      "b": 32,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        0,
+        0,
+        6,
+        1,
+        1,
+        0,
+        6
+      ],
+      "proposal": 0,
+      "seed": 1043,
+      "turn": 177
+    },
+    {
+      "a": 11,
+      "b": 16,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 16,
+      "outcomes": [
+        1,
+        1,
+        0,
+        10,
+        1,
+        1,
+        0,
+        10
+      ],
+      "proposal": 20,
+      "seed": 1045,
+      "turn": 280
+    },
+    {
+      "a": 53,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 63,
+      "seed": 1045,
+      "turn": 297
+    },
+    {
+      "a": 11,
+      "b": 42,
+      "code": 5,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        0,
+        0,
+        42,
+        42,
+        1,
+        1,
+        6,
+        21
+      ],
+      "proposal": 51,
+      "seed": 1050,
+      "turn": 221
+    },
+    {
+      "a": 30,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        0,
+        10,
+        10,
+        1,
+        0,
+        10,
+        10
+      ],
+      "proposal": 0,
+      "seed": 1051,
+      "turn": 194
+    },
+    {
+      "a": 21,
+      "b": 21,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 23,
+      "seed": 1059,
+      "turn": 170
+    },
+    {
+      "a": 32,
+      "b": 0,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        6,
+        6,
+        1,
+        1,
+        0,
+        6
+      ],
+      "proposal": 0,
+      "seed": 1062,
+      "turn": 174
+    },
+    {
+      "a": 21,
+      "b": 21,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        1,
+        1,
+        100,
+        100,
+        1,
+        1,
+        100,
+        100
+      ],
+      "proposal": 32,
+      "seed": 1063,
+      "turn": 209
+    },
+    {
+      "a": 53,
+      "b": 32,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        0,
+        28,
+        28,
+        1,
+        1,
+        28,
+        37
+      ],
+      "proposal": 42,
+      "seed": 1065,
+      "turn": 228
+    },
+    {
+      "a": 11,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 0,
+      "seed": 1065,
+      "turn": 235
+    },
+    {
+      "a": 45,
+      "b": 11,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        36,
+        39,
+        1,
+        1,
+        36,
+        39
+      ],
+      "proposal": 53,
+      "seed": 1066,
+      "turn": 176
+    },
+    {
+      "a": 7,
+      "b": 42,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        10,
+        46
+      ],
+      "proposal": 11,
+      "seed": 1066,
+      "turn": 179
+    },
+    {
+      "a": 32,
+      "b": 44,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 44,
+      "outcomes": [
+        1,
+        1,
+        0,
+        100,
+        1,
+        1,
+        0,
+        100
+      ],
+      "proposal": 21,
+      "seed": 1067,
+      "turn": 244
+    },
+    {
+      "a": 32,
+      "b": 0,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 22,
+      "seed": 1067,
+      "turn": 263
+    },
+    {
+      "a": 42,
+      "b": 16,
+      "code": 5,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        0,
+        0,
+        36,
+        36,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 0,
+      "seed": 1067,
+      "turn": 264
+    },
+    {
+      "a": 37,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        1,
+        1,
+        34,
+        34,
+        1,
+        1,
+        115,
+        115
+      ],
+      "proposal": 21,
+      "seed": 1069,
+      "turn": 141
+    },
+    {
+      "a": 21,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        3,
+        9,
+        1,
+        1,
+        3,
+        9
+      ],
+      "proposal": 32,
+      "seed": 1069,
+      "turn": 180
+    },
+    {
+      "a": 0,
+      "b": 53,
+      "code": 4,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        0,
+        6,
+        42,
+        1,
+        0,
+        6,
+        21
+      ],
+      "proposal": 24,
+      "seed": 1069,
+      "turn": 181
+    },
+    {
+      "a": 21,
+      "b": 32,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        15,
+        15,
+        1,
+        1,
+        15,
+        15
+      ],
+      "proposal": 42,
+      "seed": 1070,
+      "turn": 186
+    },
+    {
+      "a": 21,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 12,
+      "outcomes": [
+        1,
+        1,
+        0,
+        16,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 63,
+      "seed": 1070,
+      "turn": 193
+    },
+    {
+      "a": 42,
+      "b": 52,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 52,
+      "outcomes": [
+        1,
+        1,
+        0,
+        25,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 11,
+      "seed": 1071,
+      "turn": 251
+    },
+    {
+      "a": 57,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        10,
+        20,
+        1,
+        1,
+        10,
+        20
+      ],
+      "proposal": 63,
+      "seed": 1073,
+      "turn": 200
+    },
+    {
+      "a": 32,
+      "b": 37,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 50,
+      "outcomes": [
+        0,
+        0,
+        36,
+        36,
+        1,
+        1,
+        64,
+        100
+      ],
+      "proposal": 42,
+      "seed": 1074,
+      "turn": 240
+    },
+    {
+      "a": 47,
+      "b": 43,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 30,
+      "seed": 1075,
+      "turn": 275
+    },
+    {
+      "a": 42,
+      "b": 0,
+      "code": 1,
+      "last": true,
+      "next_ok": 0,
+      "next_proposal": 0,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "proposal": 43,
+      "seed": 1075,
+      "turn": 276
+    },
+    {
+      "a": 42,
+      "b": 42,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 41,
+      "outcomes": [
+        0,
+        0,
+        15,
+        15,
+        1,
+        1,
+        0,
+        36
+      ],
+      "proposal": 21,
+      "seed": 1076,
+      "turn": 209
+    },
+    {
+      "a": 21,
+      "b": 21,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        0,
+        0,
+        36,
+        36,
+        0,
+        0,
+        64,
+        64
+      ],
+      "proposal": 23,
+      "seed": 1079,
+      "turn": 193
+    },
+    {
+      "a": 11,
+      "b": 42,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        1,
+        1,
+        16,
+        16,
+        1,
+        1,
+        16,
+        16
+      ],
+      "proposal": 10,
+      "seed": 1081,
+      "turn": 198
+    },
+    {
+      "a": 53,
+      "b": 11,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        1,
+        1,
+        64,
+        74,
+        1,
+        1,
+        64,
+        74
+      ],
+      "proposal": 42,
+      "seed": 1083,
+      "turn": 212
+    },
+    {
+      "a": 53,
+      "b": 21,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        100,
+        109,
+        1,
+        1,
+        103,
+        103
+      ],
+      "proposal": 13,
+      "seed": 1084,
+      "turn": 227
+    },
+    {
+      "a": 2,
+      "b": 49,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 50,
+      "outcomes": [
+        1,
+        1,
+        0,
+        19,
+        1,
+        1,
+        0,
+        4
+      ],
+      "proposal": 32,
+      "seed": 1084,
+      "turn": 239
+    },
+    {
+      "a": 11,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        0,
+        0,
+        10,
+        1,
+        0,
+        0,
+        10
+      ],
+      "proposal": 24,
+      "seed": 1085,
+      "turn": 246
+    },
+    {
+      "a": 53,
+      "b": 38,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        36,
+        72
+      ],
+      "proposal": 63,
+      "seed": 1086,
+      "turn": 193
+    },
+    {
+      "a": 8,
+      "b": 48,
+      "code": 4,
+      "last": false,
+      "next_ok": 0,
+      "next_proposal": 48,
+      "outcomes": [
+        1,
+        0,
+        3,
+        28,
+        1,
+        0,
+        0,
+        25
+      ],
+      "proposal": 32,
+      "seed": 1090,
+      "turn": 212
+    },
+    {
+      "a": 34,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 42,
+      "seed": 1095,
+      "turn": 165
+    },
+    {
+      "a": 37,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        46,
+        155,
+        1,
+        1,
+        46,
+        155
+      ],
+      "proposal": 42,
+      "seed": 1095,
+      "turn": 168
+    },
+    {
+      "a": 19,
+      "b": 32,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        10,
+        10,
+        1,
+        1,
+        10,
+        10
+      ],
+      "proposal": 32,
+      "seed": 1096,
+      "turn": 175
+    },
+    {
+      "a": 40,
+      "b": 42,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 39,
+      "seed": 1096,
+      "turn": 177
+    },
+    {
+      "a": 42,
+      "b": 53,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        1,
+        1,
+        0,
+        6,
+        1,
+        1,
+        0,
+        6
+      ],
+      "proposal": 41,
+      "seed": 1096,
+      "turn": 178
+    },
+    {
+      "a": 53,
+      "b": 38,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 38,
+      "outcomes": [
+        1,
+        1,
+        6,
+        10,
+        1,
+        1,
+        6,
+        10
+      ],
+      "proposal": 46,
+      "seed": 1096,
+      "turn": 179
+    },
+    {
+      "a": 42,
+      "b": 2,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        1,
+        1,
+        0,
+        15,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 7,
+      "seed": 1101,
+      "turn": 208
+    },
+    {
+      "a": 42,
+      "b": 0,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        1,
+        1,
+        3,
+        9,
+        1,
+        1,
+        3,
+        9
+      ],
+      "proposal": 53,
+      "seed": 1101,
+      "turn": 228
+    },
+    {
+      "a": 53,
+      "b": 63,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        0,
+        25,
+        1,
+        1,
+        0,
+        25
+      ],
+      "proposal": 42,
+      "seed": 1103,
+      "turn": 262
+    },
+    {
+      "a": 11,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 53,
+      "seed": 1104,
+      "turn": 185
+    },
+    {
+      "a": 11,
+      "b": 0,
+      "code": 4,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 0,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        10,
+        10
+      ],
+      "proposal": 0,
+      "seed": 1108,
+      "turn": 169
+    },
+    {
+      "a": 21,
+      "b": 42,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "proposal": 42,
+      "seed": 1110,
+      "turn": 260
+    },
+    {
+      "a": 42,
+      "b": 11,
+      "code": 4,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 53,
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        21,
+        21
+      ],
+      "proposal": 0,
+      "seed": 1113,
+      "turn": 192
+    },
+    {
+      "a": 32,
+      "b": 9,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        0,
+        0,
+        21,
+        21,
+        1,
+        1,
+        21,
+        31
+      ],
+      "proposal": 63,
+      "seed": 1114,
+      "turn": 201
+    },
+    {
+      "a": 32,
+      "b": 42,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 42,
+      "outcomes": [
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        3,
+        3
+      ],
+      "proposal": 42,
+      "seed": 1116,
+      "turn": 278
+    },
+    {
+      "a": 11,
+      "b": 63,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 63,
+      "outcomes": [
+        1,
+        1,
+        6,
+        6,
+        1,
+        1,
+        6,
+        6
+      ],
+      "proposal": 20,
+      "seed": 1117,
+      "turn": 213
+    },
+    {
+      "a": 8,
+      "b": 53,
+      "code": 1,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 21,
+      "outcomes": [
+        1,
+        1,
+        64,
+        64,
+        1,
+        1,
+        64,
+        64
+      ],
+      "proposal": 11,
+      "seed": 1119,
+      "turn": 280
+    },
+    {
+      "a": 63,
+      "b": 32,
+      "code": 1,
+      "last": true,
+      "next_ok": 1,
+      "next_proposal": 32,
+      "outcomes": [
+        0,
+        0,
+        16,
+        16,
+        1,
+        1,
+        6,
+        19
+      ],
+      "proposal": 53,
+      "seed": 1123,
+      "turn": 301
+    },
+    {
+      "a": 32,
+      "b": 11,
+      "code": 4,
+      "last": false,
+      "next_ok": 1,
+      "next_proposal": 11,
+      "outcomes": [
+        1,
+        1,
+        64,
+        89,
+        1,
+        1,
+        36,
+        89
+      ],
+      "proposal": 23,
+      "seed": 1127,
+      "turn": 277
+    }
+  ],
+  "tag": "3:w1/7/28",
+  "triggered": 108,
+  "turns": 27663
+}
