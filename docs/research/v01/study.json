@@ -1,0 +1,5706 @@
+{
+  "ancestry_64": {
+    "arm": "3:w1/7/28",
+    "csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+    "games": 128,
+    "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+    "totals": {
+      "absent": {
+        "ended": 50,
+        "live_multi": 242,
+        "merged": 795,
+        "multi": 242,
+        "other_only": 1266,
+        "own_points": 6659,
+        "points": 38877,
+        "scored": 2061,
+        "targeted_first": 0,
+        "targeted_second": 94,
+        "turns": 13297
+      },
+      "absent_elsewhere": {
+        "ended": 39,
+        "live_multi": 146,
+        "merged": 668,
+        "multi": 146,
+        "other_only": 1012,
+        "own_points": 5207,
+        "points": 30876,
+        "scored": 1680,
+        "targeted_first": 0,
+        "targeted_second": 0,
+        "turns": 10736
+      },
+      "absent_toward_higher": {
+        "ended": 11,
+        "live_multi": 96,
+        "merged": 127,
+        "multi": 96,
+        "other_only": 254,
+        "own_points": 1452,
+        "points": 8001,
+        "scored": 381,
+        "targeted_first": 0,
+        "targeted_second": 94,
+        "turns": 2561
+      },
+      "all": {
+        "ended": 128,
+        "live_multi": 5002,
+        "merged": 13692,
+        "multi": 5024,
+        "other_only": 1658,
+        "own_points": 212437,
+        "points": 269813,
+        "scored": 15350,
+        "targeted_first": 7664,
+        "targeted_second": 753,
+        "turns": 27663
+      },
+      "boundary": {
+        "ended": 2,
+        "live_multi": 346,
+        "merged": 399,
+        "multi": 348,
+        "other_only": 2,
+        "own_points": 10776,
+        "points": 11185,
+        "scored": 401,
+        "targeted_first": 220,
+        "targeted_second": 156,
+        "turns": 413
+      },
+      "boundary_direct": {
+        "ended": 2,
+        "live_multi": 186,
+        "merged": 220,
+        "multi": 188,
+        "other_only": 0,
+        "own_points": 5946,
+        "points": 6158,
+        "scored": 220,
+        "targeted_first": 220,
+        "targeted_second": 0,
+        "turns": 225
+      },
+      "boundary_toward_higher": {
+        "ended": 0,
+        "live_multi": 160,
+        "merged": 179,
+        "multi": 160,
+        "other_only": 2,
+        "own_points": 4830,
+        "points": 5027,
+        "scored": 181,
+        "targeted_first": 0,
+        "targeted_second": 156,
+        "turns": 188
+      },
+      "direct": {
+        "ended": 52,
+        "live_multi": 2935,
+        "merged": 7678,
+        "multi": 2953,
+        "other_only": 118,
+        "own_points": 132951,
+        "points": 144851,
+        "scored": 7796,
+        "targeted_first": 7664,
+        "targeted_second": 0,
+        "turns": 7898
+      },
+      "elsewhere": {
+        "ended": 61,
+        "live_multi": 1283,
+        "merged": 4908,
+        "multi": 1287,
+        "other_only": 1245,
+        "own_points": 55395,
+        "points": 92250,
+        "scored": 6153,
+        "targeted_first": 0,
+        "targeted_second": 0,
+        "turns": 15992
+      },
+      "skip_elsewhere": {
+        "ended": 22,
+        "live_multi": 1137,
+        "merged": 4240,
+        "multi": 1141,
+        "other_only": 233,
+        "own_points": 50188,
+        "points": 61374,
+        "scored": 4473,
+        "targeted_first": 0,
+        "targeted_second": 0,
+        "turns": 5256
+      },
+      "skip_toward_higher": {
+        "ended": 4,
+        "live_multi": 688,
+        "merged": 979,
+        "multi": 688,
+        "other_only": 41,
+        "own_points": 22639,
+        "points": 24711,
+        "scored": 1020,
+        "targeted_first": 0,
+        "targeted_second": 659,
+        "turns": 1212
+      },
+      "skipped": {
+        "ended": 26,
+        "live_multi": 1825,
+        "merged": 5219,
+        "multi": 1829,
+        "other_only": 274,
+        "own_points": 72827,
+        "points": 86085,
+        "scored": 5493,
+        "targeted_first": 0,
+        "targeted_second": 659,
+        "turns": 6468
+      },
+      "toward_higher": {
+        "ended": 15,
+        "live_multi": 784,
+        "merged": 1106,
+        "multi": 784,
+        "other_only": 295,
+        "own_points": 24091,
+        "points": 32712,
+        "scored": 1401,
+        "targeted_first": 0,
+        "targeted_second": 753,
+        "turns": 3773
+      },
+      "visible": {
+        "ended": 78,
+        "live_multi": 4760,
+        "merged": 12897,
+        "multi": 4782,
+        "other_only": 392,
+        "own_points": 205778,
+        "points": 230936,
+        "scored": 13289,
+        "targeted_first": 7664,
+        "targeted_second": 659,
+        "turns": 14366
+      }
+    }
+  },
+  "corners": {
+    "by_arm": {
+      "triple-edge/7/28": {
+        "birth_games": 12,
+        "censored": 0,
+        "clear_games": 0,
+        "first_clear_live": 0,
+        "games": 128,
+        "max_live_mass": 1880,
+        "max_mass": 1896,
+        "seeds": 128,
+        "stages": {
+          "W": {
+            "eligible": 115,
+            "held": 10,
+            "median_extra": 23.5,
+            "rate": 0.08695652173913043,
+            "threshold": 1024,
+            "through_last": 115
+          },
+          "WM": {
+            "eligible": 9,
+            "held": 1,
+            "median_extra": 31,
+            "rate": 0.1111111111111111,
+            "threshold": 1536,
+            "through_last": 11
+          },
+          "WMP": {
+            "eligible": 2,
+            "held": 0,
+            "median_extra": null,
+            "rate": 0.0,
+            "threshold": 1792,
+            "through_last": 2
+          },
+          "WMPPeach": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 1920,
+            "through_last": 0
+          },
+          "WMPPeachPear": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 1984,
+            "through_last": 0
+          },
+          "WW": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 2048,
+            "through_last": 0
+          }
+        },
+        "two_top_events": 0,
+        "windows": [
+          {
+            "alive": 101,
+            "alive_censored": 0,
+            "entries": 115,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 2,
+            "reached_censored": 0,
+            "sustained": 2,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 71,
+            "alive_censored": 0,
+            "entries": 115,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 7,
+            "reached_censored": 0,
+            "sustained": 7,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 23,
+            "alive_censored": 0,
+            "entries": 115,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 10,
+            "reached_censored": 0,
+            "sustained": 10,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 6,
+            "alive_censored": 0,
+            "entries": 9,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 3,
+            "alive_censored": 0,
+            "entries": 9,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 1,
+            "reached_censored": 0,
+            "sustained": 1,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 9,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 1,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 2,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 2,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 2,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 10,
+            "alive_censored": 0,
+            "entries": 10,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 10,
+            "alive_censored": 0,
+            "entries": 10,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 8,
+            "alive_censored": 0,
+            "entries": 10,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 1,
+            "alive_censored": 0,
+            "entries": 1,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 1,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 1,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          }
+        ]
+      },
+      "w1/7/28": {
+        "birth_games": 18,
+        "censored": 0,
+        "clear_games": 0,
+        "first_clear_live": 0,
+        "games": 128,
+        "max_live_mass": 1882,
+        "max_mass": 1898,
+        "seeds": 128,
+        "stages": {
+          "W": {
+            "eligible": 111,
+            "held": 17,
+            "median_extra": 26,
+            "rate": 0.15315315315315314,
+            "threshold": 1024,
+            "through_last": 112
+          },
+          "WM": {
+            "eligible": 15,
+            "held": 0,
+            "median_extra": null,
+            "rate": 0.0,
+            "threshold": 1536,
+            "through_last": 16
+          },
+          "WMP": {
+            "eligible": 5,
+            "held": 0,
+            "median_extra": null,
+            "rate": 0.0,
+            "threshold": 1792,
+            "through_last": 5
+          },
+          "WMPPeach": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 1920,
+            "through_last": 0
+          },
+          "WMPPeachPear": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 1984,
+            "through_last": 0
+          },
+          "WW": {
+            "eligible": 0,
+            "held": 0,
+            "median_extra": null,
+            "rate": null,
+            "threshold": 2048,
+            "through_last": 0
+          }
+        },
+        "two_top_events": 0,
+        "windows": [
+          {
+            "alive": 92,
+            "alive_censored": 0,
+            "entries": 111,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 2,
+            "reached_censored": 0,
+            "sustained": 2,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 69,
+            "alive_censored": 0,
+            "entries": 111,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 12,
+            "reached_censored": 0,
+            "sustained": 12,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 23,
+            "alive_censored": 0,
+            "entries": 111,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 17,
+            "reached_censored": 0,
+            "sustained": 16,
+            "sustained_censored": 0,
+            "target": "W"
+          },
+          {
+            "alive": 9,
+            "alive_censored": 0,
+            "entries": 15,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 7,
+            "alive_censored": 0,
+            "entries": 15,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 15,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 5,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 5,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 0,
+            "alive_censored": 0,
+            "entries": 5,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "eligible",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WMP"
+          },
+          {
+            "alive": 17,
+            "alive_censored": 0,
+            "entries": 17,
+            "horizon": 16,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 17,
+            "alive_censored": 0,
+            "entries": 17,
+            "horizon": 32,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          },
+          {
+            "alive": 10,
+            "alive_censored": 0,
+            "entries": 17,
+            "horizon": 64,
+            "immediate": 0,
+            "origin": "previous",
+            "reached": 0,
+            "reached_censored": 0,
+            "sustained": 0,
+            "sustained_censored": 0,
+            "target": "WM"
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "common": {
+        "alpha": 0.05,
+        "ci": [
+          -6.5630859374999995,
+          31.578320312499997
+        ],
+        "delta": 12.671875,
+        "draws": 10000,
+        "env_only_ci": [
+          -6.5630859374999995,
+          31.578320312499997
+        ],
+        "left": 222087,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.11452900827379994,
+        "per_train_seed": [
+          12.671875
+        ],
+        "relative": 0.007303444145762696,
+        "right": 223709,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 73
+      },
+      "drops": {
+        "alpha": 0.05,
+        "ci": [
+          -9.2501953125,
+          8.961328124999994
+        ],
+        "delta": -0.09375,
+        "draws": 10000,
+        "env_only_ci": [
+          -9.2501953125,
+          8.961328124999994
+        ],
+        "left": 26248,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": -0.0017621974665160789,
+        "per_train_seed": [
+          -0.09375
+        ],
+        "relative": -0.00045717768972874126,
+        "right": 26236,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 62
+      },
+      "final": {
+        "alpha": 0.05,
+        "ci": [
+          -107.48984374999999,
+          108.35234374999999
+        ],
+        "delta": 1.765625,
+        "draws": 10000,
+        "env_only_ci": [
+          -107.48984374999999,
+          108.35234374999999
+        ],
+        "left": 250122,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.002808376539865156,
+        "per_train_seed": [
+          1.765625
+        ],
+        "relative": 0.0009035590631771695,
+        "right": 250348,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 66
+      },
+      "live_after_200": {
+        "alpha": 0.05,
+        "ci": [
+          -0.078125,
+          0.1484375
+        ],
+        "delta": 0.03125,
+        "draws": 10000,
+        "env_only_ci": [
+          -0.078125,
+          0.1484375
+        ],
+        "left": 65,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.047113255424445444,
+        "per_train_seed": [
+          0.03125
+        ],
+        "relative": 0.06153846153846154,
+        "right": 69,
+        "ties": 72,
+        "train_sd": null,
+        "wins": 30
+      },
+      "tail": {
+        "alpha": 0.05,
+        "ci": [
+          -107.4859375,
+          84.171875
+        ],
+        "delta": -10.90625,
+        "draws": 10000,
+        "env_only_ci": [
+          -107.4859375,
+          84.171875
+        ],
+        "left": 28035,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": -0.019624761473467783,
+        "per_train_seed": [
+          -10.90625
+        ],
+        "relative": -0.04979489923310148,
+        "right": 26639,
+        "ties": 2,
+        "train_sd": null,
+        "wins": 60
+      }
+    },
+    "pooled": {
+      "birth_games": 30,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 256,
+      "max_live_mass": 1882,
+      "max_mass": 1898,
+      "seeds": 128,
+      "stages": {
+        "W": {
+          "eligible": 226,
+          "held": 27,
+          "median_extra": 26,
+          "rate": 0.11946902654867257,
+          "threshold": 1024,
+          "through_last": 227
+        },
+        "WM": {
+          "eligible": 24,
+          "held": 1,
+          "median_extra": 31,
+          "rate": 0.041666666666666664,
+          "threshold": 1536,
+          "through_last": 27
+        },
+        "WMP": {
+          "eligible": 7,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1792,
+          "through_last": 7
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 193,
+          "alive_censored": 0,
+          "entries": 226,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 4,
+          "reached_censored": 0,
+          "sustained": 4,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 140,
+          "alive_censored": 0,
+          "entries": 226,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 19,
+          "reached_censored": 0,
+          "sustained": 19,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 46,
+          "alive_censored": 0,
+          "entries": 226,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 27,
+          "reached_censored": 0,
+          "sustained": 26,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 15,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 10,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 24,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 7,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 27,
+          "alive_censored": 0,
+          "entries": 27,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 27,
+          "alive_censored": 0,
+          "entries": 27,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 18,
+          "alive_censored": 0,
+          "entries": 27,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        }
+      ]
+    },
+    "source": {
+      "csv": "066ac4ca1d6f0a9844c1fef2ed992e0347bb153839bbfe17f8ac24440116e3a1",
+      "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+      "usage": "exploratory"
+    },
+    "supports": {
+      "10": {
+        "all": {
+          "kept_mass": 454,
+          "kept_n": 59,
+          "later_w": 0,
+          "live_32": 27,
+          "n": 27,
+          "under_mass": 830,
+          "under_n": 91,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 0,
+          "kept_n": 0,
+          "later_w": 0,
+          "live_32": 0,
+          "n": 0,
+          "under_mass": 0,
+          "under_n": 0,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 0,
+          "kept_n": 0,
+          "later_w": 0,
+          "live_32": 0,
+          "n": 0,
+          "under_mass": 0,
+          "under_n": 0,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 315,
+          "kept_n": 38,
+          "later_w": 0,
+          "live_32": 20,
+          "n": 20,
+          "under_mass": 677,
+          "under_n": 66,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 139,
+          "kept_n": 21,
+          "later_w": 0,
+          "live_32": 7,
+          "n": 7,
+          "under_mass": 153,
+          "under_n": 25,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      },
+      "8": {
+        "all": {
+          "kept_mass": 1187,
+          "kept_n": 134,
+          "later_w": 30,
+          "live_32": 254,
+          "n": 255,
+          "under_mass": 1843,
+          "under_n": 215,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 12,
+          "kept_n": 9,
+          "later_w": 3,
+          "live_32": 21,
+          "n": 21,
+          "under_mass": 12,
+          "under_n": 9,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 16,
+          "kept_n": 10,
+          "later_w": 10,
+          "live_32": 86,
+          "n": 86,
+          "under_mass": 25,
+          "under_n": 17,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 768,
+          "kept_n": 73,
+          "later_w": 10,
+          "live_32": 91,
+          "n": 91,
+          "under_mass": 1261,
+          "under_n": 128,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 391,
+          "kept_n": 42,
+          "later_w": 7,
+          "live_32": 56,
+          "n": 57,
+          "under_mass": 545,
+          "under_n": 61,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      },
+      "9": {
+        "all": {
+          "kept_mass": 3552,
+          "kept_n": 290,
+          "later_w": 30,
+          "live_32": 196,
+          "n": 207,
+          "under_mass": 4432,
+          "under_n": 396,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 10,
+          "kept_n": 8,
+          "later_w": 2,
+          "live_32": 14,
+          "n": 14,
+          "under_mass": 12,
+          "under_n": 9,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 10,
+          "kept_n": 9,
+          "later_w": 4,
+          "live_32": 26,
+          "n": 26,
+          "under_mass": 11,
+          "under_n": 10,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 2407,
+          "kept_n": 188,
+          "later_w": 17,
+          "live_32": 103,
+          "n": 111,
+          "under_mass": 3136,
+          "under_n": 268,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 1125,
+          "kept_n": 85,
+          "later_w": 7,
+          "live_32": 53,
+          "n": 56,
+          "under_mass": 1273,
+          "under_n": 109,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      }
+    }
+  },
+  "edge_512": {
+    "excluded": [
+      4991636620178200640,
+      3085829529807969057,
+      3658160250064830664
+    ],
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+    "report": {
+      "effects": {
+        "k": {
+          "alpha": 0.05,
+          "ci": [
+            0.12,
+            4.808
+          ],
+          "delta": 2.424,
+          "draws": 10000,
+          "env_only_ci": [
+            0.12,
+            4.808
+          ],
+          "n_games": 125,
+          "n_train": 1,
+          "paired_d": 0.17935120255735945,
+          "per_train_seed": [
+            2.424
+          ],
+          "relative": 0.08975118483412323,
+          "ties": 98,
+          "train_sd": null,
+          "wins": 19
+        },
+        "plus": {
+          "alpha": 0.05,
+          "ci": [
+            18.2558,
+            25.704199999999997
+          ],
+          "delta": 21.872,
+          "draws": 10000,
+          "env_only_ci": [
+            18.2558,
+            25.704199999999997
+          ],
+          "n_games": 125,
+          "n_train": 1,
+          "paired_d": 1.0275634729629235,
+          "per_train_seed": [
+            21.872
+          ],
+          "relative": 2.893121693121693,
+          "ties": 27,
+          "train_sd": null,
+          "wins": 96
+        }
+      },
+      "median_turn": 106.0,
+      "n": 125,
+      "pairs": {
+        "gain": {
+          "across": {
+            "a_only": 0,
+            "alternative": 30.806451612903224,
+            "b_only": 1,
+            "both": 124,
+            "control": 27.782258064516128,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                1.467741935483871,
+                4.830645161290323
+              ],
+              "delta": 3.024193548387097,
+              "draws": 10000,
+              "env_only_ci": [
+                1.467741935483871,
+                4.830645161290323
+              ],
+              "n_games": 124,
+              "n_train": 1,
+              "paired_d": 0.309562203652171,
+              "per_train_seed": [
+                3.024193548387097
+              ],
+              "relative": 0.1088534107402032,
+              "ties": 106,
+              "train_sd": null,
+              "wins": 16
+            }
+          },
+          "edges": {
+            "a_only": 0,
+            "alternative": 29.379032258064516,
+            "b_only": 1,
+            "both": 124,
+            "control": 27.782258064516128,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -0.4838709677419355,
+                3.7983870967741935
+              ],
+              "delta": 1.596774193548387,
+              "draws": 10000,
+              "env_only_ci": [
+                -0.4838709677419355,
+                3.7983870967741935
+              ],
+              "n_games": 124,
+              "n_train": 1,
+              "paired_d": 0.12984287513923684,
+              "per_train_seed": [
+                1.596774193548387
+              ],
+              "relative": 0.057474600870827286,
+              "ties": 98,
+              "train_sd": null,
+              "wins": 16
+            }
+          },
+          "keep_k": {
+            "a_only": 0,
+            "alternative": 30.806451612903224,
+            "b_only": 1,
+            "both": 124,
+            "control": 27.782258064516128,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                1.467741935483871,
+                4.830645161290323
+              ],
+              "delta": 3.024193548387097,
+              "draws": 10000,
+              "env_only_ci": [
+                1.467741935483871,
+                4.830645161290323
+              ],
+              "n_games": 124,
+              "n_train": 1,
+              "paired_d": 0.309562203652171,
+              "per_train_seed": [
+                3.024193548387097
+              ],
+              "relative": 0.1088534107402032,
+              "ties": 106,
+              "train_sd": null,
+              "wins": 16
+            }
+          }
+        },
+        "next_best": {
+          "across": {
+            "a_only": 0,
+            "alternative": 47.235772357723576,
+            "b_only": 1,
+            "both": 123,
+            "control": 43.926829268292686,
+            "neither": 1,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                0.6991869918699187,
+                6.487804878048781
+              ],
+              "delta": 3.3089430894308944,
+              "draws": 10000,
+              "env_only_ci": [
+                0.6991869918699187,
+                6.487804878048781
+              ],
+              "n_games": 123,
+              "n_train": 1,
+              "paired_d": 0.20144846848569725,
+              "per_train_seed": [
+                3.3089430894308944
+              ],
+              "relative": 0.07532852119193041,
+              "ties": 106,
+              "train_sd": null,
+              "wins": 13
+            }
+          },
+          "edges": {
+            "a_only": 0,
+            "alternative": 45.0650406504065,
+            "b_only": 1,
+            "both": 123,
+            "control": 43.926829268292686,
+            "neither": 1,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -2.024390243902439,
+                4.756300813008127
+              ],
+              "delta": 1.1382113821138211,
+              "draws": 10000,
+              "env_only_ci": [
+                -2.024390243902439,
+                4.756300813008127
+              ],
+              "n_games": 123,
+              "n_train": 1,
+              "paired_d": 0.059314447098918546,
+              "per_train_seed": [
+                1.1382113821138211
+              ],
+              "relative": 0.02591153063113085,
+              "ties": 98,
+              "train_sd": null,
+              "wins": 13
+            }
+          },
+          "keep_k": {
+            "a_only": 0,
+            "alternative": 47.08130081300813,
+            "b_only": 1,
+            "both": 123,
+            "control": 43.926829268292686,
+            "neither": 1,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                0.5447154471544715,
+                6.333333333333333
+              ],
+              "delta": 3.154471544715447,
+              "draws": 10000,
+              "env_only_ci": [
+                0.5447154471544715,
+                6.333333333333333
+              ],
+              "n_games": 123,
+              "n_train": 1,
+              "paired_d": 0.1922142303628462,
+              "per_train_seed": [
+                3.154471544715447
+              ],
+              "relative": 0.07181195632056264,
+              "ties": 108,
+              "train_sd": null,
+              "wins": 11
+            }
+          }
+        }
+      },
+      "probes": {
+        "k_center": {
+          "live": 124,
+          "mean": 27.008,
+          "multi": 88,
+          "partner": 82,
+          "second_live": 123
+        },
+        "k_edge": {
+          "live": 125,
+          "mean": 29.432,
+          "multi": 94,
+          "partner": 93,
+          "second_live": 124
+        },
+        "plus_center": {
+          "live": 121,
+          "mean": 7.56,
+          "multi": 15,
+          "partner": 15,
+          "second_live": 121
+        },
+        "plus_edge": {
+          "live": 125,
+          "mean": 29.432,
+          "multi": 94,
+          "partner": 93,
+          "second_live": 124
+        }
+      }
+    }
+  },
+  "edge_64": {
+    "report": {
+      "effects": {
+        "k": {
+          "alpha": 0.05,
+          "ci": [
+            -0.2658203124999998,
+            4.4921875
+          ],
+          "delta": 2.0546875,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.2658203124999998,
+            4.4921875
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.14937061763526993,
+          "per_train_seed": [
+            2.0546875
+          ],
+          "relative": 0.07692307692307693,
+          "ties": 104,
+          "train_sd": null,
+          "wins": 17
+        },
+        "plus": {
+          "alpha": 0.05,
+          "ci": [
+            11.6953125,
+            20.2734375
+          ],
+          "delta": 15.8125,
+          "draws": 10000,
+          "env_only_ci": [
+            11.6953125,
+            20.2734375
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.643353276527387,
+          "per_train_seed": [
+            15.8125
+          ],
+          "relative": 1.4193548387096775,
+          "ties": 64,
+          "train_sd": null,
+          "wins": 63
+        }
+      },
+      "median_turn": 105.0,
+      "n": 128,
+      "pairs": {
+        "gain": {
+          "across": {
+            "a_only": 0,
+            "alternative": 30.265625,
+            "b_only": 0,
+            "both": 128,
+            "control": 28.046875,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                0.84375,
+                3.906445312499997
+              ],
+              "delta": 2.21875,
+              "draws": 10000,
+              "env_only_ci": [
+                0.84375,
+                3.906445312499997
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.24639757141153876,
+              "per_train_seed": [
+                2.21875
+              ],
+              "relative": 0.07910863509749304,
+              "ties": 116,
+              "train_sd": null,
+              "wins": 11
+            }
+          },
+          "edges": {
+            "a_only": 0,
+            "alternative": 29.4296875,
+            "b_only": 0,
+            "both": 128,
+            "control": 28.046875,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -0.7658203124999998,
+                3.5625
+              ],
+              "delta": 1.3828125,
+              "draws": 10000,
+              "env_only_ci": [
+                -0.7658203124999998,
+                3.5625
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.11027961454689926,
+              "per_train_seed": [
+                1.3828125
+              ],
+              "relative": 0.049303621169916434,
+              "ties": 107,
+              "train_sd": null,
+              "wins": 14
+            }
+          },
+          "keep_k": {
+            "a_only": 0,
+            "alternative": 30.125,
+            "b_only": 0,
+            "both": 128,
+            "control": 28.046875,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                0.20292968750000018,
+                4.0546875
+              ],
+              "delta": 2.078125,
+              "draws": 10000,
+              "env_only_ci": [
+                0.20292968750000018,
+                4.0546875
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.18549833336684576,
+              "per_train_seed": [
+                2.078125
+              ],
+              "relative": 0.07409470752089137,
+              "ties": 113,
+              "train_sd": null,
+              "wins": 13
+            }
+          }
+        },
+        "next_best": {
+          "across": {
+            "a_only": 0,
+            "alternative": 42.4921875,
+            "b_only": 0,
+            "both": 128,
+            "control": 41.6328125,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -1.1720703124999998,
+                2.7578125
+              ],
+              "delta": 0.859375,
+              "draws": 10000,
+              "env_only_ci": [
+                -1.1720703124999998,
+                2.7578125
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.07610525268261416,
+              "per_train_seed": [
+                0.859375
+              ],
+              "relative": 0.020641771439294427,
+              "ties": 119,
+              "train_sd": null,
+              "wins": 7
+            }
+          },
+          "edges": {
+            "a_only": 0,
+            "alternative": 42.234375,
+            "b_only": 0,
+            "both": 128,
+            "control": 41.6328125,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -2.7265625,
+                3.773632812499997
+              ],
+              "delta": 0.6015625,
+              "draws": 10000,
+              "env_only_ci": [
+                -2.7265625,
+                3.773632812499997
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.031908632351503395,
+              "per_train_seed": [
+                0.6015625
+              ],
+              "relative": 0.014449240007506099,
+              "ties": 111,
+              "train_sd": null,
+              "wins": 10
+            }
+          },
+          "keep_k": {
+            "a_only": 0,
+            "alternative": 43.6875,
+            "b_only": 0,
+            "both": 128,
+            "control": 41.6328125,
+            "neither": 0,
+            "paired": {
+              "alpha": 0.05,
+              "ci": [
+                -0.4375,
+                4.7265625
+              ],
+              "delta": 2.0546875,
+              "draws": 10000,
+              "env_only_ci": [
+                -0.4375,
+                4.7265625
+              ],
+              "n_games": 128,
+              "n_train": 1,
+              "paired_d": 0.13680783401647797,
+              "per_train_seed": [
+                2.0546875
+              ],
+              "relative": 0.049352598986676675,
+              "ties": 114,
+              "train_sd": null,
+              "wins": 10
+            }
+          }
+        }
+      },
+      "probes": {
+        "k_center": {
+          "live": 128,
+          "mean": 26.7109375,
+          "multi": 96,
+          "partner": 92,
+          "second_live": 128
+        },
+        "k_edge": {
+          "live": 128,
+          "mean": 28.765625,
+          "multi": 107,
+          "partner": 105,
+          "second_live": 128
+        },
+        "plus_center": {
+          "live": 128,
+          "mean": 11.140625,
+          "multi": 40,
+          "partner": 40,
+          "second_live": 128
+        },
+        "plus_edge": {
+          "live": 128,
+          "mean": 26.953125,
+          "multi": 97,
+          "partner": 95,
+          "second_live": 128
+        }
+      }
+    },
+    "source": "85a62a5f625ba0780fd551c855a8de89232360c0e7ed21871d74234e3f8de9da"
+  },
+  "files": {
+    "ai-study/boundary": "5e007501b81906626be9147c31cabb82689e9afe901edf52b02ff87bc501fc2f",
+    "ai-study/contact": "90924ab739f313ce266a9e16d7b74369d2aad8a29b579691080265179550a432",
+    "ai-study/pinch": "927e751e13dc2ef778ce70dd432a73a9a6ff1152d9cd0cb36636c20dee78a886",
+    "ai-study/selected-sweep": "101b902ed0f89b99ae6cd19a8fa01fe7bc2a9f9257410075f71fa227c44a2229",
+    "drop-ancestry-64": "2cc8a37c6d041cbbd32b341e9d0dee3de2c9fbdb1c13b668035134d113d08a4f",
+    "intervals-512-1000": "640a48f3bcfda03dd0ffd550fee86fab39f0b3e6f32a07374ddd00301bd1212c",
+    "intervals-64": "8fc5af159876915fcd975fcda4ef5cde56989b4f3f41ccc9e5427b5a99a845aa",
+    "motion-probe-128": "0b3e37c0549785bcb3cec4735a9c75654b693371b260071d6509a249416e54af",
+    "paired-edge-512": "c661671a8dcb18961ac45df529c2eceb5953c2854d94044d7d408016bb465e9b",
+    "paired-edge-64": "39dbd2630cdcd39bbf1bae97cf6c9699f6cb1be4ba55b625c6d17e8163ca0bdb",
+    "reply-cases": "8dc72123b61d1289240a07991fa8a56c10997868f5a9139276d2702b957cb811",
+    "schedule-audit": "561ff4b85327229978a01206ace310509b18ef43c78efbbd0abd6d4ed295ae7e",
+    "stage-corner": "0126315ebe5d8ed96fdd12de0d8e7f426a20b206a94d230ec69120d2fe16714f",
+    "stage-motion": "e004308b4d0d8003e759d1e0016a0e1410c6d110539b0b322cad31d9f69fa927",
+    "stage-study": "e5844d49a4814c81e70a9c475fe86ccae660073aee1405c14c8970a061cea194",
+    "study03": "467fb222bb4c833097e895ca9336a2a7bc3090d7cbb30baedc46f615c831f17b"
+  },
+  "intervals_512": {
+    "changed": 372,
+    "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+    "sample": "saved development roots only",
+    "seeds": 210,
+    "slots": 457,
+    "summary": {
+      "offsets_base": {
+        "available": 423,
+        "higher_when_absent": 274,
+        "intervals": 4238,
+        "miss_higher_when_absent": 11,
+        "miss_same": 23,
+        "missed": 270,
+        "missed_any": 233,
+        "roots": 840
+      },
+      "offsets_reserve": {
+        "available": 423,
+        "higher_when_absent": 274,
+        "intervals": 4238,
+        "miss_higher_when_absent": 1,
+        "miss_same": 5,
+        "missed": 36,
+        "missed_any": 35,
+        "roots": 840
+      },
+      "public_base": {
+        "available": 422,
+        "higher_when_absent": 276,
+        "intervals": 4238,
+        "miss_higher_when_absent": 10,
+        "miss_same": 21,
+        "missed": 267,
+        "missed_any": 233,
+        "roots": 840
+      },
+      "public_reserve": {
+        "available": 422,
+        "higher_when_absent": 276,
+        "intervals": 4238,
+        "miss_higher_when_absent": 0,
+        "miss_same": 0,
+        "missed": 0,
+        "missed_any": 0,
+        "roots": 840
+      }
+    }
+  },
+  "intervals_64": {
+    "arm": "3:w1/7/28",
+    "csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+    "groups": {
+      "0": {
+        "available": 14366,
+        "higher_when_absent": 7720,
+        "intervals": 133168,
+        "miss_higher_when_absent": 172,
+        "miss_same": 345,
+        "missed": 5602,
+        "missed_any": 5211,
+        "original": 12035,
+        "reserved": 0,
+        "roots": 27663
+      },
+      "4": {
+        "available": 14366,
+        "higher_when_absent": 7720,
+        "intervals": 133168,
+        "miss_higher_when_absent": 0,
+        "miss_same": 0,
+        "missed": 0,
+        "missed_any": 0,
+        "original": 12232,
+        "reserved": 12616,
+        "roots": 27663
+      }
+    },
+    "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+    "sample": "64-bin retrospective geometry with offsets",
+    "visits": {
+      "next_kind": 13297,
+      "next_kind_chosen": 2561,
+      "next_kind_uniform_bins": 117344,
+      "same": 14366,
+      "same_chosen": 7898,
+      "same_uniform_bins": 175234
+    }
+  },
+  "methods": {
+    "boundary": [
+      {
+        "action": 0,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 20,
+        "hold": 28,
+        "local_calls": 8,
+        "mode": "position",
+        "second": 21,
+        "second_calls": 44
+      },
+      {
+        "action": 0,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 20,
+        "hold": 28,
+        "local_calls": 8,
+        "mode": "projected",
+        "second": 21,
+        "second_calls": 44
+      },
+      {
+        "action": 0,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 20,
+        "hold": 16,
+        "local_calls": 8,
+        "mode": "position",
+        "second": 21,
+        "second_calls": 44
+      },
+      {
+        "action": 0,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 20,
+        "hold": 16,
+        "local_calls": 8,
+        "mode": "projected",
+        "second": 21,
+        "second_calls": 44
+      }
+    ],
+    "contact": [
+      {
+        "action": 20,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 18,
+        "hold": 28,
+        "local_calls": 8,
+        "mode": "position",
+        "second": 13,
+        "second_calls": 46
+      },
+      {
+        "action": 20,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 18,
+        "hold": 28,
+        "local_calls": 8,
+        "mode": "projected",
+        "second": 13,
+        "second_calls": 46
+      },
+      {
+        "action": 20,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 18,
+        "hold": 16,
+        "local_calls": 8,
+        "mode": "position",
+        "second": 1,
+        "second_calls": 46
+      },
+      {
+        "action": 20,
+        "calls": 64,
+        "coarse": 0,
+        "first_calls": 18,
+        "hold": 16,
+        "local_calls": 8,
+        "mode": "projected",
+        "second": 1,
+        "second_calls": 46
+      }
+    ]
+  },
+  "pinch": {
+    "late": [
+      {
+        "after_original": {
+          "0": 32,
+          "15": 32
+        },
+        "branches": [
+          {
+            "first": 8,
+            "live": []
+          },
+          {
+            "first": 9,
+            "live": []
+          },
+          {
+            "first": 10,
+            "live": []
+          },
+          {
+            "first": 11,
+            "live": []
+          },
+          {
+            "first": 12,
+            "live": []
+          },
+          {
+            "first": 13,
+            "live": []
+          },
+          {
+            "first": 14,
+            "live": []
+          },
+          {
+            "first": 15,
+            "live": []
+          },
+          {
+            "first": 16,
+            "live": []
+          },
+          {
+            "first": 17,
+            "live": []
+          },
+          {
+            "first": 51,
+            "live": []
+          },
+          {
+            "first": 52,
+            "live": []
+          },
+          {
+            "first": 53,
+            "live": []
+          }
+        ],
+        "diagnosis": "two_drop_dead_end",
+        "first_alive": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          51,
+          52,
+          53
+        ],
+        "first_ticks": 28,
+        "live": 0,
+        "second_ticks": 28,
+        "trials": 832
+      },
+      {
+        "after_original": {
+          "0": 32,
+          "15": 32
+        },
+        "branches": [
+          {
+            "first": 8,
+            "live": []
+          },
+          {
+            "first": 9,
+            "live": []
+          },
+          {
+            "first": 10,
+            "live": []
+          },
+          {
+            "first": 11,
+            "live": []
+          },
+          {
+            "first": 12,
+            "live": []
+          },
+          {
+            "first": 13,
+            "live": []
+          },
+          {
+            "first": 14,
+            "live": []
+          },
+          {
+            "first": 15,
+            "live": []
+          },
+          {
+            "first": 16,
+            "live": []
+          },
+          {
+            "first": 17,
+            "live": []
+          },
+          {
+            "first": 51,
+            "live": []
+          },
+          {
+            "first": 52,
+            "live": []
+          },
+          {
+            "first": 53,
+            "live": []
+          }
+        ],
+        "diagnosis": "two_drop_dead_end",
+        "first_alive": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          51,
+          52,
+          53
+        ],
+        "first_ticks": 28,
+        "live": 0,
+        "second_ticks": 16,
+        "trials": 832
+      },
+      {
+        "after_original": {
+          "0": 31,
+          "15": 33
+        },
+        "branches": [
+          {
+            "first": 8,
+            "live": []
+          },
+          {
+            "first": 9,
+            "live": []
+          },
+          {
+            "first": 10,
+            "live": []
+          },
+          {
+            "first": 11,
+            "live": []
+          },
+          {
+            "first": 12,
+            "live": []
+          },
+          {
+            "first": 13,
+            "live": []
+          },
+          {
+            "first": 14,
+            "live": []
+          },
+          {
+            "first": 15,
+            "live": []
+          },
+          {
+            "first": 16,
+            "live": []
+          },
+          {
+            "first": 17,
+            "live": []
+          },
+          {
+            "first": 51,
+            "live": []
+          },
+          {
+            "first": 52,
+            "live": []
+          },
+          {
+            "first": 53,
+            "live": []
+          }
+        ],
+        "diagnosis": "two_drop_dead_end",
+        "first_alive": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          51,
+          52,
+          53
+        ],
+        "first_ticks": 16,
+        "live": 0,
+        "second_ticks": 16,
+        "trials": 832
+      },
+      {
+        "after_original": {
+          "0": 31,
+          "15": 33
+        },
+        "branches": [
+          {
+            "first": 8,
+            "live": []
+          },
+          {
+            "first": 9,
+            "live": []
+          },
+          {
+            "first": 10,
+            "live": []
+          },
+          {
+            "first": 11,
+            "live": []
+          },
+          {
+            "first": 12,
+            "live": []
+          },
+          {
+            "first": 13,
+            "live": []
+          },
+          {
+            "first": 14,
+            "live": []
+          },
+          {
+            "first": 15,
+            "live": []
+          },
+          {
+            "first": 16,
+            "live": []
+          },
+          {
+            "first": 17,
+            "live": []
+          },
+          {
+            "first": 51,
+            "live": []
+          },
+          {
+            "first": 52,
+            "live": []
+          },
+          {
+            "first": 53,
+            "live": []
+          }
+        ],
+        "diagnosis": "two_drop_dead_end",
+        "first_alive": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          51,
+          52,
+          53
+        ],
+        "first_ticks": 16,
+        "live": 0,
+        "second_ticks": 28,
+        "trials": 832
+      }
+    ],
+    "spec": {
+      "arm": "3:w1/11/28",
+      "fixed_suffix_end": 347,
+      "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+      "root_public": "35d34e1112f95da224c2cefe4583d08562a0773ad82ccb46ff82827c05b48e3d",
+      "seed": 1054,
+      "source": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+      "turn": 345,
+      "usage": "selected-training-only"
+    }
+  },
+  "policy_stages": {
+    "comparison": {
+      "cascade": {
+        "common": {
+          "alpha": 0.05,
+          "ci": [
+            -7.079492187499999,
+            34.54765624999999
+          ],
+          "delta": 13.46875,
+          "draws": 10000,
+          "env_only_ci": [
+            -7.079492187499999,
+            34.54765624999999
+          ],
+          "left": 166556,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.11170960069097845,
+          "per_train_seed": [
+            13.46875
+          ],
+          "relative": 0.010350872979658494,
+          "right": 168280,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 68
+        },
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -2.546875,
+            8.398632812499997
+          ],
+          "delta": 2.8359375,
+          "draws": 10000,
+          "env_only_ci": [
+            -2.546875,
+            8.398632812499997
+          ],
+          "left": 20790,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.08904253287887812,
+          "per_train_seed": [
+            2.8359375
+          ],
+          "relative": 0.01746031746031746,
+          "right": 21153,
+          "ties": 8,
+          "train_sd": null,
+          "wins": 66
+        },
+        "final": {
+          "alpha": 0.05,
+          "ci": [
+            -23.1345703125,
+            113.71347656249996
+          ],
+          "delta": 44.046875,
+          "draws": 10000,
+          "env_only_ci": [
+            -23.1345703125,
+            113.71347656249996
+          ],
+          "left": 179961,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.11093649780649681,
+          "per_train_seed": [
+            44.046875
+          ],
+          "relative": 0.03132901017442668,
+          "right": 185599,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 70
+        },
+        "live_after_200": {
+          "alpha": 0.05,
+          "ci": [
+            -0.046875,
+            0.078125
+          ],
+          "delta": 0.015625,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.046875,
+            0.078125
+          ],
+          "left": 11,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.044064254364736016,
+          "per_train_seed": [
+            0.015625
+          ],
+          "relative": 0.18181818181818182,
+          "right": 13,
+          "ties": 112,
+          "train_sd": null,
+          "wins": 9
+        },
+        "tail": {
+          "alpha": 0.05,
+          "ci": [
+            -19.758203125,
+            81.54179687499996
+          ],
+          "delta": 30.578125,
+          "draws": 10000,
+          "env_only_ci": [
+            -19.758203125,
+            81.54179687499996
+          ],
+          "left": 13405,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.10378285054135411,
+          "per_train_seed": [
+            30.578125
+          ],
+          "relative": 0.2919806042521447,
+          "right": 17319,
+          "ties": 3,
+          "train_sd": null,
+          "wins": 68
+        }
+      },
+      "fixed28": {
+        "common": {
+          "alpha": 0.05,
+          "ci": [
+            -14.26640625,
+            30.7109375
+          ],
+          "delta": 8.078125,
+          "draws": 10000,
+          "env_only_ci": [
+            -14.26640625,
+            30.7109375
+          ],
+          "left": 163209,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.06161573136783004,
+          "per_train_seed": [
+            8.078125
+          ],
+          "relative": 0.006335434933122561,
+          "right": 164243,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 67
+        },
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -6.4689453125,
+            4.2890625
+          ],
+          "delta": -1.1171875,
+          "draws": 10000,
+          "env_only_ci": [
+            -6.4689453125,
+            4.2890625
+          ],
+          "left": 20790,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.03600553911489509,
+          "per_train_seed": [
+            -1.1171875
+          ],
+          "relative": -0.0068783068783068784,
+          "right": 20647,
+          "ties": 5,
+          "train_sd": null,
+          "wins": 59
+        },
+        "final": {
+          "alpha": 0.05,
+          "ci": [
+            -71.914453125,
+            64.11230468749996
+          ],
+          "delta": -4.0390625,
+          "draws": 10000,
+          "env_only_ci": [
+            -71.914453125,
+            64.11230468749996
+          ],
+          "left": 179961,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.01029775593832787,
+          "per_train_seed": [
+            -4.0390625
+          ],
+          "relative": -0.002872844671901134,
+          "right": 179444,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 63
+        },
+        "live_after_200": {
+          "alpha": 0.05,
+          "ci": [
+            -0.09375,
+            0.0234375
+          ],
+          "delta": -0.03125,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.09375,
+            0.0234375
+          ],
+          "left": 11,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.09454430774047756,
+          "per_train_seed": [
+            -0.03125
+          ],
+          "relative": -0.36363636363636365,
+          "right": 7,
+          "ties": 114,
+          "train_sd": null,
+          "wins": 5
+        },
+        "tail": {
+          "alpha": 0.05,
+          "ci": [
+            -61.7505859375,
+            36.66484374999999
+          ],
+          "delta": -12.1171875,
+          "draws": 10000,
+          "env_only_ci": [
+            -61.7505859375,
+            36.66484374999999
+          ],
+          "left": 16752,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.04290360167203748,
+          "per_train_seed": [
+            -12.1171875
+          ],
+          "relative": -0.09258595988538681,
+          "right": 15201,
+          "ties": 2,
+          "train_sd": null,
+          "wins": 62
+        }
+      },
+      "fixed40": {
+        "common": {
+          "alpha": 0.05,
+          "ci": [
+            -4.867968749999999,
+            32.1953125
+          ],
+          "delta": 13.6796875,
+          "draws": 10000,
+          "env_only_ci": [
+            -4.867968749999999,
+            32.1953125
+          ],
+          "left": 166369,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.12705757137794274,
+          "per_train_seed": [
+            13.6796875
+          ],
+          "relative": 0.01052479728795629,
+          "right": 168120,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 72
+        },
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -4.265625,
+            5.093945312499997
+          ],
+          "delta": 0.4375,
+          "draws": 10000,
+          "env_only_ci": [
+            -4.265625,
+            5.093945312499997
+          ],
+          "left": 20790,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.01595703298941343,
+          "per_train_seed": [
+            0.4375
+          ],
+          "relative": 0.0026936026936026937,
+          "right": 20846,
+          "ties": 3,
+          "train_sd": null,
+          "wins": 61
+        },
+        "final": {
+          "alpha": 0.05,
+          "ci": [
+            -45.1958984375,
+            74.3830078125
+          ],
+          "delta": 15.28125,
+          "draws": 10000,
+          "env_only_ci": [
+            -45.1958984375,
+            74.3830078125
+          ],
+          "left": 179961,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.04384886710698594,
+          "per_train_seed": [
+            15.28125
+          ],
+          "relative": 0.010869021621351293,
+          "right": 181917,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 66
+        },
+        "live_after_200": {
+          "alpha": 0.05,
+          "ci": [
+            -0.0859375,
+            0.03125
+          ],
+          "delta": -0.0234375,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.0859375,
+            0.03125
+          ],
+          "left": 11,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.06835775431191614,
+          "per_train_seed": [
+            -0.0234375
+          ],
+          "relative": -0.2727272727272727,
+          "right": 8,
+          "ties": 113,
+          "train_sd": null,
+          "wins": 6
+        },
+        "tail": {
+          "alpha": 0.05,
+          "ci": [
+            -43.1642578125,
+            44.87636718749998
+          ],
+          "delta": 1.6015625,
+          "draws": 10000,
+          "env_only_ci": [
+            -43.1642578125,
+            44.87636718749998
+          ],
+          "left": 13592,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.006238342339944613,
+          "per_train_seed": [
+            1.6015625
+          ],
+          "relative": 0.015082401412595644,
+          "right": 13797,
+          "ties": 6,
+          "train_sd": null,
+          "wins": 62
+        }
+      },
+      "speed28": {
+        "common": {
+          "alpha": 0.05,
+          "ci": [
+            -34.90625,
+            6.664453124999994
+          ],
+          "delta": -14.09375,
+          "draws": 10000,
+          "env_only_ci": [
+            -34.90625,
+            6.664453124999994
+          ],
+          "left": 162315,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.11623037677729144,
+          "per_train_seed": [
+            -14.09375
+          ],
+          "relative": -0.011114191541139143,
+          "right": 160511,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 57
+        },
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -9.359375,
+            1.53125
+          ],
+          "delta": -3.9609375,
+          "draws": 10000,
+          "env_only_ci": [
+            -9.359375,
+            1.53125
+          ],
+          "left": 20790,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.12382557792243055,
+          "per_train_seed": [
+            -3.9609375
+          ],
+          "relative": -0.024386724386724387,
+          "right": 20283,
+          "ties": 2,
+          "train_sd": null,
+          "wins": 52
+        },
+        "final": {
+          "alpha": 0.05,
+          "ci": [
+            -112.6568359375,
+            26.45527343749997
+          ],
+          "delta": -43.3203125,
+          "draws": 10000,
+          "env_only_ci": [
+            -112.6568359375,
+            26.45527343749997
+          ],
+          "left": 179961,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.10634595230624214,
+          "per_train_seed": [
+            -43.3203125
+          ],
+          "relative": -0.030812231539055684,
+          "right": 174416,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 55
+        },
+        "live_after_200": {
+          "alpha": 0.05,
+          "ci": [
+            -0.1015625,
+            0.0234375
+          ],
+          "delta": -0.0390625,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.1015625,
+            0.0234375
+          ],
+          "left": 11,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.11440954879240312,
+          "per_train_seed": [
+            -0.0390625
+          ],
+          "relative": -0.45454545454545453,
+          "right": 6,
+          "ties": 113,
+          "train_sd": null,
+          "wins": 5
+        },
+        "tail": {
+          "alpha": 0.05,
+          "ci": [
+            -80.497265625,
+            23.148632812499997
+          ],
+          "delta": -29.2265625,
+          "draws": 10000,
+          "env_only_ci": [
+            -80.497265625,
+            23.148632812499997
+          ],
+          "left": 17646,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.09646502367510237,
+          "per_train_seed": [
+            -29.2265625
+          ],
+          "relative": -0.21200272016320978,
+          "right": 13905,
+          "ties": 4,
+          "train_sd": null,
+          "wins": 52
+        }
+      },
+      "speed40": {
+        "common": {
+          "alpha": 0.05,
+          "ci": [
+            -24.101953125,
+            20.262304687499935
+          ],
+          "delta": -1.8671875,
+          "draws": 10000,
+          "env_only_ci": [
+            -24.101953125,
+            20.262304687499935
+          ],
+          "left": 163974,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.014318417249103245,
+          "per_train_seed": [
+            -1.8671875
+          ],
+          "relative": -0.0014575481478771024,
+          "right": 163735,
+          "ties": 2,
+          "train_sd": null,
+          "wins": 56
+        },
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -6.5546875,
+            4.0546875
+          ],
+          "delta": -1.2421875,
+          "draws": 10000,
+          "env_only_ci": [
+            -6.5546875,
+            4.0546875
+          ],
+          "left": 20790,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.04015678122160373,
+          "per_train_seed": [
+            -1.2421875
+          ],
+          "relative": -0.007647907647907648,
+          "right": 20631,
+          "ties": 7,
+          "train_sd": null,
+          "wins": 58
+        },
+        "final": {
+          "alpha": 0.05,
+          "ci": [
+            -80.9140625,
+            55.078515624999994
+          ],
+          "delta": -12.3515625,
+          "draws": 10000,
+          "env_only_ci": [
+            -80.9140625,
+            55.078515624999994
+          ],
+          "left": 179961,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.030813968741079653,
+          "per_train_seed": [
+            -12.3515625
+          ],
+          "relative": -0.00878523680130695,
+          "right": 178380,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 60
+        },
+        "live_after_200": {
+          "alpha": 0.05,
+          "ci": [
+            -0.09375,
+            0.03125
+          ],
+          "delta": -0.03125,
+          "draws": 10000,
+          "env_only_ci": [
+            -0.09375,
+            0.03125
+          ],
+          "left": 11,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.08838834764831843,
+          "per_train_seed": [
+            -0.03125
+          ],
+          "relative": -0.36363636363636365,
+          "right": 7,
+          "ties": 112,
+          "train_sd": null,
+          "wins": 6
+        },
+        "tail": {
+          "alpha": 0.05,
+          "ci": [
+            -59.9234375,
+            39.0001953125
+          ],
+          "delta": -10.484375,
+          "draws": 10000,
+          "env_only_ci": [
+            -59.9234375,
+            39.0001953125
+          ],
+          "left": 15987,
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.036289845916748116,
+          "per_train_seed": [
+            -10.484375
+          ],
+          "relative": -0.08394320385313067,
+          "right": 14645,
+          "ties": 2,
+          "train_sd": null,
+          "wins": 58
+        }
+      }
+    },
+    "pooled": {
+      "birth_games": 2,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 768,
+      "max_live_mass": 1578,
+      "max_mass": 1582,
+      "seeds": 128,
+      "stages": {
+        "W": {
+          "eligible": 292,
+          "held": 1,
+          "median_extra": 8,
+          "rate": 0.003424657534246575,
+          "threshold": 1024,
+          "through_last": 321
+        },
+        "WM": {
+          "eligible": 2,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1536,
+          "through_last": 2
+        },
+        "WMP": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1792,
+          "through_last": 0
+        },
+        "WMPPeach": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1920,
+          "through_last": 0
+        },
+        "WMPPeachPear": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 1984,
+          "through_last": 0
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 140,
+          "alive_censored": 0,
+          "entries": 292,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 45,
+          "alive_censored": 0,
+          "entries": 292,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 292,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 2,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        }
+      ]
+    },
+    "source": {
+      "contract": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+      "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a"
+    }
+  },
+  "policy_timing": {
+    "contract": "58fea213dececd3f2f96d36ea7d0f056f8373e5fc39e2ed7c82bc90f01fc7110",
+    "contrasts": {
+      "cascade-fixed16": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -2.546875,
+            8.398632812499997
+          ],
+          "delta": 2.8359375,
+          "draws": 10000,
+          "env_only_ci": [
+            -2.546875,
+            8.398632812499997
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.08904253287887812,
+          "per_train_seed": [
+            2.8359375
+          ],
+          "relative": 0.01746031746031746,
+          "ties": 8,
+          "train_sd": null,
+          "wins": 66
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -23.1345703125,
+            113.71347656249996
+          ],
+          "delta": 44.046875,
+          "draws": 10000,
+          "env_only_ci": [
+            -23.1345703125,
+            113.71347656249996
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.11093649780649681,
+          "per_train_seed": [
+            44.046875
+          ],
+          "relative": 0.03132901017442668,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 70
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            1059.208203125,
+            1600.99375
+          ],
+          "delta": 1325.1640625,
+          "draws": 10000,
+          "env_only_ci": [
+            1059.208203125,
+            1600.99375
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.8342750451882115,
+          "per_train_seed": [
+            1325.1640625
+          ],
+          "relative": 0.1717208019664457,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 103
+        }
+      },
+      "cascade-fixed40": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -2.8283203125,
+            7.7890625
+          ],
+          "delta": 2.3984375,
+          "draws": 10000,
+          "env_only_ci": [
+            -2.8283203125,
+            7.7890625
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.07873234111212857,
+          "per_train_seed": [
+            2.3984375
+          ],
+          "relative": 0.014727045956058716,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 65
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -34.06328125,
+            92.23535156249999
+          ],
+          "delta": 28.765625,
+          "draws": 10000,
+          "env_only_ci": [
+            -34.06328125,
+            92.23535156249999
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.07948893203353624,
+          "per_train_seed": [
+            28.765625
+          ],
+          "relative": 0.02023999956023901,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 65
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            -2961.5103515625,
+            -2323.3974609375
+          ],
+          "delta": -2647.515625,
+          "draws": 10000,
+          "env_only_ci": [
+            -2961.5103515625,
+            -2323.3974609375
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -1.4421854799500184,
+          "per_train_seed": [
+            -2647.515625
+          ],
+          "relative": -0.22648376802392609,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 10
+        }
+      },
+      "fixed28-fixed16": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -6.4689453125,
+            4.2890625
+          ],
+          "delta": -1.1171875,
+          "draws": 10000,
+          "env_only_ci": [
+            -6.4689453125,
+            4.2890625
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.03600553911489509,
+          "per_train_seed": [
+            -1.1171875
+          ],
+          "relative": -0.0068783068783068784,
+          "ties": 5,
+          "train_sd": null,
+          "wins": 59
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -71.914453125,
+            64.11230468749996
+          ],
+          "delta": -4.0390625,
+          "draws": 10000,
+          "env_only_ci": [
+            -71.914453125,
+            64.11230468749996
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.01029775593832787,
+          "per_train_seed": [
+            -4.0390625
+          ],
+          "relative": -0.002872844671901134,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 63
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            1633.5072265625,
+            2184.030859375
+          ],
+          "delta": 1909.671875,
+          "draws": 10000,
+          "env_only_ci": [
+            1633.5072265625,
+            2184.030859375
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 1.2163288250356008,
+          "per_train_seed": [
+            1909.671875
+          ],
+          "relative": 0.24746398966563135,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 115
+        }
+      },
+      "fixed40-fixed16": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -4.265625,
+            5.093945312499997
+          ],
+          "delta": 0.4375,
+          "draws": 10000,
+          "env_only_ci": [
+            -4.265625,
+            5.093945312499997
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.01595703298941343,
+          "per_train_seed": [
+            0.4375
+          ],
+          "relative": 0.0026936026936026937,
+          "ties": 3,
+          "train_sd": null,
+          "wins": 61
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -45.1958984375,
+            74.3830078125
+          ],
+          "delta": 15.28125,
+          "draws": 10000,
+          "env_only_ci": [
+            -45.1958984375,
+            74.3830078125
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.04384886710698594,
+          "per_train_seed": [
+            15.28125
+          ],
+          "relative": 0.010869021621351293,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 66
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            3701.1947265625,
+            4236.4294921875
+          ],
+          "delta": 3972.6796875,
+          "draws": 10000,
+          "env_only_ci": [
+            3701.1947265625,
+            4236.4294921875
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 2.540633139904066,
+          "per_train_seed": [
+            3972.6796875
+          ],
+          "relative": 0.514797949324338,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 128
+        }
+      },
+      "speed28-fixed16": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -9.359375,
+            1.53125
+          ],
+          "delta": -3.9609375,
+          "draws": 10000,
+          "env_only_ci": [
+            -9.359375,
+            1.53125
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.12382557792243055,
+          "per_train_seed": [
+            -3.9609375
+          ],
+          "relative": -0.024386724386724387,
+          "ties": 2,
+          "train_sd": null,
+          "wins": 52
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -112.6568359375,
+            26.45527343749997
+          ],
+          "delta": -43.3203125,
+          "draws": 10000,
+          "env_only_ci": [
+            -112.6568359375,
+            26.45527343749997
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.10634595230624214,
+          "per_train_seed": [
+            -43.3203125
+          ],
+          "relative": -0.030812231539055684,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 55
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            344.6732421875,
+            862.972265625
+          ],
+          "delta": 599.6171875,
+          "draws": 10000,
+          "env_only_ci": [
+            344.6732421875,
+            862.972265625
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.3928093443740112,
+          "per_train_seed": [
+            599.6171875
+          ],
+          "relative": 0.07770112941043075,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 82
+        }
+      },
+      "speed28-fixed28": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -8.5548828125,
+            2.898632812499997
+          ],
+          "delta": -2.84375,
+          "draws": 10000,
+          "env_only_ci": [
+            -8.5548828125,
+            2.898632812499997
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.08425228880208593,
+          "per_train_seed": [
+            -2.84375
+          ],
+          "relative": -0.01762967985663777,
+          "ties": 4,
+          "train_sd": null,
+          "wins": 58
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -108.6904296875,
+            31.063476562499986
+          ],
+          "delta": -39.28125,
+          "draws": 10000,
+          "env_only_ci": [
+            -108.6904296875,
+            31.063476562499986
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.09662460431241598,
+          "per_train_seed": [
+            -39.28125
+          ],
+          "relative": -0.028019883640578676,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 59
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            -1610.71875,
+            -1002.5814453125
+          ],
+          "delta": -1310.0546875,
+          "draws": 10000,
+          "env_only_ci": [
+            -1610.71875,
+            -1002.5814453125
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.7358473789749866,
+          "per_train_seed": [
+            -1310.0546875
+          ],
+          "relative": -0.13608638137979728,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 28
+        }
+      },
+      "speed40-fixed16": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -6.5546875,
+            4.0546875
+          ],
+          "delta": -1.2421875,
+          "draws": 10000,
+          "env_only_ci": [
+            -6.5546875,
+            4.0546875
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.04015678122160373,
+          "per_train_seed": [
+            -1.2421875
+          ],
+          "relative": -0.007647907647907648,
+          "ties": 7,
+          "train_sd": null,
+          "wins": 58
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -80.9140625,
+            55.078515624999994
+          ],
+          "delta": -12.3515625,
+          "draws": 10000,
+          "env_only_ci": [
+            -80.9140625,
+            55.078515624999994
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.030813968741079653,
+          "per_train_seed": [
+            -12.3515625
+          ],
+          "relative": -0.00878523680130695,
+          "ties": 1,
+          "train_sd": null,
+          "wins": 60
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            1141.4255859375,
+            1679.7859374999998
+          ],
+          "delta": 1407.515625,
+          "draws": 10000,
+          "env_only_ci": [
+            1141.4255859375,
+            1679.7859374999998
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": 0.8836667488676792,
+          "per_train_seed": [
+            1407.515625
+          ],
+          "relative": 0.182392292958294,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 108
+        }
+      },
+      "speed40-fixed40": {
+        "drops": {
+          "alpha": 0.05,
+          "ci": [
+            -7.1564453125,
+            3.9847656249999943
+          ],
+          "delta": -1.6796875,
+          "draws": 10000,
+          "env_only_ci": [
+            -7.1564453125,
+            3.9847656249999943
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.053128961991142344,
+          "per_train_seed": [
+            -1.6796875
+          ],
+          "relative": -0.010313729252614411,
+          "ties": 4,
+          "train_sd": null,
+          "wins": 60
+        },
+        "number_removed": {
+          "alpha": 0.05,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "draws": 10000,
+          "env_only_ci": [
+            0.0,
+            0.0
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": null,
+          "per_train_seed": [
+            0.0
+          ],
+          "relative": null,
+          "ties": 128,
+          "train_sd": null,
+          "wins": 0
+        },
+        "score": {
+          "alpha": 0.05,
+          "ci": [
+            -93.57109375,
+            41.25156249999998
+          ],
+          "delta": -27.6328125,
+          "draws": 10000,
+          "env_only_ci": [
+            -93.57109375,
+            41.25156249999998
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -0.07216265995049614,
+          "per_train_seed": [
+            -27.6328125
+          ],
+          "relative": -0.019442932766041657,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 60
+        },
+        "ticks": {
+          "alpha": 0.05,
+          "ci": [
+            -2901.7642578125,
+            -2221.8814453125
+          ],
+          "delta": -2565.1640625,
+          "draws": 10000,
+          "env_only_ci": [
+            -2901.7642578125,
+            -2221.8814453125
+          ],
+          "n_games": 128,
+          "n_train": 1,
+          "paired_d": -1.3208011659738785,
+          "per_train_seed": [
+            -2565.1640625
+          ],
+          "relative": -0.2194389400344188,
+          "ties": 0,
+          "train_sd": null,
+          "wins": 12
+        }
+      }
+    },
+    "n": 128,
+    "outcomes": {
+      "cascade": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 33239,
+        "drops": 21153,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 461.75,
+        "latency_ms": null,
+        "mean": 1449.9921875,
+        "mean_drops": 165.2578125,
+        "mean_ticks": 9042.1328125,
+        "median": 1429.5,
+        "n": 128,
+        "p10": 1101.4,
+        "p25": 1207.75,
+        "p75": 1669.5,
+        "p90": 1902.2,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.774121873965868,
+        "score_per_second": 8.017976607772814,
+        "sd": 305.2824817104179,
+        "top": 0.0,
+        "top10_mean": 1994.6923076923076,
+        "waits": 12086
+      },
+      "fixed16": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 20790,
+        "drops": 20790,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 376.0,
+        "latency_ms": null,
+        "mean": 1405.9453125,
+        "mean_drops": 162.421875,
+        "mean_ticks": 7716.96875,
+        "median": 1414.5,
+        "n": 128,
+        "p10": 1026.5,
+        "p25": 1196.5,
+        "p75": 1572.5,
+        "p90": 1811.0,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.656132756132756,
+        "score_per_second": 9.109440235195976,
+        "sd": 295.74103666088666,
+        "top": 0.0078125,
+        "top10_mean": 1944.2307692307693,
+        "waits": 0
+      },
+      "fixed28": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 41174,
+        "drops": 20647,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 427.25,
+        "latency_ms": null,
+        "mean": 1401.90625,
+        "mean_drops": 161.3046875,
+        "mean_ticks": 9626.640625,
+        "median": 1398.5,
+        "n": 128,
+        "p10": 1051.7,
+        "p25": 1166.5,
+        "p75": 1593.75,
+        "p90": 1758.1999999999998,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.691044703831064,
+        "score_per_second": 7.281388724324588,
+        "sd": 285.0435368735552,
+        "top": 0.0,
+        "top10_mean": 1907.0,
+        "waits": 20527
+      },
+      "fixed40": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 41578,
+        "drops": 20846,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 269.75,
+        "latency_ms": null,
+        "mean": 1421.2265625,
+        "mean_drops": 162.859375,
+        "mean_ticks": 11689.6484375,
+        "median": 1384.5,
+        "n": 128,
+        "p10": 1117.1,
+        "p25": 1270.75,
+        "p75": 1540.5,
+        "p90": 1826.6999999999998,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.726710160222584,
+        "score_per_second": 6.0789961738316824,
+        "sd": 261.6346919748669,
+        "top": 0.0,
+        "top10_mean": 1956.5384615384614,
+        "waits": 20732
+      },
+      "speed28": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 28057,
+        "drops": 20283,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 324.75,
+        "latency_ms": null,
+        "mean": 1362.625,
+        "mean_drops": 158.4609375,
+        "mean_ticks": 8316.5859375,
+        "median": 1338.5,
+        "n": 128,
+        "p10": 1057.8,
+        "p25": 1192.0,
+        "p75": 1516.75,
+        "p90": 1720.8,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.599122417788296,
+        "score_per_second": 8.192213789650388,
+        "sd": 282.83608675079626,
+        "top": 0.0078125,
+        "top10_mean": 1917.5384615384614,
+        "waits": 7774
+      },
+      "speed40": {
+        "admin_censored": 0,
+        "censored": 0,
+        "clear_per_1000": 0.0,
+        "clears": 0,
+        "decisions": 28164,
+        "drops": 20631,
+        "failures": 0,
+        "first": 0.0,
+        "first_ci": [
+          0.0,
+          0.029136956273508402
+        ],
+        "first_n": 0,
+        "gameover": 1.0,
+        "illegal": 0,
+        "iqr": 384.25,
+        "latency_ms": null,
+        "mean": 1393.59375,
+        "mean_drops": 161.1796875,
+        "mean_ticks": 9124.484375,
+        "median": 1359.0,
+        "n": 128,
+        "p10": 1102.5,
+        "p25": 1184.75,
+        "p75": 1569.0,
+        "p90": 1779.2,
+        "repeat": null,
+        "repeat_n": 0,
+        "score_per_drop": 8.64621201105133,
+        "score_per_second": 7.6365616550250275,
+        "sd": 278.2317460814978,
+        "top": 0.0,
+        "top10_mean": 1929.923076923077,
+        "waits": 7533
+      }
+    },
+    "spec": {
+      "actor": "2c3ce8ca05db5d97791d566438a983323047d0d5df1319415caa5a8504d291a3",
+      "arms": [
+        "fixed16",
+        "fixed28",
+        "fixed40",
+        "speed28",
+        "speed40",
+        "cascade"
+      ],
+      "implementation": "183700db38213f22d3918955e69c9bcceb168cf3e0140c3a6d202e3f33e91125",
+      "panel": "spatial-motion-probe-v1",
+      "profile": "06b9cdddf5120125426475bfa97ed6cf8f4364a08d40de404289e45f76bc830a",
+      "search_calls": 0,
+      "threshold": 0.5,
+      "unit": "ticks after ready"
+    }
+  },
+  "replay_64": {
+    "contrasts": {
+      "3:w1/11/28-3:w1/7/28": {
+        "alpha": 0.05,
+        "ci": [
+          -82.3302734375,
+          142.91562499999998
+        ],
+        "delta": 31.515625,
+        "draws": 10000,
+        "env_only_ci": [
+          -82.3302734375,
+          142.91562499999998
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.048670506567346415,
+        "per_train_seed": [
+          31.515625
+        ],
+        "relative": 0.014951095758914507,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 66
+      },
+      "3:w1/7/28-w1/7/28": {
+        "alpha": 0.05,
+        "ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "delta": 193.34375,
+        "draws": 10000,
+        "env_only_ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.31954334967369064,
+        "per_train_seed": [
+          193.34375
+        ],
+        "relative": 0.1009854528390427,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 82
+      },
+      "w1/7/28-no-links/7/28": {
+        "alpha": 0.05,
+        "ci": [
+          14.081640625000004,
+          180.74453124999997
+        ],
+        "delta": 96.140625,
+        "draws": 10000,
+        "env_only_ci": [
+          14.081640625000004,
+          180.74453124999997
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.20011445667934372,
+        "per_train_seed": [
+          96.140625
+        ],
+        "relative": 0.05287013606348197,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 74
+      },
+      "w1/7/28-no-next/7/28": {
+        "alpha": 0.05,
+        "ci": [
+          -78.79160156249999,
+          96.46171874999999
+        ],
+        "delta": 9.890625,
+        "draws": 10000,
+        "env_only_ci": [
+          -78.79160156249999,
+          96.46171874999999
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.019037287686359324,
+        "per_train_seed": [
+          9.890625
+        ],
+        "relative": 0.005192802267441622,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 65
+      },
+      "w1/7/28-w1/7/0": {
+        "alpha": 0.05,
+        "ci": [
+          298.1794921875,
+          458.01953124999994
+        ],
+        "delta": 377.0546875,
+        "draws": 10000,
+        "env_only_ci": [
+          298.1794921875,
+          458.01953124999994
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.8056868827907422,
+        "per_train_seed": [
+          377.0546875
+        ],
+        "relative": 0.24523632889909655,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 103
+      },
+      "w1/7/55-w1/7/28": {
+        "alpha": 0.05,
+        "ci": [
+          -12.062890625,
+          190.13339843749998
+        ],
+        "delta": 88.78125,
+        "draws": 10000,
+        "env_only_ci": [
+          -12.062890625,
+          190.13339843749998
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.15094632224889015,
+        "per_train_seed": [
+          88.78125
+        ],
+        "relative": 0.04637137086079204,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 71
+      }
+    },
+    "motion": {
+      "16": {
+        "changed": 13711,
+        "changed_if_fast": 0.7800133689839572,
+        "changed_if_slow": 0.17920140412461605,
+        "fast": 14960,
+        "fast_changed": 11669,
+        "gained": 4811,
+        "n": 26355
+      },
+      "28": {
+        "changed": 9154,
+        "changed_if_fast": 0.7110676719724471,
+        "changed_if_slow": 0.09704073789392775,
+        "fast": 10743,
+        "fast_changed": 7639,
+        "gained": 2665,
+        "n": 26355
+      },
+      "40": {
+        "changed": 5048,
+        "changed_if_fast": 0.6078663509602736,
+        "changed_if_slow": 0.02276969018290407,
+        "fast": 7602,
+        "fast_changed": 4621,
+        "gained": 1244,
+        "n": 26355
+      }
+    },
+    "spec": {
+      "arms": [
+        "3:w1/11/28",
+        "3:w1/7/28",
+        "greedy/7/28",
+        "no-bury/7/28",
+        "no-edge/7/28",
+        "no-links/7/28",
+        "no-next/7/28",
+        "points-height/7/28",
+        "w1/11/28",
+        "w1/7/0",
+        "w1/7/28",
+        "w1/7/55"
+      ],
+      "code": "5c457158cb320e9b7f5f76192e2648787b45946d34b41a75f23b457de42eaecc",
+      "csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+      "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a"
+    },
+    "summary": {
+      "3:w1/11/28": {
+        "calls_per_drop": 47.617212588310856,
+        "clears": 0,
+        "mean": 2139.4296875,
+        "n": 128,
+        "top": 27,
+        "turns": 28026
+      },
+      "3:w1/7/28": {
+        "calls_per_drop": 31.84499150489824,
+        "clears": 0,
+        "mean": 2107.9140625,
+        "n": 128,
+        "top": 28,
+        "turns": 27663
+      },
+      "greedy/7/28": {
+        "calls_per_drop": 8.274826687861527,
+        "clears": 0,
+        "mean": 1591.3984375,
+        "n": 128,
+        "top": 1,
+        "turns": 22647
+      },
+      "no-bury/7/28": {
+        "calls_per_drop": 8.117178158628937,
+        "clears": 0,
+        "mean": 1859.5546875,
+        "n": 128,
+        "top": 15,
+        "turns": 25090
+      },
+      "no-edge/7/28": {
+        "calls_per_drop": 8.093199589289945,
+        "clears": 0,
+        "mean": 1868.2734375,
+        "n": 128,
+        "top": 12,
+        "turns": 25322
+      },
+      "no-links/7/28": {
+        "calls_per_drop": 8.125683279742764,
+        "clears": 0,
+        "mean": 1818.4296875,
+        "n": 128,
+        "top": 4,
+        "turns": 24880
+      },
+      "no-next/7/28": {
+        "calls_per_drop": 8.145249659996114,
+        "clears": 0,
+        "mean": 1904.6796875,
+        "n": 128,
+        "top": 12,
+        "turns": 25735
+      },
+      "points-height/7/28": {
+        "calls_per_drop": 8.346097455799914,
+        "clears": 0,
+        "mean": 1638.90625,
+        "n": 128,
+        "top": 4,
+        "turns": 23190
+      },
+      "w1/11/28": {
+        "calls_per_drop": 12.02797332345313,
+        "clears": 0,
+        "mean": 2030.046875,
+        "n": 128,
+        "top": 20,
+        "turns": 26990
+      },
+      "w1/7/0": {
+        "calls_per_drop": 8.252065549824257,
+        "clears": 0,
+        "mean": 1537.515625,
+        "n": 128,
+        "top": 1,
+        "turns": 21907
+      },
+      "w1/7/28": {
+        "calls_per_drop": 8.08276211247858,
+        "clears": 0,
+        "mean": 1914.5703125,
+        "n": 128,
+        "top": 15,
+        "turns": 25676
+      },
+      "w1/7/55": {
+        "calls_per_drop": 8.032737982856927,
+        "clears": 0,
+        "mean": 2003.3515625,
+        "n": 128,
+        "top": 21,
+        "turns": 26483
+      }
+    }
+  },
+  "replies": {
+    "reference": "740708619a7981b4d7349822dde49993be9f2b692277bd1d00c4b5de52dc9461",
+    "source": "0098fd3ace9485e6dfc247f6823b7fd0490190db3e302c9ea5d4a3d5a7a4357f",
+    "summary": {
+      "calls_per_arm": 1536,
+      "children": 128,
+      "exhaustive": 3,
+      "first_calls": 154,
+      "methods": {
+        "even": {
+          "alive": 1493,
+          "both": 127,
+          "delta": 2,
+          "found": 1,
+          "higher": 3,
+          "lost": 0,
+          "lower": 1,
+          "no_live": 0
+        },
+        "gaps": {
+          "alive": 1491,
+          "both": 127,
+          "delta": -50,
+          "found": 0,
+          "higher": 1,
+          "lost": 0,
+          "lower": 2,
+          "no_live": 1
+        },
+        "interval": {
+          "alive": 1496,
+          "both": 127,
+          "delta": 12,
+          "found": 1,
+          "higher": 2,
+          "lost": 0,
+          "lower": 0,
+          "no_live": 0
+        },
+        "orig": {
+          "alive": 1492,
+          "both": 127,
+          "delta": 0,
+          "found": 0,
+          "higher": 0,
+          "lost": 0,
+          "lower": 0,
+          "no_live": 1
+        }
+      },
+      "roots": 9
+    }
+  },
+  "schedule": {
+    "arms": {
+      "3:w1": {
+        "birth": 28,
+        "calls": 880928,
+        "calls_per_turn": 31.84499150489824,
+        "changed": 9357,
+        "clear": 0,
+        "mean": 2107.9140625,
+        "median": 2047.5,
+        "turns": 27663
+      },
+      "danger": {
+        "birth": 13,
+        "calls": 379394,
+        "calls_per_turn": 14.261860010525524,
+        "changed": 2112,
+        "clear": 0,
+        "mean": 1991.375,
+        "median": 1961.0,
+        "turns": 26602
+      },
+      "periodic": {
+        "birth": 16,
+        "calls": 372757,
+        "calls_per_turn": 14.075862850237897,
+        "changed": 2309,
+        "clear": 0,
+        "mean": 1988.4921875,
+        "median": 1948.0,
+        "turns": 26482
+      },
+      "w1": {
+        "birth": 15,
+        "calls": 207533,
+        "calls_per_turn": 8.08276211247858,
+        "changed": 0,
+        "clear": 0,
+        "mean": 1914.5703125,
+        "median": 1864.5,
+        "turns": 25676
+      }
+    },
+    "effects": {
+      "3:w1-danger": {
+        "alpha": 0.05,
+        "ci": [
+          17.6162109375,
+          216.773828125
+        ],
+        "delta": 116.5390625,
+        "draws": 10000,
+        "env_only_ci": [
+          17.6162109375,
+          216.773828125
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.20137988643828797,
+        "per_train_seed": [
+          116.5390625
+        ],
+        "relative": 0.05852190697382462,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 83
+      },
+      "3:w1-w1": {
+        "alpha": 0.05,
+        "ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "delta": 193.34375,
+        "draws": 10000,
+        "env_only_ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.31954334967369064,
+        "per_train_seed": [
+          193.34375
+        ],
+        "relative": 0.1009854528390427,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 82
+      },
+      "danger-periodic": {
+        "alpha": 0.05,
+        "ci": [
+          -93.4779296875,
+          99.28183593749999
+        ],
+        "delta": 2.8828125,
+        "draws": 10000,
+        "env_only_ci": [
+          -93.4779296875,
+          99.28183593749999
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.005153569188763836,
+        "per_train_seed": [
+          2.8828125
+        ],
+        "relative": 0.0014497479638702377,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 62
+      },
+      "danger-w1": {
+        "alpha": 0.05,
+        "ci": [
+          12.546289062500001,
+          143.04765625
+        ],
+        "delta": 76.8046875,
+        "draws": 10000,
+        "env_only_ci": [
+          12.546289062500001,
+          143.04765625
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.20025243640783869,
+        "per_train_seed": [
+          76.8046875
+        ],
+        "relative": 0.0401158876216514,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 71
+      },
+      "periodic-w1": {
+        "alpha": 0.05,
+        "ci": [
+          -16.949609374999994,
+          166.37285156249993
+        ],
+        "delta": 73.921875,
+        "draws": 10000,
+        "env_only_ci": [
+          -16.949609374999994,
+          166.37285156249993
+        ],
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.13782640624319747,
+        "per_train_seed": [
+          73.921875
+        ],
+        "relative": 0.038610164650194845,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 72
+      }
+    },
+    "n": 128,
+    "schedule": "8fe0589cda8542fdc9e93994e2dcd52ff80fea45366546574c4c0f957de0be74",
+    "scores": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b"
+  },
+  "selected": {
+    "board_hash": "a7e0d21eb08211adee10113d6ff7112d1f29f52b0be21f358c7a8831a0b6b81d",
+    "conditions": {
+      "bins": 64,
+      "delay_origin": "first can_drop",
+      "fixed_suffix": [
+        13,
+        63
+      ],
+      "prefix": 369,
+      "turn": 370
+    },
+    "delays": [
+      25,
+      26,
+      27,
+      28
+    ],
+    "fixture": "3dcdeddf412b6d6a0f54ff568fc5c7e34e094e8ad52f02b4f6e0bdb1949de1ab",
+    "pairs": 140,
+    "positions": [
+      20
+    ],
+    "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a",
+    "summary": {
+      "birth": [
+        372,
+        518
+      ],
+      "clear": [
+        372
+      ],
+      "milestones": {
+        "370": {
+          "action": 20,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 728,
+              "input_type": 2,
+              "points": 6,
+              "position_corrected": false,
+              "result_id": 729,
+              "result_type": 3,
+              "second": 725,
+              "tick": 21717
+            }
+          ],
+          "gain": 6,
+          "score": 3760,
+          "speed": {},
+          "terminal": false,
+          "tick": 21720,
+          "truncated": false,
+          "waited": 28
+        },
+        "371": {
+          "action": 13,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 729,
+              "input_type": 3,
+              "points": 10,
+              "position_corrected": false,
+              "result_id": 731,
+              "result_type": 4,
+              "second": 730,
+              "tick": 21723
+            },
+            {
+              "first": 727,
+              "input_type": 4,
+              "points": 15,
+              "position_corrected": false,
+              "result_id": 732,
+              "result_type": 5,
+              "second": 731,
+              "tick": 21733
+            },
+            {
+              "first": 722,
+              "input_type": 5,
+              "points": 21,
+              "position_corrected": false,
+              "result_id": 733,
+              "result_type": 6,
+              "second": 732,
+              "tick": 21737
+            },
+            {
+              "first": 733,
+              "input_type": 6,
+              "points": 28,
+              "position_corrected": false,
+              "result_id": 734,
+              "result_type": 7,
+              "second": 708,
+              "tick": 21738
+            },
+            {
+              "first": 734,
+              "input_type": 7,
+              "points": 36,
+              "position_corrected": false,
+              "result_id": 735,
+              "result_type": 8,
+              "second": 694,
+              "tick": 21739
+            }
+          ],
+          "gain": 110,
+          "score": 3870,
+          "speed": {},
+          "terminal": false,
+          "tick": 21751,
+          "truncated": false,
+          "waited": 28
+        },
+        "372": {
+          "action": 63,
+          "birth": 1,
+          "clear": 1,
+          "delay": 28,
+          "events": [
+            {
+              "first": 669,
+              "input_type": 8,
+              "points": 45,
+              "position_corrected": false,
+              "result_id": 737,
+              "result_type": 9,
+              "second": 735,
+              "tick": 21768
+            },
+            {
+              "first": 737,
+              "input_type": 9,
+              "points": 55,
+              "position_corrected": false,
+              "result_id": 738,
+              "result_type": 10,
+              "second": 590,
+              "tick": 21769
+            },
+            {
+              "first": 738,
+              "input_type": 10,
+              "points": 66,
+              "position_corrected": false,
+              "result_id": null,
+              "result_type": null,
+              "second": 368,
+              "tick": 21770
+            },
+            {
+              "first": 736,
+              "input_type": 2,
+              "points": 6,
+              "position_corrected": false,
+              "result_id": 739,
+              "result_type": 3,
+              "second": 656,
+              "tick": 21777
+            }
+          ],
+          "gain": 172,
+          "score": 4042,
+          "speed": {},
+          "terminal": false,
+          "tick": 21805,
+          "truncated": false,
+          "waited": 28
+        },
+        "374": {
+          "action": 50,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 741,
+              "input_type": 4,
+              "points": 15,
+              "position_corrected": false,
+              "result_id": 743,
+              "result_type": 5,
+              "second": 742,
+              "tick": 21916
+            }
+          ],
+          "gain": 15,
+          "score": 4067,
+          "speed": {},
+          "terminal": false,
+          "tick": 21944,
+          "truncated": false,
+          "waited": 28
+        },
+        "382": {
+          "action": 50,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 755,
+              "input_type": 2,
+              "points": 6,
+              "position_corrected": false,
+              "result_id": 756,
+              "result_type": 3,
+              "second": 749,
+              "tick": 22480
+            },
+            {
+              "first": 756,
+              "input_type": 3,
+              "points": 10,
+              "position_corrected": false,
+              "result_id": 757,
+              "result_type": 4,
+              "second": 739,
+              "tick": 22481
+            }
+          ],
+          "gain": 16,
+          "score": 4103,
+          "speed": {},
+          "terminal": false,
+          "tick": 22506,
+          "truncated": false,
+          "waited": 28
+        },
+        "384": {
+          "action": 44,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [],
+          "gain": 0,
+          "score": 4139,
+          "speed": {},
+          "terminal": false,
+          "tick": 22643,
+          "truncated": false,
+          "waited": 28
+        },
+        "518": {
+          "action": 0,
+          "birth": 1,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 995,
+              "input_type": 7,
+              "points": 36,
+              "position_corrected": false,
+              "result_id": 1022,
+              "result_type": 8,
+              "second": 1020,
+              "tick": 30644
+            },
+            {
+              "first": 1022,
+              "input_type": 8,
+              "points": 45,
+              "position_corrected": false,
+              "result_id": 1023,
+              "result_type": 9,
+              "second": 900,
+              "tick": 30645
+            },
+            {
+              "first": 1006,
+              "input_type": 1,
+              "points": 3,
+              "position_corrected": false,
+              "result_id": 1024,
+              "result_type": 2,
+              "second": 903,
+              "tick": 30654
+            },
+            {
+              "first": 1023,
+              "input_type": 9,
+              "points": 55,
+              "position_corrected": false,
+              "result_id": 1025,
+              "result_type": 10,
+              "second": 978,
+              "tick": 30680
+            },
+            {
+              "first": 1012,
+              "input_type": 1,
+              "points": 3,
+              "position_corrected": false,
+              "result_id": 1026,
+              "result_type": 2,
+              "second": 1015,
+              "tick": 30686
+            },
+            {
+              "first": 904,
+              "input_type": 2,
+              "points": 6,
+              "position_corrected": false,
+              "result_id": 1027,
+              "result_type": 3,
+              "second": 1024,
+              "tick": 30689
+            }
+          ],
+          "gain": 148,
+          "score": 5827,
+          "speed": {},
+          "terminal": false,
+          "tick": 30701,
+          "truncated": false,
+          "waited": 28
+        },
+        "608": {
+          "action": 35,
+          "birth": 0,
+          "clear": 0,
+          "delay": 28,
+          "events": [
+            {
+              "first": 1186,
+              "input_type": 3,
+              "points": 10,
+              "position_corrected": false,
+              "result_id": 1187,
+              "result_type": 4,
+              "second": 1178,
+              "tick": 35352
+            },
+            {
+              "first": 1187,
+              "input_type": 4,
+              "points": 15,
+              "position_corrected": false,
+              "result_id": 1188,
+              "result_type": 5,
+              "second": 1175,
+              "tick": 35353
+            }
+          ],
+          "gain": 25,
+          "score": 6595,
+          "speed": {},
+          "terminal": true,
+          "tick": 35357,
+          "truncated": false,
+          "waited": 21
+        }
+      },
+      "score": 6595,
+      "turns": 608
+    },
+    "usage": "selected-training-only"
+  },
+  "stages_64": {
+    "comparison": {
+      "common": {
+        "alpha": 0.05,
+        "ci": [
+          18.358007812500002,
+          59.7892578125
+        ],
+        "delta": 39.03125,
+        "draws": 10000,
+        "env_only_ci": [
+          18.358007812500002,
+          59.7892578125
+        ],
+        "left": 227476,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.32224970062850483,
+        "per_train_seed": [
+          39.03125
+        ],
+        "relative": 0.02196275651057694,
+        "right": 232472,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 85
+      },
+      "drops": {
+        "alpha": 0.05,
+        "ci": [
+          6.7265625,
+          24.320507812499997
+        ],
+        "delta": 15.5234375,
+        "draws": 10000,
+        "env_only_ci": [
+          6.7265625,
+          24.320507812499997
+        ],
+        "left": 25676,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.30181681494721335,
+        "per_train_seed": [
+          15.5234375
+        ],
+        "relative": 0.07738744352702913,
+        "right": 27663,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 80
+      },
+      "final": {
+        "alpha": 0.05,
+        "ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "delta": 193.34375,
+        "draws": 10000,
+        "env_only_ci": [
+          88.9458984375,
+          297.4455078125
+        ],
+        "left": 245065,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.31954334967369064,
+        "per_train_seed": [
+          193.34375
+        ],
+        "relative": 0.1009854528390427,
+        "right": 269813,
+        "ties": 0,
+        "train_sd": null,
+        "wins": 82
+      },
+      "live_after_200": {
+        "alpha": 0.05,
+        "ci": [
+          0.0234375,
+          0.2578125
+        ],
+        "delta": 0.140625,
+        "draws": 10000,
+        "env_only_ci": [
+          0.0234375,
+          0.2578125
+        ],
+        "left": 64,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.20213299228077103,
+        "per_train_seed": [
+          0.140625
+        ],
+        "relative": 0.28125,
+        "right": 82,
+        "ties": 64,
+        "train_sd": null,
+        "wins": 41
+      },
+      "tail": {
+        "alpha": 0.05,
+        "ci": [
+          65.30800781250001,
+          242.92382812499997
+        ],
+        "delta": 154.3125,
+        "draws": 10000,
+        "env_only_ci": [
+          65.30800781250001,
+          242.92382812499997
+        ],
+        "left": 17589,
+        "n_games": 128,
+        "n_train": 1,
+        "paired_d": 0.2973518568671528,
+        "per_train_seed": [
+          154.3125
+        ],
+        "relative": 1.1229745863892204,
+        "right": 37341,
+        "ties": 1,
+        "train_sd": null,
+        "wins": 83
+      }
+    },
+    "pooled": {
+      "birth_games": 160,
+      "censored": 0,
+      "clear_games": 0,
+      "first_clear_live": 0,
+      "games": 1536,
+      "max_live_mass": 2017,
+      "max_mass": 2033,
+      "seeds": 128,
+      "stages": {
+        "W": {
+          "eligible": 1263,
+          "held": 154,
+          "median_extra": 25.0,
+          "rate": 0.12193190815518606,
+          "threshold": 1024,
+          "through_last": 1281
+        },
+        "WM": {
+          "eligible": 138,
+          "held": 6,
+          "median_extra": 26.0,
+          "rate": 0.043478260869565216,
+          "threshold": 1536,
+          "through_last": 142
+        },
+        "WMP": {
+          "eligible": 17,
+          "held": 1,
+          "median_extra": 19,
+          "rate": 0.058823529411764705,
+          "threshold": 1792,
+          "through_last": 17
+        },
+        "WMPPeach": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1920,
+          "through_last": 1
+        },
+        "WMPPeachPear": {
+          "eligible": 1,
+          "held": 0,
+          "median_extra": null,
+          "rate": 0.0,
+          "threshold": 1984,
+          "through_last": 1
+        },
+        "WW": {
+          "eligible": 0,
+          "held": 0,
+          "median_extra": null,
+          "rate": null,
+          "threshold": 2048,
+          "through_last": 0
+        }
+      },
+      "two_top_events": 0,
+      "windows": [
+        {
+          "alive": 1013,
+          "alive_censored": 0,
+          "entries": 1263,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 43,
+          "reached_censored": 0,
+          "sustained": 43,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 705,
+          "alive_censored": 0,
+          "entries": 1263,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 105,
+          "reached_censored": 0,
+          "sustained": 105,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 211,
+          "alive_censored": 0,
+          "entries": 1263,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 145,
+          "reached_censored": 0,
+          "sustained": 137,
+          "sustained_censored": 0,
+          "target": "W"
+        },
+        {
+          "alive": 76,
+          "alive_censored": 0,
+          "entries": 138,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 30,
+          "alive_censored": 0,
+          "entries": 138,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 5,
+          "reached_censored": 0,
+          "sustained": 5,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 138,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 6,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 2,
+          "alive_censored": 0,
+          "entries": 17,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 17,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 17,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeachPear"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeachPear"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "eligible",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeachPear"
+        },
+        {
+          "alive": 149,
+          "alive_censored": 0,
+          "entries": 154,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 144,
+          "alive_censored": 0,
+          "entries": 154,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 1,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 98,
+          "alive_censored": 0,
+          "entries": 154,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 2,
+          "reached_censored": 0,
+          "sustained": 2,
+          "sustained_censored": 0,
+          "target": "WM"
+        },
+        {
+          "alive": 6,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 3,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 6,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 1,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMP"
+        },
+        {
+          "alive": 1,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 16,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 32,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        },
+        {
+          "alive": 0,
+          "alive_censored": 0,
+          "entries": 1,
+          "horizon": 64,
+          "immediate": 0,
+          "origin": "previous",
+          "reached": 0,
+          "reached_censored": 0,
+          "sustained": 0,
+          "sustained_censored": 0,
+          "target": "WMPPeach"
+        }
+      ]
+    },
+    "source": {
+      "csv": "025e2dafaf9bb0ac4201b220634c8075956ebd9975c4dbd7e4d98e649dbb735b",
+      "foundations": {
+        "rows": 2836,
+        "sha256": "9ae52cdb18fd3a9e36c7ce03b7b8da6eb7f8895fb79816dc0f74e254f49970fd"
+      },
+      "milestones": "c662359f95c03ea32d63aa50db3a0e29c262df9df4c99f903b2e95d6c83b01d8",
+      "profile": "d65f8df4cdac2bfddb58918ff3b38714fcf51aaec45225af6a4ca21cf6226c8a"
+    },
+    "supports": {
+      "10": {
+        "all": {
+          "kept_mass": 1797,
+          "kept_n": 273,
+          "later_w": 0,
+          "live_32": 144,
+          "n": 154,
+          "under_mass": 2836,
+          "under_n": 375,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 1,
+          "kept_n": 1,
+          "later_w": 0,
+          "live_32": 1,
+          "n": 1,
+          "under_mass": 1,
+          "under_n": 1,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 16,
+          "kept_n": 8,
+          "later_w": 0,
+          "live_32": 16,
+          "n": 17,
+          "under_mass": 23,
+          "under_n": 11,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 1288,
+          "kept_n": 197,
+          "later_w": 0,
+          "live_32": 95,
+          "n": 104,
+          "under_mass": 2207,
+          "under_n": 273,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 492,
+          "kept_n": 67,
+          "later_w": 0,
+          "live_32": 32,
+          "n": 32,
+          "under_mass": 605,
+          "under_n": 90,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      },
+      "8": {
+        "all": {
+          "kept_mass": 8246,
+          "kept_n": 1044,
+          "later_w": 160,
+          "live_32": 1516,
+          "n": 1527,
+          "under_mass": 11763,
+          "under_n": 1545,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 29,
+          "kept_n": 19,
+          "later_w": 16,
+          "live_32": 102,
+          "n": 102,
+          "under_mass": 46,
+          "under_n": 30,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 60,
+          "kept_n": 42,
+          "later_w": 70,
+          "live_32": 473,
+          "n": 473,
+          "under_mass": 105,
+          "under_n": 70,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 6027,
+          "kept_n": 701,
+          "later_w": 49,
+          "live_32": 631,
+          "n": 637,
+          "under_mass": 8894,
+          "under_n": 1092,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 2130,
+          "kept_n": 282,
+          "later_w": 25,
+          "live_32": 310,
+          "n": 315,
+          "under_mass": 2718,
+          "under_n": 353,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      },
+      "9": {
+        "all": {
+          "kept_mass": 17586,
+          "kept_n": 1754,
+          "later_w": 160,
+          "live_32": 1097,
+          "n": 1155,
+          "under_mass": 21694,
+          "under_n": 2329,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "corner": {
+          "kept_mass": 35,
+          "kept_n": 19,
+          "later_w": 20,
+          "live_32": 42,
+          "n": 43,
+          "under_mass": 39,
+          "under_n": 22,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "floor": {
+          "kept_mass": 94,
+          "kept_n": 53,
+          "later_w": 27,
+          "live_32": 138,
+          "n": 138,
+          "under_mass": 119,
+          "under_n": 64,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "neither": {
+          "kept_mass": 11657,
+          "kept_n": 1059,
+          "later_w": 58,
+          "live_32": 568,
+          "n": 598,
+          "under_mass": 14988,
+          "under_n": 1503,
+          "unknown": 0,
+          "unknown_32": 0
+        },
+        "wall": {
+          "kept_mass": 5800,
+          "kept_n": 623,
+          "later_w": 55,
+          "live_32": 349,
+          "n": 376,
+          "under_mass": 6548,
+          "under_n": 740,
+          "unknown": 0,
+          "unknown_32": 0
+        }
+      }
+    }
+  },
+  "usage": "exploratory, paired within each panel only"
+}

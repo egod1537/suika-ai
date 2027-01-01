@@ -1,0 +1,362 @@
+[
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b2",
+    "caption": "모서리",
+    "ci": [
+      -249.05375,
+      217.5062499999999
+    ],
+    "control": "spatial-b1",
+    "delta": -12.6,
+    "draws": 10000,
+    "env_only_ci": [
+      -249.05375,
+      217.5062499999999
+    ],
+    "mean": 1317.65,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 878.1,
+    "paired_d": -0.022937797981907256,
+    "per_train_seed": [
+      -12.6
+    ],
+    "reference": 1330.25,
+    "relative": -0.009471903777485434,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 9
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b3",
+    "caption": "동종 짝",
+    "ci": [
+      -328.455,
+      194.55499999999995
+    ],
+    "control": "spatial-b1",
+    "delta": -58.15,
+    "draws": 10000,
+    "env_only_ci": [
+      -328.455,
+      194.55499999999995
+    ],
+    "mean": 1272.1,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 782.4,
+    "paired_d": -0.09498641546427174,
+    "per_train_seed": [
+      -58.15
+    ],
+    "reference": 1330.25,
+    "relative": -0.04371358767149032,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 9
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b4",
+    "caption": "연쇄 경로",
+    "ci": [
+      -95.65375,
+      271.15124999999995
+    ],
+    "control": "spatial-b1",
+    "delta": 96.4,
+    "draws": 10000,
+    "env_only_ci": [
+      -95.65375,
+      271.15124999999995
+    ],
+    "mean": 1426.65,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1173.1,
+    "paired_d": 0.22577775052238816,
+    "per_train_seed": [
+      96.4
+    ],
+    "reference": 1330.25,
+    "relative": 0.07246758128171397,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 11
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b5",
+    "caption": "공간·끼임",
+    "ci": [
+      -245.4075,
+      194.65124999999998
+    ],
+    "control": "spatial-b1",
+    "delta": -17.25,
+    "draws": 10000,
+    "env_only_ci": [
+      -245.4075,
+      194.65124999999998
+    ],
+    "mean": 1313.0,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 917.1,
+    "paired_d": -0.03371826656680835,
+    "per_train_seed": [
+      -17.25
+    ],
+    "reference": 1330.25,
+    "relative": -0.012967487314414584,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 9
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b6",
+    "caption": "위험선 여유",
+    "ci": [
+      -174.20374999999999,
+      239.3624999999998
+    ],
+    "control": "spatial-b1",
+    "delta": 45.45,
+    "draws": 10000,
+    "env_only_ci": [
+      -174.20374999999999,
+      239.3624999999998
+    ],
+    "mean": 1375.7,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1071.1,
+    "paired_d": 0.09454718558655537,
+    "per_train_seed": [
+      45.45
+    ],
+    "reference": 1330.25,
+    "relative": 0.03416651005450103,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 10
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b7",
+    "caption": "여섯 성분",
+    "ci": [
+      -271.1025,
+      134.65
+    ],
+    "control": "spatial-b1",
+    "delta": -64.4,
+    "draws": 10000,
+    "env_only_ci": [
+      -271.1025,
+      134.65
+    ],
+    "mean": 1265.85,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 981.7,
+    "paired_d": -0.13484931334363495,
+    "per_train_seed": [
+      -64.4
+    ],
+    "reference": 1330.25,
+    "relative": -0.048411952640481114,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 10
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b8",
+    "caption": "추가 특징",
+    "ci": [
+      -263.655,
+      60.806249999999906
+    ],
+    "control": "spatial-b8control",
+    "delta": -102.55,
+    "draws": 10000,
+    "env_only_ci": [
+      -263.655,
+      60.806249999999906
+    ],
+    "mean": 1299.75,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 931.3,
+    "paired_d": -0.26663673264846643,
+    "per_train_seed": [
+      -102.55
+    ],
+    "reference": 1402.3,
+    "relative": -0.07312985809028025,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 7
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b4-s005",
+    "caption": "연쇄 경로  λ = 0.05",
+    "ci": [
+      -179.37249999999997,
+      265.15374999999995
+    ],
+    "control": "spatial-b1",
+    "delta": 39.65,
+    "draws": 10000,
+    "env_only_ci": [
+      -179.37249999999997,
+      265.15374999999995
+    ],
+    "mean": 1369.9,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 931.7,
+    "paired_d": 0.07602628313714233,
+    "per_train_seed": [
+      39.65
+    ],
+    "reference": 1330.25,
+    "relative": 0.029806427363277578,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 10
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b4-s050",
+    "caption": "연쇄 경로  λ = 0.50",
+    "ci": [
+      -186.75,
+      219.10124999999996
+    ],
+    "control": "spatial-b1",
+    "delta": 23.65,
+    "draws": 10000,
+    "env_only_ci": [
+      -186.75,
+      219.10124999999996
+    ],
+    "mean": 1353.9,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1150.1,
+    "paired_d": 0.04945566276149216,
+    "per_train_seed": [
+      23.65
+    ],
+    "reference": 1330.25,
+    "relative": 0.017778613042661155,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 11
+  },
+  {
+    "alpha": 0.05,
+    "arm": "spatial-b4-s100",
+    "caption": "연쇄 경로  λ = 1.00",
+    "ci": [
+      -232.15875,
+      254.85999999999984
+    ],
+    "control": "spatial-b1",
+    "delta": 24.05,
+    "draws": 10000,
+    "env_only_ci": [
+      -232.15875,
+      254.85999999999984
+    ],
+    "mean": 1354.3,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1044.2,
+    "paired_d": 0.04156211873138887,
+    "per_train_seed": [
+      24.05
+    ],
+    "reference": 1330.25,
+    "relative": 0.018079308400676564,
+    "seed": 1901,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 12
+  },
+  {
+    "alpha": 0.05,
+    "arm": "lh-b-actor",
+    "caption": "가치망 초기화",
+    "ci": [
+      -138.15125,
+      103.25124999999998
+    ],
+    "control": "lh-a-actor",
+    "delta": -8.75,
+    "draws": 10000,
+    "env_only_ci": [
+      -138.15125,
+      103.25124999999998
+    ],
+    "mean": 1277.2,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1013.5,
+    "paired_d": -0.03077568017828028,
+    "per_train_seed": [
+      -8.75
+    ],
+    "reference": 1285.95,
+    "relative": -0.006804308099070726,
+    "seed": 101041,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 10
+  },
+  {
+    "alpha": 0.05,
+    "arm": "lh-b-full",
+    "caption": "가치망 유지",
+    "ci": [
+      -73.8025,
+      206.15249999999997
+    ],
+    "control": "lh-a-full",
+    "delta": 69.95,
+    "draws": 10000,
+    "env_only_ci": [
+      -73.8025,
+      206.15249999999997
+    ],
+    "mean": 1336.25,
+    "n_games": 20,
+    "n_train": 1,
+    "p10": 1066.5,
+    "paired_d": 0.21440736208381864,
+    "per_train_seed": [
+      69.95
+    ],
+    "reference": 1266.3,
+    "relative": 0.05523967464265972,
+    "seed": 101041,
+    "ties": 0,
+    "train_sd": null,
+    "wins": 13
+  }
+]
