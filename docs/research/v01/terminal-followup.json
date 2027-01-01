@@ -1,0 +1,1007 @@
+{
+  "code": "be252f653dbac1b58f326fe1950306cb9b9a0e32ed6f09ad04afe2d962807faa",
+  "contrasts": {
+    "grid512-observed": {
+      "alive_1": {
+        "ci": [
+          0.6484375,
+          0.8046875
+        ],
+        "delta": 0.7265625,
+        "n_games": 128,
+        "ties": 35,
+        "wins": 93
+      },
+      "alive_2": {
+        "ci": [
+          0.375,
+          0.546875
+        ],
+        "delta": 0.4609375,
+        "n_games": 128,
+        "ties": 69,
+        "wins": 59
+      },
+      "alive_20": {
+        "ci": [
+          0.0078125,
+          0.078125
+        ],
+        "delta": 0.0390625,
+        "n_games": 128,
+        "ties": 123,
+        "wins": 5
+      },
+      "alive_5": {
+        "ci": [
+          0.125,
+          0.265625
+        ],
+        "delta": 0.1953125,
+        "n_games": 128,
+        "ties": 103,
+        "wins": 25
+      },
+      "extra_drops": {
+        "ci": [
+          2.3125,
+          4.390625
+        ],
+        "delta": 3.265625,
+        "n_games": 128,
+        "ties": 35,
+        "wins": 93
+      },
+      "final_score": {
+        "ci": [
+          18.46875,
+          39.453125
+        ],
+        "delta": 28.1640625,
+        "n_games": 128,
+        "ties": 55,
+        "wins": 69
+      },
+      "score_first": {
+        "ci": [
+          0.8671875,
+          6.796875
+        ],
+        "delta": 3.6328125,
+        "n_games": 128,
+        "ties": 95,
+        "wins": 18
+      }
+    },
+    "plain16-observed": {
+      "alive_1": {
+        "ci": [
+          0.6171875,
+          0.7734375
+        ],
+        "delta": 0.6953125,
+        "n_games": 128,
+        "ties": 39,
+        "wins": 89
+      },
+      "alive_2": {
+        "ci": [
+          0.40625,
+          0.578125
+        ],
+        "delta": 0.4921875,
+        "n_games": 128,
+        "ties": 65,
+        "wins": 63
+      },
+      "alive_20": {
+        "ci": [
+          0.0078125,
+          0.0625
+        ],
+        "delta": 0.03125,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 4
+      },
+      "alive_5": {
+        "ci": [
+          0.1328125,
+          0.2734375
+        ],
+        "delta": 0.203125,
+        "n_games": 128,
+        "ties": 102,
+        "wins": 26
+      },
+      "extra_drops": {
+        "ci": [
+          2.296875,
+          4.078125
+        ],
+        "delta": 3.125,
+        "n_games": 128,
+        "ties": 39,
+        "wins": 89
+      },
+      "final_score": {
+        "ci": [
+          15.203125,
+          33.453125
+        ],
+        "delta": 23.6328125,
+        "n_games": 128,
+        "ties": 54,
+        "wins": 67
+      },
+      "score_first": {
+        "ci": [
+          -1.2734375,
+          3.796875
+        ],
+        "delta": 1.1015625,
+        "n_games": 128,
+        "ties": 90,
+        "wins": 16
+      }
+    },
+    "plain16_1-plain16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_20": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          0.0,
+          0.0234375
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "extra_drops": {
+        "ci": [
+          0.0,
+          0.1171875
+        ],
+        "delta": 0.0390625,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "final_score": {
+        "ci": [
+          0.0,
+          0.5859375
+        ],
+        "delta": 0.1953125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "score_first": {
+        "ci": [
+          -0.4921875,
+          0.0
+        ],
+        "delta": -0.1640625,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 0
+      }
+    },
+    "plain16_8-plain16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          0.0,
+          0.0234375
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "alive_20": {
+        "ci": [
+          -0.0234375,
+          0.0
+        ],
+        "delta": -0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          0.0,
+          0.0234375
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "extra_drops": {
+        "ci": [
+          -0.453125,
+          0.125
+        ],
+        "delta": -0.109375,
+        "n_games": 128,
+        "ties": 123,
+        "wins": 3
+      },
+      "final_score": {
+        "ci": [
+          -5.3283203125,
+          1.046875
+        ],
+        "delta": -1.3359375,
+        "n_games": 128,
+        "ties": 121,
+        "wins": 4
+      },
+      "score_first": {
+        "ci": [
+          -0.65625,
+          0.0
+        ],
+        "delta": -0.25,
+        "n_games": 128,
+        "ties": 125,
+        "wins": 0
+      }
+    },
+    "reserve16-observed": {
+      "alive_1": {
+        "ci": [
+          0.6328125,
+          0.7890625
+        ],
+        "delta": 0.7109375,
+        "n_games": 128,
+        "ties": 37,
+        "wins": 91
+      },
+      "alive_2": {
+        "ci": [
+          0.421875,
+          0.59375
+        ],
+        "delta": 0.5078125,
+        "n_games": 128,
+        "ties": 63,
+        "wins": 65
+      },
+      "alive_20": {
+        "ci": [
+          0.0078125,
+          0.0625
+        ],
+        "delta": 0.03125,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 4
+      },
+      "alive_5": {
+        "ci": [
+          0.1484375,
+          0.2890625
+        ],
+        "delta": 0.21875,
+        "n_games": 128,
+        "ties": 100,
+        "wins": 28
+      },
+      "extra_drops": {
+        "ci": [
+          2.3828125,
+          4.1640625
+        ],
+        "delta": 3.2109375,
+        "n_games": 128,
+        "ties": 37,
+        "wins": 91
+      },
+      "final_score": {
+        "ci": [
+          16.382421875,
+          34.781640624999994
+        ],
+        "delta": 24.8828125,
+        "n_games": 128,
+        "ties": 51,
+        "wins": 70
+      },
+      "score_first": {
+        "ci": [
+          -0.8828125,
+          4.4453125
+        ],
+        "delta": 1.6015625,
+        "n_games": 128,
+        "ties": 90,
+        "wins": 17
+      }
+    },
+    "reserve16-plain16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0390625
+        ],
+        "delta": 0.015625,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 2
+      },
+      "alive_2": {
+        "ci": [
+          0.0,
+          0.0390625
+        ],
+        "delta": 0.015625,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 2
+      },
+      "alive_20": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          0.0,
+          0.0390625
+        ],
+        "delta": 0.015625,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 2
+      },
+      "extra_drops": {
+        "ci": [
+          0.0078125,
+          0.203125
+        ],
+        "delta": 0.0859375,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 4
+      },
+      "final_score": {
+        "ci": [
+          0.046875,
+          3.0390625
+        ],
+        "delta": 1.25,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 4
+      },
+      "score_first": {
+        "ci": [
+          0.0,
+          1.3828125
+        ],
+        "delta": 0.5,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 2
+      }
+    },
+    "reserve16_1-reserve16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_20": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          0.0,
+          0.0234375
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "extra_drops": {
+        "ci": [
+          0.0,
+          0.1171875
+        ],
+        "delta": 0.0390625,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "final_score": {
+        "ci": [
+          0.0,
+          0.4453125
+        ],
+        "delta": 0.1484375,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 1
+      },
+      "score_first": {
+        "ci": [
+          -0.4921875,
+          0.0
+        ],
+        "delta": -0.1640625,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 0
+      }
+    },
+    "reserve16_8-reserve16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          -0.0234375,
+          0.0234375
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 1
+      },
+      "alive_20": {
+        "ci": [
+          -0.0234375,
+          0.0
+        ],
+        "delta": -0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          -0.0234375,
+          0.0234375
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 1
+      },
+      "extra_drops": {
+        "ci": [
+          -0.515625,
+          0.1015625
+        ],
+        "delta": -0.15625,
+        "n_games": 128,
+        "ties": 122,
+        "wins": 3
+      },
+      "final_score": {
+        "ci": [
+          -5.4453125,
+          0.9609375
+        ],
+        "delta": -1.4453125,
+        "n_games": 128,
+        "ties": 120,
+        "wins": 4
+      },
+      "score_first": {
+        "ci": [
+          -0.8203125,
+          -0.0390625
+        ],
+        "delta": -0.3671875,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 0
+      }
+    },
+    "uniform16-observed": {
+      "alive_1": {
+        "ci": [
+          0.625,
+          0.78125
+        ],
+        "delta": 0.703125,
+        "n_games": 128,
+        "ties": 38,
+        "wins": 90
+      },
+      "alive_2": {
+        "ci": [
+          0.421875,
+          0.59375
+        ],
+        "delta": 0.5078125,
+        "n_games": 128,
+        "ties": 63,
+        "wins": 65
+      },
+      "alive_20": {
+        "ci": [
+          0.015625,
+          0.0859375
+        ],
+        "delta": 0.046875,
+        "n_games": 128,
+        "ties": 122,
+        "wins": 6
+      },
+      "alive_5": {
+        "ci": [
+          0.1640625,
+          0.3125
+        ],
+        "delta": 0.234375,
+        "n_games": 128,
+        "ties": 98,
+        "wins": 30
+      },
+      "extra_drops": {
+        "ci": [
+          2.5625,
+          4.5859375
+        ],
+        "delta": 3.5,
+        "n_games": 128,
+        "ties": 38,
+        "wins": 90
+      },
+      "final_score": {
+        "ci": [
+          18.2341796875,
+          38.1798828125
+        ],
+        "delta": 27.515625,
+        "n_games": 128,
+        "ties": 50,
+        "wins": 71
+      },
+      "score_first": {
+        "ci": [
+          -0.9296875,
+          5.28125
+        ],
+        "delta": 2.0078125,
+        "n_games": 128,
+        "ties": 90,
+        "wins": 16
+      }
+    },
+    "uniform16-plain16": {
+      "alive_1": {
+        "ci": [
+          -0.0234375,
+          0.0390625
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 123,
+        "wins": 3
+      },
+      "alive_2": {
+        "ci": [
+          -0.03125,
+          0.0546875
+        ],
+        "delta": 0.015625,
+        "n_games": 128,
+        "ties": 120,
+        "wins": 5
+      },
+      "alive_20": {
+        "ci": [
+          0.0,
+          0.0390625
+        ],
+        "delta": 0.015625,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 2
+      },
+      "alive_5": {
+        "ci": [
+          -0.0078125,
+          0.078125
+        ],
+        "delta": 0.03125,
+        "n_games": 128,
+        "ties": 120,
+        "wins": 6
+      },
+      "extra_drops": {
+        "ci": [
+          -0.0078125,
+          0.8515625
+        ],
+        "delta": 0.375,
+        "n_games": 128,
+        "ties": 107,
+        "wins": 12
+      },
+      "final_score": {
+        "ci": [
+          0.15625,
+          8.375
+        ],
+        "delta": 3.8828125,
+        "n_games": 128,
+        "ties": 106,
+        "wins": 12
+      },
+      "score_first": {
+        "ci": [
+          -1.140625,
+          3.304882812499997
+        ],
+        "delta": 0.90625,
+        "n_games": 128,
+        "ties": 118,
+        "wins": 5
+      }
+    },
+    "uniform16_1-uniform16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_20": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "extra_drops": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "final_score": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "score_first": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      }
+    },
+    "uniform16_8-uniform16": {
+      "alive_1": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 128,
+        "wins": 0
+      },
+      "alive_2": {
+        "ci": [
+          -0.0234375,
+          0.0234375
+        ],
+        "delta": 0.0,
+        "n_games": 128,
+        "ties": 126,
+        "wins": 1
+      },
+      "alive_20": {
+        "ci": [
+          -0.0234375,
+          0.0
+        ],
+        "delta": -0.0078125,
+        "n_games": 128,
+        "ties": 127,
+        "wins": 0
+      },
+      "alive_5": {
+        "ci": [
+          -0.015625,
+          0.03125
+        ],
+        "delta": 0.0078125,
+        "n_games": 128,
+        "ties": 125,
+        "wins": 2
+      },
+      "extra_drops": {
+        "ci": [
+          -0.2578125,
+          0.1796875
+        ],
+        "delta": -0.0234375,
+        "n_games": 128,
+        "ties": 123,
+        "wins": 3
+      },
+      "final_score": {
+        "ci": [
+          -4.7345703125,
+          2.2890625
+        ],
+        "delta": -0.984375,
+        "n_games": 128,
+        "ties": 121,
+        "wins": 3
+      },
+      "score_first": {
+        "ci": [
+          -3.296875,
+          -0.0390625
+        ],
+        "delta": -1.296875,
+        "n_games": 128,
+        "ties": 124,
+        "wins": 0
+      }
+    }
+  },
+  "grid": "23c50ffac1c0519532398b7939a23f8ac1f26f7c266e841ef598b3c388287ac9",
+  "n": 128,
+  "rows_sha256": "2928c2089949a5457a51c90cc6bfadd95615de6833fd920339952f71ca43b67b",
+  "scope": "Observed PPO losses only. One perfect +16 simulation filter at the last decision. Relative to the original score on the same natural seed. The 512-action arm maximizes immediate surviving points, not future score.",
+  "totals": {
+    "grid512": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 93,
+      "alive_2": 59,
+      "alive_20": 5,
+      "alive_5": 25,
+      "calls": 65536,
+      "extra_drops": 418,
+      "final_score": 183566,
+      "score_first": 180426
+    },
+    "observed": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 0,
+      "alive_2": 0,
+      "alive_20": 0,
+      "alive_5": 0,
+      "calls": 0,
+      "extra_drops": 0,
+      "final_score": 179961,
+      "score_first": 179961
+    },
+    "plain16": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 89,
+      "alive_2": 63,
+      "alive_20": 4,
+      "alive_5": 26,
+      "calls": 2048,
+      "extra_drops": 400,
+      "final_score": 182986,
+      "score_first": 180102
+    },
+    "plain16_1": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 89,
+      "alive_2": 63,
+      "alive_20": 4,
+      "alive_5": 27,
+      "calls": 2201,
+      "extra_drops": 405,
+      "final_score": 183011,
+      "score_first": 180081
+    },
+    "plain16_8": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 89,
+      "alive_2": 64,
+      "alive_20": 3,
+      "alive_5": 27,
+      "calls": 2292,
+      "extra_drops": 386,
+      "final_score": 182815,
+      "score_first": 180070
+    },
+    "reserve16": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 91,
+      "alive_2": 65,
+      "alive_20": 4,
+      "alive_5": 28,
+      "calls": 2048,
+      "extra_drops": 411,
+      "final_score": 183146,
+      "score_first": 180166
+    },
+    "reserve16_1": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 91,
+      "alive_2": 65,
+      "alive_20": 4,
+      "alive_5": 29,
+      "calls": 2206,
+      "extra_drops": 416,
+      "final_score": 183165,
+      "score_first": 180145
+    },
+    "reserve16_8": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 91,
+      "alive_2": 65,
+      "alive_20": 3,
+      "alive_5": 28,
+      "calls": 2305,
+      "extra_drops": 391,
+      "final_score": 182961,
+      "score_first": 180119
+    },
+    "uniform16": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 90,
+      "alive_2": 65,
+      "alive_20": 6,
+      "alive_5": 30,
+      "calls": 2048,
+      "extra_drops": 448,
+      "final_score": 183483,
+      "score_first": 180218
+    },
+    "uniform16_1": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 90,
+      "alive_2": 65,
+      "alive_20": 6,
+      "alive_5": 30,
+      "calls": 2197,
+      "extra_drops": 448,
+      "final_score": 183483,
+      "score_first": 180218
+    },
+    "uniform16_8": {
+      "additional_clears": 0,
+      "additional_top": 1,
+      "alive_1": 90,
+      "alive_2": 65,
+      "alive_20": 5,
+      "alive_5": 31,
+      "calls": 2278,
+      "extra_drops": 445,
+      "final_score": 183357,
+      "score_first": 180052
+    }
+  }
+}

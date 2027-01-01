@@ -1,0 +1,79 @@
+{
+  "bins": 512,
+  "contract": "23c50ffac1c0519532398b7939a23f8ac1f26f7c266e841ef598b3c388287ac9",
+  "hold": 16,
+  "margins_sha256": "3ac03642f46c828e3e0f21c4ee31fe4b7c3c4066daf027b9f7d1245cfadbf77b",
+  "rows_sha256": "8778e1c040cf291c182d2f0dd34c87330bfa2a2c1f6478200c152426e2135bcd",
+  "scope": "128 selected losses at +16. Bin runs are inclusive. Longer holds use the same action and no further drop.",
+  "summary": {
+    "hold": 16,
+    "immediate_only": 35,
+    "n": 128,
+    "waits": {
+      "0": {
+        "any": 128,
+        "chosen": 121,
+        "higher": 11,
+        "narrow": 0,
+        "plain16": 128,
+        "plain16_missing": 0,
+        "plain_only": 0,
+        "preserved": 128,
+        "reserve16": 128,
+        "reserve16_missing": 0,
+        "reserved_only": 0,
+        "slots": 62735,
+        "uniform16": 128,
+        "uniform16_missing": 0
+      },
+      "16": {
+        "any": 93,
+        "chosen": 0,
+        "higher": 18,
+        "narrow": 1,
+        "plain16": 89,
+        "plain16_missing": 4,
+        "plain_only": 0,
+        "preserved": 78,
+        "reserve16": 91,
+        "reserve16_missing": 2,
+        "reserved_only": 2,
+        "slots": 14174,
+        "uniform16": 90,
+        "uniform16_missing": 3
+      },
+      "28": {
+        "any": 89,
+        "chosen": 0,
+        "higher": 18,
+        "narrow": 1,
+        "plain16": 85,
+        "plain16_missing": 4,
+        "plain_only": 0,
+        "preserved": 68,
+        "reserve16": 86,
+        "reserve16_missing": 3,
+        "reserved_only": 1,
+        "slots": 13153,
+        "uniform16": 85,
+        "uniform16_missing": 4
+      },
+      "55": {
+        "any": 88,
+        "chosen": 0,
+        "higher": 21,
+        "narrow": 1,
+        "plain16": 84,
+        "plain16_missing": 4,
+        "plain_only": 0,
+        "preserved": 69,
+        "reserve16": 85,
+        "reserve16_missing": 3,
+        "reserved_only": 1,
+        "slots": 12665,
+        "uniform16": 84,
+        "uniform16_missing": 4
+      }
+    }
+  }
+}

@@ -1,10 +1,15 @@
 """Reconcile the three recorded tests without treating extra branches as new games."""
 
+import csv
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
-from planning.spatial.proposal_report import METRICS, TRIALS, long_form, merge
+from perception.data.schemas import digest
+from planning.long_horizon.statistics import cluster_mean
+from planning.spatial.proposal_report import METRICS, PAIRS, TRIALS, long_form, merge
 
 
 def sample(names, cost=False):
@@ -59,3 +64,56 @@ def test_mismatched_methods_cannot_share_a_board_or_the_same_rollout():
     b["actions"]["next1_r"] = 512
     with pytest.raises(ValueError):
         merge(a, b, c)
+
+
+def test_public_development_contrasts_replay_without_duplicate_rollouts():
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "docs/research/v01/proposal-development.csv"
+    )
+    report = json.loads(path.with_suffix(".json").read_bytes())
+    assert report["rows_sha256"] == digest(path)
+    with path.open(newline="", encoding="utf8") as f:
+        records = list(csv.DictReader(f))
+    assert len(records) == 840 * 10 and report["streams"] == 8
+    episodes = {}
+    observations = {}
+    for r in records:
+        key = int(r["index"])
+        name = r["method"]
+        action = int(r["action"])
+        assert 0 <= action < 512 and 16 <= int(r["calls"]) <= 64
+        values = {k: float(r[k]) for k in METRICS}
+        assert observations.setdefault((key, action), values) == values
+        item = episodes.setdefault(
+            key,
+            dict(
+                index=key,
+                episode=int(r["episode"]),
+                phase=r["phase"],
+                values={},
+                actions={},
+            ),
+        )
+        assert (item["episode"], item["phase"]) == (int(r["episode"]), r["phase"])
+        assert name not in item["actions"]
+        item["actions"][name] = action
+        item["values"][name] = values
+    assert (
+        len(episodes) == 840 and len({r["episode"] for r in episodes.values()}) == 210
+    )
+    assert all(set(r["actions"]) == set(TRIALS) for r in episodes.values())
+    for a, b in PAIRS:
+        stored = report["contrasts"][b + "-" + a]
+        assert stored["disagree"] == sum(
+            r["actions"][a] != r["actions"][b] for r in episodes.values()
+        )
+        for metric in ("score_20", "survived_20"):
+            deltas = [
+                r["values"][b][metric] - r["values"][a][metric]
+                for r in episodes.values()
+            ]
+            assert (
+                cluster_mean([r["episode"] for r in episodes.values()], deltas)
+                == stored["all"][metric]
+            )
