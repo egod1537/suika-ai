@@ -213,8 +213,11 @@ python -m planning.spatial.selected
 
 ```sh
 python -m planning.spatial.one_step_confirm --workers 4
+python -m planning.spatial.one_step_confirm_report
 python -m pytest -q tests/planning/test_one_step_confirm.py
 ```
+
+후속 집계는 64개 시드가 전부 끝난 뒤에만 실행한다. 원래 동작과 생성 순서, 매 수의 원점수, 물리 틱과 최종 재고를 재생해 대조한다. 세 정책의 계산을 한 번에 수행한 시간은 개별 정책을 단독으로 실행한 지연 시간과 구분한다. 수당 물리 호출에는 첫 후보 16개가 모두 들어간다. 실제 수행한 호출 수에는 동일한 결정 경로에서 재사용한 계산을 한 번만 더한다.
 
 ### 점수와 남은 과일의 관계
 

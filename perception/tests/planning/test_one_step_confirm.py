@@ -68,3 +68,43 @@ def test_common_prefix_and_each_played_action_are_checked(monkeypatch):
     q["nodes"][0]["choices"]["tie"] += 1
     with pytest.raises(ValueError):
         oc.validate(q, *args)
+
+
+def test_complete_replay_and_no_promotion_of_censored_games(monkeypatch):
+    pytest.importorskip("merge_sim")
+    from planning.spatial import one_step_confirm_report as report
+
+    monkeypatch.setattr(oc, "LIMIT", 4)
+    monkeypatch.setattr(report, "N", 2)
+    cfg = {"seed_domain": "truncated-smoke-only", "games": 2}
+    env, p = oc.new_world()
+    rows = []
+    for i in range(2):
+        seed = oc.seed_for(cfg["seed_domain"], i)
+        trial = oc.play("test", i, seed, "older-panel")
+        rows.extend(report.observe(env, p, trial))
+    data = report.report(rows, cfg)
+    assert not data["gates"]["all_terminal"]
+    assert not data["meets_score_rule"]
+    assert data["primary"]["n_games"] == 2
+    assert all(r["calls"] == 4 * 16 for r in rows)
+    assert all(r["censored"] == 1 for r in rows)
+    with pytest.raises(ValueError):
+        report.report(rows[:-1], cfg)
+    rows[1]["calls"] += 1
+    with pytest.raises(ValueError):
+        report.report(rows, cfg)
+
+
+def test_counterfactual_counts_at_same_and_lower_immediate_gain():
+    from planning.spatial.one_step_confirm_report import decisions
+
+    first = node()
+    second = node()
+    second["tail"][2] = 0
+    for item in (first, second):
+        item.update(choices=oc.choices(item), ticks=1600, elapsed=0.1)
+    v = decisions([0, 1], [first, second])
+    assert (v["one1_changes"], v["ties_reordered"]) == (2, 2)
+    assert (v["one1_lower_gain"], v["foregone_immediate_points"]) == (1, 1)
+    assert v["one1_changed_at_same_gain"] == 1
