@@ -54,7 +54,7 @@ class SpatialObservation:
             or min(w, h) <= 0
             or len(self.radii) < 2
             or any(not 0 < r <= w / 2 for r in self.radii)
-            or any(a > b for a, b in zip(self.radii[:-1], self.radii[1:],strict=True))
+            or any(a > b for a, b in zip(self.radii[:-1], self.radii[1:], strict=True))
             or self.capacity < 1
             or len(self.objects) > self.capacity
             or self.tick < 0

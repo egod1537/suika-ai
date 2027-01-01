@@ -447,6 +447,10 @@ def execute(c):
         from planning.long_horizon.baseline import baseline
 
         return baseline(c)
+    if c.options.get("strategy_job") == "high":
+        from planning.spatial.high import run
+
+        return run(c)
     if c.options.get("trace_diagnostics"):
         if c.options.get("browser_diagnostics"):
             from planning.web_audit import run

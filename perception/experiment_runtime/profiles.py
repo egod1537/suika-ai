@@ -708,6 +708,7 @@ def input_kinds(item):
         "search-data": {"dataset": "search-dataset"},
         "search-model": {"checkpoint": "search-model"},
         "ppo-run": {"checkpoint": "latest"},
+        "high-actor": {"dataset": "high-stage", "checkpoint": "actor"},
         "actor-model": {"checkpoint": "actor"},
         "rgb-both": {"dataset": "vision-model", "checkpoint": "actor"},
         "training-games": {"dataset": "training-games"},
@@ -1145,6 +1146,11 @@ def plan(form: Selection, actor, sha, job_id, dataset_hash=None):
     study = item["options"].get("study")
     if study:
         exp = study["experiment"]
+        if "high" in study and form.dataset_id not in (
+            "pending",
+            study["high"]["dataset"],
+        ):
+            raise ValueError("locked diagnostic cohort")
         if "adaptive" in exp and form.dataset_id not in (
             "pending",
             exp["adaptive"]["dataset"],

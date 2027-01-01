@@ -12,9 +12,7 @@ except ImportError:
     _kernel = None
 
 
-def extract(
-    batch, profile, danger, cfg=DEFAULT, *, details=False, native=None
-):
+def extract(batch, profile, danger, cfg=DEFAULT, *, details=False, native=None):
     """Only preview, kind and visible positions participate. Shapes end in [N,4+K]."""
     x = batch["objects"]
     mask = batch["object_mask"]

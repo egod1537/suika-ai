@@ -34,3 +34,39 @@ def register_strategy(register, recipes):
             study=study,
             strategy_job="baseline",
         )
+    for policy, start, stop in [
+        ("ppo", 0, 154),
+        *(("score-greedy", i, min(154, i + 40)) for i in range(0, 154, 40)),
+    ]:
+        study = deepcopy(template["options"]["study"])
+        study["experiment"].update(
+            kind="high",
+            stage="diagnostic",
+            id="spatial-high",
+            split="diagnostic",
+            lock=dict(actor="ad59e17ccb85dc132c3a32138"),
+        )
+        study["high"] = dict(
+            policy=policy,
+            start=start,
+            stop=stop,
+            sha256="869657db23104f4f0c79f91cb2cb02ac839fce9b8888000da86af60d5c0ed9b9",
+            dataset="a6d3383a18c03a111f52c3a02",
+            stream_offset=1000000,
+            streams=8,
+            horizons=[5, 20, 50],
+        )
+        register(
+            f"nm-spatial-high-{policy}-{start}",
+            "rl_eval",
+            profile=template["profile_id"],
+            workers=1 if policy == "ppo" else 4,
+            rss=1450,
+            disk=144,
+            seconds=3000,
+            episodes=stop - start,
+            resumable=True,
+            requires="high-actor",
+            study=study,
+            strategy_job="high",
+        )
