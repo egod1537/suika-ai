@@ -162,6 +162,34 @@ def common_last(a, b):
     return {m: paired_games(left, right, m) for m in ("common", "tail")}
 
 
+def cycle_support(a, b, *, draws=10000):
+    """Unconditional probabilities keep every start even when neither arm clears."""
+
+    def hit(group, count):
+        return {
+            s: [
+                dict(seed=q["seed"], value=int(q["number_removed"] >= count))
+                for q in rows
+            ]
+            for s, rows in group.items()
+        }
+
+    first, repeated = [
+        paired_games(hit(a, i), hit(b, i), "value", draws=draws) for i in (1, 2)
+    ]
+    wins = sum(q > 0 for q in repeated["per_train_seed"])
+    return dict(
+        first=first,
+        repeated=repeated,
+        positive_repeat_seeds=wins,
+        supported=bool(
+            first["delta"] >= 0
+            and repeated["delta"] > 0
+            and wins >= PROTOCOL["primary"]["minimum_repeat_train_seeds"]
+        ),
+    )
+
+
 def contrast(a, b, *, draws=None):
     d = PROTOCOL["adoption"]
     n = draws or d["bootstrap"]
@@ -177,10 +205,17 @@ def contrast(a, b, *, draws=None):
     )
     positive = sum(delta > 0 for delta in score["per_train_seed"])
     repeated = positive >= PROTOCOL["primary"]["minimum_repeat_train_seeds"]
+    cycles = cycle_support(a, b, draws=n)
     criteria.update(
         positive_training_seeds=positive,
         repeated=repeated,
         meets_score_and_repeat_rule=criteria["eligible"] and repeated,
+        long_horizon_supported=criteria["eligible"]
+        and repeated
+        and (
+            cycles["supported"]
+            or not PROTOCOL["primary"]["repeat_gain_required_for_deployment"]
+        ),
     )
     horizons = {}
     for key in ("raw_at", "fixed_ticks"):
@@ -201,6 +236,7 @@ def contrast(a, b, *, draws=None):
     return dict(
         train_seeds=sorted(a),
         effects=effects,
+        cycles=cycles,
         quantiles=quantile_differences(a, b, n),
         criteria=criteria,
         common=common_last(a, b),
